@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import android.Manifest
@@ -90,6 +91,7 @@ fun AskForNotifications() {
 @Composable
 fun PushSettings() {
     val ctx = LocalContext.current
+    val uri = LocalUriHandler.current
     var distributors by remember { mutableStateOf(fail.terrible.dev.heimdall.push.Push.distributors(ctx)) }
     var on by remember { mutableStateOf(fail.terrible.dev.heimdall.push.Push.enabled(ctx)) }
     LifecycleResumeEffect(Unit) {
@@ -101,7 +103,7 @@ fun PushSettings() {
         Text(stringResource(R.string.push_none))
         KitButton(
             icon = Icons.Filled.Download, label = stringResource(R.string.push_choose_one),
-            onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://unifiedpush.org/users/distributors/"))) } },
+            onClick = { runCatching { uri.openUri("https://unifiedpush.org/users/distributors/") } },
         )
         return
     }

@@ -3,9 +3,10 @@
 
 package fail.terrible.dev.heimdall.engine
 
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
@@ -68,20 +69,16 @@ object HistoryLines {
     }
 
     /** "14:02" today, "Mon 14:02" this week, "3 Mar 14:02" this year, else with the year. */
-    fun whenSaid(at: Long, now: Long): String {
-        val then = Calendar.getInstance().apply { timeInMillis = at * 1000 }
-        val today = Calendar.getInstance().apply { timeInMillis = now }
-        val days = ((startOfDay(today) - startOfDay(then)) / 86_400_000L)
+    fun whenSaid(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+        val then = Instant.ofEpochSecond(at).atZone(zone)
+        val today = Instant.ofEpochMilli(now).atZone(zone)
+        val days = ChronoUnit.DAYS.between(then.toLocalDate(), today.toLocalDate())
         val pattern = when {
             days == 0L -> "HH:mm"
-            days in 1..6 && then.get(Calendar.YEAR) == today.get(Calendar.YEAR) -> "EEE HH:mm"
-            then.get(Calendar.YEAR) == today.get(Calendar.YEAR) -> "d MMM HH:mm"
+            days in 1..6 && then.year == today.year -> "EEE HH:mm"
+            then.year == today.year -> "d MMM HH:mm"
             else -> "d MMM yyyy HH:mm"
         }
-        return SimpleDateFormat(pattern, Locale.ENGLISH).format(Date(at * 1000))
+        return DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).format(then)
     }
-
-    private fun startOfDay(c: Calendar): Long = (c.clone() as Calendar).apply {
-        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
 }

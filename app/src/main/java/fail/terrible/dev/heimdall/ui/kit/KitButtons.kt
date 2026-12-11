@@ -173,21 +173,6 @@ fun KitButton(
 }
 
 /**
- * A − or + button that steps a value, such as text size: [symbol] shown, [description] read
- * ("Smaller"), and [state], the value now ("120%"), read as its state so each press is heard.
- */
-@Composable
-fun StepButton(symbol: String, description: String, state: String, onClick: () -> Unit, enabled: Boolean = true) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.widthIn(min = 40.dp).focusHighlight(RoundedCornerShape(50))
-            .semantics { stateDescription = state },
-    ) { SymbolIcon(symbol, description) }
-}
-
-/**
  * A full-width row that does one thing when chosen, such as an item in an actions sheet or a
  * link on the About screen: [label], with [description] below it and an [icon] before it, both
  * read as part of the row; [iconTint] colours the icon to show a state, such as on. [destructive]

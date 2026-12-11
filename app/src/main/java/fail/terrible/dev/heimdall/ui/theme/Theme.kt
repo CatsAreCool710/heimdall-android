@@ -22,24 +22,12 @@
 
 package fail.terrible.dev.heimdall.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.ColorScheme
-import fail.terrible.dev.heimdall.settings.FontChoice
-import fail.terrible.dev.heimdall.settings.ThemeColor
 import fail.terrible.dev.heimdall.settings.ThemeMode
 
 private val DarkColorScheme = darkColorScheme(
@@ -168,138 +156,29 @@ private val HighContrastLightScheme = lightColorScheme(
     scrim               = Color(0xE6000000),
 )
 
-/**
- * Colours for the accent buttons in the message input bar.
- * Held here so a theme can carry its own.
- */
-@Immutable
-data class AccentColors(
-    /** Gradient behind the send button. */
-    val send: List<Color>,
-    /** Gradient behind the channel tools button. */
-    val channelTools: List<Color>,
-    /** Icon colour drawn on top of either gradient. */
-    val onAccent: Color,
-)
-
-private val DefaultAccents = AccentColors(
-    // Dark enough at both ends for the white icon: 4.7:1, and 3.9:1 to 5.2:1.
-    send = listOf(Color(0xFF3F6FD8), Color(0xFF17808C)),
-    channelTools = listOf(Color(0xFFC26A00), Color(0xFFC2410C)),
-    onAccent = Color.White,
-)
-
-private val HighContrastDarkAccents = AccentColors(
-    send = listOf(Color(0xFFFFFF00), Color(0xFFFFFF00)),
-    channelTools = listOf(Color(0xFF00FFFF), Color(0xFF00FFFF)),
-    onAccent = Color.Black,
-)
-
-private val HighContrastLightAccents = AccentColors(
-    send = listOf(Color(0xFF0000A0), Color(0xFF0000A0)),
-    channelTools = listOf(Color(0xFF5B0080), Color(0xFF5B0080)),
-    onAccent = Color.White,
-)
-
-/** Accent colours for the current theme. */
-val LocalAccentColors = staticCompositionLocalOf { DefaultAccents }
-
-/** [base] with its accent roles taken from [seed]. Surfaces and error colours are kept. */
-private fun seededScheme(base: ColorScheme, seed: Int, dark: Boolean): Pair<ColorScheme, AccentColors> {
-    val r = SeedPalette.roles(seed, dark, base.background.toArgbInt())
-    val scheme = base.copy(
-        primary = Color(r.primary),
-        onPrimary = Color(r.onPrimary),
-        primaryContainer = Color(r.primaryContainer),
-        onPrimaryContainer = Color(r.onPrimaryContainer),
-        secondary = Color(r.secondary),
-        onSecondary = Color(r.onSecondary),
-        secondaryContainer = Color(r.secondaryContainer),
-        onSecondaryContainer = Color(r.onSecondaryContainer),
-        tertiary = Color(r.tertiary),
-        onTertiary = Color(r.onTertiary),
-        tertiaryContainer = Color(r.tertiaryContainer),
-        onTertiaryContainer = Color(r.onTertiaryContainer),
-        surfaceTint = Color(r.primary),
-    )
-    val accents = DefaultAccents.copy(
-        send = listOf(Color(r.sendStart), Color(r.sendEnd)),
-        onAccent = Color(r.onSend),
-    )
-    return scheme to accents
-}
-
-/** Send-button accents that follow a wallpaper scheme. */
-private fun dynamicAccents(scheme: ColorScheme): AccentColors =
-    DefaultAccents.copy(
-        send = listOf(scheme.primary, scheme.tertiary),
-        onAccent = scheme.onPrimary,
-    )
-
-private fun Color.toArgbInt(): Int {
-    fun ch(v: Float) = (v * 255f + 0.5f).toInt().coerceIn(0, 255)
-    return (ch(alpha) shl 24) or (ch(red) shl 16) or (ch(green) shl 8) or ch(blue)
-}
-
 @Composable
 fun HeimdallTheme(
-    themeMode: ThemeMode = ThemeMode.DARK,
-    // Unused; themeColor decides dynamic colour. Kept for call-site compatibility.
-    @Suppress("UNUSED_PARAMETER") dynamicColor: Boolean = false,
-    /** Accent colour for the Light, Dark and System themes. */
-    themeColor: ThemeColor = ThemeColor.DEFAULT,
-    /** ARGB seed for [ThemeColor.CUSTOM]. */
-    themeColorCustomInt: Int? = null,
-    fontChoice: FontChoice = FontChoice.OPEN_SANS,
-    customFontPath: String? = null,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Atkinson Hyperlegible instead of Open Sans. */
+    readableFont: Boolean = false,
     /** Secondary text at full strength: the dimmed text roles use the main text colour. */
     fullStrengthText: Boolean = false,
-    // Deprecated parameter kept for source-compatibility with call sites that pass darkTheme directly.
-    // New callers should use themeMode instead.
-    darkTheme: Boolean? = null,
     content: @Composable () -> Unit
 ) {
-    val resolvedDark = darkTheme ?: when (themeMode) {
-        ThemeMode.DARK, ThemeMode.HIGH_CONTRAST_DARK -> true
-        ThemeMode.LIGHT, ThemeMode.HIGH_CONTRAST_LIGHT -> false
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    val colorScheme = when (themeMode) {
+        ThemeMode.HIGH_CONTRAST_DARK -> HighContrastDarkScheme
+        ThemeMode.HIGH_CONTRAST_LIGHT -> HighContrastLightScheme
+        ThemeMode.DARK -> DarkColorScheme
+        ThemeMode.LIGHT -> LightColorScheme
+        ThemeMode.SYSTEM -> if (isSystemInDarkTheme()) DarkColorScheme else LightColorScheme
     }
-
-    val context = LocalContext.current
-    val baseScheme = if (resolvedDark) DarkColorScheme else LightColorScheme
-    val seed: Int? = when (themeColor) {
-        ThemeColor.CUSTOM -> themeColorCustomInt
-        else -> themeColor.seed?.toInt()
-    }
-    // Dynamic colour needs Android 12; below it the default palette is used.
-    val (colorScheme, seededAccents) = remember(themeMode, resolvedDark, themeColor, seed) {
-        when {
-            themeMode == ThemeMode.HIGH_CONTRAST_DARK -> HighContrastDarkScheme to HighContrastDarkAccents
-            themeMode == ThemeMode.HIGH_CONTRAST_LIGHT -> HighContrastLightScheme to HighContrastLightAccents
-            themeColor == ThemeColor.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                val dyn = if (resolvedDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                dyn to dynamicAccents(dyn)
-            }
-            seed != null -> seededScheme(baseScheme, seed, resolvedDark)
-            else -> baseScheme to DefaultAccents
-        }
-    }
-
-    val effectiveFont = fontChoice
-
-    val typography = remember(effectiveFont, customFontPath) {
-        typographyForFont(effectiveFont, customFontPath)
-    }
-
-    CompositionLocalProvider(LocalAccentColors provides seededAccents) {
-        MaterialTheme(
-            colorScheme = if (fullStrengthText) colorScheme.copy(
-                onSurfaceVariant = colorScheme.onSurface,
-                outline = colorScheme.onSurface,
-            ) else colorScheme,
-            typography = typography,
-            shapes = HexShapes,
-            content = content
-        )
-    }
+    MaterialTheme(
+        colorScheme = if (fullStrengthText) colorScheme.copy(
+            onSurfaceVariant = colorScheme.onSurface,
+            outline = colorScheme.onSurface,
+        ) else colorScheme,
+        typography = typography(readableFont),
+        shapes = HexShapes,
+        content = content
+    )
 }

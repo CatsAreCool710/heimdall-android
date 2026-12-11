@@ -2,8 +2,6 @@
 <!-- The accessibility kit's own words, copied with it from Heidrun in every language it has. -->
 <resources>
     <string name="cancel">Cancel</string>
-    <string name="a11y_decrease">Decrease %1$s</string>
-    <string name="a11y_increase">Increase %1$s</string>
     <string name="char_count">%1$d of %2$d characters</string>
     <string name="close">Close</string>
     <string name="copied">Copied</string>

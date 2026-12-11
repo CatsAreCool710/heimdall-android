@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.ui.platform.LocalUriHandler
 import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import fail.terrible.dev.heimdall.ui.kit.KeepOffScreenshots
 import androidx.compose.material.icons.Icons
@@ -56,13 +57,14 @@ import fail.terrible.dev.heimdall.ui.kit.KitNumberField
 @Composable
 fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     val ctx = LocalContext.current
+    val uri = LocalUriHandler.current
     Text(state.address)
     for (p in listOf(SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES, SettingsPage.ACCOUNT_INVITES)) {
         PageRow(p, open)
     }
     state.webPage("/account")?.let { url ->
         KitButton(icon = Icons.Filled.OpenInBrowser, label = stringResource(R.string.account_web), onClick = {
-            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            runCatching { uri.openUri(url) }
         })
     }
     Heading(stringResource(R.string.menu_log_out))

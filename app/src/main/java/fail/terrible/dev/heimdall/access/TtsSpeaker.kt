@@ -44,13 +44,8 @@ internal class TtsSpeaker(private val context: Context) {
     private var lastKey: String? = null
     private val waiting = ArrayList<String>()
     private val ids = AtomicInteger()
-    /** Speed and pitch for the next line, 1 being the engine's normal. */
-    @Volatile var rate: Float = 1f
-    @Volatile var pitch: Float = 1f
     /** Lines handed to the engine and not yet finished. */
     private val pending = AtomicInteger()
-    /** Starts an engine; a test's may fail as it starts. */
-    internal var newEngine: (Context, TextToSpeech.OnInitListener) -> TextToSpeech = { c, l -> TextToSpeech(c, l) }
 
     /**
      * Speaks [text], from the conversation [key]. Returns false when the engine can't be used
@@ -76,11 +71,10 @@ internal class TtsSpeaker(private val context: Context) {
         var cut = 0
         if (flush) { cut += waiting.size; waiting.clear() }
         if (waiting.size >= MAX_BACKLOG) { waiting.removeAt(0); cut++ }
-        dropped += cut
         waiting.add(skippedFirst(cut, text))
         if (tts == null) {
             failedAtMs = 0L
-            val engine = newEngine(context.applicationContext) { status -> onInit(status) }
+            val engine = TextToSpeech(context.applicationContext) { status -> onInit(status) }
             // With no engine to bind, Android fails it before returning it, so onInit has
             // already said so: this one is dead, and the screen reader says the line.
             if (failedAtMs != 0L) {
@@ -92,23 +86,6 @@ internal class TtsSpeaker(private val context: Context) {
         return true
     }
 
-    /** Stops speaking and drops anything waiting. */
-    /** Lines cut before they were said, by a newer conversation or a full queue, since Heimdall started. */
-    @Volatile var dropped = 0
-        private set
-
-    /** Lines waiting to be said. */
-    val queued: Int get() = pending.get() + waiting.size
-
-    /** The voice engine's package, once it has started. */
-    fun engineName(): String? = runCatching { tts?.defaultEngine }.getOrNull()
-
-    @Synchronized
-    fun stop() {
-        waiting.clear()
-        pending.set(0)
-        runCatching { tts?.stop() }
-    }
 
     @Synchronized
     private fun onInit(status: Int) {
@@ -147,8 +124,7 @@ internal class TtsSpeaker(private val context: Context) {
     /** Hands [text] to the engine; false when it refused it. */
     private fun say(text: String, flush: Boolean): Boolean {
         val engine = tts ?: return false
-        runCatching { engine.setSpeechRate(rate); engine.setPitch(pitch) }
-        if (flush) dropped += pending.getAndSet(0)
+        if (flush) pending.set(0)
         val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         if (engine.speak(text, mode, null, "line" + ids.incrementAndGet()) != TextToSpeech.SUCCESS) return false
         pending.incrementAndGet()

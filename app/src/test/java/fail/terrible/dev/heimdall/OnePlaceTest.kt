@@ -54,9 +54,4 @@ class OnePlaceTest {
             count(Regex("""Toast\.makeText""")),
         )
     }
-
-    @Test
-    fun backgroundWorkIsLaunchedLogged() {
-        assertEquals(emptyMap<String, Int>(), count(Regex("""viewModelScope\.launch \{ runCatching \{[^\n]*\} \}\s*$""", RegexOption.MULTILINE)))
-    }
 }

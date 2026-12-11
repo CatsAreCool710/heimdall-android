@@ -15,7 +15,7 @@ enum class ThroughDnd { FOLLOW, CALL, ALARM, ACCESSIBILITY }
 
 /**
  * How Heimdall runs in the background, kept on this phone. Starting after a restart is on and
- * voice plays as a call through Do Not Disturb by default; the settings screen (step 8 of the Android plan) shows them.
+ * voice plays as a call through Do Not Disturb by default; the settings screen shows them.
  */
 object Background {
     private const val PREFS = "background"

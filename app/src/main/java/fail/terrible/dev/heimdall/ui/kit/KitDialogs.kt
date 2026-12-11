@@ -112,23 +112,23 @@ fun KitDialog(
                 blocked?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announced(it)) }
             }
         },
-        confirmButton = { confirm?.let { c -> DialogButton(c, first = !contentTakesFocus && !c.destructive) { press(c) } } },
+        confirmButton = { confirm?.let { c -> DialogButton(c) { press(c) } } },
         dismissButton = {
             Row {
                 TextButton(
                     onClick = onDismiss,
                     // On a TV, focus starts here when the main button is destructive, or there's none.
-                    modifier = (if (!contentTakesFocus && (confirm == null || confirm.destructive)) Modifier.tvInitialFocus() else Modifier).focusHighlight(RoundedCornerShape(50)),
+                    modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
                 ) { Text(dismissLabel) }
-                middle.forEach { a -> DialogButton(a, first = false) { press(a) } }
+                middle.forEach { a -> DialogButton(a) { press(a) } }
             }
         },
     )
 }
 
 @Composable
-private fun DialogButton(a: DialogAction, first: Boolean, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = (if (first) Modifier.tvInitialFocus() else Modifier).focusHighlight(RoundedCornerShape(50))) {
+private fun DialogButton(a: DialogAction, onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.focusHighlight(RoundedCornerShape(50))) {
         Text(a.label, color = if (a.destructive) MaterialTheme.colorScheme.error else Color.Unspecified)
     }
 }
@@ -183,7 +183,7 @@ fun InfoDialog(
         confirmButton = {
             TextButton(
                 onClick = onDismiss,
-                modifier = (if (contentTakesFocus) Modifier else Modifier.tvInitialFocus()).focusHighlight(RoundedCornerShape(50)),
+                modifier = Modifier.focusHighlight(RoundedCornerShape(50)),
             ) { Text(closeLabel) }
         },
     )
@@ -222,7 +222,7 @@ fun ChoiceDialog(
                         KitButton(
                             label = c.label,
                             onClick = c.onClick,
-                            modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.tvInitialFocus() else Modifier),
+                            modifier = Modifier.fillMaxWidth(),
                             style = if (i == 0) ButtonStyle.FILLED else ButtonStyle.OUTLINED,
                             destructive = c.destructive,
                         )

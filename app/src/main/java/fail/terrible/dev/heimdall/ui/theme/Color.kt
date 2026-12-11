@@ -47,21 +47,3 @@ val DarkSurface        = Color(0xFF161B22)  // slightly lighter panel
 val DarkSurfaceVariant = Color(0xFF1C2330)  // card / sidebar
 val DarkOutline        = Color(0xFF8B98A8)  // blue-grey: 5.3:1 or more on the dark surfaces
 val DarkOutlineVariant = Color(0xFF2D3748)  // subtle dividers
-
-// Matrix / "old school terminal" green theme palette
-val MatrixGreen          = Color(0xFF00FF41)   // classic bright phosphor green
-val MatrixGreenDim       = Color(0xFF00B32A)   // dimmer green for secondary elements
-val MatrixGreenMuted     = Color(0xFF007A1C)   // subtle green for outlines / containers
-val MatrixBackground     = Color(0xFF000000)   // true black optimal on OLED
-val MatrixSurface        = Color(0xFF030D03)   // near-black with faint green tint
-val MatrixSurfaceVariant = Color(0xFF0A1A0A)   // slightly lighter surface for cards
-val MatrixOutline        = Color(0xFF007A1C)   // green border, 3.2:1 or more on the Matrix surfaces
-
-// Terminal / amber phosphor theme palette
-val TerminalAmber          = Color(0xFFFFB300)   // warm amber phosphor glow
-val TerminalAmberDim       = Color(0xFFB37A00)   // dimmer amber for secondary elements
-val TerminalAmberMuted     = Color(0xFF7A5200)   // subtle amber for outlines / containers
-val TerminalBackground     = Color(0xFF000000)   // true black: OLED optimal
-val TerminalSurface        = Color(0xFF0D0900)   // near-black with faint amber tint
-val TerminalSurfaceVariant = Color(0xFF1A1100)   // slightly lighter surface for sidebars / cards
-val TerminalOutline        = Color(0xFF9A6A00)   // amber border, 3.9:1 or more on the Terminal surfaces

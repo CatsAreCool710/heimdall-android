@@ -29,29 +29,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import fail.terrible.dev.heimdall.settings.FontChoice
 import fail.terrible.dev.heimdall.R
-import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 
 private fun TextStyle.withFamily(f: FontFamily): TextStyle = copy(fontFamily = f)
 
-/**
- * Bundled fonts in res/font: Open Sans, Inter and JetBrains Mono, each in regular, italic, bold and
- * bold italic.
- */
+/** Open Sans, bundled in res/font in regular, italic, bold and bold italic. */
 private val AppDefault = FontFamily(
     Font(R.font.opensans_regular, weight = FontWeight.Normal, style = FontStyle.Normal),
     Font(R.font.opensans_italic, weight = FontWeight.Normal, style = FontStyle.Italic),
     Font(R.font.opensans_bold, weight = FontWeight.Bold, style = FontStyle.Normal),
     Font(R.font.opensans_bold_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
-)
-
-private val AppAltSans = FontFamily(
-    Font(R.font.inter_regular, weight = FontWeight.Normal, style = FontStyle.Normal),
-    Font(R.font.inter_italic, weight = FontWeight.Normal, style = FontStyle.Italic),
-    Font(R.font.inter_bold, weight = FontWeight.Bold, style = FontStyle.Normal),
-    Font(R.font.inter_bold_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
 )
 
 /**
@@ -65,83 +52,9 @@ private val AppHyperlegible = FontFamily(
     Font(R.font.atkinson_hyperlegible_bold_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
 )
 
-private val AppMono = FontFamily(
-    Font(R.font.jetbrains_mono_regular, weight = FontWeight.Normal, style = FontStyle.Normal),
-    Font(R.font.jetbrains_mono_italic, weight = FontWeight.Normal, style = FontStyle.Italic),
-    Font(R.font.jetbrains_mono_bold, weight = FontWeight.Bold, style = FontStyle.Normal),
-    Font(R.font.jetbrains_mono_bold_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
-)
-
-/**
- * One Typography per family
- *
- * Entries for custom fonts.  [MAX_CACHED_FONTS]
- */
-private val typographies = ConcurrentHashMap<FontFamily, Typography>()
-
-/**
- * How many custom font families to keep loaded. A user has one font selected at a time;
- * the rest of the room is for the ones they tried before settling.
- */
-private const val MAX_CACHED_FONTS = 8
-
-/**
- * Custom font families, one instance per font file, in least-recently-used order.
- *
- * Synchronised because a Compose recomposition can resolve a font off the main thread.
- */
-private val customFontFamilies: MutableMap<String, FontFamily> =
-    java.util.Collections.synchronizedMap(
-        object : LinkedHashMap<String, FontFamily>(MAX_CACHED_FONTS, 0.75f, true) {
-            override fun removeEldestEntry(eldest: Map.Entry<String, FontFamily>): Boolean {
-                if (size <= MAX_CACHED_FONTS) return false
-                typographies.remove(eldest.value)
-                return true
-            }
-        }
-    )
-
-/**
- * Load a custom font from a file path.
- * Returns null if the file doesn't exist or can't be loaded.
- */
-fun loadCustomFontFamily(path: String?): FontFamily? {
-    if (path.isNullOrBlank()) return null
-    val file = File(path)
-    if (!file.exists()) return null
-
-    val key = "$path|${file.lastModified()}|${file.length()}"
-    customFontFamilies[key]?.let { return it }
-
-    return try {
-        val family = FontFamily(
-            Font(file, weight = FontWeight.Normal, style = FontStyle.Normal),
-            // Use the same file for all weights/styles - the font will be synthesized
-            Font(file, weight = FontWeight.Bold, style = FontStyle.Normal),
-            Font(file, weight = FontWeight.Normal, style = FontStyle.Italic),
-            Font(file, weight = FontWeight.Bold, style = FontStyle.Italic),
-        )
-        customFontFamilies[key] = family
-        family
-    } catch (e: Exception) {
-        null
-    }
-}
-
-fun fontFamilyForChoice(choice: FontChoice, customFontPath: String? = null): FontFamily = when (choice) {
-    FontChoice.OPEN_SANS -> AppDefault
-    FontChoice.INTER -> AppAltSans
-    FontChoice.MONOSPACE -> AppMono
-    FontChoice.ATKINSON_HYPERLEGIBLE -> AppHyperlegible
-    FontChoice.CUSTOM -> loadCustomFontFamily(customFontPath) ?: AppDefault
-}
-
-fun typographyForFont(choice: FontChoice, customFontPath: String? = null): Typography {
-    val fam = fontFamilyForChoice(choice, customFontPath)
-    typographies[fam]?.let { return it }
-
+private fun typographyFor(fam: FontFamily): Typography {
     val base = Typography()
-    val typography = base.copy(
+    return base.copy(
         displayLarge = base.displayLarge.withFamily(fam),
         displayMedium = base.displayMedium.withFamily(fam),
         displaySmall = base.displaySmall.withFamily(fam),
@@ -156,8 +69,12 @@ fun typographyForFont(choice: FontChoice, customFontPath: String? = null): Typog
         bodySmall = base.bodySmall.withFamily(fam),
         labelLarge = base.labelLarge.withFamily(fam),
         labelMedium = base.labelMedium.withFamily(fam),
-        labelSmall = base.labelSmall.withFamily(fam)
+        labelSmall = base.labelSmall.withFamily(fam),
     )
-    typographies[fam] = typography
-    return typography
 }
+
+private val DefaultTypography = typographyFor(AppDefault)
+private val ReadableTypography = typographyFor(AppHyperlegible)
+
+/** The type for every screen: Open Sans, or Atkinson Hyperlegible when [readable]. */
+fun typography(readable: Boolean): Typography = if (readable) ReadableTypography else DefaultTypography

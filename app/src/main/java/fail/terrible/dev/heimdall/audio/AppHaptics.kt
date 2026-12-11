@@ -50,14 +50,14 @@ private const val ON_OFF_MIN_GAP_MS = 60L
 private const val PULSES_MIN_GAP_MS = 50L
 
 internal class HapticPrimitives {
-    val click = if (Build.VERSION.SDK_INT >= 30) VibrationEffect.Composition.PRIMITIVE_CLICK else -1
-    val tick = if (Build.VERSION.SDK_INT >= 30) VibrationEffect.Composition.PRIMITIVE_TICK else -1
-    val thud = if (Build.VERSION.SDK_INT >= 31) VibrationEffect.Composition.PRIMITIVE_THUD else -1
-    val spin = if (Build.VERSION.SDK_INT >= 31) VibrationEffect.Composition.PRIMITIVE_SPIN else -1
-    val rise = if (Build.VERSION.SDK_INT >= 30) VibrationEffect.Composition.PRIMITIVE_QUICK_RISE else -1
-    val slowRise = if (Build.VERSION.SDK_INT >= 30) VibrationEffect.Composition.PRIMITIVE_SLOW_RISE else -1
-    val fall = if (Build.VERSION.SDK_INT >= 30) VibrationEffect.Composition.PRIMITIVE_QUICK_FALL else -1
-    val lowTick = if (Build.VERSION.SDK_INT >= 31) VibrationEffect.Composition.PRIMITIVE_LOW_TICK else -1
+    val click = VibrationEffect.Composition.PRIMITIVE_CLICK
+    val tick = VibrationEffect.Composition.PRIMITIVE_TICK
+    val thud = VibrationEffect.Composition.PRIMITIVE_THUD
+    val spin = VibrationEffect.Composition.PRIMITIVE_SPIN
+    val rise = VibrationEffect.Composition.PRIMITIVE_QUICK_RISE
+    val slowRise = VibrationEffect.Composition.PRIMITIVE_SLOW_RISE
+    val fall = VibrationEffect.Composition.PRIMITIVE_QUICK_FALL
+    val lowTick = VibrationEffect.Composition.PRIMITIVE_LOW_TICK
 }
 
 /**
@@ -72,12 +72,7 @@ internal class HapticPrimitives {
  */
 internal class AppHaptics(context: Context) {
     private val appContext = context.applicationContext
-    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
-        appContext.getSystemService(VibratorManager::class.java)?.defaultVibrator
-    } else {
-        @Suppress("DEPRECATION")
-        appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-    }
+    private val vibrator: Vibrator? = appContext.getSystemService(VibratorManager::class.java)?.defaultVibrator
 
     private fun patternFor(sound: String): List<Pulse>? = hapticPattern(sound, HapticPrimitives())
 
@@ -98,8 +93,7 @@ internal class AppHaptics(context: Context) {
         val pulses = patternFor(sound) ?: return
         val effect = runCatching {
             when {
-                // Android 11 brought composed effects; below it every primitive is -1 anyway.
-                type == HapticKind.EFFECTS && Build.VERSION.SDK_INT >= 30 &&
+                type == HapticKind.EFFECTS &&
                     pulses.all { it.primitive >= 0 } &&
                     v.areAllPrimitivesSupported(*pulses.map { it.primitive }.distinct().toIntArray()) -> {
                     val c = VibrationEffect.startComposition()

@@ -21,7 +21,7 @@ import fail.terrible.dev.heimdall.ui.kit.DialogAction
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.KitDialog
 import fail.terrible.dev.heimdall.ui.kit.RadioGroup
-import fail.terrible.dev.heimdall.ui.kit.RemoteSafeSlider
+import fail.terrible.dev.heimdall.ui.kit.KitSlider
 import kotlin.math.roundToInt
 
 /** The most a conversation can be turned up, in percent (heimdall-proto's `MAX_VOLUME`). */
@@ -54,11 +54,10 @@ fun VolumeDialog(name: String, target: Target, account: Int?, here: Int?, onDism
         },
     ) {
         Column {
-            RemoteSafeSlider(
+            KitSlider(
                 value = volume.toFloat(),
                 onValueChange = { volume = ((it / 10f).roundToInt() * 10).coerceIn(0, MAX_VOLUME) },
                 range = 0f..MAX_VOLUME.toFloat(),
-                step = 10f,
                 name = label,
                 spoken = if (volume == 100) stringResource(R.string.volume_as_it_comes, volume) else stringResource(R.string.volume_percent, volume),
                 steps = MAX_VOLUME / 10 - 1,

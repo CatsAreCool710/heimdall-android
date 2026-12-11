@@ -30,7 +30,7 @@ import java.io.File
 /**
  * Dialogs and switch rows come from the accessibility kit (KitDialogs.kt, KitRows.kt), so each
  * has the same button order, focus, errors and spoken state. A hand-built one fails here; the few
- * that can't be the kit's are listed, each with why. See dev-docs/accessibility-kit.md.
+ * that can't be the kit's are listed, each with why.
  */
 class AccessibilityKitTest {
 

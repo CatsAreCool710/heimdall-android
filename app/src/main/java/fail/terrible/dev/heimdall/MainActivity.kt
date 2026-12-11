@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.settings.FontChoice
 import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.ui.kit.LocalThickFocus
 import kotlinx.coroutines.delay
@@ -173,7 +172,7 @@ private fun AccessibleTheme(content: @Composable () -> Unit) {
     val p by Phone.settings.collectAsState()
     HeimdallTheme(
         themeMode = p.theme,
-        fontChoice = if (p.readableFont) FontChoice.ATKINSON_HYPERLEGIBLE else FontChoice.OPEN_SANS,
+        readableFont = p.readableFont,
         fullStrengthText = p.fullStrengthText,
     ) {
         CompositionLocalProvider(

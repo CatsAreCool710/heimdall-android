@@ -576,7 +576,7 @@ object Connection {
         val address = state.value.address
         // The server forgets this phone's push endpoint too, before the session ends: nothing
         // more is pushed here for an account no longer logged in.
-        if (forget) send("\"PushUnsubscribe\"")
+        if (forget) pushUnsubscribe()
         stop()
         synchronized(this) { speaker?.shutdown(); speaker = null }
         if (forget && address.isNotEmpty()) {

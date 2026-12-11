@@ -78,7 +78,7 @@ import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.KitButton
 import fail.terrible.dev.heimdall.ui.kit.MenuButton
-import fail.terrible.dev.heimdall.ui.kit.RemoteSafeSlider
+import fail.terrible.dev.heimdall.ui.kit.KitSlider
 import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
 import kotlinx.coroutines.Dispatchers
@@ -108,14 +108,13 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         val volumeLabel = stringResource(R.string.settings_sounds_volume)
         Text(volumeLabel, style = MaterialTheme.typography.titleSmall, modifier = Modifier.clearAndSetSemantics {})
-        RemoteSafeSlider(
+        KitSlider(
             value = e.soundsVolume.toFloat(),
             onValueChange = { v ->
                 val tens = ((v / 10f).roundToInt() * 10).coerceIn(0, 100)
                 if (tens != e.soundsVolume) EngineAudio.update { it.copy(soundsVolume = tens) }
             },
             range = 0f..100f,
-            step = 10f,
             name = volumeLabel,
             spoken = stringResource(R.string.volume_percent, e.soundsVolume),
             steps = 9,

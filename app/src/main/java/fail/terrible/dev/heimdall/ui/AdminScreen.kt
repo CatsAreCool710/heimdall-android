@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import fail.terrible.dev.heimdall.ui.kit.SectionRow
@@ -115,6 +116,7 @@ fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
 @Composable
 private fun AdminPages(state: ConnectionState, cameFrom: AdminPage?, open: (AdminPage) -> Unit) {
     val ctx = LocalContext.current
+    val uri = LocalUriHandler.current
     val admin = state.adminState
     for (p in AdminPage.entries.filter { !it.ownerOnly || state.owner }) {
         val count = when (p) {
@@ -132,7 +134,7 @@ private fun AdminPages(state: ConnectionState, cameFrom: AdminPage?, open: (Admi
     }
     state.webPage("/admin")?.let { url ->
         KitButton(icon = Icons.Filled.OpenInBrowser, label = stringResource(R.string.admin_web), onClick = {
-            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            runCatching { uri.openUri(url) }
         })
     }
 }

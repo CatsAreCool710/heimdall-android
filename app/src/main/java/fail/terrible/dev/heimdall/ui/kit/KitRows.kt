@@ -220,12 +220,11 @@ internal fun <T> ChoicePicker(
     current: T,
     modifier: Modifier = Modifier,
     shown: String? = null,
-    tvFirstFocus: Boolean = false,
     enabled: Boolean = true,
     disabledReason: String? = null,
     onPick: (T) -> Unit,
 ) = AnnotatedChoicePicker(
-    label, choices.map { it.first to androidx.compose.ui.text.AnnotatedString(it.second) }, current, modifier, shown, null, tvFirstFocus,
+    label, choices.map { it.first to androidx.compose.ui.text.AnnotatedString(it.second) }, current, modifier, shown, null,
     enabled = enabled, disabledReason = disabledReason, onPick = onPick,
 )
 
@@ -244,7 +243,6 @@ internal fun <T> AnnotatedChoicePicker(
     modifier: Modifier = Modifier,
     shown: String? = null,
     spoken: androidx.compose.ui.text.AnnotatedString? = null,
-    tvFirstFocus: Boolean = false,
     enabled: Boolean = true,
     disabledReason: String? = null,
     said: String? = null,
@@ -270,7 +268,6 @@ internal fun <T> AnnotatedChoicePicker(
                 trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (tvFirstFocus) Modifier.tvInitialFocus() else Modifier)
                     .focusHighlight(RoundedCornerShape(4.dp))
                     // The anchor opens its menu from a tap detector, so a remote or keyboard
                     // select toggles it here.

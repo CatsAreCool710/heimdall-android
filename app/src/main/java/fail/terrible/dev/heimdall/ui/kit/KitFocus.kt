@@ -73,37 +73,6 @@ import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
 import kotlinx.coroutines.launch
 
-/**
- * True when running on an Android TV / leanback device (UiModeManager reports
- * UI_MODE_TYPE_TELEVISION). Remembered per composition; the mode type cannot
- * change while the activity is alive.
- */
-@Composable
-fun isTvDevice(): Boolean {
-    val ctx = LocalContext.current
-    return remember {
-        val uiMode = ctx.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
-        uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
-    }
-}
-
-/**
- * On TV, focus this element after first composition so a focus ring shows immediately. No-op
- * elsewhere. Waits a frame for the node to attach.
- */
-@Composable
-fun Modifier.tvInitialFocus(): Modifier {
-    val isTv = isTvDevice()
-    val fr = remember { FocusRequester() }
-    LaunchedEffect(isTv) {
-        if (isTv) {
-            withFrameNanos { }
-            runCatching { fr.requestFocus() }
-        }
-    }
-    return this.focusRequester(fr)
-}
-
 /** Thicker focus outline is on: 4 dp, with a contrasting inner ring. */
 internal val LocalThickFocus = androidx.compose.runtime.staticCompositionLocalOf { false }
 
@@ -149,55 +118,6 @@ fun Modifier.focusHighlight(shape: Shape = RoundedCornerShape(8.dp)): Modifier {
     } else {
         base
     }
-}
-
-/**
- * Makes a drag-reorder handle usable without touch. The handle becomes
- * focusable; pressing select (D-pad center / Enter) toggles "move mode",
- * shown as a filled highlight. While in move mode, D-pad up/down call
- * [onMoveUp]/[onMoveDown] instead of moving focus. Select, back, or moving
- * focus away exits move mode.
- */
-@Composable
-fun Modifier.dpadReorder(onMoveUp: () -> Unit, onMoveDown: () -> Unit): Modifier {
-    var focused by remember { mutableStateOf(false) }
-    var moveMode by remember { mutableStateOf(false) }
-    val color = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(4.dp)
-    // From Android 16 the back key reaches the app only as a back gesture, not a key event.
-    BackHandler(enabled = moveMode) { moveMode = false }
-    return this
-        .onFocusChanged {
-            focused = it.isFocused
-            if (!it.isFocused) moveMode = false
-        }
-        .onKeyEvent { ev ->
-            if (ev.type != KeyEventType.KeyDown) return@onKeyEvent false
-            when (ev.key) {
-                Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
-                    moveMode = !moveMode
-                    true
-                }
-                Key.DirectionUp -> {
-                    if (moveMode) { onMoveUp(); true } else false
-                }
-                Key.DirectionDown -> {
-                    if (moveMode) { onMoveDown(); true } else false
-                }
-                Key.Back, Key.Escape -> {
-                    if (moveMode) { moveMode = false; true } else false
-                }
-                else -> false
-            }
-        }
-        .focusable()
-        .then(
-            when {
-                moveMode -> Modifier.background(color.copy(alpha = 0.35f), shape)
-                focused -> Modifier.border(2.dp, color, shape)
-                else -> Modifier
-            }
-        )
 }
 
 /**
