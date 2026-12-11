@@ -109,7 +109,7 @@ data class ConnectionState(
     val contactRequests: List<ContactRequest> = emptyList(),
     /** Nobody's voice plays. */
     val deafened: Boolean = false,
-    /** Hands-free: a turn starts when the microphone hears you. */
+    /** Voice activity: a turn starts when the microphone hears you. */
     val vox: Boolean = false,
     /** What the server is called, if its owners named it. */
     val serverName: String? = null,

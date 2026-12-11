@@ -25,7 +25,7 @@ enum class QualityChoice {
     @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
 }
 
-/** How quiet a voice hands-free talking still hears: low for a noisy room, high for a quiet one. */
+/** How quiet a voice voice activity still hears: low for a noisy room, high for a quiet one. */
 enum class VoxSensitivity {
     @SerialName("lowest") LOWEST,
     @SerialName("very_low") VERY_LOW,
@@ -62,7 +62,7 @@ data class EngineAudioSettings(
     @SerialName("auto_gain") val autoGain: Boolean = false,
     @SerialName("when_too_slow") val whenTooSlow: WhenTooSlow = WhenTooSlow.TURN_OFF,
     @SerialName("vox_sensitivity") val voxSensitivity: VoxSensitivity = VoxSensitivity.MEDIUM,
-    /** How long after you stop speaking a hands-free turn ends. */
+    /** How long after you stop speaking a voice-activity turn ends. */
     @SerialName("vox_hang_ms") val voxHangMs: Int = 1000,
     /** The microphone's volume, in percent, 0 to 200: before echo, noise and gain. */
     @SerialName("mic_volume") val micVolume: Int = 100,

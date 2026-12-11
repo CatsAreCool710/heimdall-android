@@ -121,11 +121,11 @@ class KeepAliveService : Service() {
                         stop()
                         return@collect
                     }
-                    // The microphone type while a turn is on, and all the time hands-free is, so
+                    // The microphone type while a turn is on, and all the time voice activity is, so
                     // Android does not feed it silence in the background.
                     val wanted = shown.talking || shown.vox
                     if (wanted != microphone && !setMicrophone(wanted) && wanted) {
-                        // Refused: no silent turn that looks live, and no hands-free that cannot hear.
+                        // Refused: no silent turn that looks live, and no voice activity that cannot hear.
                         if (shown.talking) Connection.talkStop()
                         if (shown.vox) Connection.setVox(false)
                         Connection.warn(getString(R.string.microphone_refused))

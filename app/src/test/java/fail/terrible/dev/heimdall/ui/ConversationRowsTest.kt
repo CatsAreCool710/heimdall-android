@@ -28,7 +28,7 @@ class ConversationRowsTest {
             ConversationRows.channel(res, Channel(name = "Lobby", online = 1, canHear = 3), missed = 0),
         )
         assertEquals(
-            "invite-only channel, nobody else can hear, nobody online, muted, volume 150%, 2 missed",
+            "invite-only channel, nobody else can hear, nobody online, notifications muted, volume 150%, 2 missed",
             ConversationRows.channel(res, Channel(name = "Team", private = true, muted = true, volume = 150), missed = 2),
         )
     }

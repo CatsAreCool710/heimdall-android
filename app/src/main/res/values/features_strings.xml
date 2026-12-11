@@ -69,7 +69,7 @@
     <string name="admin_waiting">Waiting</string>
     <string name="admin_web">Admin page in the browser</string>
     <string name="channel_admin_ban">Ban</string>
-    <string name="channel_admin_kick">Put out</string>
+    <string name="channel_admin_kick">Kick</string>
     <string name="channel_admin_make_admin">Make admin</string>
     <string name="channel_admin_people">People</string>
     <string name="channel_admin_private">Invite only</string>
@@ -99,8 +99,8 @@
     <string name="conversation_solo">Solo: hear only this</string>
     <string name="conversation_unsolo">Hear everyone again</string>
     <string name="conversation_verify">Verify…</string>
-    <string name="conversation_voice_off">Stop playing voices here</string>
-    <string name="conversation_voice_on">Play voices here again</string>
+    <string name="conversation_voice_off">Mute voice</string>
+    <string name="conversation_voice_on">Unmute voice</string>
     <string name="conversation_who">Who can hear</string>
     <string name="field_needed">Fill this in first.</string>
     <string name="history_about">Messages and voice turns are kept on this phone, encrypted, for as long as each conversation\'s settings say.</string>
@@ -223,7 +223,7 @@
     <string name="a11y_read_every">Every conversation, saying where each is from</string>
     <string name="a11y_read_from">Read aloud from</string>
     <string name="a11y_read_messages">Read messages aloud</string>
-    <string name="a11y_read_messages_about">New messages are read as they come, such as \"Kim in Lobby: on my way\". Each conversation can choose for itself in its menu, and muted ones stay quiet.</string>
+    <string name="a11y_read_messages_about">New messages are read as they come, such as \"Kim in Lobby: on my way\". Each conversation can choose for itself in its menu, and ones with notifications muted stay quiet.</string>
     <string name="a11y_read_open">Only the conversation open</string>
     <string name="a11y_readable_font">Easier-to-read font</string>
     <string name="a11y_readable_font_about">Atkinson Hyperlegible, drawn so letters like I, l and 1 look different.</string>
@@ -284,8 +284,8 @@
     <string name="settings_replay_speed">Missed turns play at</string>
     <string name="settings_replay_normal">Normal speed</string>
     <string name="settings_replay_faster">%1$s times as fast, pitch kept</string>
-    <string name="vox_heading">Hands-free</string>
-    <string name="vox_switch">Talk hands-free (VOX)</string>
+    <string name="vox_heading">Voice activity</string>
+    <string name="vox_switch">Voice activity</string>
     <string name="vox_switch_about">A turn starts when the microphone hears you and ends when you stop. The microphone stays open, listening on this phone; nothing is sent until you speak. Never while someone else\'s voice plays.</string>
     <string name="vox_sensitivity">Sensitivity</string>
     <string name="vox_sensitivity_low">Low</string>
@@ -294,8 +294,8 @@
     <string name="vox_sensitivity_high">High</string>
         <string name="vox_hang">Turn ends after you stop for</string>
     <string name="vox_hang_seconds">%1$s seconds</string>
-    <string name="menu_vox_on">Hands-free on</string>
-    <string name="menu_vox_off">Hands-free off</string>
+    <string name="menu_vox_on">Voice activity on</string>
+    <string name="menu_vox_off">Voice activity off</string>
     <string name="vox_hang_half">Half a second</string>
     <string name="vox_hang_one">1 second</string>
     <string name="settings_quality_ultra_low">Ultra low</string>
@@ -352,7 +352,7 @@
     <string name="server_settings_less_history">Keeping less history deletes what is older or over the new limits from the server, for everyone, within a minute. Save?</string>
     <string name="save">Save</string>
     <string name="settings_input">Input</string>
-    <string name="settings_input_summary">Microphone volume, noise, echo, hands-free and quality</string>
+    <string name="settings_input_summary">Microphone volume, noise, echo, voice activity and quality</string>
     <string name="settings_output">Output</string>
     <string name="settings_output_summary">Where voices play, volume, deafening and hearing others</string>
     <string name="settings_group_voice">Your voice</string>

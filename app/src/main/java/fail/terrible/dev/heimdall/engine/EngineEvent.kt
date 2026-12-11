@@ -41,7 +41,7 @@ sealed interface EngineEvent {
     /** People asking to add this account as a contact. */
     data class ContactRequests(val waiting: List<ContactRequest>) : EngineEvent
     data class Deafened(val on: Boolean) : EngineEvent
-    /** Hands-free talking (VOX) is on or off: on login and on every change. */
+    /** Voice activity is on or off: on login and on every change. */
     data class Vox(val on: Boolean) : EngineEvent
     /** What the server is called, if anything: at login and when its owners change it. */
     data class ServerName(val name: String?) : EngineEvent

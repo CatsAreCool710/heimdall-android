@@ -65,7 +65,7 @@
     <string name="sort_recent">Most recent first</string>
     <string name="menu_background_ask">Let Heimdall run in the background</string>
     <string name="notifications_messages">Notifications for messages and requests</string>
-    <string name="notifications_messages_about">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen. Never for a muted conversation, nor while you are busy.</string>
+    <string name="notifications_messages_about">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen. Never for a conversation with notifications muted, nor while you are busy.</string>
     <string name="dnd_title">Voice in Do Not Disturb</string>
     <string name="dnd_intro">When Do Not Disturb would silence voice on the loudspeaker, play it as:</string>
     <string name="dnd_call">A call</string>
@@ -88,8 +88,8 @@
     <string name="conversation_options">Conversation options</string>
     <string name="play_missed">Play %1$d missed</string>
     <string name="stop_playing">Stop playing</string>
-    <string name="mute">Mute</string>
-    <string name="unmute">Unmute</string>
+    <string name="mute">Mute notifications</string>
+    <string name="unmute">Unmute notifications</string>
     <string name="history_empty">No messages or turns here yet.</string>
     <string name="reply">Reply</string>
     <string name="play">Play</string>
@@ -119,8 +119,8 @@
     <string name="row_nobody_hears">nobody else can hear</string>
     <string name="row_online_count">%1$d online</string>
     <string name="row_nobody_online">nobody online</string>
-    <string name="row_muted">muted</string>
-    <string name="row_voices_muted">voices muted</string>
+    <string name="row_muted">notifications muted</string>
+    <string name="row_voices_muted">voice muted</string>
     <string name="row_volume">volume %1$d%%</string>
     <string name="row_missed">%1$d missed</string>
     <string name="row_echo">test contact, plays back what you say</string>
