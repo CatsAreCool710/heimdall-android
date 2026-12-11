@@ -5,8 +5,8 @@ name: Check
 
 on:
   push:
-    # dev.yml runs it for dev.
-    branches-ignore: [dev]
+    # dev.yml runs it for dev, and release.yml for main.
+    branches-ignore: [dev, main]
     tags-ignore: ['**']
   pull_request:
   workflow_call:

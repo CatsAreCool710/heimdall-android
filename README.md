@@ -51,8 +51,19 @@ Clone with `git clone --recursive`, then see
 ./gradlew :app:assembleDebug
 ```
 
-There are no releases yet. Signed APKs will come on the releases page;
-not on Google Play at first.
+## Installing
+
+There are no releases yet. Signed APKs will come on this repository's
+releases page, not on Google Play at first: stable releases from `main`, and
+a dev build for every push to `dev`, marked pre-release. Both are the same
+app, signed with the same key, so you can move between them without
+uninstalling.
+
+**Keeping up to date with [Obtainium](https://github.com/ImranR98/Obtainium):**
+add this repository's address in Obtainium. For dev builds, turn on
+**Include prereleases** in Heimdall's settings in Obtainium.
+
+How releases are made is in [dev-docs/releasing.md](dev-docs/releasing.md).
 
 ## How Heimdall is made
 

@@ -1,0 +1,114 @@
+name: Release
+
+# main holds only released versions, as Heidrun's does. A push to main whose version
+# (baseVersionName in app/build.gradle.kts) isn't released yet publishes it: tag v<version>, the
+# signed APK with its SHA-256 and R8 map, and that version's section of CHANGELOG.md as the notes,
+# once check.yml passes. Obtainium offers it to everyone; dev builds only to those who include
+# pre-releases. A push whose version is already released, such as a fix to the README, publishes
+# nothing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  # One release at a time, and never cancelled part way.
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^val baseVersionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          if [ -z "$VERSION" ]; then
+            echo "baseVersionName wasn't found in app/build.gradle.kts." >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Releases are made only from main, not $GITHUB_REF_NAME."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > /dev/null 2>&1; then
+            echo "v$VERSION is already released, so there's nothing to publish."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif ! grep -q "^## \[$VERSION\]" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for $VERSION, \"## [$VERSION] <date>\"." >&2
+            exit 1
+          else
+            echo "Releasing v$VERSION."
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/check.yml
+
+  apk:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/apk.yml
+    with:
+      dev: false
+    secrets: inherit
+
+  publish:
+    needs: [version, check, apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+
+      - name: Check the APK's version
+        env:
+          BUILT: ${{ needs.apk.outputs.version }}
+        run: |
+          if [ "$BUILT" != "$VERSION" ] || [ ! -f "heimdall-android-v$VERSION.apk" ]; then
+            echo "The APK is version $BUILT, but main's version is $VERSION." >&2
+            exit 1
+          fi
+
+      - name: Take the notes from the changelog
+        run: |
+          {
+            awk -v v="$VERSION" '
+              index($0, "## [" v "]") == 1 { on = 1; next }
+              on && /^## \[/ { exit }
+              on { print }
+            ' CHANGELOG.md
+            echo
+            echo "SHA-256: \`$(cut -d' ' -f1 "heimdall-android-v$VERSION.apk.sha256")\`"
+          } > notes.md
+          if ! grep -q '[^[:space:]]' <(head -n -2 notes.md); then
+            echo "CHANGELOG.md's section for $VERSION is empty." >&2
+            exit 1
+          fi
+
+      - name: Publish
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --latest --title "Heimdall for Android $VERSION" --notes-file notes.md \
+            "heimdall-android-v$VERSION.apk" "heimdall-android-v$VERSION.apk.sha256" \
+            "heimdall-android-v$VERSION-mapping.txt.gz"

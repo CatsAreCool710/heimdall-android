@@ -10,7 +10,9 @@ plugins {
 //
 // The version code is the number of commits in the history, so it rises with every commit;
 // -PversionCode=N overrides it where there is no history. Dev builds (-Pdev=true) add
-// "-dev.<version code>" to the name, so a bug report names the exact build.
+// "-dev.<version code>" to the name, so a bug report names the exact build. Once baseVersionName
+// is released (its tag v<version> exists), dev builds are named for the next patch, so they never
+// look older than the release to Obtainium or anyone else.
 val baseVersionName = "0.1.0"
 val isDevBuild: Boolean = providers.gradleProperty("dev").map { it == "true" }.getOrElse(false)
 fun gitOut(vararg args: String): String = runCatching {
@@ -22,7 +24,12 @@ fun gitOut(vararg args: String): String = runCatching {
 val appVersionCode: Int = providers.gradleProperty("versionCode").map { it.toInt() }
     .getOrElse(gitOut("rev-list", "--count", "HEAD").toIntOrNull() ?: 1)
     .coerceAtLeast(1)
-val appVersionName: String = if (isDevBuild) "$baseVersionName-dev.$appVersionCode" else baseVersionName
+val isBaseReleased: Boolean = gitOut("tag", "--list", "v$baseVersionName").isNotEmpty()
+val devBaseVersionName: String = if (!isBaseReleased) baseVersionName else
+    baseVersionName.split(".").let { parts ->
+        (parts.dropLast(1) + (parts.last().toInt() + 1).toString()).joinToString(".")
+    }
+val appVersionName: String = if (isDevBuild) "$devBaseVersionName-dev.$appVersionCode" else baseVersionName
 val gitCommit: String = gitOut("rev-parse", "--short=12", "HEAD").ifEmpty { "unknown" }
 val gitCommitTime: Long = gitOut("log", "-1", "--format=%ct").toLongOrNull() ?: 0L
 val gitDirty: Boolean = gitOut("status", "--porcelain", "--untracked-files=no").isNotEmpty()
