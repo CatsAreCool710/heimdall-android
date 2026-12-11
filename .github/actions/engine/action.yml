@@ -1,0 +1,27 @@
+name: Engine toolchain
+description: >
+  What the build needs to make the engine (heimdall-mobile, in the heimdall-client submodule):
+  Rust with the Android targets, cargo-ndk, the NDK the app names, and a cache of the engine's build.
+
+runs:
+  using: composite
+  steps:
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: aarch64-linux-android,x86_64-linux-android
+
+    - uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-ndk
+
+    # The NDK version is the app's ndkVersion, so the engine and the app are built with the same one.
+    - name: Install the NDK
+      shell: bash
+      run: |
+        ndk=$(sed -n 's/^ *ndkVersion = "\(.*\)"$/\1/p' app/build.gradle.kts)
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
+
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: heimdall-client
+        cache-on-failure: true

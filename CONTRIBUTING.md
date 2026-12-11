@@ -94,6 +94,24 @@ hook runs it: the unit tests (Robolectric), Android lint, and
 accessibility kit's rules: a dialog, switch, button or field built outside
 the kit fails them, as does a string missing from a language.
 
+CI runs the same in `.github/workflows/check.yml`, building the engine
+from the `heimdall-client` submodule with cargo-ndk.
+
+## Releases
+
+Every push to `dev` publishes a signed pre-release,
+`v<version>-dev.<version code>`, with the APK's SHA-256
+(`.github/workflows/dev.yml`); the newest three are kept. Signing needs
+these repository secrets: `KEYSTORE_BASE64` (the keystore, base64),
+`KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`; and the variable
+`HEIMDALL_CERT_SHA256`, so nothing signed with another key is published.
+The key is kept nowhere else on GitHub, with a copy safe offline: losing
+it means everyone must uninstall to update.
+
+A local release build is signed when `KEYSTORE_FILE`,
+`KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` are all set, and
+unsigned when none are; some but not all stops the build.
+
 ## Dependencies
 
 Use well-known, maintained libraries rather than writing our own, above all

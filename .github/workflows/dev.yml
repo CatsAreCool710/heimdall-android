@@ -1,0 +1,83 @@
+name: Dev pre-release
+
+# Every push to the dev branch publishes a signed pre-release, v<version>-dev.<version code>, once
+# check.yml passes, as the desktop apps' dev builds are. The newest three are kept, so a build that
+# breaks something can be stepped back from; each keeps a tag of its own.
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'tools/**'
+  workflow_dispatch:
+
+concurrency:
+  # A newer push supersedes an older one's build, which no one would install over it anyway.
+  group: dev-prerelease
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  apk:
+    uses: ./.github/workflows/apk.yml
+    with:
+      dev: true
+    secrets: inherit
+
+  publish:
+    needs: [check, apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.apk.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+
+      # Each commit since the dev build before, newest first.
+      - name: Write the notes
+        run: |
+          prev=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,isPrerelease \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-dev[.]")))][0].tagName // empty' || true)
+          {
+            echo "A dev build of Heimdall for Android, from the dev branch: very experimental."
+            echo
+            echo "SHA-256: \`$(cut -d' ' -f1 "heimdall-android-v$VERSION.apk.sha256")\`"
+            echo
+            echo "## Changes"
+            if [ -n "$prev" ] && git rev-parse -q --verify "refs/tags/$prev^{commit}" > /dev/null; then
+              git log --format='- %s' "$prev..HEAD"
+            else
+              git log -20 --format='- %s'
+            fi
+          } > notes.md
+
+      - name: Publish
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title "Heimdall for Android $VERSION" --notes-file notes.md \
+            "heimdall-android-v$VERSION.apk" "heimdall-android-v$VERSION.apk.sha256" \
+            "heimdall-android-v$VERSION-mapping.txt.gz"
+
+      # The newest three dev pre-releases are kept, with their tags.
+      - name: Remove older dev builds
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-dev[.]")))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+            while read -r tag; do
+              gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            done

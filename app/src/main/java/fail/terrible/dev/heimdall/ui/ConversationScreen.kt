@@ -95,6 +95,10 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     item(whoFor)?.let { it ->
         ReactionDetailsSheet(it, whoShown, onSelect = { whoShown = it }, onDismiss = { whoFor = null })
     }
+    var volumeOpen by rememberSaveable(target) { mutableStateOf(false) }
+    if (volumeOpen) volumes(state, target)?.let { (account, here) ->
+        VolumeDialog(name, target, account, here, onDismiss = { volumeOpen = false })
+    }
     // Opens at the newest, and follows new items.
     LaunchedEffect(target, state.history.size) {
         if (state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
@@ -124,6 +128,9 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                             text = { Text(stringResource(if (muted) R.string.unmute else R.string.mute)) },
                             onClick = { close(); Connection.setMuted(target, !muted) },
                         )
+                        if (volumes(state, target) != null) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.volume_menu)) }, onClick = { close(); volumeOpen = true })
+                        }
                         pinFlags(state, target)?.let { (pinned, local) ->
                             for ((label, act) in pinActions(target, pinned, local)) {
                                 DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
@@ -233,6 +240,12 @@ private fun isMuted(state: ConnectionState, target: Target): Boolean = when (tar
     Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.muted
     Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.muted
 } ?: false
+
+/** A conversation's volumes (the account's, this phone's), or null when it is not in the lists. */
+internal fun volumes(state: ConnectionState, target: Target): Pair<Int?, Int?>? = when (target.kind) {
+    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.let { it.volume to it.localVolume }
+    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let { it.volume to it.localVolume }
+}
 
 /** A conversation's pins (the account's, this phone's), or null when it is not in the lists. */
 internal fun pinFlags(state: ConnectionState, target: Target): Pair<Boolean, Boolean?>? = when (target.kind) {

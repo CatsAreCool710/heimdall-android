@@ -23,7 +23,7 @@ object ConversationRows {
         add(if (c.online == 0) res.getString(R.string.row_nobody_online) else res.getString(R.string.row_online_count, c.online))
         if (c.muted) add(res.getString(R.string.row_muted))
         if (c.voiceMuted) add(res.getString(R.string.row_voices_muted))
-        volume(res, c.playVolume)?.let(::add)
+        volume(res, played(c.volume, c.localVolume))?.let(::add)
         if (unread > 0) add(res.getString(R.string.row_unread, unread))
         if (missed > 0) add(res.getString(R.string.row_missed, missed))
     }.joinToString(", ")
@@ -53,7 +53,7 @@ object ConversationRows {
             if (c.strangers.isNotEmpty()) add(res.getString(R.string.row_stranger))
             if (c.muted) add(res.getString(R.string.row_muted))
             if (c.voiceMuted) add(res.getString(R.string.row_voices_muted))
-            volume(res, c.playVolume)?.let(::add)
+            volume(res, played(c.volume, c.localVolume))?.let(::add)
         }
         if (unread > 0) add(res.getString(R.string.row_unread, unread))
         if (missed > 0) add(res.getString(R.string.row_missed, missed))
@@ -88,6 +88,10 @@ object ConversationRows {
 
     /** The name a contact is shown by: their display name, else their name. */
     fun contactName(c: Contact): String = (c.displayName ?: c.name).let { if (c.bot) "$it, bot" else it }
+
+    /** How loud it plays here: this phone's own volume, or the account's while volumes are synced. */
+    private fun played(account: Int?, here: Int?): Int? =
+        here ?: account.takeIf { fail.terrible.dev.heimdall.settings.EngineAudio.settings.value.syncVolumes }
 
     private fun volume(res: Resources, volume: Int?): String? =
         volume?.takeIf { it != 100 }?.let { res.getString(R.string.row_volume, it) }

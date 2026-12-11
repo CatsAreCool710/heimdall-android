@@ -27,6 +27,23 @@ val gitCommit: String = gitOut("rev-parse", "--short=12", "HEAD").ifEmpty { "unk
 val gitCommitTime: Long = gitOut("log", "-1", "--format=%ct").toLongOrNull() ?: 0L
 val gitDirty: Boolean = gitOut("status", "--porcelain", "--untracked-files=no").isNotEmpty()
 
+// Signing, as Heidrun's: a release is signed when KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and
+// KEY_PASSWORD are all set (CI sets them from its secrets), and unsigned when none are. Some but
+// not all is always a mistake, so it stops the build. The key itself is never in the repository.
+val signingVars = listOf("KEYSTORE_FILE", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+    .associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotEmpty) }
+val signingMissing = signingVars.filterValues { it == null }.keys
+val signingRequested = signingMissing.size < signingVars.size
+if (signingRequested && signingMissing.isNotEmpty()) {
+    throw GradleException(
+        "Release signing is partly set up. Missing: ${signingMissing.joinToString(", ")}. " +
+            "Set all of ${signingVars.keys.joinToString(", ")}, or none of them to build unsigned."
+    )
+}
+if (signingRequested && !file(signingVars.getValue("KEYSTORE_FILE")!!).exists()) {
+    throw GradleException("KEYSTORE_FILE is set, but there is no such file.")
+}
+
 android {
     namespace = "fail.terrible.dev.heimdall"
     compileSdk = 37
@@ -44,6 +61,16 @@ android {
         buildConfigField("boolean", "DEV_BUILD", "$isDevBuild")
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
+    signingConfigs {
+        if (signingRequested) {
+            create("release") {
+                storeFile = file(signingVars.getValue("KEYSTORE_FILE")!!)
+                storePassword = signingVars.getValue("KEYSTORE_PASSWORD")
+                keyAlias = signingVars.getValue("KEY_ALIAS")
+                keyPassword = signingVars.getValue("KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".debug"
@@ -52,6 +79,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (signingRequested) signingConfigs.getByName("release") else null
         }
     }
     testOptions {
@@ -208,4 +236,12 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// The version name, for CI to name the APK and the release by.
+tasks.register("printVersionName") {
+    group = "heimdall"
+    description = "Prints the version name."
+    val name = appVersionName
+    doLast { println(name) }
 }

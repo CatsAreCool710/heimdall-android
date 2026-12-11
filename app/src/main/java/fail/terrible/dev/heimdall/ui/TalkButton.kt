@@ -44,7 +44,7 @@ import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.Target
 import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.ui.kit.rememberTellScreenReader
+import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -65,7 +65,7 @@ import uniffi.heimdall_mobile.TalkKey
 @Composable
 fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val tell = rememberTellScreenReader()
+    val tell = LocalFeedback.current
     val key = remember { TalkKey() }
     val scope = rememberCoroutineScope()
     val waiting = remember { arrayOfNulls<Job>(1) }

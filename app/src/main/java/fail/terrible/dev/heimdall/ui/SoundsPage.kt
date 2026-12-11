@@ -78,7 +78,7 @@ import fail.terrible.dev.heimdall.ui.kit.KitNumberField
 import fail.terrible.dev.heimdall.ui.kit.MenuButton
 import fail.terrible.dev.heimdall.ui.kit.RadioGroup
 import fail.terrible.dev.heimdall.ui.kit.SwitchRow
-import fail.terrible.dev.heimdall.ui.kit.rememberTellScreenReader
+import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -176,7 +176,7 @@ private fun SoundGroupButton(
     open: (SettingsPage) -> Unit,
 ) {
     val ctx = LocalContext.current
-    val tell = rememberTellScreenReader()
+    val tell = LocalFeedback.current
     val names = sounds.map { it.name }.toSet()
     val title = stringResource(page.title)
     val counts = listOfNotNull(
@@ -244,7 +244,7 @@ internal fun SoundGroupPage(page: SettingsPage) {
 private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
     val ctx = LocalContext.current
     val res = LocalResources.current
-    val tell = rememberTellScreenReader()
+    val tell = LocalFeedback.current
     val scope = rememberCoroutineScope()
     val themes = remember(changes) { installedThemes(ctx) }
     // A theme no longer installed is Heimdall's own, as the engine plays then.
@@ -320,7 +320,7 @@ private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AllOnOffButtons(onLabel: String, offLabel: String, onAll: () -> Unit, offAll: () -> Unit) {
-    val tell = rememberTellScreenReader()
+    val tell = LocalFeedback.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         KitButton(label = onLabel, onClick = { tell(onLabel); onAll() })
         KitButton(label = offLabel, onClick = { tell(offLabel); offAll() })
@@ -337,7 +337,7 @@ private fun AllOnOffButtons(onLabel: String, offLabel: String, onAll: () -> Unit
 private fun SoundRow(sound: SoundInfo, soundOn: Boolean, haptics: Boolean, vibrationOn: Boolean, changed: () -> Unit) {
     val ctx = LocalContext.current
     val res = LocalResources.current
-    val tell = rememberTellScreenReader()
+    val tell = LocalFeedback.current
     val scope = rememberCoroutineScope()
     val label = sound.about
     fun setFile(uri: Uri) = scope.launch {

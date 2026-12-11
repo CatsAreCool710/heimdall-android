@@ -277,6 +277,16 @@ object Connection {
         send("""{"SetMuted":[${target.toJson()},$muted]}""")
     }
 
+    /** [target]'s volume in percent, 0 to 200, on every device while volumes are synced. */
+    fun setVolume(target: Target, percent: Int) {
+        send("""{"SetVolume":[${target.toJson()},$percent]}""")
+    }
+
+    /** [target]'s volume on this phone only; null follows the account. */
+    fun setLocalVolume(target: Target, percent: Int?) {
+        send("""{"SetLocalVolume":[${target.toJson()},${percent ?: "null"}]}""")
+    }
+
     /** Pins [target] on every device, or unpins it. The engine says what it did. */
     fun setPinned(target: Target, pinned: Boolean) {
         send("""{"SetPinned":[${target.toJson()},$pinned]}""")

@@ -21,6 +21,7 @@ import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.ui.ChecksScreen
 import fail.terrible.dev.heimdall.ui.ConversationsScreen
+import fail.terrible.dev.heimdall.ui.FeedbackHost
 import fail.terrible.dev.heimdall.ui.LinkScreen
 import fail.terrible.dev.heimdall.ui.LoginScreen
 import fail.terrible.dev.heimdall.ui.SettingsScreen
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Phone.load(this)
-        setContent { HeimdallTheme(themeMode = ThemeMode.SYSTEM) { AppRoot() } }
+        setContent { HeimdallTheme(themeMode = ThemeMode.SYSTEM) { FeedbackHost { AppRoot() } } }
         if (!openLoginLink(intent)) Connection.resume(this)
         runChecksFrom(intent)
     }

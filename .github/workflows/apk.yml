@@ -1,0 +1,101 @@
+name: Signed APK
+
+# Builds Heimdall's signed release APK, checks it's signed with Heimdall's key, and keeps it, with
+# its SHA-256, as the "apk" artifact for dev.yml to publish. It runs alongside check.yml; the
+# caller publishes only once both pass.
+
+on:
+  workflow_call:
+    inputs:
+      dev:
+        description: Build a dev pre-release, named v<version>-dev.<version code>.
+        type: boolean
+        default: false
+    outputs:
+      version:
+        description: The version name, such as 0.1.0-dev.120.
+        value: ${{ jobs.apk.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      # SHA-256 of Heimdall's signing certificate, a repository variable. When set, a build signed
+      # with any other key isn't published.
+      HEIMDALL_CERT_SHA256: ${{ vars.HEIMDALL_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
+
+      - uses: ./.github/actions/engine
+
+      # The key is an Actions secret only, with a copy kept safe offline: losing it means people
+      # must uninstall to update.
+      - name: Install the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "The KEYSTORE_BASE64 secret is missing, so the build can't be signed and published." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+
+      - name: Build the APK
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: ./gradlew -Pdev=${{ inputs.dev }} :app:assembleRelease --no-build-cache --console=plain
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Check the signing key
+        if: env.HEIMDALL_CERT_SHA256 != ''
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          certs=$("$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk)
+          if ! grep -qi "certificate SHA-256 digest: $HEIMDALL_CERT_SHA256" <<< "$certs"; then
+            echo "$certs" >&2
+            echo "The APK isn't signed with Heimdall's key, so it isn't published." >&2
+            exit 1
+          fi
+
+      - name: Name the APK
+        id: version
+        run: |
+          VERSION=$(./gradlew -q -Pdev=${{ inputs.dev }} -PskipEngine=true :app:printVersionName | tail -n 1)
+          mv app/build/outputs/apk/release/app-release.apk "heimdall-android-v$VERSION.apk"
+          sha256sum "heimdall-android-v$VERSION.apk" > "heimdall-android-v$VERSION.apk.sha256"
+          # R8's map from the shrunk names back to the source, to read a crash trace from this build.
+          gzip -9 -c app/build/outputs/mapping/release/mapping.txt > "heimdall-android-v$VERSION-mapping.txt.gz"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: |
+            heimdall-android-v*.apk
+            heimdall-android-v*.apk.sha256
+            heimdall-android-v*-mapping.txt.gz
+          if-no-files-found: error
+          retention-days: 7

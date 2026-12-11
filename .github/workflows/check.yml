@@ -1,0 +1,77 @@
+name: Check
+
+# Unit tests, lint (Android's accessibility checks among them), and a debug build, for every push
+# and pull request. dev.yml runs it alongside the signed build, and publishes nothing that fails it.
+
+on:
+  push:
+    # dev.yml runs it for dev.
+    branches-ignore: [dev]
+    tags-ignore: ['**']
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  # A newer push to the same branch supersedes the checks of an older one.
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: unit-tests
+            tasks: ":app:testDebugUnitTest"
+          # Fails on lint's errors; its warnings are reported, in the report kept when it fails.
+          - name: lint
+            tasks: ":app:lintDebug"
+          - name: build
+            tasks: ":app:assembleDebug"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The full history: the version code is the number of commits. The engine and the
+          # protocol are submodules.
+          fetch-depth: 0
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
+
+      - uses: ./.github/actions/engine
+
+      # Robolectric downloads Android's own libraries into ~/.m2, which the Gradle cache doesn't
+      # keep; a failed download fails every test using it, as Heidrun found. The key names the
+      # Android versions the tests run on (@Config(sdk = ...)).
+      - uses: actions/cache@v6
+        if: matrix.name == 'unit-tests'
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-sdk35-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
+      - name: Run ${{ matrix.tasks }}
+        run: ./gradlew ${{ matrix.tasks }} --console=plain
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports-${{ matrix.name }}
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore

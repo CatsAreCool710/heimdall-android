@@ -146,4 +146,12 @@
     <string name="row_busy" translatable="false">busy</string>
     <string name="row_verified" translatable="false">verified</string>
     <string name="row_stranger" translatable="false">someone else is in this conversation</string>
+    <string name="volume_menu" translatable="false">Volume</string>
+    <string name="volume_of" translatable="false">Volume of %1$s</string>
+    <string name="volume_as_it_comes" translatable="false">%1$d%%, as it comes</string>
+    <string name="volume_percent" translatable="false">%1$d%%</string>
+    <string name="volume_applies_to" translatable="false">The volume applies to</string>
+    <string name="volume_all_devices" translatable="false">All my devices</string>
+    <string name="volume_this_phone" translatable="false">This phone only</string>
+    <string name="ok" translatable="false">OK</string>
 </resources>
