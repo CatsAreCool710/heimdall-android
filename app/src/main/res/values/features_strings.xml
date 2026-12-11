@@ -274,13 +274,13 @@
     <string name="settings_quality_auto" translatable="false">Auto</string>
     <string name="settings_quality_auto_about" translatable="false">Standard, lower by itself when your connection cannot keep up, and back up after 3 smooth turns. Never high, which uses the most data.</string>
     <string name="settings_quality_very_low" translatable="false">Very low</string>
-    <string name="settings_quality_very_low_about" translatable="false">About 9 kbit/s. Robotic, for the worst connections.</string>
+    <string name="settings_quality_very_low_about" translatable="false">About 22 kbit/s. Telephone sound.</string>
     <string name="settings_quality_low" translatable="false">Low</string>
-    <string name="settings_quality_low_about" translatable="false">About 19 kbit/s. A little less clear.</string>
+    <string name="settings_quality_low_about" translatable="false">About 26 kbit/s. A little less clear.</string>
     <string name="settings_quality_standard" translatable="false">Standard</string>
-    <string name="settings_quality_standard_about" translatable="false">About 46 kbit/s.</string>
+    <string name="settings_quality_standard_about" translatable="false">About 67 kbit/s.</string>
     <string name="settings_quality_high" translatable="false">High</string>
-    <string name="settings_quality_high_about" translatable="false">About 70 kbit/s, full band. The clearest; uses the most data.</string>
+    <string name="settings_quality_high_about" translatable="false">About 91 kbit/s, full band. The clearest; uses the most data.</string>
     <string name="settings_duplex" translatable="false">Duplex</string>
     <string name="settings_duplex_full" translatable="false">Full</string>
     <string name="settings_duplex_full_about" translatable="false">Others and sounds play while you talk.</string>
@@ -304,4 +304,12 @@
     <string name="menu_vox_off" translatable="false">Hands-free off</string>
     <string name="vox_hang_half" translatable="false">Half a second</string>
     <string name="vox_hang_one" translatable="false">1 second</string>
+    <string name="settings_quality_ultra_low" translatable="false">Ultra low</string>
+    <string name="settings_quality_ultra_low_about" translatable="false">About 10 kbit/s. Robotic, for the worst connections.</string>
+    <string name="settings_quality_medium" translatable="false">Medium</string>
+    <string name="settings_quality_medium_about" translatable="false">About 37 kbit/s.</string>
+    <string name="settings_too_slow" translatable="false">If the phone is too slow for these</string>
+    <string name="settings_too_slow_turn_off" translatable="false">Turn them off for that turn, and say so</string>
+    <string name="settings_too_slow_warn" translatable="false">Keep them on, and say your voice may come late</string>
+    <string name="settings_too_slow_nothing" translatable="false">Keep them on, and say nothing</string>
 </resources>

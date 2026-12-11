@@ -21,12 +21,15 @@ enum class EngineNoise { @SerialName("off") OFF, @SerialName("low") LOW, @Serial
 @Serializable
 /** Voice quality: Auto, which steps down when the connection cannot keep up, or one kept to. */
 enum class QualityChoice {
-    @SerialName("auto") AUTO, @SerialName("very_low") VERY_LOW, @SerialName("low") LOW,
-    @SerialName("standard") STANDARD, @SerialName("high") HIGH,
+    @SerialName("auto") AUTO, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
+    @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
 }
 
 /** How quiet a voice hands-free talking still hears: low for a noisy room, high for a quiet one. */
 enum class VoxSensitivity { @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("high") HIGH }
+
+/** When the phone cannot keep up with the microphone's processing: turn it off, warn, or neither. */
+enum class WhenTooSlow { @SerialName("turn_off") TURN_OFF, @SerialName("warn") WARN, @SerialName("nothing") NOTHING }
 
 /** Half: while you talk, everything else is silent except your own turn's tones. */
 enum class Duplex { @SerialName("full") FULL, @SerialName("half") HALF }
@@ -50,6 +53,7 @@ data class EngineAudioSettings(
     /** Heimdall's own echo canceller and automatic gain, in the engine. */
     @SerialName("echo_cancellation") val echoCancellation: Boolean = false,
     @SerialName("auto_gain") val autoGain: Boolean = false,
+    @SerialName("when_too_slow") val whenTooSlow: WhenTooSlow = WhenTooSlow.TURN_OFF,
     @SerialName("vox_sensitivity") val voxSensitivity: VoxSensitivity = VoxSensitivity.MEDIUM,
     /** How long after you stop speaking a hands-free turn ends. */
     @SerialName("vox_hang_ms") val voxHangMs: Int = 1000,

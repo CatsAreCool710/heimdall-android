@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.settings.WhenTooSlow
 import fail.terrible.dev.heimdall.settings.VoxSensitivity
 import fail.terrible.dev.heimdall.settings.Duplex
 import fail.terrible.dev.heimdall.settings.QualityChoice
@@ -357,6 +358,16 @@ private fun MicrophonePage() {
             EngineAudio.update { it.copy(autoGain = heimdall) }
         },
     )
+    ChoiceSetting(
+        stringResource(R.string.settings_too_slow),
+        listOf(
+            Choice(WhenTooSlow.TURN_OFF, stringResource(R.string.settings_too_slow_turn_off)),
+            Choice(WhenTooSlow.WARN, stringResource(R.string.settings_too_slow_warn)),
+            Choice(WhenTooSlow.NOTHING, stringResource(R.string.settings_too_slow_nothing)),
+        ),
+        e.whenTooSlow,
+        { v -> EngineAudio.update { it.copy(whenTooSlow = v) } },
+    )
 }
 
 private enum class EffectBy { PHONE, HEIMDALL, NONE }
@@ -561,8 +572,10 @@ private fun ConnectionPage() {
         stringResource(R.string.settings_quality),
         listOf(
             Choice(QualityChoice.AUTO, stringResource(R.string.settings_quality_auto), stringResource(R.string.settings_quality_auto_about)),
+            Choice(QualityChoice.ULTRA_LOW, stringResource(R.string.settings_quality_ultra_low), stringResource(R.string.settings_quality_ultra_low_about)),
             Choice(QualityChoice.VERY_LOW, stringResource(R.string.settings_quality_very_low), stringResource(R.string.settings_quality_very_low_about)),
             Choice(QualityChoice.LOW, stringResource(R.string.settings_quality_low), stringResource(R.string.settings_quality_low_about)),
+            Choice(QualityChoice.MEDIUM, stringResource(R.string.settings_quality_medium), stringResource(R.string.settings_quality_medium_about)),
             Choice(QualityChoice.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
             Choice(QualityChoice.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
         ),
