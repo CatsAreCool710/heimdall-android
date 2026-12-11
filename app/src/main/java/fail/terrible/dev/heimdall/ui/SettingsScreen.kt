@@ -71,7 +71,6 @@ import fail.terrible.dev.heimdall.audio.MicEffects
 import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.settings.EngineAudio
 import fail.terrible.dev.heimdall.settings.EngineNoise
 import fail.terrible.dev.heimdall.settings.NoiseChoice
@@ -349,6 +348,7 @@ private fun InputPage() {
 @Composable
 private fun OutputPage() {
     val ctx = LocalContext.current
+    val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
     val deafened = Connection.state.collectAsState().value.deafened
     VolumeSlider(
@@ -364,15 +364,15 @@ private fun OutputPage() {
         description = stringResource(R.string.settings_deafen_about),
     )
     Heading(stringResource(R.string.settings_group_hearing))
-    var output by remember { mutableStateOf(VoiceOutput.saved(ctx)) }
+
     ChoiceSetting(
         stringResource(R.string.settings_voice_plays),
         listOf(
             Choice(VoiceOutput.SPEAKER, stringResource(R.string.settings_output_speaker), stringResource(R.string.settings_output_speaker_about)),
             Choice(VoiceOutput.EARPIECE, stringResource(R.string.settings_output_earpiece), stringResource(R.string.settings_output_earpiece_about)),
         ),
-        output,
-        { output = it; VoiceOutput.save(ctx, it) },
+        if (s.voiceOutput == VoiceOutput.EARPIECE) VoiceOutput.EARPIECE else VoiceOutput.SPEAKER,
+        { v -> VoiceOutput.save(ctx, v) },
     )
     ChoiceSetting(
         stringResource(R.string.settings_while_talking),
@@ -457,7 +457,7 @@ private fun EffectChoice(
 @Composable
 private fun ThroughDndChoices() {
     val ctx = LocalContext.current
-    var choice by remember { mutableStateOf(Background.throughDnd(ctx)) }
+    val s by Phone.settings.collectAsState()
     Text(stringResource(R.string.dnd_intro))
     ChoiceSetting(
         stringResource(R.string.dnd_choice),
@@ -467,8 +467,8 @@ private fun ThroughDndChoices() {
             Choice(ThroughDnd.ACCESSIBILITY, stringResource(R.string.dnd_accessibility), stringResource(R.string.dnd_accessibility_about)),
             Choice(ThroughDnd.FOLLOW, stringResource(R.string.dnd_follow), stringResource(R.string.dnd_follow_about)),
         ),
-        choice,
-        { choice = it; Background.setThroughDnd(ctx, it) },
+        s.throughDnd,
+        { v -> Phone.update(ctx) { it.copy(throughDnd = v) } },
     )
     Text(stringResource(if (VoiceOutput.allowedThroughDnd(ctx)) R.string.dnd_android_allows else R.string.dnd_android_not))
     AndroidNotificationSettingsButton()
@@ -477,11 +477,11 @@ private fun ThroughDndChoices() {
 @Composable
 private fun NotificationsPage() {
     val ctx = LocalContext.current
-    var messages by remember { mutableStateOf(Background.messageNotifications(ctx)) }
+    val s by Phone.settings.collectAsState()
     SwitchRow(
         label = stringResource(R.string.notifications_messages),
-        checked = messages,
-        onCheckedChange = { messages = it; Background.setMessageNotifications(ctx, it) },
+        checked = s.messageNotifications,
+        onCheckedChange = { v -> Phone.update(ctx) { it.copy(messageNotifications = v) } },
         description = stringResource(R.string.notifications_messages_about),
     )
     Heading(stringResource(R.string.dnd_title))
@@ -603,11 +603,11 @@ private fun ConnectionPage() {
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
     Heading(stringResource(R.string.settings_background))
-    var restart by remember { mutableStateOf(Background.startAfterRestart(ctx)) }
+
     SwitchRow(
         label = stringResource(R.string.settings_start_after_restart),
-        checked = restart,
-        onCheckedChange = { restart = it; Background.setStartAfterRestart(ctx, it) },
+        checked = s.startAfterRestart,
+        onCheckedChange = { v -> Phone.update(ctx) { it.copy(startAfterRestart = v) } },
         description = stringResource(R.string.settings_start_after_restart_about),
     )
     val unrestricted = rememberUnrestricted()

@@ -25,6 +25,14 @@ enum class HapticStrength { LOW, MEDIUM, HIGH }
  */
 @Serializable
 data class PhoneSettings(
+    /** Connects again after the phone restarts or Heimdall is updated, if a login is saved. */
+    val startAfterRestart: Boolean = true,
+    /** How incoming voice plays while Do Not Disturb would silence it on the loudspeaker. */
+    val throughDnd: ThroughDnd = ThroughDnd.CALL,
+    /** Notifications for messages, reactions, nudges and requests while Heimdall isn't in front. */
+    val messageNotifications: Boolean = true,
+    /** Where incoming voice plays: the loudspeaker (or a headset), or the earpiece. */
+    val voiceOutput: fail.terrible.dev.heimdall.audio.VoiceOutput = fail.terrible.dev.heimdall.audio.VoiceOutput.SPEAKER,
     /** The talk button on screen: hold to talk, or press to start and press again to stop. */
     val pressToStart: Boolean = false,
     val headset: HeadsetMode = HeadsetMode.OFF,
@@ -76,12 +84,44 @@ object Phone {
 
     val settings: StateFlow<PhoneSettings> = mutable.asStateFlow()
 
+    /** Forgets what was read, so a test reads them afresh. */
+    @androidx.annotation.VisibleForTesting
+    internal fun forget() {
+        loaded = false
+        mutable.value = PhoneSettings()
+    }
+
     /** Reads them once; later calls do nothing. */
     fun load(context: Context) {
         if (loaded) return
         loaded = true
-        val text = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return
-        runCatching { json.decodeFromString<PhoneSettings>(text) }.onSuccess { mutable.value = it }
+        val text = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
+        text?.let { runCatching { json.decodeFromString<PhoneSettings>(it) }.onSuccess { s -> mutable.value = s } }
+        moveOldStores(context)
+    }
+
+    /**
+     * Earlier versions kept the background choices and the voice output in stores of their own;
+     * they are read into these settings once, and those stores removed.
+     */
+    private fun moveOldStores(context: Context) {
+        val background = context.getSharedPreferences("background", Context.MODE_PRIVATE)
+        val audio = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
+        if (background.all.isEmpty() && !audio.contains("voice_output")) return
+        val old = mutable.value
+        update(context) {
+            it.copy(
+                startAfterRestart = background.getBoolean("start_after_restart", old.startAfterRestart),
+                messageNotifications = background.getBoolean("message_notifications", old.messageNotifications),
+                throughDnd = background.getString("through_dnd", null)
+                    ?.let { n -> ThroughDnd.entries.firstOrNull { d -> d.name == n } } ?: old.throughDnd,
+                voiceOutput = audio.getString("voice_output", null)
+                    ?.let { n -> fail.terrible.dev.heimdall.audio.VoiceOutput.entries.firstOrNull { o -> o.name == n } }
+                    ?: old.voiceOutput,
+            )
+        }
+        background.edit().clear().apply()
+        audio.edit().remove("voice_output").apply()
     }
 
     fun update(context: Context, change: (PhoneSettings) -> PhoneSettings) {

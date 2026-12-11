@@ -7,8 +7,8 @@
 
 package fail.terrible.dev.heimdall
 
+import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.settings.Background
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -28,7 +28,7 @@ class BootReceiver : BroadcastReceiver() {
         // stays logged in and "start after restart" is on.
         val action = when {
             BuildConfig.DEBUG && VoiceTest.armed(context) -> KeepAliveService.ACTION_VOICE_TEST
-            Background.startAfterRestart(context) && Connection.hasSavedLogin(context) -> KeepAliveService.ACTION_RESUME
+            Phone.also { it.load(context) }.settings.value.startAfterRestart && Connection.hasSavedLogin(context) -> KeepAliveService.ACTION_RESUME
             else -> return
         }
         Log.i(VoiceTest.TAG, "boot: ${intent.action}, starting the service")

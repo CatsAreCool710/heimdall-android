@@ -3,9 +3,9 @@
 
 package fail.terrible.dev.heimdall.audio
 
+import fail.terrible.dev.heimdall.settings.Phone
 import android.app.NotificationManager
 import android.content.Context
-import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.settings.ThroughDnd
 import uniffi.heimdall_mobile.VoiceUsage
 import android.media.AudioAttributes
@@ -95,7 +95,7 @@ enum class VoiceOutput(val usage: VoiceUsage) {
         fun forNow(context: Context): VoiceOutput {
             val chosen = saved(context)
             if (chosen != SPEAKER || !mediaSilenced(context)) return chosen
-            val through = Background.throughDnd(context).let {
+            val through = Phone.settings.value.throughDnd.let {
                 if (it == ThroughDnd.FOLLOW && allowedThroughDnd(context)) ThroughDnd.CALL else it
             }
             return when (through) {
@@ -128,15 +128,12 @@ enum class VoiceOutput(val usage: VoiceUsage) {
         }
 
         private const val TAG = "HeimdallAudio"
-        private const val PREFS = "audio"
-        private const val KEY = "voice_output"
-
-        fun saved(context: Context): VoiceOutput = runCatching {
-            valueOf(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: SPEAKER.name)
-        }.getOrDefault(SPEAKER).let { if (it == EARPIECE) it else SPEAKER }
-
-        fun save(context: Context, output: VoiceOutput) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, output.name).apply()
+        /** The output chosen in the settings: the loudspeaker or the earpiece. */
+        fun saved(context: Context): VoiceOutput {
+            Phone.load(context)
+            return Phone.settings.value.voiceOutput.let { if (it == EARPIECE) it else SPEAKER }
         }
+
+        fun save(context: Context, output: VoiceOutput) = Phone.update(context) { it.copy(voiceOutput = output) }
     }
 }

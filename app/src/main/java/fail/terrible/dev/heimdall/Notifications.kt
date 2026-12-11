@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall
 
+import fail.terrible.dev.heimdall.settings.Phone
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,7 +12,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
-import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.engine.Target
 
@@ -141,7 +141,7 @@ object Notifications {
      * while Heimdall isn't on screen, and only with "Notifications for messages" on.
      */
     fun notify(context: Context, title: String, body: String) {
-        if (shown || !Background.messageNotifications(context)) return
+        if (shown || !Phone.also { it.load(context) }.settings.value.messageNotifications) return
         val n = NotificationCompat.Builder(context, CHANNEL_MESSAGES)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
