@@ -1,0 +1,3 @@
+[submodule "heimdall-client"]
+	path = heimdall-client
+	url = https://github.com/CatsAreCool710/heimdall-client.git

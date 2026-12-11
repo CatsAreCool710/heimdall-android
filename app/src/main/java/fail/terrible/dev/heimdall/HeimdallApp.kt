@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Heimdall contributors
+
+package fail.terrible.dev.heimdall
+
+import android.app.Application
+import fail.terrible.dev.heimdall.data.SecretSafe
+import fail.terrible.dev.heimdall.engine.HeimdallNative
+
+class HeimdallApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // Before anything connects: certificates are checked by Android itself.
+        HeimdallNative.initTls(this)
+        // Keys, history and logs in the app's private folder; secrets in the Keystore-backed safe.
+        uniffi.heimdall_mobile.setup(filesDir.path, SecretSafe(this))
+        Notifications.createChannels(this)
+    }
+}

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Before each commit: nothing private staged, and no secrets in what is
+# staged (when gitleaks is installed).
+
+# Files that must never be committed, even with git add --force: signing
+# keys, databases, keys and environment files, and built apps.
+bad=$(git diff --cached --name-only --diff-filter=AM | grep -E \
+    '\.(db|db-wal|db-shm|sqlite3?|pem|key|p12|pfx|jks|keystore|apk|aab|so)$|(^|/)\.env(\.|$)|(^|/)local\.properties$' || true)
+if [ -n "$bad" ]; then
+    echo "pre-commit: these look like local data, secrets or built files and are not committed:" >&2
+    echo "$bad" | sed 's/^/  /' >&2
+    echo "Unstage them with: git restore --staged FILE" >&2
+    exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+    if ! gitleaks git . --staged --no-banner --redact --log-level warn; then
+        echo "pre-commit: gitleaks found what looks like a secret in the staged changes." >&2
+        exit 1
+    fi
+fi

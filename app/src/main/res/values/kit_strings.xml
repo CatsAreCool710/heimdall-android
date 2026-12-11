@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The accessibility kit's own words, copied with it from Heidrun in every language it has. -->
+<resources>
+    <string name="cancel">Cancel</string>
+    <string name="char_count">%1$d of %2$d characters</string>
+    <string name="close">Close</string>
+    <string name="copied">Copied</string>
+    <string name="kit_required">%1$s (required)</string>
+    <string name="resize_narrower">Narrower</string>
+    <string name="resize_share">%1$d%% of the screen</string>
+    <string name="resize_share_narrowest">%1$d%% of the screen, narrowest</string>
+    <string name="resize_share_widest">%1$d%% of the screen, widest</string>
+    <string name="resize_wider">Wider</string>
+    <string name="settings_hidden_now">Its settings are hidden.</string>
+    <string name="settings_more_below">More settings appear below when this is on.</string>
+    <string name="settings_shown_below">Its settings are shown below.</string>
+    <string name="show_secret">Show what\'s typed</string>
+</resources>

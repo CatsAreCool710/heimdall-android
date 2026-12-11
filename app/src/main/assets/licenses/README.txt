@@ -1,0 +1,17 @@
+Licences of the work Heimdall for Android includes. Heimdall itself is under the
+GNU Affero General Public License 3.0 only (LICENSE at the top of the source).
+
+- GPL-3.0.txt: the accessible kit, theme and helpers copied from Heidrun (and HexDroid,
+  which Heidrun is based on). Section 13 of both licences lets them be combined with
+  Heimdall's AGPL code; each copied file keeps its copyright lines
+- Apache-2.0.txt: heimdall-core and the Heimdall protocol crates, AndroidX, Jetpack Compose,
+  Material 3, Kotlin and kotlinx, Tink, DataStore, UniFFI, and rustls-platform-verifier
+  (also under MIT)
+
+Fonts, each under the SIL Open Font License 1.1, unmodified, as published at
+https://github.com/google/fonts (ofl/):
+
+- Atkinson Hyperlegible, by the Braille Institute of America: OFL-atkinson-hyperlegible.txt
+- Inter, by The Inter Project Authors: OFL-inter.txt
+- Open Sans, by The Open Sans Project Authors: OFL-open-sans.txt
+- JetBrains Mono, by The JetBrains Mono Project Authors: OFL-jetbrains-mono.txt

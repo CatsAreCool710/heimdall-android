@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English only while Heimdall for Android is a check screen; translated with the first real screens. -->
+<resources>
+    <string name="app_name" translatable="false">Heimdall</string>
+    <string name="channel_connection" translatable="false">Connection</string>
+    <string name="channel_connection_description" translatable="false">Shows that Heimdall is connected while it runs in the background.</string>
+    <string name="notification_voice_test" translatable="false">Playing the voice test</string>
+    <string name="checks_heading" translatable="false">Checks</string>
+    <string name="checks_intro" translatable="false">Heimdall for Android is very experimental. These checks show whether the engine works on this phone.</string>
+    <string name="check_storage" translatable="false">Check the encrypted storage</string>
+    <string name="check_tls_address" translatable="false">Address to check certificates with</string>
+    <string name="check_tls" translatable="false">Check certificates</string>
+    <string name="check_tls_needs_address" translatable="false">Type an address beginning with https:// first.</string>
+    <string name="voice_test_now" translatable="false">Play the voice test</string>
+    <string name="voice_on_earpiece" translatable="false">Play voice on the earpiece</string>
+    <string name="voice_on_earpiece_description" translatable="false">Hold the phone to your ear, as in a call. Off, voice plays on the loudspeaker, or on a connected headset.</string>
+    <string name="voice_test_after_restart" translatable="false">Play the voice test after a restart</string>
+    <string name="voice_test_after_restart_description" translatable="false">After the phone restarts, Heimdall starts in the background and plays a test sound for 20 seconds.</string>
+    <string name="result_heading" translatable="false">Result</string>
+</resources>

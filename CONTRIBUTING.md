@@ -1,0 +1,127 @@
+# Working on Heimdall for Android
+
+## Setting up
+
+Clone, then run the setup script once (on Windows, in Git Bash):
+
+```
+git clone --recursive <url>
+scripts/setup-dev.sh
+```
+
+It turns on the git hooks in `.githooks`, fetches the heimdall-client
+submodule (with its own protocol submodule), adds the Rust targets for
+Android and switches to `dev`.
+
+What the build needs:
+
+- The Android SDK with platform 37, and NDK 30.0.16248370 (the version in
+  `app/build.gradle.kts`). A JDK 17 or later; Android Studio's own will do
+  (set `JAVA_HOME` to its `jbr` folder).
+- Rust, as heimdall-client asks, with the `aarch64-linux-android` and
+  `x86_64-linux-android` targets, and
+  [cargo-ndk](https://github.com/bbqsrc/cargo-ndk).
+- Perl and make, to build SQLCipher's OpenSSL for Android. On Windows that
+  is [MSYS2](https://www.msys2.org) with `pacman -S perl make`, found at
+  `C:\msys64` or where `MSYS2_ROOT` says (Strawberry Perl and Git's Perl
+  will not do: OpenSSL needs a Unix-style Perl with its full library).
+
+Gradle builds the engine (`heimdall-client/crates/heimdall-mobile`) for
+each ABI with cargo-ndk into `app/src/main/jniLibs`, and writes its Kotlin
+bindings with UniFFI. `-PheimdallClient=PATH` builds it from another
+checkout of heimdall-client, such as one you are changing.
+
+For the lint checks, install [gitleaks](https://github.com/gitleaks/gitleaks)
+and [shellcheck](https://www.shellcheck.net) if you can; the hooks and
+`scripts/check.sh` use them when they are there.
+
+## Trying it on a phone
+
+```
+./gradlew :app:installDebug
+```
+
+The app is a screen of checks for now. They also run from a computer, with
+the results in the log under `HeimdallCheck` (`-S` restarts the app, so the
+extras are read):
+
+```
+adb shell am start -S -n fail.terrible.dev.heimdall.debug/fail.terrible.dev.heimdall.MainActivity --ez run_checks true --es tls_url https://example.org/
+adb logcat -s HeimdallCheck
+```
+
+The voice test plays a stream through `AudioTrack` from the foreground
+service, as incoming turns will, on the loudspeaker, or on the earpiece
+with "Play voice on the earpiece" on (`--es voice_output EARPIECE`). With
+"Play the voice test after a restart" on (`--ez arm_voice_test true`), it
+plays after the phone restarts. Its log tag is `HeimdallVoiceTest`; what
+Android's background audio hardening did is in the `AudioHardening` lines
+of `adb shell dumpsys audio`.
+
+Android 17 mutes audio from a service started at boot, for apps that
+target it, unless the app holds `BLUETOOTH_CONNECT`. The app asks for it
+later; for now grant it with
+`adb shell pm grant fail.terrible.dev.heimdall.debug android.permission.BLUETOOTH_CONNECT`.
+
+## Licence
+
+Contributions are under the GNU Affero General Public License, version 3
+only. Files copied from Heidrun keep their GPL-3.0-or-later notice and
+copyright lines, and say they were copied. See the README.
+
+## Branches
+
+- `dev` is where work happens. Branch from it, and open pull requests into
+  it.
+- `main` only ever holds releases: `dev` is merged into it by pull request
+  when it is time for one.
+
+## Commits
+
+Commit messages are [Conventional Commits](https://www.conventionalcommits.org):
+`TYPE(SCOPE): what changed`, such as `feat(talk): hold the button to talk`
+or `fix: keep the service running after an update`. Types: `feat` `fix`
+`perf` `refactor` `docs` `test` `build` `ci` `chore` `style` `revert`. A
+`!` after the type marks a breaking change. The commit-msg hook checks
+them.
+
+## Checks
+
+`scripts/check.sh` runs what must pass before a push, and the pre-push
+hook runs it: the unit tests (Robolectric), Android lint, and
+`scripts/lint-repo.sh` (gitleaks, shellcheck). The unit tests include the
+accessibility kit's rules: a dialog, switch, button or field built outside
+the kit fails them, as does a string missing from a language.
+
+## Dependencies
+
+Use well-known, maintained libraries rather than writing our own, above all
+for cryptography; and copy Heidrun's kit rather than writing controls
+again. No Google Play Services or Firebase: they send data to Google.
+
+## Using AI tools
+
+Heimdall itself is written with a lot of help from AI coding tools; see the
+[README](README.md#how-heimdall-is-made). Contributions made with them are
+welcome too, on the same terms as any other:
+
+- Say in the pull request that you used one, and which.
+- You're responsible for the change: read all of it, build it, test it, and
+  be ready to explain it.
+- Changes to encryption, login or what the server can see need a clear
+  explanation of why they're safe, whoever or whatever wrote them.
+- Coding agents: see [AGENTS.md](AGENTS.md) for the rules they most often
+  need.
+
+## Privacy and accessibility
+
+- Nothing leaves the phone but what the desktop app sends: no analytics,
+  no crash reporting service, no Google services, no update checks.
+- Login links and recovery words are never logged or put in the
+  clipboard by the app.
+- The app must work fully with TalkBack and Samsung's screen reader, and
+  with a braille display and a keyboard: one focus stop per row, real
+  toggle and selection semantics, headings for sections, nothing said
+  twice, and every custom action also in a visible menu.
+- It must also be clear to sighted people: a tidy layout, visible focus,
+  and visible text for anything spoken or played as a sound.

@@ -1,0 +1,18 @@
+# Keep LF everywhere, so the scripts run on Linux whatever the checkout
+# machine prefers.
+* text=auto eol=lf
+*.sh text eol=lf
+.githooks/* text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Not text: never converted or diffed as text.
+*.jar binary
+*.png binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.ogg binary
+*.wav binary
+*.so binary
