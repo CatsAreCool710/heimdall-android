@@ -16,7 +16,7 @@ import fail.terrible.dev.heimdall.engine.Target
  * rest.
  */
 object ConversationRows {
-    fun channel(res: Resources, c: Channel, missed: Int): String = buildList {
+    fun channel(res: Resources, c: Channel, missed: Int, unread: Int = 0): String = buildList {
         add(res.getString(if (c.private) R.string.row_private_channel else R.string.row_channel))
         pin(res, c.pinned, c.localPinned)?.let(::add)
         add(if (c.canHear == 0) res.getString(R.string.row_nobody_hears) else res.getString(R.string.row_can_hear, c.canHear))
@@ -24,10 +24,11 @@ object ConversationRows {
         if (c.muted) add(res.getString(R.string.row_muted))
         if (c.voiceMuted) add(res.getString(R.string.row_voices_muted))
         volume(res, c.playVolume)?.let(::add)
+        if (unread > 0) add(res.getString(R.string.row_unread, unread))
         if (missed > 0) add(res.getString(R.string.row_missed, missed))
     }.joinToString(", ")
 
-    fun contact(res: Resources, c: Contact, missed: Int): String = buildList {
+    fun contact(res: Resources, c: Contact, missed: Int, unread: Int = 0): String = buildList {
         pin(res, c.pinned, c.localPinned)?.let(::add)
         if (c.isEcho) {
             add(res.getString(R.string.row_echo))
@@ -54,6 +55,7 @@ object ConversationRows {
             if (c.voiceMuted) add(res.getString(R.string.row_voices_muted))
             volume(res, c.playVolume)?.let(::add)
         }
+        if (unread > 0) add(res.getString(R.string.row_unread, unread))
         if (missed > 0) add(res.getString(R.string.row_missed, missed))
     }.joinToString(", ")
 

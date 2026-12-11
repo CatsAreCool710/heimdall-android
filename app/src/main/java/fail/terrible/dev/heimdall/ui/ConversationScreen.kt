@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Heimdall contributors
+
+package fail.terrible.dev.heimdall.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.heimdall.engine.Connection
+import fail.terrible.dev.heimdall.engine.ConnectionState
+import fail.terrible.dev.heimdall.engine.HistoryItem
+import fail.terrible.dev.heimdall.engine.HistoryLines
+import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
+import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
+import fail.terrible.dev.heimdall.ui.kit.KitButton
+import fail.terrible.dev.heimdall.ui.kit.KitField
+
+/**
+ * One conversation: its history (messages and turns, newest at the bottom), a field to write a
+ * message, and the talk button. Each history item is one stop, read as the desktop reads it; a
+ * turn plays on a double tap, and Reply is among each item's actions. Messages read aloud as they
+ * come (Connection), so the list itself does not announce them.
+ *
+ * [onBack] is null when the lists are beside it, on a wide screen.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Unit)?) {
+    val name = conversationName(state, target)
+    val missed = state.missed[target] ?: 0
+    var draft by rememberSaveable(target) { mutableStateOf("") }
+    var replyTo by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    val answering = replyTo?.let { id -> state.history.firstOrNull { it.id == id } }
+    val list = rememberLazyListState()
+    // Opens at the newest, and follows new items.
+    LaunchedEffect(target, state.history.size) {
+        if (state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
+    }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(name) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
+                    }
+                },
+                actions = {
+                    ActionsMenuButton(stringResource(R.string.conversation_options)) { close ->
+                        if (missed > 0) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.play_missed, missed)) },
+                                onClick = { close(); Connection.playMissed(target) },
+                            )
+                        }
+                        DropdownMenuItem(text = { Text(stringResource(R.string.stop_playing)) }, onClick = { close(); Connection.stopPlaying() })
+                        val muted = isMuted(state, target)
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (muted) R.string.unmute else R.string.mute)) },
+                            onClick = { close(); Connection.setMuted(target, !muted) },
+                        )
+                        pinFlags(state, target)?.let { (pinned, local) ->
+                            for ((label, act) in pinActions(target, pinned, local)) {
+                                DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
+                            }
+                        }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (state.history.isEmpty()) {
+                Text(stringResource(R.string.history_empty), Modifier.padding(16.dp))
+            }
+            val replyLabel = stringResource(R.string.reply)
+            val playLabel = stringResource(R.string.play)
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list) {
+                items(state.history, key = { it.id }) { item ->
+                    HistoryRow(
+                        item,
+                        onPlay = if (item.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, item.id) }) else null,
+                        onReply = { replyTo = item.id },
+                        replyLabel = replyLabel,
+                        playLabel = playLabel,
+                    )
+                }
+            }
+            if (answering != null) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.replying_to, answering.name, HistoryLines.excerpt(answering)),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    KitButton(label = stringResource(R.string.cancel_reply), onClick = { replyTo = null }, style = ButtonStyle.TEXT)
+                }
+            }
+            fun send() {
+                val text = draft.trim()
+                if (text.isEmpty()) return
+                Connection.sendMessage(target, text, replyTo)
+                draft = ""
+                replyTo = null
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                KitField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    label = stringResource(R.string.message_to, name),
+                    modifier = Modifier.weight(1f),
+                    singleLine = false,
+                    maxLines = 4,
+                    imeAction = ImeAction.Send,
+                    onImeAction = ::send,
+                )
+                KitButton(
+                    label = stringResource(R.string.send),
+                    onClick = ::send,
+                    enabled = draft.isNotBlank(),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            TalkButton(target, name, state.talking && state.talkingTo == target)
+        }
+    }
+}
+
+/** One item: its line, read whole. A turn plays on a double tap; Reply and Play are its actions. */
+@Composable
+private fun HistoryRow(item: HistoryItem, onPlay: (() -> Unit)?, onReply: () -> Unit, replyLabel: String, playLabel: String) {
+    val line = HistoryLines.line(item)
+    Text(
+        line,
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .then(if (onPlay != null) Modifier.clickable(onClick = onPlay) else Modifier)
+            .clearAndSetSemantics {
+                contentDescription = line
+                if (onPlay != null) onClick(label = playLabel) { onPlay(); true }
+                customActions = buildList {
+                    add(CustomAccessibilityAction(replyLabel) { onReply(); true })
+                    if (onPlay != null) add(CustomAccessibilityAction(playLabel) { onPlay(); true })
+                }
+            }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        style = MaterialTheme.typography.bodyLarge,
+        color = if (item.isMissed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+/** How a conversation is named on screen: a contact by the name the user knows them by. */
+internal fun conversationName(state: ConnectionState, target: Target): String = when (target.kind) {
+    Target.Kind.CHANNEL -> target.name
+    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let(ConversationRows::contactName) ?: target.name
+}
+
+private fun isMuted(state: ConnectionState, target: Target): Boolean = when (target.kind) {
+    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.muted
+    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.muted
+} ?: false
+
+/** A conversation's pins (the account's, this phone's), or null when it is not in the lists. */
+internal fun pinFlags(state: ConnectionState, target: Target): Pair<Boolean, Boolean?>? = when (target.kind) {
+    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.let { it.pinned to it.localPinned }
+    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let { it.pinned to it.localPinned }
+}

@@ -44,6 +44,11 @@ data class ConnectionState(
     /** The account's list order, and this phone's own, which counts when set. */
     val sortAccount: SortOrder = SortOrder.ADDED,
     val sortHere: SortOrder? = null,
+    /** The conversation open on screen, and its history, oldest first. */
+    val open: Target? = null,
+    val history: List<HistoryItem> = emptyList(),
+    /** Messages come since each conversation was last open. */
+    val unread: Map<Target, Int> = emptyMap(),
 ) {
     enum class Phase { LOGGED_OUT, CONNECTING, SECOND_FACTOR, CONNECTED, RECONNECTING }
 }
@@ -147,6 +152,45 @@ object Connection {
         send("\"TalkStop\"")
     }
 
+    /** Opens a conversation: it becomes the one talked to, and its history comes. */
+    fun open(target: Target) {
+        mutableState.update { it.copy(open = target, history = emptyList(), unread = it.unread - target, selected = target) }
+        send("""{"Select":${target.toJson()}}""")
+        send("""{"History":${target.toJson()}}""")
+    }
+
+    /** Back to the lists; the conversation stays the one talked to. */
+    fun close() {
+        mutableState.update { it.copy(open = null, history = emptyList()) }
+    }
+
+    /** Sends a text message, answering history item [replyTo] when given. */
+    fun sendMessage(to: Target, text: String, replyTo: Long? = null) {
+        val body = buildString {
+            append("""{"SendMessage":{"to":""").append(to.toJson())
+            append(""","text":""").append(JsonPrimitive(text).toString())
+            if (replyTo != null) append(""","reply_to":""").append(replyTo)
+            append("}}")
+        }
+        send(body)
+    }
+
+    fun playItem(conversation: Target, id: Long) {
+        send("""{"PlayItem":{"conversation":${conversation.toJson()},"id":$id}}""")
+    }
+
+    fun playMissed(conversation: Target) {
+        send("""{"PlayMissed":${conversation.toJson()}}""")
+    }
+
+    fun stopPlaying() {
+        send("\"StopPlaying\"")
+    }
+
+    fun setMuted(target: Target, muted: Boolean) {
+        send("""{"SetMuted":[${target.toJson()},$muted]}""")
+    }
+
     /** Pins [target] on every device, or unpins it. The engine says what it did. */
     fun setPinned(target: Target, pinned: Boolean) {
         send("""{"SetPinned":[${target.toJson()},$pinned]}""")
@@ -215,6 +259,21 @@ object Connection {
                 is EngineEvent.Say -> s.also { say(event.text) }
                 is EngineEvent.Warning -> s.copy(warning = event.text).also { say(event.text) }
                 is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
+                is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
+                is EngineEvent.Item -> {
+                    if (event.live && !event.item.own) messageCame(s, event.conversation, event.item)
+                    val history = if (event.conversation == s.open) place(s.history, event.item) else s.history
+                    val unread = if (event.live && !event.item.own && event.conversation != s.open &&
+                        event.item.kind is HistoryItem.Kind.Text
+                    ) {
+                        s.unread + (event.conversation to ((s.unread[event.conversation] ?: 0) + 1))
+                    } else {
+                        s.unread
+                    }
+                    s.copy(history = history, unread = unread)
+                }
+                is EngineEvent.ItemRemoved ->
+                    if (event.conversation == s.open) s.copy(history = s.history.filterNot { it.id == event.id }) else s
                 is EngineEvent.Sort -> s.copy(sortAccount = event.account, sortHere = event.here)
                 is EngineEvent.TalkTargets -> s.copy(selected = event.selected)
                 is EngineEvent.Closed -> {
@@ -225,6 +284,33 @@ object Connection {
             }
         }
     }
+
+    /**
+     * A message came: read aloud, as the desktop does, unless its conversation is muted or set not
+     * to be read ([readMessages] is the app's own setting, on until the settings come).
+     */
+    private fun messageCame(s: ConnectionState, conversation: Target, item: HistoryItem) {
+        val text = (item.kind as? HistoryItem.Kind.Text)?.text ?: return
+        val (muted, readAloud) = when (conversation.kind) {
+            Target.Kind.CHANNEL -> s.channels.firstOrNull { it.name == conversation.name }?.let { it.muted to it.readAloud }
+            Target.Kind.CONTACT -> s.contacts.firstOrNull { it.name == conversation.name }?.let { it.muted to it.readAloud }
+        } ?: (false to null)
+        if (muted || !(readAloud ?: readMessages)) return
+        say(announcement(s, conversation, item, text))
+    }
+
+    /** "Kim in Lobby: on my way", or with "replying to Sam, "where are you"" before the text. */
+    private fun announcement(s: ConnectionState, conversation: Target, item: HistoryItem, text: String): String {
+        val where = when (conversation.kind) {
+            Target.Kind.CHANNEL -> conversation.name
+            Target.Kind.CONTACT -> s.contacts.firstOrNull { it.name == conversation.name }?.let { it.displayName ?: it.name } ?: conversation.name
+        }
+        val lead = HistoryLines.leadIn(item.reply)
+        return if (lead == null) "${item.name} in $where: $text" else "${item.name} in $where, $lead: $text"
+    }
+
+    /** Whether messages are read aloud where a conversation does not say: the app's setting (step 8). */
+    @Volatile var readMessages = true
 
     private fun say(text: String) {
         appContext?.tellScreenReader(text)

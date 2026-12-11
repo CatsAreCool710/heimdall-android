@@ -25,6 +25,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.AnimatedPane
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
+import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,13 +63,57 @@ import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
 import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
 
 /**
- * The two lists, Channels and Contacts, as tabs, as on the desktop. Each row is one stop, its
- * name first, then what the desktop app says of it. Choosing a row chooses who the talk button
- * at the bottom talks to; opening a conversation comes with step 6.
+ * The two lists, Channels and Contacts, as tabs, as on the desktop, and the open conversation.
+ * On a phone held upright a conversation opens over the lists, and Back returns to them; on a wide
+ * screen (landscape, a tablet) it opens beside them. Android's list-and-detail layout chooses.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
+    val navigator = rememberListDetailPaneScaffoldNavigator<String>()
+    val scope = rememberCoroutineScope()
+    val singlePane = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden ||
+        navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Hidden
+    val shownKey = navigator.currentDestination?.contentKey
+    val listShownAlone = singlePane && navigator.currentDestination?.pane == ListDetailPaneScaffoldRole.List
+    // Back to the lists on a phone: the conversation is closed, so its messages count as unread.
+    LaunchedEffect(listShownAlone) { if (listShownAlone) Connection.close() }
+    // Back from a conversation shown alone returns to the lists. Said here as well as by the
+    // scaffold, which listens for back through a newer system than this app's activity has.
+    BackHandler(enabled = navigator.canNavigateBack()) { scope.launch { navigator.navigateBack() } }
+    NavigableListDetailPaneScaffold(
+        navigator = navigator,
+        listPane = {
+            AnimatedPane {
+                ListsPane(state, onChecks) { target ->
+                    Connection.open(target)
+                    scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, target.toJson()) }
+                }
+            }
+        },
+        detailPane = {
+            AnimatedPane {
+                val target = shownKey?.let { runCatching { Target.fromJson(it) }.getOrNull() }
+                if (target == null) {
+                    Text(stringResource(R.string.choose_conversation), Modifier.padding(24.dp))
+                } else {
+                    // After the app was away, the engine is asked for the history again.
+                    LaunchedEffect(target) { if (state.open != target) Connection.open(target) }
+                    ConversationScreen(
+                        state,
+                        target,
+                        onBack = if (singlePane) ({ scope.launch { navigator.navigateBack() } }) else null,
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** The lists, with the account's menu. [onOpen] opens a conversation. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Target) -> Unit) {
     val res = LocalContext.current.resources
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var sorting by rememberSaveable { mutableStateOf(false) }
@@ -94,11 +148,14 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
             }
             // In the order the engine sends: pinned first, then as the lists are sorted.
             val rows: List<Row> = if (tab == 0) {
-                state.channels.map { Row(it.target, it.name, ConversationRows.channel(res, it, state.missed[it.target] ?: 0), it.pinned, it.localPinned) }
+                state.channels.map {
+                    Row(it.target, it.name, ConversationRows.channel(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0), it.pinned, it.localPinned)
+                }
             } else {
                 state.contacts.map {
                     Row(
-                        it.target, ConversationRows.contactName(it), ConversationRows.contact(res, it, state.missed[it.target] ?: 0),
+                        it.target, ConversationRows.contactName(it),
+                        ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0),
                         it.pinned, it.localPinned,
                     )
                 }
@@ -111,18 +168,11 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
             }
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 items(rows, key = { it.target.toJson() }) { row ->
-                    ConversationRow(row, row.target == state.selected)
+                    ConversationRow(row, row.target == state.open, onOpen)
                 }
             }
-            TalkButton(state.selected, state.selected?.let { selectedName(state, it) }, state.talking)
         }
     }
-}
-
-/** How the chosen conversation is read on the talk button. */
-private fun selectedName(state: ConnectionState, target: Target): String = when (target.kind) {
-    Target.Kind.CHANNEL -> target.name
-    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let(ConversationRows::contactName) ?: target.name
 }
 
 /** A row of either list, as shown and read. */
@@ -135,26 +185,23 @@ private data class Row(
 )
 
 /**
- * One stop: its name and details, and whether it is the one chosen. Double tap (a tap) chooses it
- * for the talk button. Pinning is in its actions (TalkBack's actions menu), and in a menu on a
- * long press.
+ * One stop: its name and details, and whether it is the conversation open beside the lists.
+ * Double tap (a tap) opens it. Pinning is in its actions (TalkBack's actions menu), and in a menu
+ * on a long press.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ConversationRow(row: Row, chosen: Boolean) {
+private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    val actions = pinActions(row)
+    val actions = pinActions(row.target, row.pinned, row.localPinned)
     Box {
         Column(
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .combinedClickable(
-                    onClick = { Connection.select(row.target) },
-                    onLongClick = if (actions.isEmpty()) null else ({ menu = true }),
-                )
+                .combinedClickable(onClick = { onOpen(row.target) }, onLongClick = { menu = true })
                 .clearAndSetSemantics {
                     contentDescription = "${row.name}, ${row.details}"
-                    selected = chosen
-                    onClick { Connection.select(row.target); true }
+                    selected = open
+                    onClick { onOpen(row.target); true }
                     customActions = actions.map { (label, act) -> CustomAccessibilityAction(label) { act(); true } }
                 }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -170,20 +217,20 @@ private fun ConversationRow(row: Row, chosen: Boolean) {
     }
 }
 
-/** What can be done about a row's pin: on every device, and on this phone, leaving out what it already is. */
+/** What can be done about a conversation's pin: on every device, and on this phone, leaving out what it already is. */
 @Composable
-private fun pinActions(row: Row): List<Pair<String, () -> Unit>> {
-    val everywhere = if (row.pinned) {
-        stringResource(R.string.unpin_everywhere) to { Connection.setPinned(row.target, false) }
+internal fun pinActions(target: Target, pinned: Boolean, localPinned: Boolean?): List<Pair<String, () -> Unit>> {
+    val everywhere = if (pinned) {
+        stringResource(R.string.unpin_everywhere) to { Connection.setPinned(target, false) }
     } else {
-        stringResource(R.string.pin_everywhere) to { Connection.setPinned(row.target, true) }
+        stringResource(R.string.pin_everywhere) to { Connection.setPinned(target, true) }
     }
     val here = listOf(
         true to stringResource(R.string.pin_here),
         false to stringResource(R.string.unpin_here),
         null to stringResource(R.string.pin_as_account),
-    ).filter { it.first != row.localPinned }
-        .map { (value, label) -> label to { Connection.setLocalPinned(row.target, value) } }
+    ).filter { it.first != localPinned }
+        .map { (value, label) -> label to { Connection.setLocalPinned(target, value) } }
     return listOf(everywhere) + here
 }
 

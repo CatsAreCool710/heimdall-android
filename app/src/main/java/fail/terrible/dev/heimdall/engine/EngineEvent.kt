@@ -15,6 +15,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /**
  * The engine's events, as the control socket's JSON (heimdall-core's `Event`): a bare string for
@@ -36,6 +37,11 @@ sealed interface EngineEvent {
     data class Closed(val reason: String) : EngineEvent
     /** A turn of ours started ([on]) or ended, in [to]. */
     data class Talking(val on: Boolean, val to: Target?) : EngineEvent
+    /** An item of a conversation's history came or changed; [live] when a message just came. */
+    data class Item(val conversation: Target, val item: HistoryItem, val live: Boolean) : EngineEvent
+    /** A conversation's history on this device, oldest first. */
+    data class History(val conversation: Target, val items: List<HistoryItem>) : EngineEvent
+    data class ItemRemoved(val conversation: Target, val id: Long) : EngineEvent
     /** How the lists are ordered: the account's order, and this device's own, which counts when set. */
     data class Sort(val account: SortOrder, val here: SortOrder?) : EngineEvent
     /** The conversation chosen to talk to, as the engine keeps it. */
@@ -80,6 +86,15 @@ sealed interface EngineEvent {
                 "Talking" -> (body as JsonObject).let {
                     Talking(it["on"]?.jsonPrimitive?.booleanOrNull ?: false, it.target("to"))
                 }
+                "Item" -> (body as JsonObject).let {
+                    Item(it.target("conversation")!!, HistoryItem.parse(it["item"]!!), it["live"]?.jsonPrimitive?.booleanOrNull ?: false)
+                }
+                "History" -> (body as JsonObject).let { o ->
+                    History(o.target("conversation")!!, o["items"]!!.jsonArray.map(HistoryItem::parse))
+                }
+                "ItemRemoved" -> (body as JsonObject).let {
+                    ItemRemoved(it.target("conversation")!!, it["id"]?.jsonPrimitive?.longOrNull ?: 0L)
+                }
                 "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here) }
                 "TalkTargets" -> (body as JsonObject).let { TalkTargets(it.target("selected"), it.target("last_heard")) }
                 else -> Other(name)
@@ -105,6 +120,10 @@ data class Target(val kind: Kind, val name: String) {
 
     /** As commands take it: `{"kind":"channel","name":"Lobby"}`. */
     fun toJson(): String = EngineEvent.json.encodeToString(serializer(), this)
+
+    companion object {
+        fun fromJson(text: String): Target = EngineEvent.json.decodeFromString(serializer(), text)
+    }
 }
 
 /** A channel in the list (heimdall-proto's `ChannelInfo`). */
@@ -124,6 +143,8 @@ data class Channel(
     val pinned: Boolean = false,
     /** This device's own pin, which counts instead of [pinned] when set. */
     @SerialName("local_pinned") val localPinned: Boolean? = null,
+    /** Whether its messages are read aloud as they come; null follows the app's setting. */
+    @SerialName("read_aloud") val readAloud: Boolean? = null,
 ) {
     /** How loud it plays here, in percent; null as it comes. */
     val playVolume get() = localVolume ?: volume
@@ -152,6 +173,8 @@ data class Contact(
     val pinned: Boolean = false,
     /** This device's own pin, which counts instead of [pinned] when set. */
     @SerialName("local_pinned") val localPinned: Boolean? = null,
+    /** Whether its messages are read aloud as they come; null follows the app's setting. */
+    @SerialName("read_aloud") val readAloud: Boolean? = null,
 ) {
     /** How loud it plays here, in percent; null as it comes. */
     val playVolume get() = localVolume ?: volume

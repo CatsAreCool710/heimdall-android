@@ -61,6 +61,20 @@
     <string name="sort_name" translatable="false">By name</string>
     <string name="sort_online_first" translatable="false">Online first, then by name</string>
     <string name="sort_recent" translatable="false">Most recent first</string>
+    <string name="choose_conversation" translatable="false">Choose a channel or contact to open it here.</string>
+    <string name="conversation_options" translatable="false">Conversation options</string>
+    <string name="play_missed" translatable="false">Play %1$d missed</string>
+    <string name="stop_playing" translatable="false">Stop playing</string>
+    <string name="mute" translatable="false">Mute</string>
+    <string name="unmute" translatable="false">Unmute</string>
+    <string name="history_empty" translatable="false">No messages or turns here yet.</string>
+    <string name="reply" translatable="false">Reply</string>
+    <string name="play" translatable="false">Play</string>
+    <string name="replying_to" translatable="false">Replying to %1$s: %2$s</string>
+    <string name="cancel_reply" translatable="false">Cancel reply</string>
+    <string name="message_to" translatable="false">Message to %1$s</string>
+    <string name="send" translatable="false">Send</string>
+    <string name="row_unread" translatable="false">%1$d unread</string>
     <string name="talk_choose" translatable="false">Choose a channel or contact to talk to</string>
     <string name="talk_to" translatable="false">Talk to %1$s</string>
     <string name="talk_talking_to" translatable="false">Talking to %1$s</string>
