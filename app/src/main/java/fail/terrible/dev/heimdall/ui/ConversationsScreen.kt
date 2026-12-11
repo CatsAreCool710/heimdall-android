@@ -245,7 +245,9 @@ private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
                 .combinedClickable(onClick = { onOpen(row.target) }, onLongClick = { menu = true })
                 .clearAndSetSemantics {
                     contentDescription = "${row.name}, ${row.details}"
-                    selected = open
+                    // Only the conversation open beside the lists is marked: rows open their
+                    // conversation, so marking each would have TalkBack say "not selected" on every one.
+                    if (open) selected = true
                     onClick { onOpen(row.target); true }
                     customActions = actions.map { (label, act) -> CustomAccessibilityAction(label) { act(); true } }
                 }
