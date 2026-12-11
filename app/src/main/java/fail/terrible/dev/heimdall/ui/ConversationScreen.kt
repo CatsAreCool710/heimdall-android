@@ -54,7 +54,6 @@ import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.engine.HistoryItem
-import fail.terrible.dev.heimdall.engine.HistoryLines
 import fail.terrible.dev.heimdall.engine.Target
 import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
 import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
@@ -86,7 +85,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     item(actionsFor)?.let { it ->
         ItemActionsSheet(
             item = it,
-            line = HistoryLines.line(it),
+            line = it.lineNow(),
             onReact = { emoji, mine -> Connection.react(target, it.id, emoji, !mine) },
             onCustomReaction = { customFor = it.id },
             onReply = { replyTo = it.id },
@@ -175,7 +174,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
             if (answering != null) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.replying_to, answering.name, HistoryLines.excerpt(answering)),
+                        stringResource(R.string.replying_to, answering.name, answering.excerpt),
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -213,7 +212,7 @@ private fun HistoryRow(
     replyLabel: String,
     playLabel: String,
 ) {
-    val line = HistoryLines.line(item)
+    val line = item.lineNow()
     val reactLabel = stringResource(R.string.chat_react_send)
     val actionsLabel = stringResource(R.string.chat_message_actions)
     Column(Modifier.fillMaxWidth()) {

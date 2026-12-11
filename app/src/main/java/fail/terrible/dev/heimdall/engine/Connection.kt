@@ -722,12 +722,12 @@ object Connection {
      * where a conversation does not.
      */
     private fun messageCame(s: ConnectionState, conversation: Target, item: HistoryItem) {
-        val text = (item.kind as? HistoryItem.Kind.Text)?.text ?: return
+        val said = item.announcement ?: return
         val (muted, readAloud) = s.find(conversation)?.let { it.muted to it.readAloud } ?: (false to null)
         val p = Phone.settings.value
         if (muted || !(readAloud ?: p.readMessages)) return
         if (p.readFrom == ReadFrom.OPEN && conversation != s.open) return
-        say(announcement(s, conversation, item, text), conversation.toJson())
+        say(said, conversation.toJson())
     }
 
     /**
@@ -747,16 +747,6 @@ object Connection {
 
     /** Each new message or voice turn the screen should flash for. */
     val alerts: SharedFlow<Unit> = mutableAlerts.asSharedFlow()
-
-    /** "Kim in Lobby: on my way", or with "replying to Sam, "where are you"" before the text. */
-    private fun announcement(s: ConnectionState, conversation: Target, item: HistoryItem, text: String): String {
-        val where = when (conversation.kind) {
-            Target.Kind.CHANNEL -> conversation.name
-            Target.Kind.CONTACT -> s.contact(conversation)?.let { it.displayName ?: it.name } ?: conversation.name
-        }
-        val lead = HistoryLines.leadIn(item.reply)
-        return if (lead == null) "${item.name} in $where: $text" else "${item.name} in $where, $lead: $text"
-    }
 
     private var speaker: TtsSpeaker? = null
 

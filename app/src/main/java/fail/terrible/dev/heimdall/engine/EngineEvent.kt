@@ -160,8 +160,8 @@ sealed interface EngineEvent {
                 "LoginLink" -> json.decodeFromJsonElement<LoginLinkBody>(body).let { LoginLink(it.link, it.seconds) }
                 "PushKey" -> PushKey((body as? JsonPrimitive)?.contentOrNull)
                 "Talking" -> json.decodeFromJsonElement<TalkingBody>(body).let { Talking(it.on, it.to) }
-                "Item" -> json.decodeFromJsonElement<ItemBody>(body).let { Item(it.conversation, it.item, it.live) }
-                "History" -> json.decodeFromJsonElement<HistoryBody>(body).let { History(it.conversation, it.items) }
+                "Item" -> json.decodeFromJsonElement<ItemBody>(body).let { Item(it.conversation, HistoryItem.parse(it.item), it.live) }
+                "History" -> json.decodeFromJsonElement<HistoryBody>(body).let { History(it.conversation, it.items.map(HistoryItem::parse)) }
                 "ItemRemoved" -> json.decodeFromJsonElement<ItemRemovedBody>(body).let { ItemRemoved(it.conversation, it.id) }
                 "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here) }
                 "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard) }
@@ -457,7 +457,7 @@ data class Device(
 @Serializable private class WordsBody(val words: String = "")
 @Serializable private class LoginLinkBody(val link: String = "", val seconds: Int = 0)
 @Serializable private class TalkingBody(val on: Boolean = false, val to: Target? = null)
-@Serializable private class ItemBody(val conversation: Target, val item: HistoryItem, val live: Boolean = false)
-@Serializable private class HistoryBody(val conversation: Target, val items: List<HistoryItem> = emptyList())
+@Serializable private class ItemBody(val conversation: Target, val item: JsonElement, val live: Boolean = false)
+@Serializable private class HistoryBody(val conversation: Target, val items: List<JsonElement> = emptyList())
 @Serializable private class ItemRemovedBody(val conversation: Target, val id: Long = 0)
 @Serializable private class TalkTargetsBody(val selected: Target? = null, @SerialName("last_heard") val lastHeard: Target? = null)

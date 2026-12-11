@@ -29,7 +29,24 @@ data class HistoryItem(
     @Serializable(with = ReplySerializer::class) val reply: Reply? = null,
     /** Reactions to it, in the order they came. */
     val reactions: List<Reaction> = emptyList(),
+    /** How it reads, as the engine words it for the desktop too: "Kim, 14:02: on my way". */
+    val line: String = "",
+    /** What it says in short, for showing what a reply answers. */
+    val excerpt: String = "",
+    /** For a message, what is read out as it comes: "Kim in Lobby: on my way". */
+    val announcement: String? = null,
+    /** The engine's JSON for it, to word its line again as its time ages. */
+    @kotlinx.serialization.Transient val json: String = "",
 ) {
+    /**
+     * Its line as it reads now: the engine words it again, since "14:02" becomes "Mon 14:02"
+     * as days pass. The line it came with, if that cannot be done.
+     */
+    fun lineNow(): String {
+        if (json.isEmpty()) return line
+        return runCatching { uniffi.heimdall_mobile.historyLine(json) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: line
+    }
+
     /** One reaction: who (their address, and as the user knows them, "You" for one's own) and what. */
     @Serializable
     data class Reaction(val from: String = "", val name: String = "", val own: Boolean = false, val emoji: String)
@@ -60,7 +77,8 @@ data class HistoryItem(
 
     companion object {
         /** From the engine's JSON for one item. */
-        fun parse(element: JsonElement): HistoryItem = EngineEvent.json.decodeFromJsonElement(serializer(), element)
+        fun parse(element: JsonElement): HistoryItem =
+            EngineEvent.json.decodeFromJsonElement(serializer(), element).copy(json = element.toString())
     }
 }
 
