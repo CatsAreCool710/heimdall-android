@@ -69,14 +69,12 @@ import fail.terrible.dev.heimdall.settings.EngineAudio
 import fail.terrible.dev.heimdall.settings.HapticKind
 import fail.terrible.dev.heimdall.settings.HapticStrength
 import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.ui.kit.Choice
 import fail.terrible.dev.heimdall.ui.kit.ChoicePicker
 import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitNumberField
 import fail.terrible.dev.heimdall.ui.kit.MenuButton
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
+import fail.terrible.dev.heimdall.ui.kit.RemoteSafeSlider
 import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +82,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.heimdall_mobile.SoundInfo
 import java.io.File
+import kotlin.math.roundToInt
 
 /**
  * Sounds: the theme, how loud, vibration, then each sound with a switch for its sound and one for
@@ -100,13 +99,24 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
     val changed: () -> Unit = { forgetThemes(); changes++ }
 
     SoundThemePicker(changes, changed)
-    KitNumberField(
-        value = e.soundsVolume,
-        range = 0..100,
-        onCommit = { v -> EngineAudio.update { it.copy(soundsVolume = v) } },
-        label = stringResource(R.string.settings_sounds_volume),
-        hint = stringResource(R.string.settings_sounds_volume_about),
-    )
+    // As Heidrun's: a slider in tens, its value read as a percentage.
+    Column(Modifier.fillMaxWidth()) {
+        val volumeLabel = stringResource(R.string.settings_sounds_volume)
+        Text(volumeLabel, style = MaterialTheme.typography.titleSmall, modifier = Modifier.clearAndSetSemantics {})
+        RemoteSafeSlider(
+            value = e.soundsVolume.toFloat(),
+            onValueChange = { v ->
+                val tens = ((v / 10f).roundToInt() * 10).coerceIn(0, 100)
+                if (tens != e.soundsVolume) EngineAudio.update { it.copy(soundsVolume = tens) }
+            },
+            range = 0f..100f,
+            step = 10f,
+            name = volumeLabel,
+            spoken = stringResource(R.string.volume_percent, e.soundsVolume),
+            steps = 9,
+        )
+        Text(stringResource(R.string.settings_sounds_volume_about), style = MaterialTheme.typography.bodySmall)
+    }
 
     Heading(stringResource(R.string.settings_vibration))
     SwitchRow(
@@ -117,26 +127,35 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
         reveals = true,
     )
     if (s.haptics) {
-        Heading(stringResource(R.string.settings_vibration_kind))
-        RadioGroup(
-            listOf(
-                Choice(HapticKind.EFFECTS, stringResource(R.string.settings_haptic_effects), stringResource(R.string.settings_haptic_effects_about)),
-                Choice(HapticKind.PULSES, stringResource(R.string.settings_haptic_pulses), stringResource(R.string.settings_haptic_pulses_about)),
-                Choice(HapticKind.ON_OFF, stringResource(R.string.settings_haptic_on_off), stringResource(R.string.settings_haptic_on_off_about)),
+        // Drop-downs, as Heidrun's: what each kind is, said under it.
+        Column(Modifier.fillMaxWidth()) {
+            ChoicePicker(
+                label = stringResource(R.string.settings_vibration_kind),
+                choices = listOf(
+                    HapticKind.EFFECTS to stringResource(R.string.settings_haptic_effects),
+                    HapticKind.PULSES to stringResource(R.string.settings_haptic_pulses),
+                    HapticKind.ON_OFF to stringResource(R.string.settings_haptic_on_off),
+                ),
+                current = s.hapticKind,
+            ) { v -> Phone.update(ctx) { it.copy(hapticKind = v) } }
+            Text(
+                stringResource(when (s.hapticKind) {
+                    HapticKind.EFFECTS -> R.string.settings_haptic_effects_about
+                    HapticKind.PULSES -> R.string.settings_haptic_pulses_about
+                    HapticKind.ON_OFF -> R.string.settings_haptic_on_off_about
+                }),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        ChoicePicker(
+            label = stringResource(R.string.settings_vibration_strength),
+            choices = listOf(
+                HapticStrength.LOW to stringResource(R.string.settings_strength_low),
+                HapticStrength.MEDIUM to stringResource(R.string.settings_strength_medium),
+                HapticStrength.HIGH to stringResource(R.string.settings_strength_high),
             ),
-            s.hapticKind,
-            { v -> Phone.update(ctx) { it.copy(hapticKind = v) } },
-        )
-        Heading(stringResource(R.string.settings_vibration_strength))
-        RadioGroup(
-            listOf(
-                Choice(HapticStrength.LOW, stringResource(R.string.settings_strength_low)),
-                Choice(HapticStrength.MEDIUM, stringResource(R.string.settings_strength_medium)),
-                Choice(HapticStrength.HIGH, stringResource(R.string.settings_strength_high)),
-            ),
-            s.hapticStrength,
-            { v -> Phone.update(ctx) { it.copy(hapticStrength = v) } },
-        )
+            current = s.hapticStrength,
+        ) { v -> Phone.update(ctx) { it.copy(hapticStrength = v) } }
         SwitchRow(
             label = stringResource(R.string.settings_vibrate_silent),
             checked = s.vibrateWhenSilent,

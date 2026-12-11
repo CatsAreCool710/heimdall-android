@@ -20,11 +20,14 @@ class HapticPatternsTest {
         patternFromNotes(notes.toList(), 1f, p)!!.map { it.primitive }
 
     @Test
-    fun aRisingPairClicksThenRises() {
-        // incoming_start: 880 Hz then 1320 Hz.
-        assertEquals(listOf(p.click, p.rise), kinds(880f to 50, 1320f to 70))
+    fun aRisingPairThudsThenRises() {
+        // incoming_start: 880 Hz then 1320 Hz. A tone is a thud, never a click, which is too
+        // brief to feel and is what TalkBack taps with.
+        assertEquals(listOf(p.thud, p.rise), kinds(880f to 50, 1320f to 70))
         // incoming_end, the same falling.
-        assertEquals(listOf(p.click, p.fall), kinds(1320f to 50, 880f to 70))
+        assertEquals(listOf(p.thud, p.fall), kinds(1320f to 50, 880f to 70))
+        // A single short note, as own_end's, is still felt: a thud.
+        assertEquals(listOf(p.thud), kinds(784f to 60))
     }
 
     @Test

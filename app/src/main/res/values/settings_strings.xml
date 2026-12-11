@@ -51,7 +51,7 @@
     <string name="settings_hear_yourself" translatable="false">Hear yourself from other devices</string>
     <string name="settings_hear_yourself_about" translatable="false">Off, this phone says you\'re talking from another device instead.</string>
 
-    <string name="settings_sounds_volume" translatable="false">Sounds volume, in percent</string>
+    <string name="settings_sounds_volume" translatable="false">Sounds volume</string>
     <string name="settings_sounds_volume_about" translatable="false">Voices are not changed by it.</string>
     <string name="settings_vibration" translatable="false">Vibration</string>
     <string name="settings_vibrate" translatable="false">Vibrate for each sound</string>
@@ -63,7 +63,7 @@
     <string name="settings_haptic_pulses_about" translatable="false">Pulses of different strength.</string>
     <string name="settings_haptic_on_off" translatable="false">On and off</string>
     <string name="settings_haptic_on_off_about" translatable="false">For phones that can only buzz.</string>
-    <string name="settings_vibration_strength" translatable="false">Strength</string>
+    <string name="settings_vibration_strength" translatable="false">Vibration strength</string>
     <string name="settings_strength_low" translatable="false">Low</string>
     <string name="settings_strength_medium" translatable="false">Medium</string>
     <string name="settings_strength_high" translatable="false">High</string>
