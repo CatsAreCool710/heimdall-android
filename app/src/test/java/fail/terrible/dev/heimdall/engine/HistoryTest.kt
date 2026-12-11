@@ -42,6 +42,20 @@ class HistoryTest {
     }
 
     @Test
+    fun reactionsAreReadAsOnTheDesktop() {
+        val json = """{"Item":{"conversation":{"kind":"channel","name":"Lobby"},"item":{"id":7,"at":1765400000,""" +
+            """"from":"kim@example.org","name":"Kim","own":false,"kind":{"Text":{"text":"on my way"}},"reactions":[""" +
+            """{"from":"sam@example.org","name":"Sam","own":false,"emoji":"\uD83D\uDC4D"},""" +
+            """{"from":"me@example.org","name":"you","own":true,"emoji":"\uD83D\uDC4D"},""" +
+            """{"from":"lee@example.org","name":"Lee","own":false,"emoji":"ok"}]},"live":false}}"""
+        val item = (EngineEvent.parse(json) as EngineEvent.Item).item
+        assertEquals("Reactions: \uD83D\uDC4D from Sam and you; ok from Lee", HistoryLines.reactionsWords(item))
+        assertTrue(HistoryLines.line(item).endsWith("on my way. Reactions: \uD83D\uDC4D from Sam and you; ok from Lee"))
+        assertTrue(item.ownReaction("\uD83D\uDC4D"))
+        assertEquals(null, HistoryLines.reactionsWords(item.copy(reactions = emptyList())))
+    }
+
+    @Test
     fun itemsArePlacedAsTheEngineDoes() {
         val a = HistoryItem(5, 0, "", "Kim", false, HistoryItem.Kind.Text("a"))
         val b = a.copy(id = 6)

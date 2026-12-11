@@ -3,7 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Connection
@@ -64,6 +66,35 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     var replyTo by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     val answering = replyTo?.let { id -> state.history.firstOrNull { it.id == id } }
     val list = rememberLazyListState()
+    // Heidrun's reactions: an item's actions (a long press, or React), a typed reaction, and who
+    // reacted, each for the item by its id.
+    var actionsFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var customFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var whoFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var whoShown by rememberSaveable(target) { mutableStateOf<String?>(null) }
+    fun item(id: Long?) = id?.let { i -> state.history.firstOrNull { it.id == i } }
+    item(actionsFor)?.let { it ->
+        ItemActionsSheet(
+            item = it,
+            line = HistoryLines.line(it),
+            onReact = { emoji, mine -> Connection.react(target, it.id, emoji, !mine) },
+            onCustomReaction = { customFor = it.id },
+            onReply = { replyTo = it.id },
+            onPlay = if (it.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, it.id) }) else null,
+            onShowWho = { whoShown = null; whoFor = it.id },
+            onDismiss = { actionsFor = null },
+        )
+    }
+    customFor?.let { id ->
+        CustomReactionDialog(
+            key = id,
+            onSend = { text -> Connection.react(target, id, text, item(id)?.ownReaction(text) != true) },
+            onDismiss = { customFor = null },
+        )
+    }
+    item(whoFor)?.let { it ->
+        ReactionDetailsSheet(it, whoShown, onSelect = { whoShown = it }, onDismiss = { whoFor = null })
+    }
     // Opens at the newest, and follows new items.
     LaunchedEffect(target, state.history.size) {
         if (state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
@@ -115,6 +146,10 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                         item,
                         onPlay = if (item.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, item.id) }) else null,
                         onReply = { replyTo = item.id },
+                        onActions = { actionsFor = item.id },
+                        onToggle = { emoji, mine -> Connection.react(target, item.id, emoji, !mine) },
+                        onAddReaction = { customFor = item.id },
+                        onShowWho = { emoji -> whoShown = emoji; whoFor = item.id },
                         replyLabel = replyLabel,
                         playLabel = playLabel,
                     )
@@ -143,26 +178,49 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     }
 }
 
-/** One item: its line, read whole. A turn plays on a double tap; Reply and Play are its actions. */
+/**
+ * One item: its line, read whole, with its reactions, as the desktop says them. A turn plays on a
+ * double tap; a long press opens its actions (Heidrun's), and Reply, Play and React are among the
+ * screen reader's actions. Its reactions follow as chips, each toggling this account's.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun HistoryRow(item: HistoryItem, onPlay: (() -> Unit)?, onReply: () -> Unit, replyLabel: String, playLabel: String) {
+private fun HistoryRow(
+    item: HistoryItem,
+    onPlay: (() -> Unit)?,
+    onReply: () -> Unit,
+    onActions: () -> Unit,
+    onToggle: (String, Boolean) -> Unit,
+    onAddReaction: () -> Unit,
+    onShowWho: (String) -> Unit,
+    replyLabel: String,
+    playLabel: String,
+) {
     val line = HistoryLines.line(item)
-    Text(
-        line,
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .then(if (onPlay != null) Modifier.clickable(onClick = onPlay) else Modifier)
-            .clearAndSetSemantics {
-                contentDescription = line
-                if (onPlay != null) onClick(label = playLabel) { onPlay(); true }
-                customActions = buildList {
-                    add(CustomAccessibilityAction(replyLabel) { onReply(); true })
-                    if (onPlay != null) add(CustomAccessibilityAction(playLabel) { onPlay(); true })
+    val reactLabel = stringResource(R.string.chat_react_send)
+    val actionsLabel = stringResource(R.string.chat_message_actions)
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            line,
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .combinedClickable(onClick = { onPlay?.invoke() }, onLongClick = onActions)
+                .clearAndSetSemantics {
+                    contentDescription = line
+                    if (onPlay != null) onClick(label = playLabel) { onPlay(); true }
+                    onLongClick(label = actionsLabel) { onActions(); true }
+                    customActions = buildList {
+                        add(CustomAccessibilityAction(replyLabel) { onReply(); true })
+                        if (onPlay != null) add(CustomAccessibilityAction(playLabel) { onPlay(); true })
+                        add(CustomAccessibilityAction(reactLabel) { onActions(); true })
+                    }
                 }
-            }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        style = MaterialTheme.typography.bodyLarge,
-        color = if (item.isMissed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-    )
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (item.isMissed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        val groups = reactionGroups(item)
+        if (groups.isNotEmpty()) ReactionRow(groups, onToggle, onAddReaction, onShowWho)
+    }
 }
 
 /** How a conversation is named on screen: a contact by the name the user knows them by. */

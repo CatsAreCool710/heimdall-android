@@ -15,6 +15,25 @@ import java.util.Locale
  */
 object HistoryLines {
     fun line(item: HistoryItem, now: Long = System.currentTimeMillis()): String {
+        val line = bare(item, now)
+        return reactionsWords(item)?.let { "$line. $it" } ?: line
+    }
+
+    /**
+     * Its reactions, as the desktop says them: "Reactions: 👍 from Sam and you; ❤️ from Kim",
+     * grouped by emoji in the order they came; null when it has none.
+     */
+    fun reactionsWords(item: HistoryItem): String? {
+        if (item.reactions.isEmpty()) return null
+        val groups = LinkedHashMap<String, MutableList<String>>()
+        for (r in item.reactions) groups.getOrPut(r.emoji) { mutableListOf() } += r.name
+        return "Reactions: " + groups.entries.joinToString("; ") { (emoji, names) -> "$emoji from ${andList(names)}" }
+    }
+
+    private fun andList(names: List<String>): String =
+        if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " and " + names.last()
+
+    private fun bare(item: HistoryItem, now: Long): String {
         val whenSaid = whenSaid(item.at, now)
         return when (val k = item.kind) {
             is HistoryItem.Kind.Text -> {

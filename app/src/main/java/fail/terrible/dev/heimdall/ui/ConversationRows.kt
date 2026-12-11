@@ -87,7 +87,7 @@ object ConversationRows {
     }.joinToString(", ")
 
     /** The name a contact is shown by: their display name, else their name. */
-    fun contactName(c: Contact): String = c.displayName ?: c.name
+    fun contactName(c: Contact): String = (c.displayName ?: c.name).let { if (c.bot) "$it, bot" else it }
 
     private fun volume(res: Resources, volume: Int?): String? =
         volume?.takeIf { it != 100 }?.let { res.getString(R.string.row_volume, it) }

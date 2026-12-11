@@ -67,6 +67,12 @@ class ConversationRowsTest {
     }
 
     @Test
+    fun botsAreMarkedAfterTheirName() {
+        assertEquals("helper, bot", ConversationRows.contactName(Contact(name = "helper", bot = true)))
+        assertEquals("Kim", ConversationRows.contactName(Contact(name = "kim", displayName = "Kim")))
+    }
+
+    @Test
     fun pinsAreSaidAsTheDesktopSaysThem() {
         assertEquals("channel, pinned, nobody else can hear, nobody online", ConversationRows.channel(res, Channel(name = "Lobby", pinned = true), 0))
         assertEquals("pinned on this phone", ConversationRows.pin(res, false, true))

@@ -175,6 +175,8 @@ data class Contact(
     @SerialName("local_pinned") val localPinned: Boolean? = null,
     /** Whether its messages are read aloud as they come; null follows the app's setting. */
     @SerialName("read_aloud") val readAloud: Boolean? = null,
+    /** A program, marked as a bot by the server's admins. */
+    val bot: Boolean = false,
 ) {
     /** How loud it plays here, in percent; null as it comes. */
     val playVolume get() = localVolume ?: volume

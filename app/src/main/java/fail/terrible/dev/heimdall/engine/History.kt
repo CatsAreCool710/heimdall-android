@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.engine
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -25,7 +26,15 @@ data class HistoryItem(
     val own: Boolean,
     val kind: Kind,
     val reply: Reply? = null,
+    /** Reactions to it, in the order they came. */
+    val reactions: List<Reaction> = emptyList(),
 ) {
+    /** One reaction: who (their address, and as the user knows them, "You" for one's own) and what. */
+    data class Reaction(val from: String, val name: String, val own: Boolean, val emoji: String)
+
+    /** Whether this device's account reacted with [emoji]. */
+    fun ownReaction(emoji: String) = reactions.any { it.own && it.emoji == emoji }
+
     sealed interface Kind {
         data class Text(val text: String) : Kind
         data class Voice(val millis: Int, val heard: Boolean, val downloaded: Boolean) : Kind
@@ -52,6 +61,9 @@ data class HistoryItem(
                 own = o.bool("own"),
                 kind = kind(o["kind"]),
                 reply = (o["reply"] as? JsonObject)?.let { reply(it["original"]) },
+                reactions = (o["reactions"] as? JsonArray).orEmpty().mapNotNull { r ->
+                    (r as? JsonObject)?.let { Reaction(it.text("from"), it.text("name"), it.bool("own"), it.text("emoji")) }
+                },
             )
         }
 

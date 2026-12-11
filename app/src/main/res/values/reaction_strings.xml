@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Heidrun: reactions and an item's actions. -->
+<resources>
+    <string name="chat_message_actions">Message actions</string>
+    <string name="chat_react_custom">Custom reaction</string>
+    <string name="chat_react_custom_hint">Emoji or word</string>
+    <string name="chat_react_send">React</string>
+    <string name="chat_reactions_title">Reactions</string>
+    <string name="chat_reactions_all">All</string>
+    <string name="chat_reactions_who">See who reacted</string>
+    <string name="chat_reaction_you">you</string>
+    <string name="chat_reaction_cd">%1$s, reacted by %2$s</string>
+    <string name="chat_reaction_add">Add your reaction</string>
+    <string name="chat_reaction_remove">Remove your reaction</string>
+    <string name="chat_reaction_yours">You reacted</string>
+    <string name="copy">Copy</string>
+    <string name="kit_needed">%1$s is needed.</string>
+</resources>

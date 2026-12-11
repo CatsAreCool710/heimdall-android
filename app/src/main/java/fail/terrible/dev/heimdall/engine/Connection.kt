@@ -187,6 +187,16 @@ object Connection {
         send("\"StopPlaying\"")
     }
 
+    /** Adds a reaction to an item, or takes this account's back. */
+    fun react(conversation: Target, id: Long, emoji: String, on: Boolean) {
+        send("""{"React":{"conversation":${conversation.toJson()},"id":$id,"emoji":${JsonPrimitive(emoji)},"on":$on}}""")
+    }
+
+    /** The phone is put away (true) or in use again: idle, the others see the account as away. */
+    fun setIdle(idle: Boolean) {
+        send("""{"SetIdle":$idle}""")
+    }
+
     fun setMuted(target: Target, muted: Boolean) {
         send("""{"SetMuted":[${target.toJson()},$muted]}""")
     }
