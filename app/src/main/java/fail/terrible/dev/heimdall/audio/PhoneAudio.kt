@@ -33,7 +33,7 @@ class PhoneAudio(context: Context) : AudioRouting {
     override fun outputActive(active: Boolean) = synchronized(lock) {
         playing = active
         if (active) {
-            val chosen = VoiceOutput.saved(context)
+            val chosen = VoiceOutput.forNow(context)
             output = chosen
             Log.i(TAG, "playing: ${chosen.begin(audio)}")
         } else {
@@ -48,8 +48,9 @@ class PhoneAudio(context: Context) : AudioRouting {
         updateFocus()
     }
 
-    override fun outputRoute(): OutputRoute =
-        OutputRoute(call = VoiceOutput.saved(context) == VoiceOutput.EARPIECE, deviceId = 0)
+    override fun outputRoute(): OutputRoute = synchronized(lock) {
+        OutputRoute(call = (output ?: VoiceOutput.forNow(context)).call, deviceId = 0)
+    }
 
     /** Holds focus while either plays or records, once. */
     private fun updateFocus() {
@@ -57,7 +58,7 @@ class PhoneAudio(context: Context) : AudioRouting {
         val held = focus
         if (want && held == null) {
             val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes((output ?: VoiceOutput.saved(context)).attributes())
+                .setAudioAttributes((output ?: VoiceOutput.forNow(context)).attributes())
                 .build()
             val result = audio.requestAudioFocus(request)
             Log.i(TAG, "focus: ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "granted" else "refused ($result)"}")

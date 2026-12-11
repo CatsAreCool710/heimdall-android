@@ -4,6 +4,20 @@
     <string name="app_name" translatable="false">Heimdall</string>
     <string name="channel_connection" translatable="false">Connection</string>
     <string name="channel_connection_description" translatable="false">Shows that Heimdall is connected while it runs in the background.</string>
+    <string name="channel_attention" translatable="false">Needs you</string>
+    <string name="channel_attention_description" translatable="false">Something to do, such as opening Heimdall once after the phone restarts.</string>
+    <string name="notification_connecting" translatable="false">Connecting</string>
+    <string name="notification_reconnecting" translatable="false">Connection lost, trying again</string>
+    <string name="notification_second_factor" translatable="false">Waiting for your second sign-in step</string>
+    <string name="notification_connected" translatable="false">Connected</string>
+    <string name="notification_talking_to" translatable="false">Talking to %1$s</string>
+    <string name="notification_ready_for" translatable="false">Talking to %1$s when you press Talk</string>
+    <string name="notification_talk_to" translatable="false">Talk to %1$s</string>
+    <string name="notification_stop_talking" translatable="false">Stop talking</string>
+    <string name="notification_reply_to" translatable="false">Message to %1$s</string>
+    <string name="notification_quit" translatable="false">Quit</string>
+    <string name="notification_open_once_title" translatable="false">Open Heimdall once</string>
+    <string name="notification_open_once" translatable="false">Heimdall connected after the phone restarted. Android may keep incoming voice silent until you open Heimdall once.</string>
     <string name="notification_voice_test" translatable="false">Playing the voice test</string>
     <string name="checks_heading" translatable="false">Checks</string>
     <string name="checks_intro" translatable="false">Heimdall for Android is very experimental. These checks show whether the engine works on this phone.</string>
@@ -61,6 +75,8 @@
     <string name="sort_name" translatable="false">By name</string>
     <string name="sort_online_first" translatable="false">Online first, then by name</string>
     <string name="sort_recent" translatable="false">Most recent first</string>
+    <string name="menu_background_ask" translatable="false">Let Heimdall run in the background</string>
+    <string name="menu_background_ok" translatable="false">Runs in the background: allowed</string>
     <string name="pane_conversations" translatable="false">Conversations</string>
     <string name="pane_conversation" translatable="false">Conversation</string>
     <string name="choose_conversation" translatable="false">Choose a channel or contact to open it here.</string>

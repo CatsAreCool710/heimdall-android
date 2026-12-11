@@ -7,6 +7,9 @@
 
 package fail.terrible.dev.heimdall
 
+import fail.terrible.dev.heimdall.engine.Connection
+import fail.terrible.dev.heimdall.settings.Background
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -21,14 +24,18 @@ class BootReceiver : BroadcastReceiver() {
                 if (SystemClock.elapsedRealtime() > QUICKBOOT_WINDOW_MS) return
             else -> return
         }
-        // For now only the voice test starts at boot; logging in after a restart comes with the
-        // login screen.
-        if (!VoiceTest.armed(context)) return
+        // The voice test, when armed from the checks; otherwise the saved login, if the phone
+        // stays logged in and "start after restart" is on.
+        val action = when {
+            VoiceTest.armed(context) -> KeepAliveService.ACTION_VOICE_TEST
+            Background.startAfterRestart(context) && Connection.hasSavedLogin(context) -> KeepAliveService.ACTION_RESUME
+            else -> return
+        }
         Log.i(VoiceTest.TAG, "boot: ${intent.action}, starting the service")
         try {
             context.startForegroundService(
                 Intent(context, KeepAliveService::class.java)
-                    .setAction(KeepAliveService.ACTION_VOICE_TEST)
+                    .setAction(action)
                     .putExtra(KeepAliveService.EXTRA_REASON, "boot (${intent.action})"),
             )
         } catch (e: Exception) {

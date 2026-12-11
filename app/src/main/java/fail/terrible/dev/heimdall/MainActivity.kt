@@ -39,6 +39,12 @@ class MainActivity : ComponentActivity() {
         runChecksFrom(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Opened: whatever Android held back after a restart is allowed now.
+        Notifications.cancelOpenOnce(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

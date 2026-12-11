@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonPrimitive
+import fail.terrible.dev.heimdall.KeepAliveService
 import uniffi.heimdall_mobile.EventSink
 import uniffi.heimdall_mobile.LoginInfo
 import uniffi.heimdall_mobile.LoginSecret
@@ -86,6 +87,12 @@ object Connection {
         return (prefs.getString(ADDRESS, null).orEmpty()) to (prefs.getString(SERVER, null).orEmpty())
     }
 
+    /** Whether this phone stays logged in to the address last used. */
+    fun hasSavedLogin(context: Context): Boolean {
+        val (address, _) = lastLogin(context)
+        return address.isNotEmpty() && uniffi.heimdall_mobile.hasSavedLogin(address)
+    }
+
     /** Logs in with the saved login, if this phone stays logged in. Returns whether it started. */
     fun resume(context: Context): Boolean {
         if (session != null) return true
@@ -129,6 +136,8 @@ object Connection {
             keepTrying = keepTrying,
         )
         session = uniffi.heimdall_mobile.startSession(login, Events(++generation))
+        // The service keeps it while Heimdall is in the background.
+        KeepAliveService.show(context)
     }
 
     /** Sends a command, as the control socket's JSON. False if there is no session. */

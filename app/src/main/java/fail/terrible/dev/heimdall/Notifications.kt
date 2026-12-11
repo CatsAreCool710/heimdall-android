@@ -10,13 +10,24 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import androidx.core.app.RemoteInput
+import fail.terrible.dev.heimdall.engine.ConnectionState
+import fail.terrible.dev.heimdall.engine.Target
 
 object Notifications {
     const val CHANNEL_CONNECTION = "connection"
+    /** Things to act on, such as opening the app once after a restart. */
+    const val CHANNEL_ATTENTION = "attention"
     const val ID_CONNECTION = 1
+    const val ID_OPEN_ONCE = 2
+    /** The text typed in the notification's Reply. */
+    const val KEY_REPLY = "reply"
 
     /** Stable request codes, one per purpose: some Samsung builds limit PendingIntent creation. */
     private const val REQUEST_OPEN = 1
+    private const val REQUEST_TALK = 2
+    private const val REQUEST_REPLY = 3
+    private const val REQUEST_QUIT = 4
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -29,27 +40,104 @@ object Notifications {
             description = context.getString(R.string.channel_connection_description)
             setSound(null, null)
         }
-        manager.createNotificationChannel(connection)
+        val attention = NotificationChannel(
+            CHANNEL_ATTENTION,
+            context.getString(R.string.channel_attention),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = context.getString(R.string.channel_attention_description)
+        }
+        manager.createNotificationChannels(listOf(connection, attention))
     }
 
+    /** A plain one, for the voice test and while the service starts. */
     fun connection(context: Context, text: String): Notification =
+        base(context).setContentText(text).build()
+
+    /**
+     * The service's notification, from the connection: what it is doing, and who you are talking
+     * to or would talk to. With a conversation chosen, Talk (or Stop talking) and Reply act on it;
+     * Quit ends the session, keeping the login.
+     */
+    fun connection(context: Context, s: ConnectionState, name: (Target) -> String): Notification {
+        val target = if (s.talking) s.talkingTo ?: s.selected else s.selected
+        val text = when (s.phase) {
+            ConnectionState.Phase.CONNECTING -> context.getString(R.string.notification_connecting)
+            ConnectionState.Phase.RECONNECTING -> context.getString(R.string.notification_reconnecting)
+            ConnectionState.Phase.SECOND_FACTOR -> context.getString(R.string.notification_second_factor)
+            else -> when {
+                s.talking && target != null -> context.getString(R.string.notification_talking_to, name(target))
+                target != null -> context.getString(R.string.notification_ready_for, name(target))
+                else -> context.getString(R.string.notification_connected)
+            }
+        }
+        val b = base(context).setContentText(text).setSubText(s.address.takeIf { it.isNotEmpty() })
+        if (s.phase == ConnectionState.Phase.CONNECTED && target != null) {
+            val talkLabel = if (s.talking) context.getString(R.string.notification_stop_talking)
+            else context.getString(R.string.notification_talk_to, name(target))
+            service(context, REQUEST_TALK, KeepAliveService.ACTION_TALK)?.let { b.addAction(0, talkLabel, it) }
+            // Mutable: the text typed is added to it.
+            safePi {
+                PendingIntent.getService(
+                    context, REQUEST_REPLY,
+                    Intent(context, KeepAliveService::class.java).setAction(KeepAliveService.ACTION_REPLY),
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            }?.let { pi ->
+                val label = context.getString(R.string.notification_reply_to, name(target))
+                val input = RemoteInput.Builder(KEY_REPLY).setLabel(label).build()
+                b.addAction(NotificationCompat.Action.Builder(0, context.getString(R.string.reply), pi).addRemoteInput(input).build())
+            }
+        }
+        service(context, REQUEST_QUIT, KeepAliveService.ACTION_QUIT)?.let { b.addAction(0, context.getString(R.string.notification_quit), it) }
+        return b.build()
+    }
+
+    /**
+     * After a restart, Android may keep incoming voice silent until Heimdall is opened once; this
+     * asks for that. It goes when the app is opened.
+     */
+    fun showOpenOnce(context: Context) {
+        val n = NotificationCompat.Builder(context, CHANNEL_ATTENTION)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notification_open_once_title))
+            .setContentText(context.getString(R.string.notification_open_once))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_open_once)))
+            .setAutoCancel(true)
+            .setContentIntent(openApp(context))
+            .build()
+        runCatching { context.getSystemService(NotificationManager::class.java).notify(ID_OPEN_ONCE, n) }
+    }
+
+    fun cancelOpenOnce(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(ID_OPEN_ONCE)
+    }
+
+    private fun base(context: Context): NotificationCompat.Builder =
         NotificationCompat.Builder(context, CHANNEL_CONNECTION)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(text)
             .setOngoing(true)
             .setSilent(true)
-            .setContentIntent(
-                safePi {
-                    PendingIntent.getActivity(
-                        context,
-                        REQUEST_OPEN,
-                        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                    )
-                },
-            )
-            .build()
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setContentIntent(openApp(context))
+
+    private fun openApp(context: Context): PendingIntent? = safePi {
+        PendingIntent.getActivity(
+            context,
+            REQUEST_OPEN,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+    private fun service(context: Context, request: Int, action: String): PendingIntent? = safePi {
+        PendingIntent.getService(
+            context, request,
+            Intent(context, KeepAliveService::class.java).setAction(action),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
 
     /**
      * Some Samsung builds throw a SecurityException when PendingIntents are made often: a

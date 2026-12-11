@@ -80,6 +80,8 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
     // Back from a conversation shown alone returns to the lists. Said here as well as by the
     // scaffold, which listens for back through a newer system than this app's activity has.
     BackHandler(enabled = navigator.canNavigateBack()) { scope.launch { navigator.navigateBack() } }
+    // The service's notification has Talk, Reply and Quit.
+    AskForNotifications()
     NavigableListDetailPaneScaffold(
         navigator = navigator,
         listPane = {
@@ -123,8 +125,15 @@ private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Tar
             TopAppBar(
                 title = { Text(state.address) },
                 actions = {
+                    val unrestricted = rememberUnrestricted()
+                    val ctx = LocalContext.current
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_sort)) }, onClick = { close(); sorting = true })
+                        // Said as it stands: unrestricted, or what to do about it.
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (unrestricted) R.string.menu_background_ok else R.string.menu_background_ask)) },
+                            onClick = { close(); requestUnrestricted(ctx) },
+                        )
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_checks)) }, onClick = { close(); onChecks() })
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_log_out)) },
