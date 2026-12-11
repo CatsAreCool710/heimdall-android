@@ -62,9 +62,7 @@
     <string name="admin_signup_note">%1$s: %2$s</string>
     <string name="admin_signup_open">Anyone</string>
     <string name="admin_signups">Sign-ups</string>
-    <string name="admin_talk_limit">Longest turn</string>
-    <string name="admin_talk_seconds">Seconds, 1 to 600; channels may set shorter</string>
-    <string name="admin_talk_set">Set longest turn</string>
+    <string name="admin_talk_seconds">Longest turn anywhere, in seconds</string>
     <string name="admin_title">Server admin</string>
     <string name="admin_unmark_bot">Take bot mark away</string>
     <string name="admin_unmark_bot_named">Take %1$s\'s bot mark away</string>
@@ -294,11 +292,10 @@
     <string name="vox_switch_about">A turn starts when the microphone hears you and ends when you stop. The microphone stays open, listening on this phone; nothing is sent until you speak. Never while someone else\'s voice plays.</string>
     <string name="vox_sensitivity">Sensitivity</string>
     <string name="vox_sensitivity_low">Low</string>
-    <string name="vox_sensitivity_low_about">Only clear speech, for a noisy room.</string>
+    <string name="vox_sensitivity_low_about">Clear speech, for a noisy room.</string>
     <string name="vox_sensitivity_medium">Medium</string>
     <string name="vox_sensitivity_high">High</string>
-    <string name="vox_sensitivity_high_about">Quieter speech too, for a quiet room.</string>
-    <string name="vox_hang">Turn ends after you stop for</string>
+        <string name="vox_hang">Turn ends after you stop for</string>
     <string name="vox_hang_seconds">%1$s seconds</string>
     <string name="menu_vox_on">Hands-free on</string>
     <string name="menu_vox_off">Hands-free off</string>
@@ -333,4 +330,28 @@
         <item quantity="other">Restart the server in %1$d minutes? Everyone is told, and everyone is disconnected when it restarts.</item>
     </plurals>
     <string name="ask_log_out">Log out of %1$s? This phone forgets the login, and you need your password or another device to log in again.</string>
+    <string name="vox_sensitivity_lowest">Lowest</string>
+    <string name="vox_sensitivity_lowest_about">Only clear, steady speech, for a loud room. It needs a little longer to start.</string>
+    <string name="vox_sensitivity_very_low">Very low</string>
+    <string name="vox_sensitivity_very_high">Very high</string>
+    <string name="vox_sensitivity_very_high_about">Quiet speech too, for a quiet room or a soft voice.</string>
+    <string name="account_server_name">Server: %1$s</string>
+    <!-- The owners' Server settings page. -->
+    <string name="server_settings">Server settings</string>
+    <string name="server_settings_name">Server name</string>
+    <string name="server_settings_name_about">Shown when people log in. Leave it empty for none.</string>
+    <string name="server_settings_talk_about">1 to 600. Channels may set shorter.</string>
+    <string name="server_settings_history">History kept for those away</string>
+    <string name="server_settings_text_days">Days text messages are kept</string>
+    <string name="server_settings_text_count">Most text messages kept per conversation</string>
+    <string name="server_settings_voice_hours">Hours voice turns are kept</string>
+    <string name="server_settings_voice_count">Most voice turns kept per conversation</string>
+    <string name="server_settings_invites">Invitations and announcements</string>
+    <string name="server_settings_members_invite">Everyone may invite people</string>
+    <string name="server_settings_invite_days">Days an invitation lasts</string>
+    <string name="server_settings_per_member">Invitations waiting per member, at most</string>
+    <string name="server_settings_announcement_days">Days an announcement waits for those away</string>
+    <string name="server_settings_unchanged">Nothing changed.</string>
+    <string name="server_settings_less_history">Keeping less history deletes what is older or over the new limits from the server, for everyone, within a minute. Save?</string>
+    <string name="save">Save</string>
 </resources>

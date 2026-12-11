@@ -43,6 +43,8 @@ sealed interface EngineEvent {
     data class Deafened(val on: Boolean) : EngineEvent
     /** Hands-free talking (VOX) is on or off: on login and on every change. */
     data class Vox(val on: Boolean) : EngineEvent
+    /** What the server is called, if anything: at login and when its owners change it. */
+    data class ServerName(val name: String?) : EngineEvent
     /** Who can hear a conversation, as asked for. */
     data class Audience(val audience: AudienceInfo) : EngineEvent
     /** A channel's link, to share. */
@@ -128,6 +130,7 @@ sealed interface EngineEvent {
                 "ContactRequests" -> ContactRequests(json.decodeFromJsonElement<ContactRequestsBody>(body).waiting)
                 "Deafened" -> Deafened(body.jsonPrimitive.booleanOrNull ?: false)
                 "Vox" -> Vox(body.jsonPrimitive.booleanOrNull ?: false)
+                "ServerName" -> ServerName((body as? JsonPrimitive)?.contentOrNull)
                 "Audience" -> Audience(json.decodeFromJsonElement<AudienceInfo>(body))
                 "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private) }
                 "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words) }
@@ -299,12 +302,33 @@ private data class AdminChangedBody(val admin: Boolean = false, val owner: Boole
 /** The server as its admins see it (the engine's `Event::Admin`). */
 @Serializable
 data class AdminState(
-    val signups: SignupMode = SignupMode.CLOSED,
     val pending: List<PendingSignup> = emptyList(),
     val accounts: List<AccountInfo> = emptyList(),
     val bots: List<PendingBot> = emptyList(),
-    /** The longest turn on the server, in seconds; 0 when the server did not say. */
-    @SerialName("talk_seconds") val talkSeconds: Int = 0,
+    val settings: ServerSettings = ServerSettings(),
+)
+
+/** What a server's owners change from the apps (heimdall-proto's `ServerSettings`). */
+@Serializable
+data class ServerSettings(
+    val name: String? = null,
+    val signups: SignupMode = SignupMode.CLOSED,
+    /** The longest turn anywhere, in seconds. */
+    @SerialName("talk_seconds") val talkSeconds: Int = 60,
+    /** The most history kept for those who were away. */
+    val history: Retention = Retention(0, 0, 0, 0),
+    val invites: InviteRules = InviteRules(),
+    /** Days an announcement waits for those not logged in. */
+    @SerialName("announcement_days") val announcementDays: Int = 7,
+)
+
+/** Who may make server invitations, and for how long. */
+@Serializable
+data class InviteRules(
+    /** Every account may invite, one person per invitation. */
+    val members: Boolean = false,
+    val days: Int = 7,
+    @SerialName("per_member") val perMember: Int = 0,
 )
 
 /** Who may create an account on the server. */

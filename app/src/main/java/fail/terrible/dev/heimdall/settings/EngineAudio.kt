@@ -26,7 +26,14 @@ enum class QualityChoice {
 }
 
 /** How quiet a voice hands-free talking still hears: low for a noisy room, high for a quiet one. */
-enum class VoxSensitivity { @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("high") HIGH }
+enum class VoxSensitivity {
+    @SerialName("lowest") LOWEST,
+    @SerialName("very_low") VERY_LOW,
+    @SerialName("low") LOW,
+    @SerialName("medium") MEDIUM,
+    @SerialName("high") HIGH,
+    @SerialName("very_high") VERY_HIGH,
+}
 
 /** When the phone cannot keep up with the microphone's processing: turn it off, warn, or neither. */
 enum class WhenTooSlow { @SerialName("turn_off") TURN_OFF, @SerialName("warn") WARN, @SerialName("nothing") NOTHING }

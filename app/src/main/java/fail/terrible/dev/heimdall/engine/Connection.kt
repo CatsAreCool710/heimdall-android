@@ -111,6 +111,8 @@ data class ConnectionState(
     val deafened: Boolean = false,
     /** Hands-free: a turn starts when the microphone hears you. */
     val vox: Boolean = false,
+    /** What the server is called, if its owners named it. */
+    val serverName: String? = null,
     /** Who can hear a conversation, last asked for. */
     val audience: AudienceInfo? = null,
     /** A channel's link, last asked for, to share. */
@@ -466,6 +468,19 @@ object Connection {
     fun admin(action: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) =
         server("admin") { put("action", action); fields() }
 
+    /**
+     * Changes some of the server's settings (owners only): [change] has only the values that
+     * change, as heimdall-proto's `SettingsChange`. Check it with [checkServerSettings] first.
+     */
+    fun setServerSettings(change: kotlinx.serialization.json.JsonObject) = admin("set_settings") { put("change", change) }
+
+    /** Whether the server would take [change] to [now], as the engine checks it. */
+    fun checkServerSettings(now: fail.terrible.dev.heimdall.engine.ServerSettings, change: kotlinx.serialization.json.JsonObject) =
+        uniffi.heimdall_mobile.checkServerSettings(settingsJson.encodeToString(ServerSettings.serializer(), now), change.toString())
+
+    /** Every field written, as the engine's `ServerSettings` needs them; no name left out as null. */
+    private val settingsJson = kotlinx.serialization.json.Json { encodeDefaults = true; explicitNulls = false }
+
     /** Asks the server for its administration; it comes as [ConnectionState.adminState]. */
     fun adminState() = admin("state")
 
@@ -636,6 +651,7 @@ object Connection {
                 is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)
                 is EngineEvent.Deafened -> s.copy(deafened = event.on)
                 is EngineEvent.Vox -> s.copy(vox = event.on)
+                is EngineEvent.ServerName -> s.copy(serverName = event.name)
                 is EngineEvent.Audience -> s.copy(audience = event.audience)
                 is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private))
                 is EngineEvent.SafetyWords -> s.copy(safetyWords = ConnectionState.SafetyWordsInfo(event.contact, event.rows))

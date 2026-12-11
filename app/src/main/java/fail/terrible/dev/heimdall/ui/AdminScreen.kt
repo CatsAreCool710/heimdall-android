@@ -3,6 +3,16 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.Tune
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.JsonObject
+import fail.terrible.dev.heimdall.ui.kit.SwitchRow
+import fail.terrible.dev.heimdall.ui.kit.Choice
+import fail.terrible.dev.heimdall.ui.kit.ChoiceSetting
+import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
+import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
+import fail.terrible.dev.heimdall.engine.EngineEvent
+import fail.terrible.dev.heimdall.engine.ServerSettings
 import fail.terrible.dev.heimdall.ui.kit.PagedScreen
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -76,6 +86,7 @@ enum class AdminPage(val title: Int, val icon: ImageVector, val ownerOnly: Boole
     ACCOUNTS(R.string.admin_accounts, Icons.Filled.ManageAccounts),
     BOTS(R.string.admin_bots, Icons.Filled.SmartToy),
     MESSAGES(R.string.admin_messages, Icons.Filled.Campaign),
+    SETTINGS(R.string.server_settings, Icons.Filled.Tune, ownerOnly = true),
     SERVER(R.string.admin_server, Icons.Filled.Dns, ownerOnly = true),
 }
 
@@ -92,11 +103,12 @@ fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
                     page == null -> AdminPages(state, cameFrom) { cameFrom = null; page = it }
                     admin == null -> Text(stringResource(R.string.loading))
                     else -> when (page) {
-                        AdminPage.SIGNUPS -> SignupsPage(admin, state.owner)
+                        AdminPage.SIGNUPS -> SignupsPage(admin)
                         AdminPage.ACCOUNTS -> AccountsPage(admin, state.owner)
                         AdminPage.BOTS -> BotsPage(admin)
                         AdminPage.MESSAGES -> MessagesPage()
-                        AdminPage.SERVER -> ServerPage(admin)
+                        AdminPage.SETTINGS -> ServerSettingsPage(admin.settings)
+                        AdminPage.SERVER -> ServerPage()
                         null -> Unit
                     }
                 }
@@ -131,20 +143,7 @@ private fun AdminPages(state: ConnectionState, cameFrom: AdminPage?, open: (Admi
 
 /** Who may sign up (owners), and the sign-ups waiting for an admin. */
 @Composable
-private fun SignupsPage(admin: AdminState, owner: Boolean) {
-    if (owner) {
-        ChoicePicker(
-            label = stringResource(R.string.admin_signup_mode),
-            choices = listOf(
-                SignupMode.CLOSED to stringResource(R.string.admin_signup_closed),
-                SignupMode.APPROVAL to stringResource(R.string.admin_signup_approval),
-                SignupMode.OPEN to stringResource(R.string.admin_signup_open),
-            ),
-            current = admin.signups,
-        ) { mode ->
-            Connection.admin("set_signups") { put("mode", mode.name.lowercase()) }
-        }
-    }
+private fun SignupsPage(admin: AdminState) {
     Heading(stringResource(R.string.admin_waiting))
     ItemsWithButtons(admin.pending, stringResource(R.string.admin_none_waiting), { p ->
         if (p.note.isBlank()) p.name else stringResource(R.string.admin_signup_note, p.name, p.note)
@@ -252,17 +251,94 @@ private fun MessagesPage() {
         question = stringResource(R.string.ask_clear_motd), onConfirm = { Connection.admin("set_motd") })
 }
 
-/** The owners' own: the longest turn on the server, and restarting it. */
+/**
+ * The owners' Server settings, as the desktop's dialog: the name, who may sign up, the longest
+ * turn, how much history is kept, invitations and announcements. Saved together; checked first
+ * as the server will check them, and asked about first when less history would be kept, since
+ * the rest is then deleted for everyone.
+ */
 @Composable
-private fun ServerPage(admin: AdminState) {
-    var seconds by rememberSaveable(admin.talkSeconds) { mutableIntStateOf(admin.talkSeconds.coerceIn(1, 600)) }
+private fun ServerSettingsPage(now: ServerSettings) {
+    val tell = LocalFeedback.current
+    val unchanged = stringResource(R.string.server_settings_unchanged)
+    var name by rememberSaveable(now) { mutableStateOf(now.name.orEmpty()) }
+    var signups by rememberSaveable(now) { mutableStateOf(now.signups) }
+    var talk by rememberSaveable(now) { mutableIntStateOf(now.talkSeconds) }
+    var textDays by rememberSaveable(now) { mutableIntStateOf(now.history.textDays) }
+    var textCount by rememberSaveable(now) { mutableIntStateOf(now.history.textCount) }
+    var voiceHours by rememberSaveable(now) { mutableIntStateOf(now.history.voiceHours) }
+    var voiceCount by rememberSaveable(now) { mutableIntStateOf(now.history.voiceCount) }
+    var members by rememberSaveable(now) { mutableStateOf(now.invites.members) }
+    var inviteDays by rememberSaveable(now) { mutableIntStateOf(now.invites.days) }
+    var perMember by rememberSaveable(now) { mutableIntStateOf(now.invites.perMember) }
+    var announceDays by rememberSaveable(now) { mutableIntStateOf(now.announcementDays) }
+    var lessHistory by remember { mutableStateOf<JsonObject?>(null) }
+
+    KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.server_settings_name),
+        hint = stringResource(R.string.server_settings_name_about), modifier = Modifier.fillMaxWidth())
+    ChoiceSetting(
+        label = stringResource(R.string.admin_signup_mode),
+        choices = listOf(
+            Choice(SignupMode.CLOSED, stringResource(R.string.admin_signup_closed)),
+            Choice(SignupMode.APPROVAL, stringResource(R.string.admin_signup_approval)),
+            Choice(SignupMode.OPEN, stringResource(R.string.admin_signup_open)),
+        ),
+        selected = signups,
+        onSelect = { signups = it },
+    )
+    KitNumberField(value = talk, range = 1..600, onCommit = { talk = it }, label = stringResource(R.string.admin_talk_seconds),
+        hint = stringResource(R.string.server_settings_talk_about))
+    Heading(stringResource(R.string.server_settings_history))
+    KitNumberField(value = textDays, range = 0..3650, onCommit = { textDays = it }, label = stringResource(R.string.server_settings_text_days))
+    KitNumberField(value = textCount, range = 0..1_000_000, onCommit = { textCount = it }, label = stringResource(R.string.server_settings_text_count))
+    KitNumberField(value = voiceHours, range = 0..8760, onCommit = { voiceHours = it }, label = stringResource(R.string.server_settings_voice_hours))
+    KitNumberField(value = voiceCount, range = 0..100_000, onCommit = { voiceCount = it }, label = stringResource(R.string.server_settings_voice_count))
+    Heading(stringResource(R.string.server_settings_invites))
+    SwitchRow(label = stringResource(R.string.server_settings_members_invite), checked = members, onCheckedChange = { members = it })
+    KitNumberField(value = inviteDays, range = 1..365, onCommit = { inviteDays = it }, label = stringResource(R.string.server_settings_invite_days))
+    KitNumberField(value = perMember, range = 0..1000, onCommit = { perMember = it }, label = stringResource(R.string.server_settings_per_member))
+    KitNumberField(value = announceDays, range = 1..365, onCommit = { announceDays = it }, label = stringResource(R.string.server_settings_announcement_days))
+
+    KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.save), style = ButtonStyle.FILLED, onClick = {
+        // Only what changed, as the server's SettingsChange takes it.
+        val change = buildJsonObject {
+            val typed = name.trim()
+            if (typed != now.name.orEmpty()) put("name", typed)
+            if (signups != now.signups) put("signups", EngineEvent.json.encodeToJsonElement(SignupMode.serializer(), signups))
+            if (talk != now.talkSeconds) put("talk_seconds", talk)
+            if (textDays != now.history.textDays) put("text_days", textDays)
+            if (textCount != now.history.textCount) put("text_count", textCount)
+            if (voiceHours != now.history.voiceHours) put("voice_hours", voiceHours)
+            if (voiceCount != now.history.voiceCount) put("voice_count", voiceCount)
+            if (members != now.invites.members) put("members_invite", members)
+            if (inviteDays != now.invites.days) put("invite_days", inviteDays)
+            if (perMember != now.invites.perMember) put("invites_per_member", perMember)
+            if (announceDays != now.announcementDays) put("announcement_days", announceDays)
+        }
+        val check = Connection.checkServerSettings(now, change)
+        when {
+            check.problem != null -> tell(check.problem!!)
+            !check.changes -> tell(unchanged)
+            check.lessHistory -> lessHistory = change
+            else -> Connection.setServerSettings(change)
+        }
+    })
+    lessHistory?.let { change ->
+        ConfirmDialog(
+            title = stringResource(R.string.server_settings),
+            body = stringResource(R.string.server_settings_less_history),
+            confirmLabel = stringResource(R.string.save),
+            onConfirm = { lessHistory = null; Connection.setServerSettings(change) },
+            onDismiss = { lessHistory = null },
+        )
+    }
+}
+
+/** The owners' own: restarting the server. */
+@Composable
+private fun ServerPage() {
     var restartIn by rememberSaveable { mutableIntStateOf(5) }
     var reason by rememberSaveable { mutableStateOf("") }
-    Heading(stringResource(R.string.admin_talk_limit))
-    KitNumberField(value = seconds, range = 1..600, onCommit = { seconds = it }, label = stringResource(R.string.admin_talk_seconds))
-    KitButton(icon = Icons.Filled.Timer, label = stringResource(R.string.admin_talk_set), enabled = seconds != admin.talkSeconds, onClick = {
-        Connection.admin("set_talk_limit") { put("seconds", seconds) }
-    })
     Heading(stringResource(R.string.admin_restart))
     KitNumberField(value = restartIn, range = 1..60, onCommit = { restartIn = it }, label = stringResource(R.string.admin_restart_minutes))
     KitField(value = reason, onValueChange = { reason = it }, label = stringResource(R.string.admin_restart_reason), modifier = Modifier.fillMaxWidth())

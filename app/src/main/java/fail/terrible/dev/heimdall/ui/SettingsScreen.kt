@@ -223,9 +223,12 @@ private fun TalkingPage() {
     ChoiceSetting(
         stringResource(R.string.vox_sensitivity),
         listOf(
+            Choice(VoxSensitivity.LOWEST, stringResource(R.string.vox_sensitivity_lowest), stringResource(R.string.vox_sensitivity_lowest_about)),
+            Choice(VoxSensitivity.VERY_LOW, stringResource(R.string.vox_sensitivity_very_low)),
             Choice(VoxSensitivity.LOW, stringResource(R.string.vox_sensitivity_low), stringResource(R.string.vox_sensitivity_low_about)),
             Choice(VoxSensitivity.MEDIUM, stringResource(R.string.vox_sensitivity_medium)),
-            Choice(VoxSensitivity.HIGH, stringResource(R.string.vox_sensitivity_high), stringResource(R.string.vox_sensitivity_high_about)),
+            Choice(VoxSensitivity.HIGH, stringResource(R.string.vox_sensitivity_high)),
+            Choice(VoxSensitivity.VERY_HIGH, stringResource(R.string.vox_sensitivity_very_high), stringResource(R.string.vox_sensitivity_very_high_about)),
         ),
         e.voxSensitivity,
         { v -> EngineAudio.update { it.copy(voxSensitivity = v) } },
