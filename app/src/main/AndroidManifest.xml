@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Bluetooth headsets and PTT buttons. On Android 17, having it granted also keeps
          background voice from being muted (audio hardening's exemption 2). -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

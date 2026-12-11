@@ -8,6 +8,7 @@ import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Availability
 import fail.terrible.dev.heimdall.engine.Channel
 import fail.terrible.dev.heimdall.engine.Contact
+import fail.terrible.dev.heimdall.engine.Target
 
 /**
  * What a list row says after its name, in the desktop app's words and order: "channel, 3 can
@@ -17,6 +18,7 @@ import fail.terrible.dev.heimdall.engine.Contact
 object ConversationRows {
     fun channel(res: Resources, c: Channel, missed: Int): String = buildList {
         add(res.getString(if (c.private) R.string.row_private_channel else R.string.row_channel))
+        pin(res, c.pinned, c.localPinned)?.let(::add)
         add(if (c.canHear == 0) res.getString(R.string.row_nobody_hears) else res.getString(R.string.row_can_hear, c.canHear))
         add(if (c.online == 0) res.getString(R.string.row_nobody_online) else res.getString(R.string.row_online_count, c.online))
         if (c.muted) add(res.getString(R.string.row_muted))
@@ -26,6 +28,7 @@ object ConversationRows {
     }.joinToString(", ")
 
     fun contact(res: Resources, c: Contact, missed: Int): String = buildList {
+        pin(res, c.pinned, c.localPinned)?.let(::add)
         if (c.isEcho) {
             add(res.getString(R.string.row_echo))
         } else {
@@ -52,6 +55,30 @@ object ConversationRows {
             volume(res, c.playVolume)?.let(::add)
         }
         if (missed > 0) add(res.getString(R.string.row_missed, missed))
+    }.joinToString(", ")
+
+    /** Whether a row is pinned, as the desktop says it: on every device, or this phone's own. */
+    fun pin(res: Resources, pinned: Boolean, local: Boolean?): String? = when {
+        local == true -> res.getString(R.string.row_pinned_here)
+        local == false && pinned -> res.getString(R.string.row_not_pinned_here)
+        local == null && pinned -> res.getString(R.string.row_pinned)
+        else -> null
+    }
+
+    /** Under the Channels tab: how many have others online, and turns missed in them. */
+    fun channelsTab(res: Resources, channels: List<Channel>, missed: Map<Target, Int>): String = buildList {
+        val active = channels.count { it.online > 0 }
+        add(if (active == 0) res.getString(R.string.tab_nobody_online) else res.getString(R.string.tab_channels_active, active))
+        val waiting = channels.sumOf { missed[it.target] ?: 0 }
+        if (waiting > 0) add(res.getString(R.string.row_missed, waiting))
+    }.joinToString(", ")
+
+    /** Under the Contacts tab: how many are online (Echo aside), and turns missed from them. */
+    fun contactsTab(res: Resources, contacts: List<Contact>, missed: Map<Target, Int>): String = buildList {
+        val online = contacts.count { !it.isEcho && it.mutual && it.online }
+        add(if (online == 0) res.getString(R.string.tab_nobody_online) else res.getString(R.string.tab_contacts_online, online))
+        val waiting = contacts.sumOf { missed[it.target] ?: 0 }
+        if (waiting > 0) add(res.getString(R.string.row_missed, waiting))
     }.joinToString(", ")
 
     /** The name a contact is shown by: their display name, else their name. */

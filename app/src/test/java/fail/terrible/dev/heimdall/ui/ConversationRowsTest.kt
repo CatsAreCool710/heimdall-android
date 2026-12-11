@@ -49,4 +49,28 @@ class ConversationRowsTest {
         assertEquals("has not added you back", ConversationRows.contact(res, Contact(name = "lee"), missed = 0))
         assertEquals("test contact, plays back what you say, 1 missed", ConversationRows.contact(res, Contact(name = "Echo"), missed = 1))
     }
+
+    @Test
+    fun tabsCountWhoIsOnline() {
+        val channels = listOf(Channel(name = "Lobby", online = 2), Channel(name = "Team"))
+        val missed = mapOf(Channel(name = "Team").target to 3)
+        assertEquals("1 with people online, 3 missed", ConversationRows.channelsTab(res, channels, missed))
+        val contacts = listOf(
+            Contact(name = "Echo", online = true, mutual = true),
+            Contact(name = "kim", online = true, mutual = true),
+            Contact(name = "lee", online = true),
+            Contact(name = "sam", mutual = true),
+        )
+        assertEquals("1 online", ConversationRows.contactsTab(res, contacts, emptyMap()))
+        assertEquals("nobody online", ConversationRows.contactsTab(res, emptyList(), emptyMap()))
+    }
+
+    @Test
+    fun pinsAreSaidAsTheDesktopSaysThem() {
+        assertEquals("channel, pinned, nobody else can hear, nobody online", ConversationRows.channel(res, Channel(name = "Lobby", pinned = true), 0))
+        assertEquals("pinned on this phone", ConversationRows.pin(res, false, true))
+        assertEquals("not pinned on this phone", ConversationRows.pin(res, true, false))
+        assertEquals(null, ConversationRows.pin(res, false, false))
+        assertEquals(null, ConversationRows.pin(res, false, null))
+    }
 }

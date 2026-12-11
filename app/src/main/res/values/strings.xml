@@ -44,6 +44,32 @@
     <!-- The two lists -->
     <string name="lists_channels" translatable="false">Channels</string>
     <string name="lists_contacts" translatable="false">Contacts</string>
+    <string name="row_pinned" translatable="false">pinned</string>
+    <string name="row_pinned_here" translatable="false">pinned on this phone</string>
+    <string name="row_not_pinned_here" translatable="false">not pinned on this phone</string>
+    <string name="pin_everywhere" translatable="false">Pin on every device</string>
+    <string name="unpin_everywhere" translatable="false">Unpin on every device</string>
+    <string name="pin_here" translatable="false">Pin on this phone</string>
+    <string name="unpin_here" translatable="false">Unpin on this phone</string>
+    <string name="pin_as_account" translatable="false">On this phone, pin as the account does</string>
+    <string name="menu_sort" translatable="false">Sort the lists</string>
+    <string name="sort_title" translatable="false">Sort the lists</string>
+    <string name="sort_here" translatable="false">On this phone</string>
+    <string name="sort_everywhere" translatable="false">On every device</string>
+    <string name="sort_as_account" translatable="false">As your account says</string>
+    <string name="sort_added" translatable="false">In the order added</string>
+    <string name="sort_name" translatable="false">By name</string>
+    <string name="sort_online_first" translatable="false">Online first, then by name</string>
+    <string name="sort_recent" translatable="false">Most recent first</string>
+    <string name="talk_choose" translatable="false">Choose a channel or contact to talk to</string>
+    <string name="talk_to" translatable="false">Talk to %1$s</string>
+    <string name="talk_talking_to" translatable="false">Talking to %1$s</string>
+    <string name="talk_start" translatable="false">Start talking</string>
+    <string name="talk_stop" translatable="false">Stop talking</string>
+    <string name="talk_needs_microphone" translatable="false">Heimdall needs the microphone to talk. You can allow it in Heimdall\'s settings in Android.</string>
+    <string name="tab_channels_active" translatable="false">%1$d with people online</string>
+    <string name="tab_contacts_online" translatable="false">%1$d online</string>
+    <string name="tab_nobody_online" translatable="false">nobody online</string>
     <string name="lists_no_channels" translatable="false">No channels yet.</string>
     <string name="lists_no_contacts" translatable="false">No contacts yet.</string>
     <string name="reconnecting" translatable="false">Connection lost. Reconnecting…</string>

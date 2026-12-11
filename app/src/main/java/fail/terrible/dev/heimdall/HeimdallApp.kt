@@ -4,6 +4,7 @@
 package fail.terrible.dev.heimdall
 
 import android.app.Application
+import fail.terrible.dev.heimdall.audio.PhoneAudio
 import fail.terrible.dev.heimdall.data.SecretSafe
 import fail.terrible.dev.heimdall.engine.HeimdallNative
 
@@ -14,6 +15,8 @@ class HeimdallApp : Application() {
         HeimdallNative.initTls(this)
         // Keys, history and logs in the app's private folder; secrets in the Keystore-backed safe.
         uniffi.heimdall_mobile.setup(filesDir.path, SecretSafe(this))
+        // The engine plays and records itself; the app takes focus and routes.
+        uniffi.heimdall_mobile.useAudioRouting(PhoneAudio(this))
         Notifications.createChannels(this)
     }
 }

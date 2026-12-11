@@ -16,9 +16,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import uniffi.heimdall_mobile.EventSink
 import uniffi.heimdall_mobile.LoginInfo
 import uniffi.heimdall_mobile.LoginSecret
-import uniffi.heimdall_mobile.MicControl
 import uniffi.heimdall_mobile.Session
-import uniffi.heimdall_mobile.VoiceOut
 
 /** Where the session stands, for the screens to follow. */
 data class ConnectionState(
@@ -38,6 +36,14 @@ data class ConnectionState(
     val totp: Boolean = true,
     /** The last warning, something to stop and read, shown until the session ends. */
     val warning: String? = null,
+    /** The conversation chosen to talk to. */
+    val selected: Target? = null,
+    /** Whether a turn of ours is on, and where. */
+    val talking: Boolean = false,
+    val talkingTo: Target? = null,
+    /** The account's list order, and this phone's own, which counts when set. */
+    val sortAccount: SortOrder = SortOrder.ADDED,
+    val sortHere: SortOrder? = null,
 ) {
     enum class Phase { LOGGED_OUT, CONNECTING, SECOND_FACTOR, CONNECTED, RECONNECTING }
 }
@@ -117,13 +123,48 @@ object Connection {
             keyStore = uniffi.heimdall_mobile.keyStorePath(address),
             keepTrying = keepTrying,
         )
-        session = uniffi.heimdall_mobile.startSession(login, NoMic, NoVoice, Events(++generation))
+        session = uniffi.heimdall_mobile.startSession(login, Events(++generation))
     }
 
     /** Sends a command, as the control socket's JSON. False if there is no session. */
     fun send(command: String): Boolean {
         val s = session ?: return false
         return runCatching { s.send(command) }.onFailure { Log.w(TAG, "a command was refused: ${it.message}") }.isSuccess
+    }
+
+    /** Chooses the conversation the talk button talks to. Shown at once; the engine confirms it. */
+    fun select(target: Target?) {
+        mutableState.update { it.copy(selected = target) }
+        send(if (target == null) """{"Select":null}""" else """{"Select":${target.toJson()}}""")
+    }
+
+    /** Starts a turn to [target]: the floor is asked for, and a tone says when it is given. */
+    fun talkStart(target: Target) {
+        send("""{"TalkStart":${target.toJson()}}""")
+    }
+
+    fun talkStop() {
+        send("\"TalkStop\"")
+    }
+
+    /** Pins [target] on every device, or unpins it. The engine says what it did. */
+    fun setPinned(target: Target, pinned: Boolean) {
+        send("""{"SetPinned":[${target.toJson()},$pinned]}""")
+    }
+
+    /** Pins [target] on this phone only, or unpins it here; null follows the account. */
+    fun setLocalPinned(target: Target, pinned: Boolean?) {
+        send("""{"SetLocalPinned":[${target.toJson()},${pinned ?: "null"}]}""")
+    }
+
+    /** How the lists are ordered on every device. */
+    fun setSort(order: SortOrder) {
+        send("""{"SetSort":${order.toJson()}}""")
+    }
+
+    /** How the lists are ordered on this phone; null follows the account. */
+    fun setLocalSort(order: SortOrder?) {
+        send("""{"SetLocalSort":${order?.toJson() ?: "null"}}""")
     }
 
     /** The code a second factor asked for. */
@@ -173,6 +214,9 @@ object Connection {
                 EngineEvent.Linked -> s.copy(linkCode = null)
                 is EngineEvent.Say -> s.also { say(event.text) }
                 is EngineEvent.Warning -> s.copy(warning = event.text).also { say(event.text) }
+                is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
+                is EngineEvent.Sort -> s.copy(sortAccount = event.account, sortHere = event.here)
+                is EngineEvent.TalkTargets -> s.copy(selected = event.selected)
                 is EngineEvent.Closed -> {
                     session = null
                     ConnectionState(address = s.address, ended = event.reason)
@@ -194,20 +238,5 @@ object Connection {
             }
             handle(generation, event)
         }
-    }
-
-    /** Talking comes with step 4 of the plan: until then the microphone never opens. */
-    private object NoMic : MicControl {
-        override fun beginTurn() {}
-        override fun endTurn() {}
-    }
-
-    /** Hearing comes with step 4 of the plan: until then incoming voice is not played. */
-    private object NoVoice : VoiceOut {
-        override fun voiceStarted(stream: UInt) {}
-        override fun voiceFrame(stream: UInt, seq: UInt, payload: ByteArray) {}
-        override fun voiceEnded(stream: UInt) {}
-        override fun voiceGain(stream: UInt, gain: Float) {}
-        override fun tone(name: String) {}
     }
 }

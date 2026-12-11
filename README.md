@@ -19,12 +19,16 @@ What there is so far:
 - the engine built for Android and called from Kotlin;
 - logging in, with a password or a login link, staying logged in, and
   linking the phone to the account;
-- the Channels and Contacts lists;
+- the Channels and Contacts lists, with how many are online, pins (on
+  every device or this phone only) and a choice of order;
+- talking and hearing, with the app open: hold the talk button, or
+  double tap it to keep talking; the sound goes through AAudio for the
+  least delay, on the loudspeaker or the earpiece;
 - secrets kept with a key in the Android Keystore;
 - a screen of checks: the encrypted storage, certificates, and voice
   playing after a restart.
 
-Talking and hearing come next.
+Conversations, with their history and messages, come next.
 
 ## Layout
 

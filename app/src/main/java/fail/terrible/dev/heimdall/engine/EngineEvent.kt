@@ -34,6 +34,12 @@ sealed interface EngineEvent {
     data class Say(val text: String) : EngineEvent
     data class Warning(val text: String) : EngineEvent
     data class Closed(val reason: String) : EngineEvent
+    /** A turn of ours started ([on]) or ended, in [to]. */
+    data class Talking(val on: Boolean, val to: Target?) : EngineEvent
+    /** How the lists are ordered: the account's order, and this device's own, which counts when set. */
+    data class Sort(val account: SortOrder, val here: SortOrder?) : EngineEvent
+    /** The conversation chosen to talk to, as the engine keeps it. */
+    data class TalkTargets(val selected: Target?, val lastHeard: Target?) : EngineEvent
     data class Other(val name: String) : EngineEvent
 
     companion object {
@@ -71,9 +77,17 @@ sealed interface EngineEvent {
                 "Say" -> Say(body.jsonPrimitive.content)
                 "Warning" -> Warning(body.jsonPrimitive.content)
                 "Closed" -> Closed(body.jsonPrimitive.content)
+                "Talking" -> (body as JsonObject).let {
+                    Talking(it["on"]?.jsonPrimitive?.booleanOrNull ?: false, it.target("to"))
+                }
+                "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here) }
+                "TalkTargets" -> (body as JsonObject).let { TalkTargets(it.target("selected"), it.target("last_heard")) }
                 else -> Other(name)
             }
         }
+
+        private fun JsonObject.target(key: String): Target? =
+            (this[key] as? JsonObject)?.let { json.decodeFromJsonElement<Target>(it) }
 
         private fun JsonElement.field(key: String): String =
             ((this as JsonObject)[key] as? JsonPrimitive)?.content.orEmpty()
@@ -106,6 +120,10 @@ data class Channel(
     /** This device's own volume for it, which counts instead of [volume] when set. */
     @SerialName("local_volume") val localVolume: Int? = null,
     @SerialName("voice_muted") val voiceMuted: Boolean = false,
+    /** Pinned on every device (the account's). */
+    val pinned: Boolean = false,
+    /** This device's own pin, which counts instead of [pinned] when set. */
+    @SerialName("local_pinned") val localPinned: Boolean? = null,
 ) {
     /** How loud it plays here, in percent; null as it comes. */
     val playVolume get() = localVolume ?: volume
@@ -130,6 +148,10 @@ data class Contact(
     /** This device's own volume for it, which counts instead of [volume] when set. */
     @SerialName("local_volume") val localVolume: Int? = null,
     @SerialName("voice_muted") val voiceMuted: Boolean = false,
+    /** Pinned on every device (the account's). */
+    val pinned: Boolean = false,
+    /** This device's own pin, which counts instead of [pinned] when set. */
+    @SerialName("local_pinned") val localPinned: Boolean? = null,
 ) {
     /** How loud it plays here, in percent; null as it comes. */
     val playVolume get() = localVolume ?: volume
@@ -161,3 +183,19 @@ private data class ConnectedBody(
 
 @Serializable
 private data class ListsBody(val channels: List<Channel> = emptyList(), val contacts: List<Contact> = emptyList())
+
+/** How the engine orders the lists (heimdall-proto's `SortOrder`). They come already in order. */
+@Serializable
+enum class SortOrder {
+    @SerialName("added") ADDED,
+    @SerialName("name") NAME,
+    @SerialName("online_first") ONLINE_FIRST,
+    @SerialName("recent") RECENT,
+    ;
+
+    /** As commands take it, such as `"name"`. */
+    fun toJson(): String = EngineEvent.json.encodeToString(serializer(), this)
+}
+
+@Serializable
+private class SortBody(val account: SortOrder = SortOrder.ADDED, val here: SortOrder? = null)

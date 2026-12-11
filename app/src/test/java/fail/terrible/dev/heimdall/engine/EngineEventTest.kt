@@ -46,4 +46,28 @@ class EngineEventTest {
     fun targetsAreWrittenAsCommandsTakeThem() {
         assertEquals("""{"kind":"contact","name":"kim"}""", Target(Target.Kind.CONTACT, "kim").toJson())
     }
+
+    @Test
+    fun talkingAndTheChosenConversationAreRead() {
+        val lobby = Target(Target.Kind.CHANNEL, "Lobby")
+        assertEquals(
+            EngineEvent.Talking(true, lobby),
+            EngineEvent.parse("""{"Talking":{"on":true,"to":{"kind":"channel","name":"Lobby"},"scripted":false}}"""),
+        )
+        assertEquals(EngineEvent.Talking(false, null), EngineEvent.parse("""{"Talking":{"on":false,"to":null,"scripted":false}}"""))
+        assertEquals(
+            EngineEvent.TalkTargets(lobby, null),
+            EngineEvent.parse("""{"TalkTargets":{"mode":"Selected","selected":{"kind":"channel","name":"Lobby"},"last_heard":null}}"""),
+        )
+    }
+
+    @Test
+    fun theSortOrderIsRead() {
+        assertEquals(
+            EngineEvent.Sort(SortOrder.NAME, SortOrder.ONLINE_FIRST),
+            EngineEvent.parse("""{"Sort":{"account":"name","here":"online_first"}}"""),
+        )
+        assertEquals(EngineEvent.Sort(SortOrder.RECENT, null), EngineEvent.parse("""{"Sort":{"account":"recent","here":null}}"""))
+        assertEquals("\"online_first\"", SortOrder.ONLINE_FIRST.toJson())
+    }
 }
