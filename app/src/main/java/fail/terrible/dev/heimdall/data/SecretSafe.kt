@@ -33,7 +33,9 @@ private val Context.secrets: DataStore<Preferences> by preferencesDataStore(name
  */
 class SecretSafe(context: Context) : KeySafe {
     private val store = context.applicationContext.secrets
-    private val aead: Aead = run {
+    // Made on first use, on the engine's thread, and inside guard: a damaged Keystore key then
+    // fails that use, said as a key safe error, rather than every start of the app.
+    private val aead: Aead by lazy {
         AeadConfig.register()
         AndroidKeysetManager.Builder()
             .withSharedPref(context.applicationContext, KEYSET_NAME, KEYSET_FILE)

@@ -312,4 +312,25 @@
     <string name="settings_too_slow_turn_off" translatable="false">Turn them off for that turn, and say so</string>
     <string name="settings_too_slow_warn" translatable="false">Keep them on, and say your voice may come late</string>
     <string name="settings_too_slow_nothing" translatable="false">Keep them on, and say nothing</string>
+    <!-- A login link opened from another app or a web page: asked about first. -->
+    <string name="login_offer_title" translatable="false">Log in with this link?</string>
+    <string name="login_offer_body" translatable="false">A link asks to log this phone in as %1$s on %2$s. Only say yes if you made this link yourself.</string>
+    <string name="login_offer_replaces" translatable="false">A link asks to log this phone in as %1$s on %2$s. This ends your login as %3$s. Only say yes if you made this link yourself.</string>
+    <string name="login_offer_yes" translatable="false">Log in</string>
+    <string name="microphone_refused" translatable="false">Android would not let Heimdall use the microphone from the background. Open Heimdall and try again.</string>
+    <!-- Asked before acting on others, or what can't be taken back. -->
+    <string name="ask_kick" translatable="false">Remove %1$s from %2$s? They can join again.</string>
+    <string name="ask_ban" translatable="false">Ban %1$s from %2$s? They can\'t join again until unbanned.</string>
+    <string name="ask_remove_channel_admin" translatable="false">Take away %1$s\'s admin rights in %2$s?</string>
+    <string name="ask_reject_signup" translatable="false">Turn down %1$s\'s request to join this server?</string>
+    <string name="ask_make_admin" translatable="false">Make %1$s an admin of this server? They can then manage every account.</string>
+    <string name="ask_remove_admin" translatable="false">Take away %1$s\'s admin rights on this server?</string>
+    <string name="ask_reject_bot" translatable="false">Turn down %1$s\'s request to be a bot?</string>
+    <string name="ask_unmark_bot" translatable="false">Stop treating %1$s as a bot?</string>
+    <string name="ask_clear_motd" translatable="false">Clear the message of the day for everyone?</string>
+    <plurals name="ask_restart" translatable="false">
+        <item quantity="one">Restart the server in %1$d minute? Everyone is told, and everyone is disconnected when it restarts.</item>
+        <item quantity="other">Restart the server in %1$d minutes? Everyone is told, and everyone is disconnected when it restarts.</item>
+    </plurals>
+    <string name="ask_log_out" translatable="false">Log out of %1$s? This phone forgets the login, and you need your password or another device to log in again.</string>
 </resources>

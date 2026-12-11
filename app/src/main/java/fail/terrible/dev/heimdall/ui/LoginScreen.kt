@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.KeepOffScreenshots
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.PersonAdd
@@ -110,6 +111,8 @@ fun LinkScreen(code: String) {
 
 @Composable
 private fun NeedsLink(code: String) {
+    // The code that links this phone to the account: out of screenshots while shown.
+    KeepOffScreenshots()
     Heading(stringResource(R.string.link_heading), style = MaterialTheme.typography.headlineSmall)
     Text(stringResource(R.string.link_explain))
     // Spaced out, so a screen reader reads it a character at a time.

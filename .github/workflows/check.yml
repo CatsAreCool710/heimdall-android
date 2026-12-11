@@ -36,19 +36,19 @@ jobs:
           - name: build
             tasks: ":app:assembleDebug"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # The full history: the version code is the number of commits. The engine and the
           # protocol are submodules.
           fetch-depth: 0
           submodules: recursive
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
 
@@ -57,7 +57,7 @@ jobs:
       # Robolectric downloads Android's own libraries into ~/.m2, which the Gradle cache doesn't
       # keep; a failed download fails every test using it, as Heidrun found. The key names the
       # Android versions the tests run on (@Config(sdk = ...)).
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         if: matrix.name == 'unit-tests'
         with:
           path: ~/.m2/repository/org/robolectric
@@ -67,7 +67,7 @@ jobs:
       - name: Run ${{ matrix.tasks }}
         run: ./gradlew ${{ matrix.tasks }} --console=plain
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: reports-${{ matrix.name }}

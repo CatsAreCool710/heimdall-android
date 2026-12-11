@@ -62,35 +62,60 @@ class PhoneAudio(context: Context) : AudioRouting {
         context.tellScreenReader(context.getString(if (added) R.string.headset_connected else R.string.headset_gone, name))
     }
 
-    override fun outputActive(active: Boolean) = synchronized(lock) {
-        playing = active
-        if (active) {
-            output = VoiceOutput.forNow(context)
-        } else {
-            output = null
+    // Each call comes from one of the engine's sound threads: an exception thrown back into it
+    // would end that thread for the rest of the session, so each is caught and logged here.
+
+    override fun outputActive(active: Boolean) = guarded("output") {
+        synchronized(lock) {
+            playing = active
+            output = if (active) VoiceOutput.forNow(context) else null
+            route()
+            updateFocus()
         }
-        route()
-        updateFocus()
     }
 
-    override fun inputActive(active: Boolean) = synchronized(lock) {
-        recording = active
-        if (!active) effects.release()
-        route()
-        updateFocus()
+    override fun inputActive(active: Boolean) = guarded("input") {
+        synchronized(lock) {
+            recording = active
+            if (!active) effects.release()
+            route()
+            updateFocus()
+        }
     }
 
-    override fun outputRoute(): OutputRoute = synchronized(lock) {
-        OutputRoute(usage = (output ?: VoiceOutput.forNow(context)).usage, deviceId = 0)
+    override fun outputRoute(): OutputRoute = runCatching {
+        synchronized(lock) { OutputRoute(usage = (output ?: VoiceOutput.forNow(context)).usage, deviceId = 0) }
+    }.getOrElse {
+        Log.w(TAG, "the output route failed: ${it.javaClass.simpleName}")
+        OutputRoute(usage = VoiceOutput.SPEAKER.usage, deviceId = 0)
     }
 
     /** A sound played, or would have: its vibration, as chosen. */
-    override fun tonePlayed(name: String) {
-        Haptics.sound(context, name)
+    override fun tonePlayed(name: String) = guarded("vibration") { Haptics.sound(context, name) }
+
+    override fun inputSession(sessionId: Int) = guarded("effects") {
+        synchronized(lock) { effects.apply(sessionId, Phone.settings.value) }
     }
 
-    override fun inputSession(sessionId: Int) = synchronized(lock) {
-        effects.apply(sessionId, Phone.settings.value)
+    private inline fun guarded(what: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.w(TAG, "$what failed: ${e.javaClass.simpleName}")
+        }
+    }
+
+    /**
+     * Another app took the sound for itself, as a phone call does: a turn of yours ends, rather
+     * than sending while the call has the microphone.
+     */
+    private val focusChange = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            if (recording && fail.terrible.dev.heimdall.engine.Connection.state.value.talking) {
+                Log.i(TAG, "focus lost ($change): ending the turn")
+                fail.terrible.dev.heimdall.engine.Connection.talkStop()
+            }
+        }
     }
 
     /**
@@ -127,6 +152,7 @@ class PhoneAudio(context: Context) : AudioRouting {
         if (want && held == null) {
             val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                 .setAudioAttributes((output ?: VoiceOutput.forNow(context)).attributes())
+                .setOnAudioFocusChangeListener(focusChange)
                 .build()
             val result = audio.requestAudioFocus(request)
             Log.i(TAG, "focus: ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "granted" else "refused ($result)"}")

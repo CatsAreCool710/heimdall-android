@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import fail.terrible.dev.heimdall.ui.kit.SectionRow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Dns
@@ -160,10 +162,11 @@ private fun SignupsPage(admin: AdminState, owner: Boolean) {
             description = stringResource(R.string.admin_approve_named, p.name),
             onClick = { Connection.admin("approve") { put("name", p.name) } },
         )
-        KitButton(
+        AskFirstButton(
             icon = Icons.Filled.Close, label = stringResource(R.string.admin_reject),
             description = stringResource(R.string.admin_reject_named, p.name),
-            onClick = { Connection.admin("reject") { put("name", p.name) } },
+            question = stringResource(R.string.ask_reject_signup, p.name),
+            onConfirm = { Connection.admin("reject") { put("name", p.name) } },
         )
     }
 }
@@ -196,10 +199,12 @@ private fun AccountsPage(admin: AdminState, owner: Boolean) {
             )
         }
         if (owner && !a.owner) {
-            KitButton(
+            AskFirstButton(
                 label = stringResource(if (a.admin) R.string.admin_remove_admin else R.string.admin_make_admin),
                 description = stringResource(if (a.admin) R.string.admin_remove_admin_named else R.string.admin_make_admin_named, a.name),
-                onClick = { Connection.admin("set_admin") { put("name", a.name); put("admin", !a.admin) } },
+                question = stringResource(if (a.admin) R.string.ask_remove_admin else R.string.ask_make_admin, a.name),
+                destructive = a.admin,
+                onConfirm = { Connection.admin("set_admin") { put("name", a.name); put("admin", !a.admin) } },
             )
         }
     }
@@ -226,18 +231,20 @@ private fun BotsPage(admin: AdminState) {
             description = stringResource(R.string.admin_approve_named, b.name),
             onClick = { Connection.admin("approve_bot") { put("name", b.name) } },
         )
-        KitButton(
+        AskFirstButton(
             icon = Icons.Filled.Close, label = stringResource(R.string.admin_reject),
             description = stringResource(R.string.admin_reject_named, b.name),
-            onClick = { Connection.admin("reject_bot") { put("name", b.name) } },
+            question = stringResource(R.string.ask_reject_bot, b.name),
+            onConfirm = { Connection.admin("reject_bot") { put("name", b.name) } },
         )
     }
     Heading(stringResource(R.string.admin_bots_now))
     ItemsWithButtons(admin.accounts.filter { it.bot }, stringResource(R.string.admin_no_bots), { it.name }) { b ->
-        KitButton(
+        AskFirstButton(
             icon = Icons.Filled.SmartToy, label = stringResource(R.string.admin_unmark_bot),
             description = stringResource(R.string.admin_unmark_bot_named, b.name),
-            onClick = { Connection.admin("reject_bot") { put("name", b.name) } },
+            question = stringResource(R.string.ask_unmark_bot, b.name),
+            onConfirm = { Connection.admin("reject_bot") { put("name", b.name) } },
         )
     }
 }
@@ -258,7 +265,8 @@ private fun MessagesPage() {
     KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.admin_motd_set), enabled = motd.isNotBlank(), onClick = {
         Connection.admin("set_motd") { put("motd", motd.trim()) }
     })
-    KitButton(icon = Icons.Filled.Clear, label = stringResource(R.string.admin_motd_clear), onClick = { Connection.admin("set_motd") })
+    AskFirstButton(icon = Icons.Filled.Clear, label = stringResource(R.string.admin_motd_clear),
+        question = stringResource(R.string.ask_clear_motd), onConfirm = { Connection.admin("set_motd") })
 }
 
 /** The owners' own: the longest turn on the server, and restarting it. */
@@ -275,7 +283,8 @@ private fun ServerPage(admin: AdminState) {
     Heading(stringResource(R.string.admin_restart))
     KitNumberField(value = restartIn, range = 1..60, onCommit = { restartIn = it }, label = stringResource(R.string.admin_restart_minutes))
     KitField(value = reason, onValueChange = { reason = it }, label = stringResource(R.string.admin_restart_reason), modifier = Modifier.fillMaxWidth())
-    KitButton(icon = Icons.Filled.RestartAlt, label = stringResource(R.string.admin_restart_plan), onClick = {
+    AskFirstButton(icon = Icons.Filled.RestartAlt, label = stringResource(R.string.admin_restart_plan),
+        question = pluralStringResource(R.plurals.ask_restart, restartIn, restartIn), onConfirm = {
         Connection.admin("plan_restart") {
             put("seconds", restartIn * 60)
             if (reason.isNotBlank()) put("reason", reason.trim())

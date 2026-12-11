@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
+import fail.terrible.dev.heimdall.ui.kit.KeepOffScreenshots
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -64,7 +66,11 @@ fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
         })
     }
     Heading(stringResource(R.string.menu_log_out))
-    KitButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.menu_log_out), onClick = { Connection.logOut(forget = true) }, destructive = true)
+    AskFirstButton(
+        icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.menu_log_out),
+        question = stringResource(R.string.ask_log_out, state.address),
+        onConfirm = { Connection.logOut(forget = true) },
+    )
 }
 
 /** Your display name and status. */
@@ -110,6 +116,7 @@ fun SecurityPage(state: ConnectionState) {
     }
     state.recoveryWords?.let { words ->
         // Shown once, to write down: never copied, never logged, gone when closed.
+        KeepOffScreenshots()
         InfoDialog(title = stringResource(R.string.account_recovery_words), onDismiss = { Connection.forgetRecoveryWords() }) {
             Text(stringResource(R.string.account_recovery_words_about))
             Text(words)
@@ -122,7 +129,8 @@ fun SecurityPage(state: ConnectionState) {
 fun DevicesPage(state: ConnectionState) {
     DevicesList(state.devices)
     Heading(stringResource(R.string.account_link))
-    var code by rememberSaveable { mutableStateOf("") }
+    // Not saved with the screen: the code links a device to the account.
+    var code by remember { mutableStateOf("") }
     val scan = rememberQrScanner { code = it }
     if (state.linkRequested) Text(stringResource(R.string.account_link_requested))
     KitField(value = code, onValueChange = { code = it }, label = stringResource(R.string.account_link_code), hint = stringResource(R.string.account_link_code_about))
@@ -162,6 +170,8 @@ fun InvitesPage(state: ConnectionState) {
             about = stringResource(R.string.invites_new_about, invite.code),
             link = invite.link,
             secret = true,
+            // Meant to be given to the people invited.
+            shareable = true,
             onDismiss = { Connection.forgetNewInvite(); Connection.listInvites() },
         )
     }

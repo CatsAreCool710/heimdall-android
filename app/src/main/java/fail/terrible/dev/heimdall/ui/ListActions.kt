@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -250,7 +251,8 @@ private fun InvitationsDialog(state: ConnectionState, onDismiss: () -> Unit) {
 /** Joins by a channel link or server invitation, pasted or scanned from a QR code. */
 @Composable
 private fun JoinLinkDialog(onDismiss: () -> Unit) {
-    var link by rememberSaveable { mutableStateOf("") }
+    // Not saved with the screen: a link may be secret.
+    var link by remember { mutableStateOf("") }
     val needed = stringResource(R.string.field_needed)
     val scan = rememberQrScanner { link = it }
     KitDialog(

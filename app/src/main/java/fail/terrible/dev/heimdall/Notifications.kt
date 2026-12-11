@@ -30,6 +30,7 @@ object Notifications {
     private val nextId = java.util.concurrent.atomic.AtomicInteger(100)
     /** The text typed in the notification's Reply. */
     const val KEY_REPLY = "reply"
+    const val EXTRA_TARGET = "target"
 
     /** Stable request codes, one per purpose: some Samsung builds limit PendingIntent creation. */
     private const val REQUEST_OPEN = 1
@@ -95,13 +96,19 @@ object Notifications {
             safePi {
                 PendingIntent.getService(
                     context, REQUEST_REPLY,
-                    Intent(context, KeepAliveService::class.java).setAction(KeepAliveService.ACTION_REPLY),
+                    // The conversation the reply is for goes with it, not whatever is chosen when it comes.
+                    Intent(context, KeepAliveService::class.java).setAction(KeepAliveService.ACTION_REPLY)
+                        .putExtra(EXTRA_TARGET, target.toJson()),
                     PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
             }?.let { pi ->
                 val label = context.getString(R.string.notification_reply_to, name(target))
                 val input = RemoteInput.Builder(KEY_REPLY).setLabel(label).build()
-                b.addAction(NotificationCompat.Action.Builder(0, context.getString(R.string.reply), pi).addRemoteInput(input).build())
+                // Unlocked first: a reply sent from the lock screen speaks for you.
+                b.addAction(
+                    NotificationCompat.Action.Builder(0, context.getString(R.string.reply), pi)
+                        .addRemoteInput(input).setAuthenticationRequired(true).build(),
+                )
             }
         }
         service(context, REQUEST_QUIT, KeepAliveService.ACTION_QUIT)?.let { b.addAction(0, context.getString(R.string.notification_quit), it) }

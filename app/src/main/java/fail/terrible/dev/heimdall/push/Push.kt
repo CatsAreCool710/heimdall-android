@@ -114,7 +114,11 @@ class HeimdallPushService : PushService() {
                     .setAction(KeepAliveService.ACTION_PUSH)
                     .putExtra(KeepAliveService.EXTRA_REASON, "push"),
             )
-        }.onFailure { Log.w("HeimdallPush", "the service would not start from a push: $it") }
+        }.onFailure {
+            // Not dropped: Android would not let it connect from here, so ask the person to open it.
+            Log.w("HeimdallPush", "the service would not start from a push: ${it.javaClass.simpleName}")
+            runCatching { fail.terrible.dev.heimdall.Notifications.showOpenOnce(applicationContext) }
+        }
     }
 
     override fun onRegistrationFailed(reason: FailedReason, instance: String) {

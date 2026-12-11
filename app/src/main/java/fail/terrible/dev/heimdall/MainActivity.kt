@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall
 
+import androidx.compose.ui.res.stringResource
+import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,7 +56,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Phone.load(this)
         setContent { AccessibleTheme { FeedbackHost { AppRoot() } } }
-        if (!openLoginLink(intent)) Connection.resume(this)
+        Connection.resume(this)
+        // A link is new only on a fresh start: not when Android recreates the activity, or Recents
+        // opens it again with the intent it first had.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) offerLoginLink(intent) else intent.data = null
         runChecksFrom(intent)
     }
 
@@ -74,16 +80,16 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        openLoginLink(intent)
+        offerLoginLink(intent)
         runChecksFrom(intent)
     }
 
-    private fun openLoginLink(intent: Intent): Boolean {
-        val link = intent.data?.takeIf { it.scheme == "heimdall" && it.host == "login" } ?: return false
-        Connection.logInWithLink(this, link.toString(), stayLoggedIn = true)
+    /** A login link from another app or a web page: offered, and used only once the person says yes. */
+    private fun offerLoginLink(intent: Intent) {
+        val link = intent.data?.takeIf { it.scheme == "heimdall" && it.host == "login" } ?: return
+        Connection.offerLoginLink(link.toString())
         // Not kept in the activity's intent, where a restart would use it again.
         intent.data = null
-        return true
     }
 
     // The checks can be run from adb as well as from the screen:
@@ -91,7 +97,9 @@ class MainActivity : ComponentActivity() {
     //     [--es tls_url https://example.org/] [--ez arm_voice_test true|false]
     //     [--es voice_output SPEAKER|EARPIECE]
     private fun runChecksFrom(intent: Intent) {
-        if (!intent.getBooleanExtra("run_checks", false)) return
+        // Debug builds only: the activity is exported, and any app could otherwise change the
+        // voice output, make a request to any address, or arm the voice test for every boot.
+        if (!BuildConfig.DEBUG || !intent.getBooleanExtra("run_checks", false)) return
         intent.getStringExtra("voice_output")?.let { name ->
             VoiceOutput.entries.firstOrNull { it.name == name }?.let { VoiceOutput.save(this, it) }
             Log.i(CHECK_TAG, "voice output: ${VoiceOutput.saved(this)}")
@@ -119,6 +127,21 @@ class MainActivity : ComponentActivity() {
             admin = { admin = true },
             exit = { Connection.exit(this); finishAndRemoveTask() },
         )
+        val offered by Connection.offeredLogin.collectAsStateWithLifecycle()
+        offered?.let { o ->
+            ConfirmDialog(
+                title = stringResource(R.string.login_offer_title),
+                body = if (loggedIn && state.address.isNotEmpty()) {
+                    stringResource(R.string.login_offer_replaces, o.address, o.server, state.address)
+                } else {
+                    stringResource(R.string.login_offer_body, o.address, o.server)
+                },
+                confirmLabel = stringResource(R.string.login_offer_yes),
+                onConfirm = { Connection.acceptOfferedLogin(this) },
+                onDismiss = { Connection.declineOfferedLogin() },
+                destructive = false,
+            )
+        }
         when {
             settings && loggedIn -> SettingsScreen(state, onBack = { settings = false })
             admin && loggedIn -> AdminScreen(state, onBack = { admin = false })

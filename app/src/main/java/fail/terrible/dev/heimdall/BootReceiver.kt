@@ -27,7 +27,7 @@ class BootReceiver : BroadcastReceiver() {
         // The voice test, when armed from the checks; otherwise the saved login, if the phone
         // stays logged in and "start after restart" is on.
         val action = when {
-            VoiceTest.armed(context) -> KeepAliveService.ACTION_VOICE_TEST
+            BuildConfig.DEBUG && VoiceTest.armed(context) -> KeepAliveService.ACTION_VOICE_TEST
             Background.startAfterRestart(context) && Connection.hasSavedLogin(context) -> KeepAliveService.ACTION_RESUME
             else -> return
         }

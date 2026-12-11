@@ -93,11 +93,12 @@ fun SectionRow(
                 .clip(shape)
                 .focusRequester(focusRequester)
                 .focusHighlight(shape)
-                .clickable(role = Role.Button, onClick = onClick)
+                // Before clickable, whose own semantics would otherwise win.
                 // Only the section open beside the rail is marked: marking every row
                 // selectable has TalkBack say "not selected" before each one.
                 .then(if (selected) Modifier.semantics { this.selected = true } else Modifier)
                 .then(if (a11yFocus) Modifier.semantics { focused = true } else Modifier)
+                .clickable(role = Role.Button, onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
                 .heightIn(min = 40.dp),
             verticalAlignment = Alignment.CenterVertically,

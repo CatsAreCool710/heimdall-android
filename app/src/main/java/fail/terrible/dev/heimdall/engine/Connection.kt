@@ -157,6 +157,9 @@ object Connection {
     private const val PREFS = "login"
     private const val ADDRESS = "address"
     private const val SERVER = "server"
+    /** Whether the address last used has a saved login: kept here so the main thread, a boot
+     *  and the service can tell without opening the Keystore-backed safe. */
+    private const val STAYS = "stays"
 
     private val mutableState = MutableStateFlow(ConnectionState())
     val state: StateFlow<ConnectionState> = mutableState.asStateFlow()
@@ -164,6 +167,8 @@ object Connection {
     @Volatile private var session: Session? = null
     /** Counts sessions: events from one that was stopped are dropped. */
     @Volatile private var generation = 0
+    /** The address the session was started to stay logged in to, if it was. */
+    @Volatile private var stayingFor: String? = null
     /** For the screen reader's announcements; set at the first login. */
     @Volatile private var appContext: Context? = null
 
@@ -173,17 +178,29 @@ object Connection {
         return (prefs.getString(ADDRESS, null).orEmpty()) to (prefs.getString(SERVER, null).orEmpty())
     }
 
-    /** Whether this phone stays logged in to the address last used. */
+    /**
+     * Whether this phone stays logged in to the address last used. From what this app noted, so
+     * it never blocks on the key safe; asked of the engine only once, on the first start after
+     * an update that had not noted it.
+     */
     fun hasSavedLogin(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val (address, _) = lastLogin(context)
-        return address.isNotEmpty() && uniffi.heimdall_mobile.hasSavedLogin(address)
+        if (address.isEmpty()) return false
+        if (prefs.contains(STAYS)) return prefs.getBoolean(STAYS, false)
+        val saved = runCatching { uniffi.heimdall_mobile.hasSavedLogin(address) }.getOrDefault(false)
+        prefs.edit().putBoolean(STAYS, saved).apply()
+        return saved
     }
+
+    private fun noteStays(context: Context, stays: Boolean) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(STAYS, stays).apply()
 
     /** Logs in with the saved login, if this phone stays logged in. Returns whether it started. */
     fun resume(context: Context): Boolean {
         if (session != null) return true
         val (address, server) = lastLogin(context)
-        if (address.isEmpty() || !uniffi.heimdall_mobile.hasSavedLogin(address)) return false
+        if (!hasSavedLogin(context)) return false
         start(context, address, server, LoginSecret.Saved, stayLoggedIn = true, keepTrying = true)
         return true
     }
@@ -198,6 +215,42 @@ object Connection {
     fun signUp(context: Context, address: String, server: String, password: String, invite: String?, note: String) =
         start(context, address, server, LoginSecret.Signup(password, invite?.trim()?.ifEmpty { null }, note.trim()), stayLoggedIn = true, keepTrying = false)
 
+    /** A problem the app itself found, shown and said as the engine's warnings are. */
+    fun warn(text: String) {
+        mutableState.update { it.copy(warning = text) }
+        say(text)
+    }
+
+    /**
+     * A login link that came from another app or a web page, waiting for the person to say yes:
+     * opening a link must never move them to another account or server by itself. Kept in memory
+     * only, never saved, so it is gone if Android ends the app.
+     */
+    class OfferedLogin(val link: String, val address: String, val server: String) {
+        override fun toString() = "OfferedLogin"
+    }
+
+    private val mutableOffered = MutableStateFlow<OfferedLogin?>(null)
+    val offeredLogin: StateFlow<OfferedLogin?> = mutableOffered.asStateFlow()
+
+    /** A login link opened from elsewhere: asked about before it is used. */
+    fun offerLoginLink(link: String) {
+        val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
+            mutableState.update { it.copy(ended = "That is not a login link.") }
+            return
+        }
+        mutableOffered.value = OfferedLogin(link, info.address, info.server)
+    }
+
+    /** The person said yes to the offered login link. */
+    fun acceptOfferedLogin(context: Context) {
+        val offered = mutableOffered.value ?: return
+        mutableOffered.value = null
+        logInWithLink(context, offered.link, stayLoggedIn = true)
+    }
+
+    fun declineOfferedLogin() { mutableOffered.value = null }
+
     /** Logs in with a `heimdall://login?...` link from the account page, which names the address. */
     fun logInWithLink(context: Context, link: String, stayLoggedIn: Boolean) {
         val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
@@ -207,6 +260,7 @@ object Connection {
         start(context, info.address, info.server, LoginSecret.Link(link), stayLoggedIn, keepTrying = false)
     }
 
+    @Synchronized
     private fun start(
         context: Context,
         address: String,
@@ -217,8 +271,12 @@ object Connection {
     ) {
         stop()
         appContext = context.applicationContext
+        val same = lastLogin(context).first == address
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(ADDRESS, address).putString(SERVER, server).apply()
+        // A new address has no saved login until one is made; logging in with one says it does.
+        if (!same) noteStays(context, false)
+        stayingFor = if (stayLoggedIn) address else null
         mutableState.value = ConnectionState(phase = ConnectionState.Phase.CONNECTING, address = address)
         val login = LoginInfo(
             server = server,
@@ -516,11 +574,20 @@ object Connection {
     /** Ends the session. With [forget], this phone no longer stays logged in to the address. */
     fun logOut(forget: Boolean) {
         val address = state.value.address
+        // The server forgets this phone's push endpoint too, before the session ends: nothing
+        // more is pushed here for an account no longer logged in.
+        if (forget) send("\"PushUnsubscribe\"")
         stop()
-        if (forget && address.isNotEmpty()) uniffi.heimdall_mobile.forgetSavedLogin(address)
+        synchronized(this) { speaker?.shutdown(); speaker = null }
+        if (forget && address.isNotEmpty()) {
+            uniffi.heimdall_mobile.forgetSavedLogin(address)
+            appContext?.let { noteStays(it, false) }
+        }
         mutableState.value = ConnectionState(address = address)
     }
 
+    /** Under the same lock as [handle] and [start], so an old session's events never touch a new one. */
+    @Synchronized
     private fun stop() {
         generation++
         session?.let { runCatching { it.stop() }; it.destroy() }
@@ -535,9 +602,17 @@ object Connection {
     @Synchronized
     private fun handle(from: Int, event: EngineEvent) {
         if (from != generation) return
+        // What the event does besides the state: run once the state is set, not inside update,
+        // which runs its block again when another change got in first.
+        var effects = mutableListOf<() -> Unit>()
+        fun later(effect: () -> Unit) { effects.add(effect) }
         mutableState.update { s ->
+            effects = mutableListOf()
             when (event) {
-                is EngineEvent.Connected -> s.copy(
+                is EngineEvent.Connected -> s.also {
+                    // Logged in, staying logged in: the saved login is made.
+                    later { stayingFor?.let { a -> appContext?.let { c -> if (lastLogin(c).first == a) noteStays(c, true) } } }
+                }.copy(
                     phase = ConnectionState.Phase.CONNECTED,
                     address = event.address,
                     ended = null,
@@ -569,15 +644,17 @@ object Connection {
                 )
                 is EngineEvent.NeedsLink -> s.copy(linkCode = event.code)
                 EngineEvent.Linked -> s.copy(linkCode = null)
-                is EngineEvent.Say -> s.also { say(event.text) }
-                is EngineEvent.Warning -> s.copy(warning = event.text).also { say(event.text) }
-                is EngineEvent.Notify -> s.also { appContext?.let { Notifications.notify(it, event.title, event.body) } }
+                is EngineEvent.Say -> s.also { later { say(event.text) } }
+                is EngineEvent.Warning -> s.copy(warning = event.text).also { later { say(event.text) } }
+                is EngineEvent.Notify -> s.also { later { appContext?.let { Notifications.notify(it, event.title, event.body) } } }
                 is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
                 is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
                 is EngineEvent.Item -> {
                     if (event.live && !event.item.own) {
-                        messageCame(s, event.conversation, event.item)
-                        alert()
+                        later {
+                            messageCame(s, event.conversation, event.item)
+                            alert()
+                        }
                     }
                     val history = if (event.conversation == s.open) place(s.history, event.item) else s.history
                     val unread = if (event.live && !event.item.own && event.conversation != s.open &&
@@ -600,16 +677,17 @@ object Connection {
                 is EngineEvent.LinkRequested -> s.copy(linkRequested = true)
                 is EngineEvent.PushKey -> s.copy(pushKey = event.key).also {
                     // Registered again when the server's key is new, so pushes are signed by it.
-                    appContext?.let { c -> fail.terrible.dev.heimdall.push.Push.keyCame(c, event.key) }
+                    later { appContext?.let { c -> fail.terrible.dev.heimdall.push.Push.keyCame(c, event.key) } }
                 }
                 is EngineEvent.TalkTargets -> s.copy(selected = event.selected)
                 is EngineEvent.Closed -> {
-                    session = null
+                    later { session = null }
                     ConnectionState(address = s.address, ended = event.reason)
                 }
                 else -> s
             }
         }
+        effects.forEach { it() }
     }
 
     /**

@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.RemoveModerator
@@ -228,6 +229,7 @@ private fun ChannelLinkDialog(state: ConnectionState, channel: String, onDismiss
             about = stringResource(if (link.private) R.string.link_private_about else R.string.link_public_about),
             link = link.link,
             secret = link.private,
+            shareable = true,
             onDismiss = close,
         )
     }
@@ -250,11 +252,14 @@ private fun ChannelAdminDialog(channel: String, onDismiss: () -> Unit) {
             KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val enabled = who.isNotBlank()
-                KitButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled, onClick = { moderate("Kick", who.trim()) })
-                KitButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled, onClick = { moderate("Ban", who.trim()) })
+                AskFirstButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled,
+                    question = stringResource(R.string.ask_kick, who.trim(), channel), onConfirm = { moderate("Kick", who.trim()) })
+                AskFirstButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled,
+                    question = stringResource(R.string.ask_ban, who.trim(), channel), onConfirm = { moderate("Ban", who.trim()) })
                 KitButton(icon = Icons.Filled.CheckCircle, label = stringResource(R.string.channel_admin_unban), enabled = enabled, onClick = { moderate("Unban", who.trim()) })
                 KitButton(icon = Icons.Filled.AdminPanelSettings, label = stringResource(R.string.channel_admin_make_admin), enabled = enabled, onClick = { moderate("MakeAdmin", who.trim()) })
-                KitButton(icon = Icons.Filled.RemoveModerator, label = stringResource(R.string.channel_admin_remove_admin), enabled = enabled, onClick = { moderate("RemoveAdmin", who.trim()) })
+                AskFirstButton(icon = Icons.Filled.RemoveModerator, label = stringResource(R.string.channel_admin_remove_admin), enabled = enabled,
+                    question = stringResource(R.string.ask_remove_channel_admin, who.trim(), channel), onConfirm = { moderate("RemoveAdmin", who.trim()) })
             }
             Heading(stringResource(R.string.channel_admin_rules))
             KitNumberField(

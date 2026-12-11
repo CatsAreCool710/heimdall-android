@@ -69,6 +69,9 @@ class KeepAliveService : Service() {
         when (action) {
             ACTION_STOP -> return stop()
             ACTION_VOICE_TEST -> {
+                // A check for debug builds only: the service is not exported, but nothing else
+                // should play a test sound in a release.
+                if (!BuildConfig.DEBUG) return stop()
                 scope.launch(Dispatchers.Default) {
                     VoiceTest.play(applicationContext, reason)
                     stopForeground(STOP_FOREGROUND_REMOVE)
@@ -110,7 +113,7 @@ class KeepAliveService : Service() {
         }
         scope.launch {
             Connection.state
-                .map { Shown(it.phase, it.address, it.selected, it.talking, it.talkingTo) }
+                .map { Shown(it.phase, it.address, it.selected, it.talking, it.talkingTo, it.vox) }
                 .distinctUntilChanged()
                 .collect { shown ->
                     val s = Connection.state.value
@@ -118,7 +121,15 @@ class KeepAliveService : Service() {
                         stop()
                         return@collect
                     }
-                    if (shown.talking != microphone) setMicrophone(shown.talking)
+                    // The microphone type while a turn is on, and all the time hands-free is, so
+                    // Android does not feed it silence in the background.
+                    val wanted = shown.talking || shown.vox
+                    if (wanted != microphone && !setMicrophone(wanted) && wanted) {
+                        // Refused: no silent turn that looks live, and no hands-free that cannot hear.
+                        if (shown.talking) Connection.talkStop()
+                        if (shown.vox) Connection.setVox(false)
+                        Connection.warn(getString(R.string.microphone_refused))
+                    }
                     runCatching {
                         getSystemService(NotificationManager::class.java)
                             .notify(Notifications.ID_CONNECTION, Notifications.connection(this@KeepAliveService, s) { conversationName(s, it) })
@@ -134,6 +145,7 @@ class KeepAliveService : Service() {
         val selected: fail.terrible.dev.heimdall.engine.Target?,
         val talking: Boolean,
         val talkingTo: fail.terrible.dev.heimdall.engine.Target?,
+        val vox: Boolean,
     )
 
     /** The notification's Talk: starts a turn to the conversation chosen, or ends the one on. */
@@ -144,8 +156,12 @@ class KeepAliveService : Service() {
             return
         }
         val target = s.selected ?: return
-        // The tap is the person's own action, so the microphone type is allowed now.
-        setMicrophone(true)
+        // The tap is the person's own action, so the microphone type is allowed now. If Android
+        // refuses it all the same, the turn would send silence: say so instead of starting it.
+        if (!microphone && !setMicrophone(true)) {
+            Connection.warn(getString(R.string.microphone_refused))
+            return
+        }
         Connection.talkStart(target)
     }
 
@@ -190,29 +206,38 @@ class KeepAliveService : Service() {
         if (down && !talking) talk() else if (!down && talking) Connection.talkStop()
     }
 
-    /** The notification's Reply: the text typed goes to the conversation chosen. */
+    /**
+     * The notification's Reply: the text typed goes to the conversation the notification named.
+     * The notification is posted again after, which ends the reply's spinner.
+     */
     private fun reply(intent: Intent?) {
         val text = intent?.let { RemoteInput.getResultsFromIntent(it)?.getCharSequence(Notifications.KEY_REPLY) }
             ?.toString()?.trim().orEmpty()
-        val target = Connection.state.value.selected
+        val target = intent?.getStringExtra(Notifications.EXTRA_TARGET)
+            ?.let { runCatching { fail.terrible.dev.heimdall.engine.Target.fromJson(it) }.getOrNull() }
         if (text.isNotEmpty() && target != null) Connection.sendMessage(target, text)
+        val s = Connection.state.value
+        runCatching {
+            getSystemService(NotificationManager::class.java)
+                .notify(Notifications.ID_CONNECTION, Notifications.connection(this, s) { conversationName(s, it) })
+        }
     }
 
     /**
-     * Adds or drops the microphone type. Android refuses it when nothing the person did allows
-     * it; the turn then goes on as far as the microphone is allowed, and that is logged.
+     * Adds or drops the microphone type; false when Android refused it, as it does when nothing
+     * the person did allows it, or without the microphone permission.
      */
-    private fun setMicrophone(on: Boolean) {
+    private fun setMicrophone(on: Boolean): Boolean {
         val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or
             (if (on) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
         val s = Connection.state.value
-        runCatching {
+        return runCatching {
             ServiceCompat.startForeground(
                 this, Notifications.ID_CONNECTION,
                 Notifications.connection(this, s) { conversationName(s, it) }, type,
             )
             microphone = on
-        }.onFailure { Log.w(TAG, "the microphone type was refused: $it") }
+        }.onFailure { Log.w(TAG, "the microphone type was refused: ${it.javaClass.simpleName}") }.isSuccess
     }
 
     private fun startForegroundOrStop(reason: String): Boolean {
@@ -233,8 +258,9 @@ class KeepAliveService : Service() {
         Log.i(TAG, "foreground service started: $reason")
         runCatching {
             val wifi = applicationContext.getSystemService(WifiManager::class.java)
-            @Suppress("DEPRECATION")
-            wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL, "Heimdall:connection").apply { acquire() }
+            // Low latency: the one mode that still does anything since Android 10. Android holds
+            // it only while Heimdall is in front with the screen on, which is when voice matters most.
+            wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Heimdall:connection").apply { acquire() }
         }
         return true
     }

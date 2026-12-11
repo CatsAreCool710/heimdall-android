@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.KeepOffScreenshots
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ContentCopy
@@ -75,8 +76,18 @@ fun QrCode(text: String, description: String, modifier: Modifier = Modifier) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LinkDialog(title: String, about: String, link: String, secret: Boolean, onDismiss: () -> Unit) {
+fun LinkDialog(
+    title: String,
+    about: String,
+    link: String,
+    secret: Boolean,
+    onDismiss: () -> Unit,
+    /** Whether Share is offered: for links meant to be given, never for a login. */
+    shareable: Boolean = !secret,
+) {
     val ctx = LocalContext.current
+    // A secret link stays out of screenshots and the Recents preview while shown.
+    if (secret) KeepOffScreenshots()
     InfoDialog(title = title, onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(about)
@@ -84,10 +95,12 @@ fun LinkDialog(title: String, about: String, link: String, secret: Boolean, onDi
             Text(link, style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KitButton(icon = Icons.Filled.ContentCopy, label = stringResource(R.string.link_copy), onClick = { copyText(ctx, link, title, sensitive = secret) })
-                KitButton(icon = Icons.Filled.Share, label = stringResource(R.string.link_share), onClick = {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
-                    runCatching { ctx.startActivity(Intent.createChooser(send, title)) }
-                })
+                if (shareable) {
+                    KitButton(icon = Icons.Filled.Share, label = stringResource(R.string.link_share), onClick = {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
+                        runCatching { ctx.startActivity(Intent.createChooser(send, title)) }
+                    })
+                }
             }
         }
     }
