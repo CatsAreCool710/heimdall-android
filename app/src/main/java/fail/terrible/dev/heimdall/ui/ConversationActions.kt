@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.engine.reaches
 import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.runtime.remember
@@ -250,7 +251,7 @@ private fun ChannelLinkDialog(state: ConnectionState, channel: String, onDismiss
  * A channel's settings, as the desktop's Channel settings dialog: its staff and rules, then only
  * what this account's level reaches, as the engine says. Moderators kick; admins also ban and
  * unban, set the rules and choose moderators; owners also choose admins and owners, make it
- * invite-only or public, and delete it. Nobody acts on someone at or above their own level.
+ * invite-only or public, and delete it. Nobody acts on someone above their own level.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -274,13 +275,13 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
             }
             val typed = who.trim()
             val theirs = staff?.staff?.firstOrNull { it.name == typed || it.address == typed }?.level
-            // Nobody acts on someone at or above their own level.
-            val below = theirs == null || (level != null && level.ordinal > theirs.ordinal)
+            // Nobody acts on someone above their own level; equals may.
+            val notAbove = theirs == null || reaches(level, theirs)
             if (may(buildJsonObject { put("Kick", sample) })) {
                 Heading(stringResource(R.string.channel_admin_people))
                 KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val enabled = typed.isNotEmpty() && below
+                    val enabled = typed.isNotEmpty() && notAbove
                     AskFirstButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled,
                         question = stringResource(R.string.ask_kick, typed, channel), onConfirm = { moderate("Kick", typed) })
                     if (may(buildJsonObject { put("Ban", sample) })) {
@@ -291,8 +292,8 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     }
                 }
                 val choosesStaff = may(buildJsonObject { put("Staff", buildJsonArray { add("x"); add(JsonNull) }) })
-                if (choosesStaff && typed.isNotEmpty() && below) {
-                    // Admins choose moderators; owners choose anyone.
+                if (choosesStaff && typed.isNotEmpty() && mayChangeLevel(level, theirs)) {
+                    // Admins add, change or remove moderators only; owners change anyone.
                     RolePicker(stringResource(R.string.channel_role_of, typed), theirs, highest = if (level == Role.OWNER) Role.OWNER else Role.MODERATOR) {
                         changing = typed to it
                     }
@@ -354,4 +355,14 @@ internal fun ReportDialog(who: String, name: String, conversation: Target?, quot
         Connection.report(who, conversation, reason, quoted)
         tell(sent)
     }
+}
+
+/**
+ * Whether someone at [mine] on a channel's staff may change the level of someone at [theirs]
+ * (null for not on the staff), as the desktop's `may_change`: owners anyone, admins moderators.
+ */
+internal fun mayChangeLevel(mine: Role?, theirs: Role?): Boolean = when (mine) {
+    Role.OWNER -> true
+    Role.ADMIN -> theirs == null || theirs == Role.MODERATOR
+    else -> false
 }

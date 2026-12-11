@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.engine.reaches
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Delete
@@ -187,7 +188,7 @@ private fun SignupsPage(admin: AdminState) {
 }
 
 /**
- * Every account: disabling or enabling one, for anyone below this role, and (owners) each one's
+ * Every account: disabling or enabling one, for anyone not above this role, and (owners) each one's
  * place on the server's staff.
  */
 @Composable
@@ -202,15 +203,15 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
             stringResource(R.string.admin_is_disabled).takeIf { a.disabled },
         ).joinToString(", ")
     }) { a ->
-        // Nobody acts on someone at or above their own place.
-        val below = a.role == null || (mine != null && mine.ordinal > a.role.ordinal)
+        // Nobody acts on someone above their own place; equals may.
+        val notAbove = a.role == null || reaches(mine, a.role)
         if (a.disabled) {
             KitButton(
                 icon = Icons.Filled.CheckCircle, label = stringResource(R.string.admin_enable),
                 description = stringResource(R.string.admin_enable_named, a.name),
                 onClick = { Connection.admin("enable") { put("name", a.name) } },
             )
-        } else if (below) {
+        } else if (notAbove) {
             AskFirstButton(
                 icon = Icons.Filled.Block, label = stringResource(R.string.admin_disable),
                 description = stringResource(R.string.admin_disable_named, a.name),
