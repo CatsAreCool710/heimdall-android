@@ -48,6 +48,19 @@ sealed interface EngineEvent {
     data class Sort(val account: SortOrder, val here: SortOrder?) : EngineEvent
     /** The conversation chosen to talk to, as the engine keeps it. */
     data class TalkTargets(val selected: Target?, val lastHeard: Target?) : EngineEvent
+    /** Our own status and display name, as set here or on another of our devices. */
+    data class OwnStatus(val status: Status) : EngineEvent
+    data class OwnProfile(val displayName: String) : EngineEvent
+    /** The account's devices that stay logged in, newest first. */
+    data class Devices(val devices: List<Device>) : EngineEvent
+    /** A new recovery key's words, to show once. Never logged, never copied. */
+    class RecoveryKey(val words: String) : EngineEvent {
+        override fun toString() = "RecoveryKey"
+    }
+    /** A new device of the account waits to be linked: ask for its code. */
+    data object LinkRequested : EngineEvent
+    /** The server's VAPID key for pushes, after each welcome; null when it sends none. */
+    data class PushKey(val key: String?) : EngineEvent
     data class Other(val name: String) : EngineEvent
 
     companion object {
@@ -59,6 +72,7 @@ sealed interface EngineEvent {
                 return when (val name = element.content) {
                     "Reconnecting" -> Reconnecting
                     "Linked" -> Linked
+                    "LinkRequested" -> LinkRequested
                     else -> Other(name)
                 }
             }
@@ -86,6 +100,11 @@ sealed interface EngineEvent {
                 "Warning" -> Warning(body.jsonPrimitive.content)
                 "Closed" -> Closed(body.jsonPrimitive.content)
                 "Notify" -> Notify(body.field("title"), body.field("body"))
+                "OwnStatus" -> OwnStatus(json.decodeFromJsonElement<Status>(body))
+                "OwnProfile" -> OwnProfile(body.field("display_name"))
+                "Devices" -> Devices(json.decodeFromJsonElement<List<Device>>(body))
+                "RecoveryKey" -> RecoveryKey(body.field("words"))
+                "PushKey" -> PushKey((body as? JsonPrimitive)?.contentOrNull)
                 "Talking" -> (body as JsonObject).let {
                     Talking(it["on"]?.jsonPrimitive?.booleanOrNull ?: false, it.target("to"))
                 }
@@ -227,3 +246,13 @@ enum class SortOrder {
 
 @Serializable
 private class SortBody(val account: SortOrder = SortOrder.ADDED, val here: SortOrder? = null)
+
+/** A device of the account that stays logged in. */
+@Serializable
+data class Device(
+    val id: Long,
+    val name: String,
+    @SerialName("created_at") val createdAt: Long,
+    @SerialName("last_seen") val lastSeen: Long? = null,
+    @SerialName("this_device") val thisDevice: Boolean = false,
+)

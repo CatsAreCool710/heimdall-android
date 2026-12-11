@@ -51,7 +51,21 @@ data class ConnectionState(
     val history: List<HistoryItem> = emptyList(),
     /** Messages come since each conversation was last open. */
     val unread: Map<Target, Int> = emptyMap(),
+    /** Your own status and display name. */
+    val status: Status = Status(),
+    val displayName: String = "",
+    /** The account's devices, once asked for. */
+    val devices: List<Device>? = null,
+    /** A new recovery key's words, until shown and closed. Never logged. */
+    val recoveryWords: String? = null,
+    /** A new device of the account asked to be linked. */
+    val linkRequested: Boolean = false,
+    /** The server's VAPID key for pushes, from its welcome, once the engine passes it on. */
+    val pushKey: String? = null,
 ) {
+    // The recovery words are left out, so a logged state gives them away nowhere.
+    override fun toString() = "ConnectionState(phase=$phase, address=$address, selected=$selected, talking=$talking)"
+
     enum class Phase { LOGGED_OUT, CONNECTING, SECOND_FACTOR, CONNECTED, RECONNECTING }
 }
 
@@ -137,6 +151,8 @@ object Connection {
             keepTrying = keepTrying,
         )
         session = uniffi.heimdall_mobile.startSession(login, Events(++generation))
+        // Every time, so the server has this phone's push endpoint, if push is on.
+        fail.terrible.dev.heimdall.push.Push.subscription(context)?.let { pushSubscribe(it) }
         // The service keeps it while Heimdall is in the background.
         KeepAliveService.show(context)
     }
@@ -144,7 +160,7 @@ object Connection {
     /** Sends a command, as the control socket's JSON. False if there is no session. */
     fun send(command: String): Boolean {
         val s = session ?: return false
-        return runCatching { s.send(command) }.onFailure { Log.w(TAG, "a command was refused: ${it.message}") }.isSuccess
+        return runCatching { s.send(command) }.onFailure { Log.w(TAG, "a command was refused: ${it.javaClass.simpleName}") }.isSuccess
     }
 
     /** Chooses the conversation the talk button talks to. Shown at once; the engine confirms it. */
@@ -205,6 +221,56 @@ object Connection {
     /** The phone is put away (true) or in use again: idle, the others see the account as away. */
     fun setIdle(idle: Boolean) {
         send("""{"SetIdle":$idle}""")
+    }
+
+    /**
+     * Gives the server this phone's push endpoint and keys, so it pushes while the phone is not
+     * connected; the engine then watches each room it opens.
+     */
+    fun pushSubscribe(s: fail.terrible.dev.heimdall.push.PushSubscription) {
+        send("""{"PushSubscribe":{"endpoint":${JsonPrimitive(s.endpoint)},"p256dh":${JsonPrimitive(s.p256dh)},"auth":${JsonPrimitive(s.auth)}}}""")
+    }
+
+    fun pushUnsubscribe() {
+        send("\"PushUnsubscribe\"")
+    }
+
+    fun setStatus(status: Status) {
+        send("""{"SetStatus":${EngineEvent.json.encodeToString(Status.serializer(), status)}}""")
+    }
+
+    fun setDisplayName(name: String) {
+        send("""{"SetDisplayName":${JsonPrimitive(name)}}""")
+    }
+
+    /** Asks for the account's devices; they come as [ConnectionState.devices]. */
+    fun listDevices() {
+        send("""{"Send":{"type":"list_devices"}}""")
+    }
+
+    /** Logs a device of the account out for good. */
+    fun forgetDevice(id: Long) {
+        send("""{"Send":{"type":"forget_device","device":$id}}""")
+    }
+
+    /** Links the new device that shows [code]. */
+    fun linkDevice(code: String) {
+        mutableState.update { it.copy(linkRequested = false) }
+        send("""{"LinkDevice":${JsonPrimitive(code.trim())}}""")
+    }
+
+    fun dismissLinkRequest() {
+        mutableState.update { it.copy(linkRequested = false) }
+    }
+
+    /** Makes a new recovery key; its words come as [ConnectionState.recoveryWords]. */
+    fun setUpRecovery() {
+        send("\"SetUpRecovery\"")
+    }
+
+    /** The recovery words were shown and closed: they are not kept. */
+    fun forgetRecoveryWords() {
+        mutableState.update { it.copy(recoveryWords = null) }
     }
 
     fun setMuted(target: Target, muted: Boolean) {
@@ -296,6 +362,15 @@ object Connection {
                 is EngineEvent.ItemRemoved ->
                     if (event.conversation == s.open) s.copy(history = s.history.filterNot { it.id == event.id }) else s
                 is EngineEvent.Sort -> s.copy(sortAccount = event.account, sortHere = event.here)
+                is EngineEvent.OwnStatus -> s.copy(status = event.status)
+                is EngineEvent.OwnProfile -> s.copy(displayName = event.displayName)
+                is EngineEvent.Devices -> s.copy(devices = event.devices)
+                is EngineEvent.RecoveryKey -> s.copy(recoveryWords = event.words)
+                is EngineEvent.LinkRequested -> s.copy(linkRequested = true)
+                is EngineEvent.PushKey -> s.copy(pushKey = event.key).also {
+                    // Registered again when the server's key is new, so pushes are signed by it.
+                    appContext?.let { c -> fail.terrible.dev.heimdall.push.Push.keyCame(c, event.key) }
+                }
                 is EngineEvent.TalkTargets -> s.copy(selected = event.selected)
                 is EngineEvent.Closed -> {
                     session = null
@@ -340,7 +415,7 @@ object Connection {
     private class Events(private val generation: Int) : EventSink {
         override fun event(json: String) {
             val event = runCatching { EngineEvent.parse(json) }.getOrElse {
-                Log.w(TAG, "an event the app cannot read: ${it.message}")
+                Log.w(TAG, "an event the app cannot read: ${it.javaClass.simpleName}") // Not its text: it may quote secrets.
                 return
             }
             handle(generation, event)

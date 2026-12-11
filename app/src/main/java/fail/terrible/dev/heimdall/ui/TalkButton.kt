@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.ui.kit.rememberTellScreenReader
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -52,6 +54,7 @@ import uniffi.heimdall_mobile.TalkKey
 /**
  * The talk button, large, at the bottom: hold to talk, let go to stop; a quick double tap keeps
  * talking until the next press, as the desktop's talk key does (heimdall-core's talk latch).
+ * With "press to start" chosen, each press starts or stops instead.
  *
  * Under TalkBack, double tap and hold holds it. A plain double tap starts a turn that stays on,
  * and double tapping again stops it, for readers and switch access that cannot hold; Start
@@ -67,6 +70,8 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modif
     val scope = rememberCoroutineScope()
     val waiting = remember { arrayOfNulls<Job>(1) }
     val nowTalking by rememberUpdatedState(talking)
+    val phone by Phone.settings.collectAsState()
+    val pressToStart by rememberUpdatedState(phone.pressToStart)
     val to by rememberUpdatedState(target)
     val micRefused = stringResource(R.string.talk_needs_microphone)
     val askForMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -121,6 +126,12 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modif
                 if (target == null) return@pointerInput
                 awaitEachGesture {
                     awaitFirstDown()
+                    if (pressToStart) {
+                        // Press to start, press again to stop; letting go does nothing.
+                        act(if (nowTalking) TalkAction.STOP else TalkAction.START)
+                        waitForUpOrCancellation()
+                        return@awaitEachGesture
+                    }
                     act(key.down(false, nowTalking))
                     waitForUpOrCancellation()
                     act(key.up(false))

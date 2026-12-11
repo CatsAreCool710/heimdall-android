@@ -50,16 +50,22 @@ enum class VoiceOutput(val usage: VoiceUsage) {
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
 
-    /** Routes to this output before playing; [end] undoes it. Returns what it did, for the log. */
-    fun begin(audio: AudioManager): String {
-        if (!call) return "loudspeaker (${usage.name.lowercase()})"
-        audio.mode = AudioManager.MODE_IN_COMMUNICATION
+    /** The device a call plays on, or null when it plays as media, wherever Android sends it. */
+    fun device(audio: AudioManager): AudioDeviceInfo? {
+        if (!call) return null
         val devices = audio.availableCommunicationDevices
-        val device = if (this == EARPIECE) {
+        return if (this == EARPIECE) {
             devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
         } else {
             THROUGH_DND_ORDER.firstNotNullOfOrNull { type -> devices.firstOrNull { it.type == type } }
         }
+    }
+
+    /** Routes to this output on its own, as the voice test plays; [end] undoes it. Returns what it did. */
+    fun begin(audio: AudioManager): String {
+        if (!call) return "loudspeaker (${usage.name.lowercase()})"
+        audio.mode = AudioManager.MODE_IN_COMMUNICATION
+        val device = device(audio)
         val routed = device != null && audio.setCommunicationDevice(device)
         return "${name.lowercase()} (call), device ${device?.type}, mode ${audio.mode}, routed $routed"
     }

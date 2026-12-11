@@ -3,10 +3,12 @@ GNU Affero General Public License 3.0 only (LICENSE at the top of the source).
 
 - GPL-3.0.txt: the accessible kit, theme and helpers copied from Heidrun (and HexDroid,
   which Heidrun is based on). Section 13 of both licences lets them be combined with
-  Heimdall's AGPL code; each copied file keeps its copyright lines
+  Heimdall's AGPL code; each copied file keeps its copyright lines. Among them, the vibration
+  player (AppHaptics.kt), whose patterns Heimdall's own HapticPatterns.kt follows
 - Apache-2.0.txt: heimdall-core and the Heimdall protocol crates, AndroidX, Jetpack Compose,
-  Material 3, Kotlin and kotlinx, Tink, DataStore, UniFFI, and rustls-platform-verifier
-  (also under MIT)
+  Material 3, Media3 (the headset button), Kotlin and kotlinx, Tink, DataStore, UniFFI, the
+  UnifiedPush connector (waking by push) with Guava, and rustls-platform-verifier (also under
+  MIT)
 - Unicode-3.0.txt: the emoji picker's emoji, names and keywords, from Unicode's emoji list and
   CLDR, by Unicode, Inc. tools/emoji/make_emoji_data.py (from Heidrun) makes assets/emoji
   from them

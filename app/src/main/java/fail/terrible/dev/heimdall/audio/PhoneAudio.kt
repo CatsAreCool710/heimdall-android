@@ -4,6 +4,13 @@
 package fail.terrible.dev.heimdall.audio
 
 import android.content.Context
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.os.Handler
+import android.os.Looper
+import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.heimdall.ui.kit.tellScreenReader
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.util.Log
@@ -18,6 +25,10 @@ import uniffi.heimdall_mobile.OutputRoute
  * and comes back after. The screen reader is not lowered: it plays as accessibility, which focus
  * does not touch, and voice plays as media speech beside it (or as a call, on the earpiece).
  *
+ * Talking with a Bluetooth or wired headset connected uses its microphone: communication mode,
+ * with the headset as the communication device, while the turn is on. Headsets coming and going
+ * are followed, and said while something plays or records.
+ *
  * Called on the engine's sound threads.
  */
 class PhoneAudio(context: Context) : AudioRouting {
@@ -29,27 +40,84 @@ class PhoneAudio(context: Context) : AudioRouting {
     /** The output in use while playing, so it is undone as it was done. */
     private var output: VoiceOutput? = null
     private var focus: AudioFocusRequest? = null
+    /** The communication device set, if any, so it is cleared once nothing needs it. */
+    private var routedTo: AudioDeviceInfo? = null
+    private val effects = MicEffects()
+
+    init {
+        audio.registerAudioDeviceCallback(object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = changed(added, true)
+            override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = changed(removed, false)
+        }, Handler(Looper.getMainLooper()))
+    }
+
+    private fun changed(devices: Array<out AudioDeviceInfo>, added: Boolean) {
+        val headsets = devices.filter { it.type in HEADSETS }
+        if (headsets.isEmpty()) return
+        synchronized(lock) {
+            if (!playing && !recording) return
+            route()
+        }
+        val name = headsets.first().productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.headset)
+        context.tellScreenReader(context.getString(if (added) R.string.headset_connected else R.string.headset_gone, name))
+    }
 
     override fun outputActive(active: Boolean) = synchronized(lock) {
         playing = active
         if (active) {
-            val chosen = VoiceOutput.forNow(context)
-            output = chosen
-            Log.i(TAG, "playing: ${chosen.begin(audio)}")
+            output = VoiceOutput.forNow(context)
         } else {
-            output?.end(audio)
             output = null
         }
+        route()
         updateFocus()
     }
 
     override fun inputActive(active: Boolean) = synchronized(lock) {
         recording = active
+        if (!active) effects.release()
+        route()
         updateFocus()
     }
 
     override fun outputRoute(): OutputRoute = synchronized(lock) {
         OutputRoute(usage = (output ?: VoiceOutput.forNow(context)).usage, deviceId = 0)
+    }
+
+    /** A sound played, or would have: its vibration, as chosen. */
+    override fun tonePlayed(name: String) {
+        Haptics.sound(context, name)
+    }
+
+    override fun inputSession(sessionId: Int) = synchronized(lock) {
+        effects.apply(sessionId, Phone.settings.value)
+    }
+
+    /**
+     * Sets communication mode and device for what needs it now: a headset's microphone while
+     * recording, else a call's device while playing one; with neither, back to normal.
+     */
+    private fun route() {
+        val headset = if (recording) {
+            audio.availableCommunicationDevices.firstOrNull { it.type in HEADSET_MICS }
+        } else {
+            null
+        }
+        val want = headset ?: if (playing) output?.device(audio) else null
+        val needsMode = want != null || (playing && output?.call == true)
+        if (needsMode) {
+            if (audio.mode != AudioManager.MODE_IN_COMMUNICATION) audio.mode = AudioManager.MODE_IN_COMMUNICATION
+            if (want != null && want.id != routedTo?.id) {
+                val ok = audio.setCommunicationDevice(want)
+                routedTo = want.takeIf { ok }
+                Log.i(TAG, "route: ${want.type} ${want.productName}, set $ok, recording $recording, output $output")
+            }
+        } else if (routedTo != null || audio.mode == AudioManager.MODE_IN_COMMUNICATION) {
+            runCatching { audio.clearCommunicationDevice() }.onFailure { Log.w(TAG, "clearing the route: $it") }
+            audio.mode = AudioManager.MODE_NORMAL
+            routedTo = null
+            Log.i(TAG, "route: normal")
+        }
     }
 
     /** Holds focus while either plays or records, once. */
@@ -71,5 +139,19 @@ class PhoneAudio(context: Context) : AudioRouting {
 
     private companion object {
         const val TAG = "HeimdallAudio"
+
+        /** Headsets whose microphone a turn uses, most wanted first. */
+        val HEADSET_MICS = setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        )
+
+        /** Devices worth saying when they come or go. */
+        val HEADSETS = HEADSET_MICS + setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        )
     }
 }

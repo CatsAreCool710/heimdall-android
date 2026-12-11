@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Reading whether Do Not Disturb lets media through, to play voice as a call when not. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- A vibration for each sound, as chosen in Sounds and vibration. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -51,6 +53,15 @@
                 <data android:scheme="heimdall" android:host="login" />
             </intent-filter>
         </activity>
+
+        <!-- Pushes from the UnifiedPush distributor the person installed; never Google's. -->
+        <service
+            android:name=".push.HeimdallPushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".KeepAliveService"

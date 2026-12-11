@@ -10,14 +10,23 @@ package fail.terrible.dev.heimdall
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
+import fail.terrible.dev.heimdall.settings.EngineAudio
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.RemoteInput
 import androidx.core.app.ServiceCompat
+import fail.terrible.dev.heimdall.audio.HeadsetButton
+import fail.terrible.dev.heimdall.audio.HeadsetMode
 import fail.terrible.dev.heimdall.engine.Connection
+import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.ui.conversationName
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +45,7 @@ import kotlinx.coroutines.launch
  *
  * While a turn of yours is on, it is a microphone service as well, so the microphone keeps
  * working with the screen off. Android allows that only from something the person did: the app
- * on screen, or the notification's Talk.
+ * on screen, the notification's Talk, or the headset's button.
  */
 class KeepAliveService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -45,6 +54,11 @@ class KeepAliveService : Service() {
     /** Whether the microphone type was taken, so it is given back when the turn ends. */
     private var microphone = false
     private var following = false
+    private var headset: HeadsetButton? = null
+    /** The screen's on and off, for away when idle. */
+    private var screen: BroadcastReceiver? = null
+    private var idleTimer: Job? = null
+    private var idle = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -69,7 +83,7 @@ class KeepAliveService : Service() {
             }
             ACTION_TALK -> talk()
             ACTION_REPLY -> reply(intent)
-            ACTION_RESUME, null -> {
+            ACTION_RESUME, ACTION_PUSH, null -> {
                 // After a restart or an update, or restarted by Android: log in again with the
                 // saved login, or stop if there is none.
                 if (!Connection.resume(this)) return stop()
@@ -85,6 +99,15 @@ class KeepAliveService : Service() {
     private fun follow() {
         if (following) return
         following = true
+        Phone.load(this)
+        watchScreen()
+        // The headset's button, while chosen in the settings.
+        scope.launch {
+            Phone.settings.map { it.headset != HeadsetMode.OFF }.distinctUntilChanged().collect { on ->
+                headset?.release()
+                headset = if (on) HeadsetButton(this@KeepAliveService, { Phone.settings.value.headset }, ::headsetPress) else null
+            }
+        }
         scope.launch {
             Connection.state
                 .map { Shown(it.phase, it.address, it.selected, it.talking, it.talkingTo) }
@@ -124,6 +147,47 @@ class KeepAliveService : Service() {
         // The tap is the person's own action, so the microphone type is allowed now.
         setMicrophone(true)
         Connection.talkStart(target)
+    }
+
+    /**
+     * Away when idle: with the screen off and no turn of yours for the engine's away minutes,
+     * this phone is idle, and the others see you as away; the screen coming on ends it.
+     */
+    private fun watchScreen() {
+        if (screen != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                idleTimer?.cancel()
+                if (intent.action == Intent.ACTION_SCREEN_ON) {
+                    if (idle) { idle = false; Connection.setIdle(false) }
+                    return
+                }
+                if (!Phone.settings.value.awayWhenIdle) return
+                idleTimer = scope.launch {
+                    delay(EngineAudio.settings.value.awayMinutes * 60_000L)
+                    // Not while a turn of yours is on: wait for it to end, then the minutes again.
+                    while (Connection.state.value.talking) delay(60_000L)
+                    idle = true
+                    Connection.setIdle(true)
+                }
+            }
+        }
+        val filter = IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) }
+        ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        screen = receiver
+    }
+
+    /**
+     * The headset's button: pressed ([down]) or let go. Holding to talk starts on the press and
+     * stops on the release; pressing to start and stop toggles on each press.
+     */
+    private fun headsetPress(down: Boolean) {
+        if (Phone.settings.value.headset == HeadsetMode.TOGGLE) {
+            if (down) talk()
+            return
+        }
+        val talking = Connection.state.value.talking
+        if (down && !talking) talk() else if (!down && talking) Connection.talkStop()
     }
 
     /** The notification's Reply: the text typed goes to the conversation chosen. */
@@ -183,6 +247,10 @@ class KeepAliveService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        headset?.release()
+        headset = null
+        screen?.let { runCatching { unregisterReceiver(it) } }
+        screen = null
         wifiLock?.takeIf { it.isHeld }?.release()
         super.onDestroy()
     }
@@ -191,6 +259,8 @@ class KeepAliveService : Service() {
         private const val TAG = "HeimdallService"
         const val ACTION_VOICE_TEST = "fail.terrible.dev.heimdall.action.VOICE_TEST"
         const val ACTION_STOP = "fail.terrible.dev.heimdall.action.STOP"
+        /** Woken by a push: connect with the saved login, and what was missed comes. */
+        const val ACTION_PUSH = "fail.terrible.dev.heimdall.action.PUSH"
         /** Shows the session that has started, from the app on screen. */
         const val ACTION_SHOW = "fail.terrible.dev.heimdall.action.SHOW"
         /** After a restart or an update: log in with the saved login. */

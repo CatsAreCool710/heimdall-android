@@ -18,5 +18,8 @@ class HeimdallApp : Application() {
         // The engine plays and records itself; the app takes focus and routes.
         uniffi.heimdall_mobile.useAudioRouting(PhoneAudio(this))
         Notifications.createChannels(this)
+        // This phone's settings and the engine's audio ones, for the service and the screens.
+        fail.terrible.dev.heimdall.settings.Phone.load(this)
+        fail.terrible.dev.heimdall.settings.EngineAudio.load()
     }
 }

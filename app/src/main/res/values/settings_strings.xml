@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<resources>
+    <string name="settings_title" translatable="false">Settings</string>
+    <string name="settings_account" translatable="false">Account</string>
+    <string name="settings_talking" translatable="false">Talking</string>
+    <string name="settings_audio" translatable="false">Microphone and voice</string>
+    <string name="settings_sounds" translatable="false">Sounds and vibration</string>
+    <string name="settings_notifications" translatable="false">Notifications</string>
+    <string name="settings_background" translatable="false">In the background</string>
+
+    <string name="settings_talk_button" translatable="false">Talk button</string>
+    <string name="settings_hold_to_talk" translatable="false">Hold to talk</string>
+    <string name="settings_hold_to_talk_about" translatable="false">Let go to stop. A quick double tap keeps talking until the next press.</string>
+    <string name="settings_press_to_start" translatable="false">Press to start and stop</string>
+    <string name="settings_press_to_start_about" translatable="false">Press once to start talking, and again to stop.</string>
+    <string name="settings_headset_button" translatable="false">Headset button</string>
+    <string name="settings_headset_off" translatable="false">Off</string>
+    <string name="settings_headset_off_about" translatable="false">The button stays with your music app.</string>
+    <string name="settings_headset_toggle" translatable="false">Press to start and stop</string>
+    <string name="settings_headset_toggle_about" translatable="false">Works with most Bluetooth headsets. Talks to the conversation chosen.</string>
+    <string name="settings_headset_hold" translatable="false">Hold to talk</string>
+    <string name="settings_headset_hold_about" translatable="false">For headsets that send both press and release, as wired ones do. Many Bluetooth headsets don\'t.</string>
+    <string name="settings_voice_plays" translatable="false">Voice plays on</string>
+    <string name="settings_output_speaker" translatable="false">The loudspeaker</string>
+    <string name="settings_output_speaker_about" translatable="false">Or a headset, when one is connected.</string>
+    <string name="settings_output_earpiece" translatable="false">The earpiece</string>
+    <string name="settings_output_earpiece_about" translatable="false">Held to your ear, as a call.</string>
+
+    <string name="settings_noise" translatable="false">Noise suppression</string>
+    <string name="settings_noise_heimdall" translatable="false">Heimdall\'s</string>
+    <string name="settings_noise_heimdall_about" translatable="false">RNNoise, the same on every device. Choose how strong below.</string>
+    <string name="settings_noise_phone" translatable="false">The phone\'s own</string>
+    <string name="settings_noise_phone_about" translatable="false">The phone\'s noise suppressor, as for calls.</string>
+    <string name="settings_noise_none" translatable="false">None</string>
+    <string name="settings_noise_strength" translatable="false">How strong</string>
+    <string name="settings_noise_low" translatable="false">Low</string>
+    <string name="settings_noise_low_about" translatable="false">Some noise out, the room kept.</string>
+    <string name="settings_noise_medium" translatable="false">Medium</string>
+    <string name="settings_noise_medium_about" translatable="false">As much noise out as it can.</string>
+    <string name="settings_noise_high" translatable="false">High</string>
+    <string name="settings_noise_high_about" translatable="false">That, and silence between words.</string>
+    <string name="settings_echo" translatable="false">Echo canceller</string>
+    <string name="settings_echo_about" translatable="false">The phone\'s own, so voices from the loudspeaker don\'t go back out.</string>
+    <string name="settings_gain" translatable="false">Automatic gain</string>
+    <string name="settings_gain_about" translatable="false">The phone\'s own: your voice evened out, loud or quiet.</string>
+    <string name="settings_while_talking" translatable="false">While you talk, other conversations</string>
+    <string name="settings_while_play" translatable="false">Play as usual</string>
+    <string name="settings_while_quieter" translatable="false">Play quieter</string>
+    <string name="settings_while_silent" translatable="false">Silent</string>
+    <string name="settings_hear_yourself" translatable="false">Hear yourself from other devices</string>
+    <string name="settings_hear_yourself_about" translatable="false">Off, this phone says you\'re talking from another device instead.</string>
+
+    <string name="settings_sounds_volume" translatable="false">Sounds volume, in percent</string>
+    <string name="settings_sounds_volume_about" translatable="false">Voices are not changed by it.</string>
+    <string name="settings_vibration" translatable="false">Vibration</string>
+    <string name="settings_vibrate" translatable="false">Vibrate for each sound</string>
+    <string name="settings_vibrate_about" translatable="false">Each sound its own pattern, felt with or without the sound.</string>
+    <string name="settings_vibration_kind" translatable="false">Kind of vibration</string>
+    <string name="settings_haptic_effects" translatable="false">Effects</string>
+    <string name="settings_haptic_effects_about" translatable="false">The phone\'s own textures: thuds, spins, rises and falls.</string>
+    <string name="settings_haptic_pulses" translatable="false">Pulses</string>
+    <string name="settings_haptic_pulses_about" translatable="false">Pulses of different strength.</string>
+    <string name="settings_haptic_on_off" translatable="false">On and off</string>
+    <string name="settings_haptic_on_off_about" translatable="false">For phones that can only buzz.</string>
+    <string name="settings_vibration_strength" translatable="false">Strength</string>
+    <string name="settings_strength_low" translatable="false">Low</string>
+    <string name="settings_strength_medium" translatable="false">Medium</string>
+    <string name="settings_strength_high" translatable="false">High</string>
+    <string name="settings_vibrate_silent" translatable="false">Vibrate in silent mode</string>
+    <string name="settings_each_sound" translatable="false">Each sound</string>
+    <string name="settings_feel" translatable="false">Feel</string>
+    <string name="settings_feel_sound" translatable="false">Feel: %1$s</string>
+
+    <string name="settings_start_after_restart" translatable="false">Start after a restart</string>
+    <string name="settings_start_after_restart_about" translatable="false">Connects again with the saved login after the phone restarts or Heimdall is updated.</string>
+    <string name="settings_battery_ok" translatable="false">Heimdall may run in the background without being stopped to save battery.</string>
+    <string name="settings_battery_not" translatable="false">Android may stop Heimdall in the background to save battery. On Samsung phones, also add Heimdall to Never sleeping apps.</string>
+    <string name="settings_away_when_idle" translatable="false">Away when idle</string>
+    <string name="settings_away_when_idle_about" translatable="false">With the screen off and no turn for a while, your contacts see you as away. Busy and invisible stay as they are.</string>
+    <string name="settings_away_minutes" translatable="false">Minutes before away</string>
+
+    <string name="push_heading" translatable="false">Waking by push</string>
+    <string name="push_none" translatable="false">No UnifiedPush distributor is installed. With one, the server can wake Heimdall when the connection was closed by Android. Google\'s push is never used.</string>
+    <string name="push_choose_one" translatable="false">Choosing a distributor</string>
+    <string name="push_switch" translatable="false">Wake by push</string>
+    <string name="push_switch_about" translatable="false">While this phone isn\'t connected, the server sends a push that names no one; Heimdall then connects and plays what it missed. The push service learns only when.</string>
+
+    <string name="account_display_name" translatable="false">Display name</string>
+    <string name="account_display_name_about" translatable="false">Shown instead of your address, to contacts and fellow members. Empty for none.</string>
+    <string name="account_save_name" translatable="false">Save display name</string>
+    <string name="account_status" translatable="false">Status</string>
+    <string name="status_available" translatable="false">Available</string>
+    <string name="status_away" translatable="false">Away</string>
+    <string name="status_busy" translatable="false">Busy</string>
+    <string name="status_busy_about" translatable="false">Do not disturb: no notifications.</string>
+    <string name="status_invisible" translatable="false">Invisible</string>
+    <string name="status_invisible_about" translatable="false">Shown to contacts as offline. You still hear and can be heard.</string>
+    <string name="account_status_message" translatable="false">Status message</string>
+    <string name="account_save_status_message" translatable="false">Save status message</string>
+    <string name="account_devices" translatable="false">Devices</string>
+    <string name="account_show_devices" translatable="false">Show the devices that stay logged in</string>
+    <string name="account_this_device" translatable="false">%1$s, this phone</string>
+    <string name="account_device" translatable="false">%1$s, last seen %2$s</string>
+    <string name="account_forget" translatable="false">Log out</string>
+    <string name="account_forget_device" translatable="false">Log out %1$s</string>
+    <string name="account_forget_about" translatable="false">That device is logged out for good, and needs logging in again.</string>
+    <string name="account_link_requested" translatable="false">A new device asks to be linked. Type the code it shows.</string>
+    <string name="account_link_code" translatable="false">Code from the new device</string>
+    <string name="account_link_code_about" translatable="false">Shown on the device being linked.</string>
+    <string name="account_link" translatable="false">Link the device</string>
+    <string name="account_recovery" translatable="false">Recovery key</string>
+    <string name="account_new_recovery" translatable="false">Make a new recovery key</string>
+    <string name="account_new_recovery_about" translatable="false">The old one stops working. The new words show once, to write down.</string>
+    <string name="account_new_recovery_confirm" translatable="false">Make it</string>
+    <string name="account_recovery_words" translatable="false">Your recovery words</string>
+    <string name="account_recovery_words_about" translatable="false">Write them down and keep them safe. They show only now, and are not copied anywhere.</string>
+</resources>

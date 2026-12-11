@@ -68,7 +68,7 @@ import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
+fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit, onSettings: () -> Unit) {
     val navigator = rememberListDetailPaneScaffoldNavigator<String>()
     val scope = rememberCoroutineScope()
     val singlePane = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden ||
@@ -86,7 +86,7 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
         navigator = navigator,
         listPane = {
             NamedPane(stringResource(R.string.pane_conversations)) {
-                ListsPane(state, onChecks) { target ->
+                ListsPane(state, onChecks, onSettings) { target ->
                     Connection.open(target)
                     scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, target.toJson()) }
                 }
@@ -115,31 +115,19 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
 /** The lists, with the account's menu. [onOpen] opens a conversation. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Target) -> Unit) {
+private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onSettings: () -> Unit, onOpen: (Target) -> Unit) {
     val res = LocalContext.current.resources
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var sorting by rememberSaveable { mutableStateOf(false) }
     if (sorting) SortDialog(state) { sorting = false }
-    var dnd by rememberSaveable { mutableStateOf(false) }
-    if (dnd) ThroughDndDialog { dnd = false }
-    var notifications by rememberSaveable { mutableStateOf(false) }
-    if (notifications) NotificationsDialog { notifications = false }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(state.address) },
                 actions = {
-                    val unrestricted = rememberUnrestricted()
-                    val ctx = LocalContext.current
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_sort)) }, onClick = { close(); sorting = true })
-                        // Said as it stands: unrestricted, or what to do about it.
-                        DropdownMenuItem(
-                            text = { Text(stringResource(if (unrestricted) R.string.menu_background_ok else R.string.menu_background_ask)) },
-                            onClick = { close(); requestUnrestricted(ctx) },
-                        )
-                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_notifications)) }, onClick = { close(); notifications = true })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_dnd)) }, onClick = { close(); dnd = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.settings_title)) }, onClick = { close(); onSettings() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_checks)) }, onClick = { close(); onChecks() })
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_log_out)) },

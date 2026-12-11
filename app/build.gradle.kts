@@ -191,6 +191,13 @@ dependencies {
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.tink.android)
+    // The headset button, through a media session.
+    implementation(libs.androidx.media3.session)
+    // Waking by push through the distributor the person installed; no Google push.
+    implementation(libs.unifiedpush.connector) {
+        // It uses Tink; the app's tink-android serves both, as the connector's docs advise.
+        exclude(group = "com.google.crypto.tink", module = "tink")
+    }
     // UniFFI's Kotlin bindings call the engine through JNA.
     implementation("${libs.jna.get().module}:${libs.jna.get().version}@aar")
     implementation(libs.rustls.platform.verifier)

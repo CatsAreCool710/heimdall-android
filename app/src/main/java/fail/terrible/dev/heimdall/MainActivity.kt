@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
@@ -22,6 +23,7 @@ import fail.terrible.dev.heimdall.ui.ChecksScreen
 import fail.terrible.dev.heimdall.ui.ConversationsScreen
 import fail.terrible.dev.heimdall.ui.LinkScreen
 import fail.terrible.dev.heimdall.ui.LoginScreen
+import fail.terrible.dev.heimdall.ui.SettingsScreen
 import fail.terrible.dev.heimdall.ui.storageCheck
 import fail.terrible.dev.heimdall.settings.ThemeMode
 import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
@@ -34,6 +36,7 @@ import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Phone.load(this)
         setContent { HeimdallTheme(themeMode = ThemeMode.SYSTEM) { AppRoot() } }
         if (!openLoginLink(intent)) Connection.resume(this)
         runChecksFrom(intent)
@@ -93,12 +96,14 @@ class MainActivity : ComponentActivity() {
     private fun AppRoot() {
         val state by Connection.state.collectAsStateWithLifecycle()
         var checks by rememberSaveable { mutableStateOf(false) }
+        var settings by rememberSaveable { mutableStateOf(false) }
         BackHandler(enabled = checks) { checks = false }
         when {
             checks -> ChecksScreen(onBack = { checks = false })
+            settings && state.phase != ConnectionState.Phase.LOGGED_OUT -> SettingsScreen(state, onBack = { settings = false })
             state.linkCode != null -> LinkScreen(state.linkCode!!)
             state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
-                ConversationsScreen(state, onChecks = { checks = true })
+                ConversationsScreen(state, onChecks = { checks = true }, onSettings = { settings = true })
             else -> LoginScreen(state, onChecks = { checks = true })
         }
     }

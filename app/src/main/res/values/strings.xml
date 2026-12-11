@@ -78,12 +78,8 @@
     <string name="sort_online_first" translatable="false">Online first, then by name</string>
     <string name="sort_recent" translatable="false">Most recent first</string>
     <string name="menu_background_ask" translatable="false">Let Heimdall run in the background</string>
-    <string name="menu_background_ok" translatable="false">Runs in the background: allowed</string>
-    <string name="menu_notifications" translatable="false">Notifications</string>
-    <string name="notifications_title" translatable="false">Notifications</string>
     <string name="notifications_messages" translatable="false">Notifications for messages and requests</string>
     <string name="notifications_messages_about" translatable="false">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen. Never for a muted conversation, nor while you are busy.</string>
-    <string name="menu_dnd" translatable="false">Voice in Do Not Disturb</string>
     <string name="dnd_title" translatable="false">Voice in Do Not Disturb</string>
     <string name="dnd_intro" translatable="false">When Do Not Disturb would silence voice on the loudspeaker, play it as:</string>
     <string name="dnd_call" translatable="false">A call</string>
@@ -97,6 +93,9 @@
     <string name="dnd_android_allows" translatable="false">Android lets Heimdall through Do Not Disturb, so voice is heard even with Silence it.</string>
     <string name="dnd_android_not" translatable="false">Android does not let Heimdall through Do Not Disturb. You can allow it in Android\'s settings for Heimdall.</string>
     <string name="dnd_android_settings" translatable="false">Android\'s notification settings for Heimdall</string>
+    <string name="headset" translatable="false">Headset</string>
+    <string name="headset_connected" translatable="false">%1$s connected</string>
+    <string name="headset_gone" translatable="false">%1$s disconnected</string>
     <string name="pane_conversations" translatable="false">Conversations</string>
     <string name="pane_conversation" translatable="false">Conversation</string>
     <string name="choose_conversation" translatable="false">Choose a channel or contact to open it here.</string>
