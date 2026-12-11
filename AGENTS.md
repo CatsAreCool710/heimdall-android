@@ -8,8 +8,8 @@ Read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md) first.
 - Commands and events cross as the control socket's JSON; audio crosses as
   Opus frames, coded by the engine's `VoiceEncoder` and `VoiceDecoder`.
 - Build every screen from `ui/kit`; `AccessibilityKitTest` fails on
-  controls built outside it. Every string in every language
-  (`TranslationsTest`).
+  controls built outside it. Heimdall is in English only; every string
+  is used (`StringsTest`).
 - Never log or copy conversation content, keys, passwords, tokens, login
   links or recovery words.
 - Names in examples and tests: `example.org`, `heimdall.test` and other

@@ -1,143 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English only while Heimdall for Android is a check screen; translated with the first real screens. -->
 <resources>
-    <string name="app_name" translatable="false">Heimdall</string>
-    <string name="channel_connection" translatable="false">Connection</string>
-    <string name="channel_connection_description" translatable="false">Shows that Heimdall is connected while it runs in the background.</string>
-    <string name="channel_messages" translatable="false">Messages and requests</string>
-    <string name="channel_messages_description" translatable="false">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen.</string>
-    <string name="channel_attention" translatable="false">Needs you</string>
-    <string name="channel_attention_description" translatable="false">Something to do, such as opening Heimdall once after the phone restarts.</string>
-    <string name="notification_connecting" translatable="false">Connecting</string>
-    <string name="notification_reconnecting" translatable="false">Connection lost, trying again</string>
-    <string name="notification_second_factor" translatable="false">Waiting for your second sign-in step</string>
-    <string name="notification_connected" translatable="false">Connected</string>
-    <string name="notification_talking_to" translatable="false">Talking to %1$s</string>
-    <string name="notification_ready_for" translatable="false">Talking to %1$s when you press Talk</string>
-    <string name="notification_talk_to" translatable="false">Talk to %1$s</string>
-    <string name="notification_stop_talking" translatable="false">Stop talking</string>
-    <string name="notification_reply_to" translatable="false">Message to %1$s</string>
-    <string name="notification_quit" translatable="false">Quit</string>
-    <string name="notification_open_once_title" translatable="false">Open Heimdall once</string>
-    <string name="notification_open_once" translatable="false">Heimdall connected after the phone restarted. Android may keep incoming voice silent until you open Heimdall once.</string>
+    <string name="app_name">Heimdall</string>
+    <string name="channel_connection">Connection</string>
+    <string name="channel_connection_description">Shows that Heimdall is connected while it runs in the background.</string>
+    <string name="channel_messages">Messages and requests</string>
+    <string name="channel_messages_description">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen.</string>
+    <string name="channel_attention">Needs you</string>
+    <string name="channel_attention_description">Something to do, such as opening Heimdall once after the phone restarts.</string>
+    <string name="notification_connecting">Connecting</string>
+    <string name="notification_reconnecting">Connection lost, trying again</string>
+    <string name="notification_second_factor">Waiting for your second sign-in step</string>
+    <string name="notification_connected">Connected</string>
+    <string name="notification_talking_to">Talking to %1$s</string>
+    <string name="notification_ready_for">Talking to %1$s when you press Talk</string>
+    <string name="notification_talk_to">Talk to %1$s</string>
+    <string name="notification_stop_talking">Stop talking</string>
+    <string name="notification_reply_to">Message to %1$s</string>
+    <string name="notification_quit">Quit</string>
+    <string name="notification_open_once_title">Open Heimdall once</string>
+    <string name="notification_open_once">Heimdall connected after the phone restarted. Android may keep incoming voice silent until you open Heimdall once.</string>
     <!-- Logging in -->
-    <string name="login_heading" translatable="false">Log in</string>
-    <string name="login_address" translatable="false">Address</string>
-    <string name="login_address_hint" translatable="false">Such as kim@example.org</string>
-    <string name="login_password" translatable="false">Password</string>
-    <string name="login_server" translatable="false">Server</string>
-    <string name="login_server_hint" translatable="false">Leave empty to find it from the address.</string>
-    <string name="login_stay" translatable="false">Stay logged in on this phone</string>
-    <string name="login_stay_description" translatable="false">Heimdall logs in by itself when it starts. Your password is not kept.</string>
-    <string name="login_button" translatable="false">Log in</string>
-    <string name="login_needs_address" translatable="false">Type your address first.</string>
-    <string name="login_needs_password" translatable="false">Type your password first.</string>
-    <string name="login_link_heading" translatable="false">Log in with a link</string>
-    <string name="login_link" translatable="false">Login link from the account page</string>
-    <string name="login_link_button" translatable="false">Log in with the link</string>
-    <string name="login_needs_link" translatable="false">Paste the login link first.</string>
-    <string name="login_connecting" translatable="false">Logging in to %1$s…</string>
-    <string name="second_factor_heading" translatable="false">Second factor</string>
-    <string name="second_factor_totp" translatable="false">Type the code from your authenticator app, or a backup code.</string>
-    <string name="second_factor_backup" translatable="false">Type one of your backup codes.</string>
-    <string name="second_factor_code" translatable="false">Code</string>
-    <string name="second_factor_button" translatable="false">Continue</string>
-    <string name="link_heading" translatable="false">Link this phone</string>
-    <string name="link_explain" translatable="false">This phone does not have your account\'s keys yet. On a device that has them, choose Link a device, and type this code there:</string>
+    <string name="login_heading">Log in</string>
+    <string name="login_address">Address</string>
+    <string name="login_address_hint">Such as kim@example.org</string>
+    <string name="login_password">Password</string>
+    <string name="login_server">Server</string>
+    <string name="login_server_hint">Leave empty to find it from the address.</string>
+    <string name="login_stay">Stay logged in on this phone</string>
+    <string name="login_stay_description">Heimdall logs in by itself when it starts. Your password is not kept.</string>
+    <string name="login_button">Log in</string>
+    <string name="login_needs_address">Type your address first.</string>
+    <string name="login_needs_password">Type your password first.</string>
+    <string name="login_link_heading">Log in with a link</string>
+    <string name="login_link">Login link from the account page</string>
+    <string name="login_link_button">Log in with the link</string>
+    <string name="login_needs_link">Paste the login link first.</string>
+    <string name="login_connecting">Logging in to %1$s…</string>
+    <string name="second_factor_heading">Second factor</string>
+    <string name="second_factor_totp">Type the code from your authenticator app, or a backup code.</string>
+    <string name="second_factor_backup">Type one of your backup codes.</string>
+    <string name="second_factor_code">Code</string>
+    <string name="second_factor_button">Continue</string>
+    <string name="link_heading">Link this phone</string>
+    <string name="link_explain">This phone does not have your account\'s keys yet. On a device that has them, choose Link a device, and type this code there:</string>
     <!-- The two lists -->
-    <string name="lists_channels" translatable="false">Channels</string>
-    <string name="lists_contacts" translatable="false">Contacts</string>
-    <string name="row_pinned" translatable="false">pinned</string>
-    <string name="row_pinned_here" translatable="false">pinned on this phone</string>
-    <string name="row_not_pinned_here" translatable="false">not pinned on this phone</string>
-    <string name="pin_everywhere" translatable="false">Pin on every device</string>
-    <string name="unpin_everywhere" translatable="false">Unpin on every device</string>
-    <string name="pin_here" translatable="false">Pin on this phone</string>
-    <string name="unpin_here" translatable="false">Unpin on this phone</string>
-    <string name="pin_as_account" translatable="false">On this phone, pin as the account does</string>
-    <string name="menu_sort" translatable="false">Sort the lists</string>
-    <string name="sort_title" translatable="false">Sort the lists</string>
-    <string name="sort_here" translatable="false">On this phone</string>
-    <string name="sort_everywhere" translatable="false">On every device</string>
-    <string name="sort_as_account" translatable="false">As your account says</string>
-    <string name="sort_added" translatable="false">In the order added</string>
-    <string name="sort_name" translatable="false">By name</string>
-    <string name="sort_online_first" translatable="false">Online first, then by name</string>
-    <string name="sort_recent" translatable="false">Most recent first</string>
-    <string name="menu_background_ask" translatable="false">Let Heimdall run in the background</string>
-    <string name="notifications_messages" translatable="false">Notifications for messages and requests</string>
-    <string name="notifications_messages_about" translatable="false">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen. Never for a muted conversation, nor while you are busy.</string>
-    <string name="dnd_title" translatable="false">Voice in Do Not Disturb</string>
-    <string name="dnd_intro" translatable="false">When Do Not Disturb would silence voice on the loudspeaker, play it as:</string>
-    <string name="dnd_call" translatable="false">A call</string>
-    <string name="dnd_call_about" translatable="false">Never silenced. On a headset if one is connected, at the call volume.</string>
-    <string name="dnd_alarm" translatable="false">An alarm</string>
-    <string name="dnd_alarm_about" translatable="false">At the alarm volume. Silenced only where Do Not Disturb silences alarms.</string>
-    <string name="dnd_accessibility" translatable="false">Accessibility</string>
-    <string name="dnd_accessibility_about" translatable="false">At the screen reader\'s volume. Never silenced.</string>
-    <string name="dnd_follow" translatable="false">Silence it</string>
-    <string name="dnd_follow_about" translatable="false">Do Not Disturb silences voice too, unless Android lets Heimdall through.</string>
-    <string name="dnd_android_allows" translatable="false">Android lets Heimdall through Do Not Disturb, so voice is heard even with Silence it.</string>
-    <string name="dnd_android_not" translatable="false">Android does not let Heimdall through Do Not Disturb. You can allow it in Android\'s settings for Heimdall.</string>
-    <string name="dnd_android_settings" translatable="false">Android\'s notification settings for Heimdall</string>
-    <string name="headset" translatable="false">Headset</string>
-    <string name="headset_connected" translatable="false">%1$s connected</string>
-    <string name="headset_gone" translatable="false">%1$s disconnected</string>
-    <string name="pane_conversations" translatable="false">Conversations</string>
-    <string name="pane_conversation" translatable="false">Conversation</string>
-    <string name="choose_conversation" translatable="false">Choose a channel or contact to open it here.</string>
-    <string name="conversation_options" translatable="false">Conversation options</string>
-    <string name="play_missed" translatable="false">Play %1$d missed</string>
-    <string name="stop_playing" translatable="false">Stop playing</string>
-    <string name="mute" translatable="false">Mute</string>
-    <string name="unmute" translatable="false">Unmute</string>
-    <string name="history_empty" translatable="false">No messages or turns here yet.</string>
-    <string name="reply" translatable="false">Reply</string>
-    <string name="play" translatable="false">Play</string>
-    <string name="replying_to" translatable="false">Replying to %1$s: %2$s</string>
-    <string name="cancel_reply" translatable="false">Cancel reply</string>
-    <string name="message_to" translatable="false">Message to %1$s</string>
-    <string name="send" translatable="false">Send</string>
-    <string name="row_unread" translatable="false">%1$d unread</string>
-    <string name="talk_choose" translatable="false">Choose a channel or contact to talk to</string>
-    <string name="talk_to" translatable="false">Talk to %1$s</string>
-    <string name="talk_talking_to" translatable="false">Talking to %1$s</string>
-    <string name="talk_start" translatable="false">Start talking</string>
-    <string name="talk_stop" translatable="false">Stop talking</string>
-    <string name="talk_needs_microphone" translatable="false">Heimdall needs the microphone to talk. You can allow it in Heimdall\'s settings in Android.</string>
-    <string name="tab_channels_active" translatable="false">%1$d with people online</string>
-    <string name="tab_contacts_online" translatable="false">%1$d online</string>
-    <string name="tab_nobody_online" translatable="false">nobody online</string>
-    <string name="lists_no_channels" translatable="false">No channels yet.</string>
-    <string name="lists_no_contacts" translatable="false">No contacts yet.</string>
-    <string name="reconnecting" translatable="false">Connection lost. Reconnecting…</string>
-    <string name="more_options" translatable="false">More options</string>
-    <string name="menu_log_out" translatable="false">Log out</string>
-    <string name="back" translatable="false">Back</string>
-    <string name="row_channel" translatable="false">channel</string>
-    <string name="row_private_channel" translatable="false">invite-only channel</string>
-    <string name="row_can_hear" translatable="false">%1$d can hear</string>
-    <string name="row_nobody_hears" translatable="false">nobody else can hear</string>
-    <string name="row_online_count" translatable="false">%1$d online</string>
-    <string name="row_nobody_online" translatable="false">nobody online</string>
-    <string name="row_muted" translatable="false">muted</string>
-    <string name="row_voices_muted" translatable="false">voices muted</string>
-    <string name="row_volume" translatable="false">volume %1$d%%</string>
-    <string name="row_missed" translatable="false">%1$d missed</string>
-    <string name="row_echo" translatable="false">test contact, plays back what you say</string>
-    <string name="row_not_mutual" translatable="false">has not added you back</string>
-    <string name="row_offline" translatable="false">offline</string>
-    <string name="row_online" translatable="false">online</string>
-    <string name="row_away" translatable="false">away</string>
-    <string name="row_busy" translatable="false">busy</string>
-    <string name="row_verified" translatable="false">verified</string>
-    <string name="row_stranger" translatable="false">someone else is in this conversation</string>
-    <string name="volume_menu" translatable="false">Volume</string>
-    <string name="volume_of" translatable="false">Volume of %1$s</string>
-    <string name="volume_as_it_comes" translatable="false">%1$d%%, as it comes</string>
-    <string name="volume_percent" translatable="false">%1$d%%</string>
-    <string name="volume_applies_to" translatable="false">The volume applies to</string>
-    <string name="volume_all_devices" translatable="false">All my devices</string>
-    <string name="volume_this_phone" translatable="false">This phone only</string>
-    <string name="ok" translatable="false">OK</string>
+    <string name="lists_channels">Channels</string>
+    <string name="lists_contacts">Contacts</string>
+    <string name="row_pinned">pinned</string>
+    <string name="row_pinned_here">pinned on this phone</string>
+    <string name="row_not_pinned_here">not pinned on this phone</string>
+    <string name="pin_everywhere">Pin on every device</string>
+    <string name="unpin_everywhere">Unpin on every device</string>
+    <string name="pin_here">Pin on this phone</string>
+    <string name="unpin_here">Unpin on this phone</string>
+    <string name="pin_as_account">On this phone, pin as the account does</string>
+    <string name="menu_sort">Sort the lists</string>
+    <string name="sort_title">Sort the lists</string>
+    <string name="sort_here">On this phone</string>
+    <string name="sort_everywhere">On every device</string>
+    <string name="sort_as_account">As your account says</string>
+    <string name="sort_added">In the order added</string>
+    <string name="sort_name">By name</string>
+    <string name="sort_online_first">Online first, then by name</string>
+    <string name="sort_recent">Most recent first</string>
+    <string name="menu_background_ask">Let Heimdall run in the background</string>
+    <string name="notifications_messages">Notifications for messages and requests</string>
+    <string name="notifications_messages_about">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen. Never for a muted conversation, nor while you are busy.</string>
+    <string name="dnd_title">Voice in Do Not Disturb</string>
+    <string name="dnd_intro">When Do Not Disturb would silence voice on the loudspeaker, play it as:</string>
+    <string name="dnd_call">A call</string>
+    <string name="dnd_call_about">Never silenced. On a headset if one is connected, at the call volume.</string>
+    <string name="dnd_alarm">An alarm</string>
+    <string name="dnd_alarm_about">At the alarm volume. Silenced only where Do Not Disturb silences alarms.</string>
+    <string name="dnd_accessibility">Accessibility</string>
+    <string name="dnd_accessibility_about">At the screen reader\'s volume. Never silenced.</string>
+    <string name="dnd_follow">Silence it</string>
+    <string name="dnd_follow_about">Do Not Disturb silences voice too, unless Android lets Heimdall through.</string>
+    <string name="dnd_android_allows">Android lets Heimdall through Do Not Disturb, so voice is heard even with Silence it.</string>
+    <string name="dnd_android_not">Android does not let Heimdall through Do Not Disturb. You can allow it in Android\'s settings for Heimdall.</string>
+    <string name="dnd_android_settings">Android\'s notification settings for Heimdall</string>
+    <string name="headset">Headset</string>
+    <string name="headset_connected">%1$s connected</string>
+    <string name="headset_gone">%1$s disconnected</string>
+    <string name="pane_conversations">Conversations</string>
+    <string name="pane_conversation">Conversation</string>
+    <string name="choose_conversation">Choose a channel or contact to open it here.</string>
+    <string name="conversation_options">Conversation options</string>
+    <string name="play_missed">Play %1$d missed</string>
+    <string name="stop_playing">Stop playing</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="history_empty">No messages or turns here yet.</string>
+    <string name="reply">Reply</string>
+    <string name="play">Play</string>
+    <string name="replying_to">Replying to %1$s: %2$s</string>
+    <string name="cancel_reply">Cancel reply</string>
+    <string name="message_to">Message to %1$s</string>
+    <string name="send">Send</string>
+    <string name="row_unread">%1$d unread</string>
+    <string name="talk_choose">Choose a channel or contact to talk to</string>
+    <string name="talk_to">Talk to %1$s</string>
+    <string name="talk_talking_to">Talking to %1$s</string>
+    <string name="talk_start">Start talking</string>
+    <string name="talk_stop">Stop talking</string>
+    <string name="talk_needs_microphone">Heimdall needs the microphone to talk. You can allow it in Heimdall\'s settings in Android.</string>
+    <string name="tab_channels_active">%1$d with people online</string>
+    <string name="tab_contacts_online">%1$d online</string>
+    <string name="tab_nobody_online">nobody online</string>
+    <string name="lists_no_channels">No channels yet.</string>
+    <string name="lists_no_contacts">No contacts yet.</string>
+    <string name="reconnecting">Connection lost. Reconnecting…</string>
+    <string name="more_options">More options</string>
+    <string name="menu_log_out">Log out</string>
+    <string name="back">Back</string>
+    <string name="row_channel">channel</string>
+    <string name="row_private_channel">invite-only channel</string>
+    <string name="row_can_hear">%1$d can hear</string>
+    <string name="row_nobody_hears">nobody else can hear</string>
+    <string name="row_online_count">%1$d online</string>
+    <string name="row_nobody_online">nobody online</string>
+    <string name="row_muted">muted</string>
+    <string name="row_voices_muted">voices muted</string>
+    <string name="row_volume">volume %1$d%%</string>
+    <string name="row_missed">%1$d missed</string>
+    <string name="row_echo">test contact, plays back what you say</string>
+    <string name="row_not_mutual">has not added you back</string>
+    <string name="row_offline">offline</string>
+    <string name="row_online">online</string>
+    <string name="row_away">away</string>
+    <string name="row_busy">busy</string>
+    <string name="row_verified">verified</string>
+    <string name="row_stranger">someone else is in this conversation</string>
+    <string name="volume_menu">Volume</string>
+    <string name="volume_of">Volume of %1$s</string>
+    <string name="volume_as_it_comes">%1$d%%, as it comes</string>
+    <string name="volume_percent">%1$d%%</string>
+    <string name="volume_applies_to">The volume applies to</string>
+    <string name="volume_all_devices">All my devices</string>
+    <string name="volume_this_phone">This phone only</string>
+    <string name="ok">OK</string>
 </resources>

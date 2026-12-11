@@ -1,159 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <resources>
-    <string name="settings_title" translatable="false">Settings</string>
-    <string name="settings_account" translatable="false">Account</string>
-    <string name="settings_talking" translatable="false">Talking</string>
-    <string name="settings_sounds" translatable="false">Sounds and vibration</string>
-    <string name="settings_notifications" translatable="false">Notifications</string>
-    <string name="settings_background" translatable="false">In the background</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_talking">Talking</string>
+    <string name="settings_sounds">Sounds and vibration</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_background">In the background</string>
 
-    <string name="settings_talk_button" translatable="false">Talk button</string>
-    <string name="settings_hold_to_talk" translatable="false">Hold to talk</string>
-    <string name="settings_hold_to_talk_about" translatable="false">Let go to stop. A quick double tap keeps talking until the next press.</string>
-    <string name="settings_press_to_start" translatable="false">Press to start and stop</string>
-    <string name="settings_press_to_start_about" translatable="false">Press once to start talking, and again to stop.</string>
-    <string name="settings_headset_button" translatable="false">Headset button</string>
-    <string name="settings_headset_off" translatable="false">Off</string>
-    <string name="settings_headset_off_about" translatable="false">The button stays with your music app.</string>
-    <string name="settings_headset_toggle" translatable="false">Press to start and stop</string>
-    <string name="settings_headset_toggle_about" translatable="false">Works with most Bluetooth headsets. Talks to the conversation chosen.</string>
-    <string name="settings_headset_hold" translatable="false">Hold to talk</string>
-    <string name="settings_headset_hold_about" translatable="false">For headsets that send both press and release, as wired ones do. Many Bluetooth headsets don\'t.</string>
-    <string name="settings_voice_plays" translatable="false">Voice plays on</string>
-    <string name="settings_output_speaker" translatable="false">The loudspeaker</string>
-    <string name="settings_output_speaker_about" translatable="false">Or a headset, when one is connected.</string>
-    <string name="settings_output_earpiece" translatable="false">The earpiece</string>
-    <string name="settings_output_earpiece_about" translatable="false">Held to your ear, as a call.</string>
+    <string name="settings_talk_button">Talk button</string>
+    <string name="settings_hold_to_talk">Hold to talk</string>
+    <string name="settings_hold_to_talk_about">Let go to stop. A quick double tap keeps talking until the next press.</string>
+    <string name="settings_press_to_start">Press to start and stop</string>
+    <string name="settings_press_to_start_about">Press once to start talking, and again to stop.</string>
+    <string name="settings_headset_button">Headset button</string>
+    <string name="settings_headset_off">Off</string>
+    <string name="settings_headset_off_about">The button stays with your music app.</string>
+    <string name="settings_headset_toggle">Press to start and stop</string>
+    <string name="settings_headset_toggle_about">Works with most Bluetooth headsets. Talks to the conversation chosen.</string>
+    <string name="settings_headset_hold">Hold to talk</string>
+    <string name="settings_headset_hold_about">For headsets that send both press and release, as wired ones do. Many Bluetooth headsets don\'t.</string>
+    <string name="settings_voice_plays">Voice plays on</string>
+    <string name="settings_output_speaker">The loudspeaker</string>
+    <string name="settings_output_speaker_about">Or a headset, when one is connected.</string>
+    <string name="settings_output_earpiece">The earpiece</string>
+    <string name="settings_output_earpiece_about">Held to your ear, as a call.</string>
 
-    <string name="settings_noise" translatable="false">Noise suppression</string>
-    <string name="settings_noise_heimdall" translatable="false">Heimdall\'s</string>
-    <string name="settings_noise_heimdall_about" translatable="false">RNNoise, the same on every device. Choose how strong below.</string>
-    <string name="settings_noise_phone" translatable="false">The phone\'s own</string>
-    <string name="settings_noise_phone_about" translatable="false">The phone\'s noise suppressor, as for calls.</string>
-    <string name="settings_noise_none" translatable="false">None</string>
-    <string name="settings_noise_strength" translatable="false">How strong</string>
-    <string name="settings_noise_low" translatable="false">Low</string>
-    <string name="settings_noise_low_about" translatable="false">Some noise out, the room kept.</string>
-    <string name="settings_noise_medium" translatable="false">Medium</string>
-    <string name="settings_noise_medium_about" translatable="false">As much noise out as it can.</string>
-    <string name="settings_noise_high" translatable="false">High</string>
-    <string name="settings_noise_high_about" translatable="false">That, and silence between words.</string>
-    <string name="settings_echo" translatable="false">Echo canceller</string>
-    <string name="settings_echo_about" translatable="false">Voices from the loudspeaker don\'t go back out.</string>
-    <string name="settings_gain" translatable="false">Automatic gain</string>
-    <string name="settings_gain_about" translatable="false">Your voice evened out, loud or quiet.</string>
-    <string name="settings_while_talking" translatable="false">While you talk, other conversations</string>
-    <string name="settings_while_play" translatable="false">Play as usual</string>
-    <string name="settings_while_quieter" translatable="false">Play quieter</string>
-    <string name="settings_while_silent" translatable="false">Silent</string>
-    <string name="settings_hear_yourself" translatable="false">Hear yourself from other devices</string>
-    <string name="settings_hear_yourself_about" translatable="false">Off, this phone says you\'re talking from another device instead.</string>
+    <string name="settings_noise">Noise suppression</string>
+    <string name="settings_noise_heimdall">Heimdall\'s</string>
+    <string name="settings_noise_heimdall_about">RNNoise, the same on every device. Choose how strong below.</string>
+    <string name="settings_noise_phone">The phone\'s own</string>
+    <string name="settings_noise_phone_about">The phone\'s noise suppressor, as for calls.</string>
+    <string name="settings_noise_none">None</string>
+    <string name="settings_noise_strength">How strong</string>
+    <string name="settings_noise_low">Low</string>
+    <string name="settings_noise_low_about">Some noise out, the room kept.</string>
+    <string name="settings_noise_medium">Medium</string>
+    <string name="settings_noise_medium_about">As much noise out as it can.</string>
+    <string name="settings_noise_high">High</string>
+    <string name="settings_noise_high_about">That, and silence between words.</string>
+    <string name="settings_echo">Echo canceller</string>
+    <string name="settings_echo_about">Voices from the loudspeaker don\'t go back out.</string>
+    <string name="settings_gain">Automatic gain</string>
+    <string name="settings_gain_about">Your voice evened out, loud or quiet.</string>
+    <string name="settings_while_talking">While you talk, other conversations</string>
+    <string name="settings_while_play">Play as usual</string>
+    <string name="settings_while_quieter">Play quieter</string>
+    <string name="settings_while_silent">Silent</string>
+    <string name="settings_hear_yourself">Hear yourself from other devices</string>
+    <string name="settings_hear_yourself_about">Off, this phone says you\'re talking from another device instead.</string>
 
-    <string name="settings_sounds_volume" translatable="false">Sounds volume</string>
-    <string name="settings_sounds_volume_about" translatable="false">Voices are not changed by it.</string>
-    <string name="settings_vibration" translatable="false">Vibration</string>
-    <string name="settings_vibrate" translatable="false">Vibrate for each sound</string>
-    <string name="settings_vibrate_about" translatable="false">Each sound its own pattern, felt with or without the sound.</string>
-    <string name="settings_vibration_kind" translatable="false">Kind of vibration</string>
-    <string name="settings_haptic_effects" translatable="false">Effects</string>
-    <string name="settings_haptic_effects_about" translatable="false">The phone\'s own textures: thuds, spins, rises and falls.</string>
-    <string name="settings_haptic_pulses" translatable="false">Pulses</string>
-    <string name="settings_haptic_pulses_about" translatable="false">Pulses of different strength.</string>
-    <string name="settings_haptic_on_off" translatable="false">On and off</string>
-    <string name="settings_haptic_on_off_about" translatable="false">For phones that can only buzz.</string>
-    <string name="settings_vibration_strength" translatable="false">Vibration strength</string>
-    <string name="settings_strength_low" translatable="false">Low</string>
-    <string name="settings_strength_medium" translatable="false">Medium</string>
-    <string name="settings_strength_high" translatable="false">High</string>
-    <string name="settings_vibrate_silent" translatable="false">Vibrate in silent mode</string>
-    <string name="settings_each_sound" translatable="false">Each sound</string>
+    <string name="settings_sounds_volume">Sounds volume</string>
+    <string name="settings_sounds_volume_about">Voices are not changed by it.</string>
+    <string name="settings_vibration">Vibration</string>
+    <string name="settings_vibrate">Vibrate for each sound</string>
+    <string name="settings_vibrate_about">Each sound its own pattern, felt with or without the sound.</string>
+    <string name="settings_vibration_kind">Kind of vibration</string>
+    <string name="settings_haptic_effects">Effects</string>
+    <string name="settings_haptic_effects_about">The phone\'s own textures: thuds, spins, rises and falls.</string>
+    <string name="settings_haptic_pulses">Pulses</string>
+    <string name="settings_haptic_pulses_about">Pulses of different strength.</string>
+    <string name="settings_haptic_on_off">On and off</string>
+    <string name="settings_haptic_on_off_about">For phones that can only buzz.</string>
+    <string name="settings_vibration_strength">Vibration strength</string>
+    <string name="settings_strength_low">Low</string>
+    <string name="settings_strength_medium">Medium</string>
+    <string name="settings_strength_high">High</string>
+    <string name="settings_vibrate_silent">Vibrate in silent mode</string>
+    <string name="settings_each_sound">Each sound</string>
 
-    <string name="settings_start_after_restart" translatable="false">Start after a restart</string>
-    <string name="settings_start_after_restart_about" translatable="false">Connects again with the saved login after the phone restarts or Heimdall is updated.</string>
-    <string name="settings_battery_ok" translatable="false">Heimdall may run in the background without being stopped to save battery.</string>
-    <string name="settings_battery_not" translatable="false">Android may stop Heimdall in the background to save battery. On Samsung phones, also add Heimdall to Never sleeping apps.</string>
-    <string name="settings_away_when_idle" translatable="false">Away when idle</string>
-    <string name="settings_away_when_idle_about" translatable="false">With the screen off and no turn for a while, your contacts see you as away. Busy and invisible stay as they are.</string>
-    <string name="settings_away_minutes" translatable="false">Minutes before away</string>
+    <string name="settings_start_after_restart">Start after a restart</string>
+    <string name="settings_start_after_restart_about">Connects again with the saved login after the phone restarts or Heimdall is updated.</string>
+    <string name="settings_battery_ok">Heimdall may run in the background without being stopped to save battery.</string>
+    <string name="settings_battery_not">Android may stop Heimdall in the background to save battery. On Samsung phones, also add Heimdall to Never sleeping apps.</string>
+    <string name="settings_away_when_idle">Away when idle</string>
+    <string name="settings_away_when_idle_about">With the screen off and no turn for a while, your contacts see you as away. Busy and invisible stay as they are.</string>
+    <string name="settings_away_minutes">Minutes before away</string>
 
-    <string name="push_heading" translatable="false">Waking by push</string>
-    <string name="push_none" translatable="false">No UnifiedPush distributor is installed. With one, the server can wake Heimdall when the connection was closed by Android. Google\'s push is never used.</string>
-    <string name="push_choose_one" translatable="false">Choosing a distributor</string>
-    <string name="push_switch" translatable="false">Wake by push</string>
-    <string name="push_switch_about" translatable="false">While this phone isn\'t connected, the server sends a push that names no one; Heimdall then connects and plays what it missed. The push service learns only when.</string>
+    <string name="push_heading">Waking by push</string>
+    <string name="push_none">No UnifiedPush distributor is installed. With one, the server can wake Heimdall when the connection was closed by Android. Google\'s push is never used.</string>
+    <string name="push_choose_one">Choosing a distributor</string>
+    <string name="push_switch">Wake by push</string>
+    <string name="push_switch_about">While this phone isn\'t connected, the server sends a push that names no one; Heimdall then connects and plays what it missed. The push service learns only when.</string>
 
-    <string name="account_display_name" translatable="false">Display name</string>
-    <string name="account_display_name_about" translatable="false">Shown instead of your address, to contacts and fellow members. Empty for none.</string>
-    <string name="account_save_name" translatable="false">Save display name</string>
-    <string name="account_status" translatable="false">Status</string>
-    <string name="status_available" translatable="false">Available</string>
-    <string name="status_away" translatable="false">Away</string>
-    <string name="status_busy" translatable="false">Busy</string>
-    <string name="status_busy_about" translatable="false">Do not disturb: no notifications.</string>
-    <string name="status_invisible" translatable="false">Invisible</string>
-    <string name="status_invisible_about" translatable="false">Shown to contacts as offline. You still hear and can be heard.</string>
-    <string name="account_status_message" translatable="false">Status message</string>
-    <string name="account_save_status_message" translatable="false">Save status message</string>
-    <string name="account_devices" translatable="false">Devices</string>
-    <string name="account_show_devices" translatable="false">Show the devices that stay logged in</string>
-    <string name="account_this_device" translatable="false">%1$s, this phone</string>
-    <string name="account_device" translatable="false">%1$s, last seen %2$s</string>
-    <string name="account_forget" translatable="false">Log out</string>
-    <string name="account_forget_device" translatable="false">Log out %1$s</string>
-    <string name="account_forget_about" translatable="false">That device is logged out for good, and needs logging in again.</string>
-    <string name="account_link_requested" translatable="false">A new device asks to be linked. Type the code it shows.</string>
-    <string name="account_link_code" translatable="false">Code from the new device</string>
-    <string name="account_link_code_about" translatable="false">Shown on the device being linked.</string>
-    <string name="account_link" translatable="false">Link the device</string>
-    <string name="account_recovery" translatable="false">Recovery key</string>
-    <string name="account_new_recovery" translatable="false">Make a new recovery key</string>
-    <string name="account_new_recovery_about" translatable="false">The old one stops working. The new words show once, to write down.</string>
-    <string name="account_new_recovery_confirm" translatable="false">Make it</string>
-    <string name="account_recovery_words" translatable="false">Your recovery words</string>
-    <string name="account_recovery_words_about" translatable="false">Write them down and keep them safe. They show only now, and are not copied anywhere.</string>
-    <string name="settings_all_sounds_on" translatable="false">All sounds on</string>
-    <string name="settings_all_sounds_off" translatable="false">All sounds off</string>
-    <string name="settings_all_vibrations_on" translatable="false">All vibrations on</string>
-    <string name="settings_all_vibrations_off" translatable="false">All vibrations off</string>
-    <string name="settings_vibration_for" translatable="false">%1$s: vibrate</string>
-    <string name="sound_style" translatable="false">Style of sounds</string>
-    <string name="sound_style_about" translatable="false">The sounds Heimdall has built in. A theme below can change any of them.</string>
-    <string name="sound_theme" translatable="false">Sound theme</string>
-    <string name="sound_theme_by" translatable="false">%1$s, by %2$s</string>
-    <string name="sound_theme_heimdall" translatable="false">None</string>
-    <string name="sound_theme_heimdall_about" translatable="false">No theme: the style\'s sounds play. Each vibration follows its sound.</string>
-    <string name="sound_theme_coverage" translatable="false">Has %1$d of %2$d sounds; the rest are the style\'s.</string>
-    <string name="sound_theme_about" translatable="false">Changes Heimdall\'s sounds at once. Add a theme from a zip of sounds named for Heimdall\'s (granted.wav, incoming_start.ogg and so on) with a theme.txt that has a Name: and an Author: line. Themes are shared with Heimdall\'s sound packs on a computer.</string>
-    <string name="sound_theme_add" translatable="false">Add a theme</string>
-    <string name="sound_theme_added" translatable="false">Added %1$s, with %2$d sounds.</string>
-    <string name="sound_theme_none" translatable="false">No sounds in that zip have names Heimdall knows.</string>
-    <string name="sound_theme_no_info" translatable="false">That zip has no theme.txt with a Name: and an Author: line, so it can\'t be added.</string>
-    <string name="sound_theme_problems" translatable="false">Some sounds would not load, so Heimdall\'s play for them: %1$s</string>
-    <string name="sound_theme_remove" translatable="false">Remove this theme</string>
-    <string name="sound_theme_remove_title" translatable="false">Remove %1$s?</string>
-    <string name="sound_theme_remove_body" translatable="false">Its sounds are deleted from Heimdall, including any you set with Change, and Heimdall\'s own sounds are used instead.</string>
-    <string name="sound_theme_removed" translatable="false">Removed %1$s.</string>
-    <string name="sound_preview" translatable="false">Preview</string>
-    <string name="sound_preview_named" translatable="false">Preview: %1$s</string>
-    <string name="sound_change" translatable="false">Change</string>
-    <string name="sound_change_named" translatable="false">Change: %1$s</string>
-    <string name="sound_android" translatable="false">Android sounds</string>
-    <string name="sound_file" translatable="false">Audio file</string>
-    <string name="sound_reset" translatable="false">Heimdall\'s sound</string>
-    <string name="sound_action_android" translatable="false">Change to an Android sound</string>
-    <string name="sound_action_file" translatable="false">Change to an audio file</string>
-    <string name="sound_action_reset" translatable="false">Back to Heimdall\'s sound</string>
-    <string name="sound_own" translatable="false">The theme\'s own sound</string>
-    <string name="sound_changed" translatable="false">Changed: %1$s.</string>
-    <string name="sound_built_in_now" translatable="false">%1$s: Heimdall\'s sound.</string>
-    <string name="sound_change_failed" translatable="false">That sound can\'t be used: %1$s</string>
-    <string name="sound_unreadable" translatable="false">the file could not be read</string>
-    <string name="settings_sounds_talking" translatable="false">Talking sounds</string>
-    <string name="settings_sounds_connection" translatable="false">Connection and contacts sounds</string>
-    <string name="settings_sounds_messages" translatable="false">Messages and invitations sounds</string>
-    <string name="settings_sounds_on_count" translatable="false">Sounds: %1$d of %2$d on</string>
-    <string name="settings_vibrations_on_count" translatable="false">vibrations: %1$d of %2$d on</string>
-    <string name="settings_sync_volumes" translatable="false">Sync conversation volumes with my other devices</string>
-    <string name="settings_sync_volumes_about" translatable="false">Off, volumes set on your other devices don\'t count here, and volumes set here stay here.</string>
+    <string name="account_display_name">Display name</string>
+    <string name="account_display_name_about">Shown instead of your address, to contacts and fellow members. Empty for none.</string>
+    <string name="account_save_name">Save display name</string>
+    <string name="account_status">Status</string>
+    <string name="status_available">Available</string>
+    <string name="status_away">Away</string>
+    <string name="status_busy">Busy</string>
+    <string name="status_busy_about">Do not disturb: no notifications.</string>
+    <string name="status_invisible">Invisible</string>
+    <string name="status_invisible_about">Shown to contacts as offline. You still hear and can be heard.</string>
+    <string name="account_status_message">Status message</string>
+    <string name="account_save_status_message">Save status message</string>
+    <string name="account_devices">Devices</string>
+    <string name="account_show_devices">Show the devices that stay logged in</string>
+    <string name="account_this_device">%1$s, this phone</string>
+    <string name="account_device">%1$s, last seen %2$s</string>
+    <string name="account_forget">Log out</string>
+    <string name="account_forget_device">Log out %1$s</string>
+    <string name="account_forget_about">That device is logged out for good, and needs logging in again.</string>
+    <string name="account_link_requested">A new device asks to be linked. Type the code it shows.</string>
+    <string name="account_link_code">Code from the new device</string>
+    <string name="account_link_code_about">Shown on the device being linked.</string>
+    <string name="account_link">Link the device</string>
+    <string name="account_recovery">Recovery key</string>
+    <string name="account_new_recovery">Make a new recovery key</string>
+    <string name="account_new_recovery_about">The old one stops working. The new words show once, to write down.</string>
+    <string name="account_new_recovery_confirm">Make it</string>
+    <string name="account_recovery_words">Your recovery words</string>
+    <string name="account_recovery_words_about">Write them down and keep them safe. They show only now, and are not copied anywhere.</string>
+    <string name="settings_all_sounds_on">All sounds on</string>
+    <string name="settings_all_sounds_off">All sounds off</string>
+    <string name="settings_all_vibrations_on">All vibrations on</string>
+    <string name="settings_all_vibrations_off">All vibrations off</string>
+    <string name="settings_vibration_for">%1$s: vibrate</string>
+    <string name="sound_style">Style of sounds</string>
+    <string name="sound_style_about">The sounds Heimdall has built in. A theme below can change any of them.</string>
+    <string name="sound_theme">Sound theme</string>
+    <string name="sound_theme_by">%1$s, by %2$s</string>
+    <string name="sound_theme_heimdall">None</string>
+    <string name="sound_theme_heimdall_about">No theme: the style\'s sounds play. Each vibration follows its sound.</string>
+    <string name="sound_theme_coverage">Has %1$d of %2$d sounds; the rest are the style\'s.</string>
+    <string name="sound_theme_about">Changes Heimdall\'s sounds at once. Add a theme from a zip of sounds named for Heimdall\'s (granted.wav, incoming_start.ogg and so on) with a theme.txt that has a Name: and an Author: line. Themes are shared with Heimdall\'s sound packs on a computer.</string>
+    <string name="sound_theme_add">Add a theme</string>
+    <string name="sound_theme_added">Added %1$s, with %2$d sounds.</string>
+    <string name="sound_theme_none">No sounds in that zip have names Heimdall knows.</string>
+    <string name="sound_theme_no_info">That zip has no theme.txt with a Name: and an Author: line, so it can\'t be added.</string>
+    <string name="sound_theme_problems">Some sounds would not load, so Heimdall\'s play for them: %1$s</string>
+    <string name="sound_theme_remove">Remove this theme</string>
+    <string name="sound_theme_remove_title">Remove %1$s?</string>
+    <string name="sound_theme_remove_body">Its sounds are deleted from Heimdall, including any you set with Change, and Heimdall\'s own sounds are used instead.</string>
+    <string name="sound_theme_removed">Removed %1$s.</string>
+    <string name="sound_preview">Preview</string>
+    <string name="sound_preview_named">Preview: %1$s</string>
+    <string name="sound_change">Change</string>
+    <string name="sound_change_named">Change: %1$s</string>
+    <string name="sound_android">Android sounds</string>
+    <string name="sound_file">Audio file</string>
+    <string name="sound_reset">Heimdall\'s sound</string>
+    <string name="sound_action_android">Change to an Android sound</string>
+    <string name="sound_action_file">Change to an audio file</string>
+    <string name="sound_action_reset">Back to Heimdall\'s sound</string>
+    <string name="sound_own">The theme\'s own sound</string>
+    <string name="sound_changed">Changed: %1$s.</string>
+    <string name="sound_built_in_now">%1$s: Heimdall\'s sound.</string>
+    <string name="sound_change_failed">That sound can\'t be used: %1$s</string>
+    <string name="sound_unreadable">the file could not be read</string>
+    <string name="settings_sounds_talking">Talking sounds</string>
+    <string name="settings_sounds_connection">Connection and contacts sounds</string>
+    <string name="settings_sounds_messages">Messages and invitations sounds</string>
+    <string name="settings_sounds_on_count">Sounds: %1$d of %2$d on</string>
+    <string name="settings_vibrations_on_count">vibrations: %1$d of %2$d on</string>
+    <string name="settings_sync_volumes">Sync conversation volumes with my other devices</string>
+    <string name="settings_sync_volumes_about">Off, volumes set on your other devices don\'t count here, and volumes set here stay here.</string>
 </resources>

@@ -92,7 +92,7 @@ them.
 hook runs it: the unit tests (Robolectric), Android lint, and
 `scripts/lint-repo.sh` (gitleaks, shellcheck). The unit tests include the
 accessibility kit's rules: a dialog, switch, button or field built outside
-the kit fails them, as does a string missing from a language.
+the kit fails them, as does a string nothing uses.
 
 CI runs the same in `.github/workflows/check.yml`, building the engine
 from the `heimdall-client` submodule with cargo-ndk.

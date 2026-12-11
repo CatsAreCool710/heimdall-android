@@ -1,336 +1,336 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Menus, dialogs and pages for the features the desktop app has. English only for now. -->
 <resources>
-    <string name="account_invites" translatable="false">Invitations to the server</string>
-    <string name="account_password" translatable="false">Password</string>
-    <string name="account_password_change" translatable="false">Change password</string>
-    <string name="account_password_current" translatable="false">Current password</string>
-    <string name="account_password_new" translatable="false">New password</string>
-    <string name="account_profile" translatable="false">Name and status</string>
-    <string name="account_security" translatable="false">Password and recovery key</string>
-    <string name="account_web" translatable="false">Account page in the browser</string>
-    <string name="add_channel_about" translatable="false">A public channel on your server, by its name. For an invite-only channel, use its link.</string>
-    <string name="add_channel_button" translatable="false">Add</string>
-    <string name="add_channel_name" translatable="false">Channel name</string>
-    <string name="add_channel_title" translatable="false">Add a channel</string>
-    <string name="add_contact_about" translatable="false">They are asked, and become a contact when they add you too.</string>
-    <string name="add_contact_address" translatable="false">Address, like kim@example.org</string>
-    <string name="add_contact_button" translatable="false">Add</string>
-    <string name="add_contact_title" translatable="false">Add a contact</string>
-    <string name="admin_accounts" translatable="false">Accounts</string>
-    <string name="admin_announce" translatable="false">Announcement</string>
-    <string name="admin_announce_send" translatable="false">Send to everyone</string>
-    <string name="admin_announce_text" translatable="false">Announcement to everyone on the server</string>
-    <string name="admin_approve" translatable="false">Approve</string>
-    <string name="admin_approve_named" translatable="false">Approve %1$s</string>
-    <string name="admin_bots" translatable="false">Bots</string>
-    <string name="admin_bots_now" translatable="false">Bots</string>
-    <string name="admin_disable" translatable="false">Turn off</string>
-    <string name="admin_disable_body" translatable="false">They are logged out everywhere and cannot log in until an admin turns the account on again.</string>
-    <string name="admin_disable_named" translatable="false">Turn off %1$s</string>
-    <string name="admin_disable_title" translatable="false">Turn off %1$s?</string>
-    <string name="admin_enable" translatable="false">Turn on</string>
-    <string name="admin_enable_named" translatable="false">Turn on %1$s</string>
-    <string name="admin_is_admin" translatable="false">admin</string>
-    <string name="admin_is_bot" translatable="false">bot</string>
-    <string name="admin_is_disabled" translatable="false">turned off</string>
-    <string name="admin_is_owner" translatable="false">owner</string>
-    <string name="admin_make_admin" translatable="false">Make admin</string>
-    <string name="admin_make_admin_named" translatable="false">Make %1$s an admin</string>
-    <string name="admin_messages" translatable="false">Messages to everyone</string>
-    <string name="admin_motd_clear" translatable="false">Clear message of the day</string>
-    <string name="admin_motd_set" translatable="false">Set message of the day</string>
-    <string name="admin_motd_text" translatable="false">Message of the day</string>
-    <string name="admin_no_accounts" translatable="false">No accounts.</string>
-    <string name="admin_no_bots" translatable="false">No bots.</string>
-    <string name="admin_none_waiting" translatable="false">Nobody is waiting.</string>
-    <string name="admin_not" translatable="false">This account is not one of the server\'s admins.</string>
-    <string name="admin_page_waiting" translatable="false">%1$s, %2$d waiting</string>
-    <string name="admin_reject" translatable="false">Turn down</string>
-    <string name="admin_reject_named" translatable="false">Turn down %1$s</string>
-    <string name="admin_remove_admin" translatable="false">Remove as admin</string>
-    <string name="admin_remove_admin_named" translatable="false">Remove %1$s as an admin</string>
-    <string name="admin_restart" translatable="false">Restart</string>
-    <string name="admin_restart_cancel" translatable="false">Call off the restart</string>
-    <string name="admin_restart_minutes" translatable="false">Minutes from now</string>
-    <string name="admin_restart_plan" translatable="false">Plan the restart</string>
-    <string name="admin_restart_reason" translatable="false">Reason, said to everyone</string>
-    <string name="admin_server" translatable="false">Server</string>
-    <string name="admin_signup_approval" translatable="false">Anyone may ask; an admin approves each</string>
-    <string name="admin_signup_closed" translatable="false">Nobody: admins make accounts</string>
-    <string name="admin_signup_mode" translatable="false">Who may create an account</string>
-    <string name="admin_signup_note" translatable="false">%1$s: %2$s</string>
-    <string name="admin_signup_open" translatable="false">Anyone</string>
-    <string name="admin_signups" translatable="false">Sign-ups</string>
-    <string name="admin_talk_limit" translatable="false">Longest turn</string>
-    <string name="admin_talk_seconds" translatable="false">Seconds, 1 to 600; channels may set shorter</string>
-    <string name="admin_talk_set" translatable="false">Set longest turn</string>
-    <string name="admin_title" translatable="false">Server admin</string>
-    <string name="admin_unmark_bot" translatable="false">Take bot mark away</string>
-    <string name="admin_unmark_bot_named" translatable="false">Take %1$s\'s bot mark away</string>
-    <string name="admin_waiting" translatable="false">Waiting</string>
-    <string name="admin_web" translatable="false">Admin page in the browser</string>
-    <string name="channel_admin_ban" translatable="false">Ban</string>
-    <string name="channel_admin_kick" translatable="false">Put out</string>
-    <string name="channel_admin_make_admin" translatable="false">Make admin</string>
-    <string name="channel_admin_people" translatable="false">People</string>
-    <string name="channel_admin_private" translatable="false">Invite only</string>
-    <string name="channel_admin_public" translatable="false">Anyone may join</string>
-    <string name="channel_admin_remove_admin" translatable="false">Remove admin</string>
-    <string name="channel_admin_rules" translatable="false">Rules</string>
-    <string name="channel_admin_set_limit" translatable="false">Set longest turn</string>
-    <string name="channel_admin_set_welcome" translatable="false">Set welcome message</string>
-    <string name="channel_admin_show" translatable="false">Say the rules</string>
-    <string name="channel_admin_title" translatable="false">Channel admin: %1$s</string>
-    <string name="channel_admin_unban" translatable="false">Unban</string>
-    <string name="channel_admin_who" translatable="false">Who, by address or name</string>
-    <string name="clear_body" translatable="false">Its messages and voice turns are deleted from this phone. The others keep theirs.</string>
-    <string name="clear_button" translatable="false">Delete</string>
-    <string name="clear_title" translatable="false">Delete %1$s\'s history?</string>
-    <string name="contact_request_add" translatable="false">Add</string>
-    <string name="contact_request_add_named" translatable="false">Add %1$s</string>
-    <string name="contact_request_decline" translatable="false">Decline</string>
-    <string name="contact_request_decline_named" translatable="false">Decline %1$s</string>
-    <string name="conversation_channel_admin" translatable="false">Channel admin…</string>
-    <string name="conversation_clear" translatable="false">Delete history…</string>
-    <string name="conversation_invite" translatable="false">Invite someone…</string>
-    <string name="conversation_link" translatable="false">Share link…</string>
-    <string name="conversation_nudge" translatable="false">Nudge</string>
-    <string name="conversation_read_aloud" translatable="false">Read messages aloud…</string>
-    <string name="conversation_remove" translatable="false">Remove…</string>
-    <string name="conversation_solo" translatable="false">Solo: hear only this</string>
-    <string name="conversation_unsolo" translatable="false">Hear everyone again</string>
-    <string name="conversation_verify" translatable="false">Verify…</string>
-    <string name="conversation_voice_off" translatable="false">Stop playing voices here</string>
-    <string name="conversation_voice_on" translatable="false">Play voices here again</string>
-    <string name="conversation_who" translatable="false">Who can hear</string>
-    <string name="field_needed" translatable="false">Fill this in first.</string>
-    <string name="history_about" translatable="false">Messages and voice turns are kept on this phone, encrypted, for as long as each conversation\'s settings say.</string>
-    <string name="history_clear_all" translatable="false">Delete all history on this phone</string>
-    <string name="history_clear_all_body" translatable="false">Every conversation\'s messages and voice turns are deleted from this phone. The others keep theirs.</string>
-    <string name="invitation_decline" translatable="false">Decline</string>
-    <string name="invitation_decline_named" translatable="false">Decline %1$s</string>
-    <string name="invitation_from_contact" translatable="false">from %1$s, a contact</string>
-    <string name="invitation_from_stranger" translatable="false">from %1$s, not a contact</string>
-    <string name="invitation_from_verified" translatable="false">from %1$s, verified</string>
-    <string name="invitation_join" translatable="false">Join</string>
-    <string name="invitation_join_named" translatable="false">Join %1$s</string>
-    <string name="invitation_private" translatable="false">%1$s, invite only, %2$s</string>
-    <string name="invitation_public" translatable="false">%1$s, %2$s</string>
-    <string name="invitations_auto_join" translatable="false">Join contacts\' channels at once</string>
-    <string name="invitations_auto_join_about" translatable="false">An invitation from a contact joins the channel without asking.</string>
-    <string name="invitations_channels" translatable="false">Channels</string>
-    <string name="invitations_contacts" translatable="false">Contact requests</string>
-    <string name="invitations_none" translatable="false">None waiting.</string>
-    <string name="invitations_title" translatable="false">Invitations and requests</string>
-    <string name="invite_about" translatable="false">They get an invitation to join.</string>
-    <string name="invite_button" translatable="false">Invite</string>
-    <string name="invite_title" translatable="false">Invite someone to %1$s</string>
-    <string name="invites_about" translatable="false">An invitation lets people make an account on this server, when it asks for one.</string>
-    <string name="invites_days" translatable="false">Days before it runs out</string>
-    <string name="invites_line" translatable="false">%1$d left, %2$d used, runs out %3$s</string>
-    <string name="invites_made" translatable="false">Your invitations</string>
-    <string name="invites_make" translatable="false">Make an invitation</string>
-    <string name="invites_new" translatable="false">New invitation</string>
-    <string name="invites_new_about" translatable="false">Give this link or QR code to the people you invite. Its code is %1$s. Anyone with it can make an account.</string>
-    <string name="invites_none" translatable="false">None.</string>
-    <string name="invites_revoke" translatable="false">Take back</string>
-    <string name="invites_uses" translatable="false">How many people may use it</string>
-    <string name="join_link_about" translatable="false">A channel\'s link, or an invitation to a server, pasted or scanned from a QR code.</string>
-    <string name="join_link_button" translatable="false">Join</string>
-    <string name="join_link_field" translatable="false">Link</string>
-    <string name="join_link_title" translatable="false">Join with a link</string>
-    <string name="link_code_qr" translatable="false">QR code of this code</string>
-    <string name="link_copy" translatable="false">Copy link</string>
-    <string name="link_private_about" translatable="false">This channel is invite only: anyone with this link or QR code can join it, so give it only to the people you mean.</string>
-    <string name="link_public_about" translatable="false">Anyone with this link or QR code can join.</string>
-    <string name="link_share" translatable="false">Share</string>
-    <string name="link_title" translatable="false">Link to %1$s</string>
-    <string name="loading" translatable="false">Asking…</string>
-    <string name="login_scan" translatable="false">Scan a login QR code</string>
-    <string name="menu_add_channel" translatable="false">Add channel…</string>
-    <string name="menu_add_contact" translatable="false">Add contact…</string>
-    <string name="menu_deafen" translatable="false">Deafen: hear nobody</string>
-    <string name="menu_exit" translatable="false">Exit</string>
-    <string name="menu_invitations" translatable="false">Invitations and requests…</string>
-    <string name="menu_invitations_waiting" translatable="false">Invitations and requests, %1$d waiting…</string>
-    <string name="menu_join_link" translatable="false">Join with a link…</string>
-    <string name="menu_new_channel" translatable="false">New channel…</string>
-    <string name="menu_status" translatable="false">Status…</string>
-    <string name="menu_undeafen" translatable="false">Undeafen</string>
-    <string name="motd_none" translatable="false">There is no message of the day.</string>
-    <string name="motd_title" translatable="false">Message of the day</string>
-    <string name="new_channel_button" translatable="false">Make channel</string>
-    <string name="new_channel_invite" translatable="false">Invite</string>
-    <string name="new_channel_invite_about" translatable="false">Addresses, separated by commas.</string>
-    <string name="new_channel_invite_only" translatable="false">Invite only</string>
-    <string name="new_channel_invite_only_about" translatable="false">Only people invited, or with its link, can join.</string>
-    <string name="new_channel_name" translatable="false">Name</string>
-    <string name="new_channel_needs_name" translatable="false">Give it a name first.</string>
-    <string name="new_channel_talk_limit" translatable="false">Longest turn, in seconds</string>
-    <string name="new_channel_talk_limit_about" translatable="false">0 for the server\'s.</string>
-    <string name="new_channel_title" translatable="false">New channel</string>
-    <string name="new_channel_welcome" translatable="false">Welcome message</string>
-    <string name="new_channel_welcome_about" translatable="false">Said to each person who joins.</string>
-    <string name="qr_code_of" translatable="false">QR code: %1$s</string>
-    <string name="qr_scan" translatable="false">Scan a QR code</string>
-    <string name="qr_scan_prompt" translatable="false">Point the camera at the QR code</string>
-    <string name="read_aloud_default" translatable="false">As the app\'s setting</string>
-    <string name="read_aloud_off" translatable="false">Never</string>
-    <string name="read_aloud_on" translatable="false">Always</string>
-    <string name="read_aloud_title" translatable="false">Read %1$s\'s messages aloud</string>
-    <string name="remove_button" translatable="false">Remove</string>
-    <string name="remove_channel_body" translatable="false">You leave the channel. You can add it again if it is public.</string>
-    <string name="remove_contact_body" translatable="false">They are no longer a contact, on every device of your account.</string>
-    <string name="remove_title" translatable="false">Remove %1$s?</string>
-    <string name="settings_history" translatable="false">History</string>
-    <string name="settings_microphone" translatable="false">Microphone</string>
-    <string name="signup_address" translatable="false">Address you want, like kim@example.org</string>
-    <string name="signup_back" translatable="false">Back to logging in</string>
-    <string name="signup_button" translatable="false">Create account</string>
-    <string name="signup_heading" translatable="false">New account</string>
-    <string name="signup_invite" translatable="false">Invitation code or link, if you have one</string>
-    <string name="signup_invite_about" translatable="false">Or scan the invitation\'s QR code.</string>
-    <string name="signup_note" translatable="false">Note to the server\'s admins</string>
-    <string name="signup_note_about" translatable="false">If they approve new accounts.</string>
-    <string name="signup_open" translatable="false">Create an account</string>
-    <string name="verify_about" translatable="false">Compare these words with your contact, by voice or in person. When they match, nobody is in between.</string>
-    <string name="verify_accept_keys" translatable="false">Accept their new keys</string>
-    <string name="verify_is_verified" translatable="false">Verified.</string>
-    <string name="verify_match" translatable="false">They match: mark as verified</string>
-    <string name="verify_not_verified" translatable="false">Not verified yet.</string>
-    <string name="verify_theirs" translatable="false">Their words, %1$s</string>
-    <string name="verify_title" translatable="false">Verify %1$s</string>
-    <string name="verify_unmark" translatable="false">Mark as not verified</string>
-    <string name="verify_yours" translatable="false">Your words, %1$s</string>
-    <string name="who_bot" translatable="false">bot</string>
-    <string name="who_is_offline" translatable="false">offline</string>
-    <string name="who_is_online" translatable="false">online</string>
-    <string name="who_online" translatable="false">%1$d online</string>
-    <string name="who_strangers" translatable="false">Not contacts: %1$s</string>
-    <string name="who_title" translatable="false">Who can hear %1$s</string>
-    <string name="who_verified" translatable="false">verified</string>
-    <string name="a11y_aloud" translatable="false">Read aloud</string>
-    <string name="a11y_camera_light" translatable="false">Camera light for messages</string>
-    <string name="a11y_camera_light_about" translatable="false">The camera light blinks twice when a message or voice turn comes while Heimdall is open.</string>
-    <string name="a11y_flash" translatable="false">Flash for messages</string>
-    <string name="a11y_flash_about" translatable="false">A coloured frame shows round the screen for a moment when a message or voice turn comes while Heimdall is open, for when you can\'t hear the sounds.</string>
-    <string name="a11y_full_strength" translatable="false">Don\'t dim text</string>
-    <string name="a11y_full_strength_about" translatable="false">Descriptions and times show in the main text colour instead of a fainter one.</string>
-    <string name="a11y_hearing" translatable="false">Hearing</string>
-    <string name="a11y_interaction" translatable="false">Interaction</string>
-    <string name="a11y_keep_screen_on" translatable="false">Keep the screen on</string>
-    <string name="a11y_keep_screen_on_about" translatable="false">While Heimdall is on screen. Uses more battery.</string>
-    <string name="a11y_larger_targets" translatable="false">Larger touch targets</string>
-    <string name="a11y_larger_targets_about" translatable="false">Buttons, switches and other controls take touches over at least 56 dp instead of 48.</string>
-    <string name="a11y_read_every" translatable="false">Every conversation, saying where each is from</string>
-    <string name="a11y_read_from" translatable="false">Read aloud from</string>
-    <string name="a11y_read_messages" translatable="false">Read messages aloud</string>
-    <string name="a11y_read_messages_about" translatable="false">New messages are read as they come, such as \"Kim in Lobby: on my way\". Each conversation can choose for itself in its menu, and muted ones stay quiet.</string>
-    <string name="a11y_read_open" translatable="false">Only the conversation open</string>
-    <string name="a11y_readable_font" translatable="false">Easier-to-read font</string>
-    <string name="a11y_readable_font_about" translatable="false">Atkinson Hyperlegible, drawn so letters like I, l and 1 look different.</string>
-    <string name="a11y_speak_screen_reader" translatable="false">Screen reader</string>
-    <string name="a11y_speak_tts" translatable="false">Text-to-speech</string>
-    <string name="a11y_speak_tts_about" translatable="false">Android\'s speech engine, at the accessibility volume. Works even if a screen reader stops reading announcements; the screen reader is used if it cannot start.</string>
-    <string name="a11y_speak_with" translatable="false">Speak with</string>
-    <string name="a11y_theme" translatable="false">Theme</string>
-    <string name="a11y_theme_contrast_dark" translatable="false">High contrast dark</string>
-    <string name="a11y_theme_contrast_light" translatable="false">High contrast light</string>
-    <string name="a11y_theme_dark" translatable="false">Dark</string>
-    <string name="a11y_theme_light" translatable="false">Light</string>
-    <string name="a11y_theme_system" translatable="false">As the phone</string>
-    <string name="a11y_thick_focus" translatable="false">Thicker focus outline</string>
-    <string name="a11y_thick_focus_about" translatable="false">With a keyboard or switch, the control you\'re on has a thicker outline with a contrasting inner ring.</string>
-    <string name="a11y_vision" translatable="false">Vision</string>
-    <string name="settings_accessibility" translatable="false">Accessibility</string>
-    <string name="tts_lines_skipped" translatable="false">Lines skipped: %1$d.</string>
-    <string name="login_other" translatable="false">Log in on another device</string>
-    <string name="login_other_about" translatable="false">A one-time login link and QR code, for a phone or computer to log in to this account without its password.</string>
-    <string name="login_other_button" translatable="false">Make a login link</string>
-    <string name="login_other_warning" translatable="false">Scan this on the other device. It works once, for %1$d minutes. Anyone who has it can log in as you, so don\'t share it with anyone else.</string>
-    <string name="settings_account_summary" translatable="false">Name, status, password, devices and invitations</string>
-    <string name="settings_talking_summary" translatable="false">Talk and headset buttons, and hearing others</string>
-    <string name="settings_microphone_summary" translatable="false">Noise, echo and loudness of your voice</string>
-    <string name="settings_sounds_summary" translatable="false">Style, volume, each sound and its vibration</string>
-    <string name="settings_notifications_summary" translatable="false">Messages and Do Not Disturb</string>
-    <string name="settings_connection" translatable="false">Connection</string>
-    <string name="settings_connection_summary" translatable="false">In the background, push, data, other devices and away</string>
-    <string name="settings_history_summary" translatable="false">What this phone keeps</string>
-    <string name="settings_accessibility_summary" translatable="false">Reading aloud, theme, font, alerts and touch</string>
-    <string name="settings_network" translatable="false">Network</string>
-    <string name="settings_other_devices" translatable="false">Other devices</string>
-    <string name="settings_away" translatable="false">Away</string>
-    <string name="settings_group_buttons" translatable="false">Buttons</string>
-    <string name="settings_group_hearing" translatable="false">Hearing others</string>
-    <string name="dnd_choice" translatable="false">While Do Not Disturb is on</string>
-    <string name="push_distributor" translatable="false">Push app</string>
-    <string name="settings_echo_heimdall_about" translatable="false">Heimdall\'s own, the same on every phone: voices from the loudspeaker don\'t go back out.</string>
-    <string name="settings_gain_heimdall_about" translatable="false">Heimdall\'s own, the same on every phone: your voice evened out, loud or quiet.</string>
-    <string name="settings_effect_phone" translatable="false">The phone\'s</string>
-    <string name="settings_effect_heimdall" translatable="false">Heimdall\'s</string>
-    <string name="settings_effect_none" translatable="false">None</string>
-    <string name="settings_quality" translatable="false">Voice quality</string>
-    <string name="settings_quality_auto" translatable="false">Auto</string>
-    <string name="settings_quality_auto_about" translatable="false">Standard, lower by itself when your connection cannot keep up, and back up after 3 smooth turns. Never high, which uses the most data.</string>
-    <string name="settings_quality_very_low" translatable="false">Very low</string>
-    <string name="settings_quality_very_low_about" translatable="false">About 22 kbit/s. Telephone sound.</string>
-    <string name="settings_quality_low" translatable="false">Low</string>
-    <string name="settings_quality_low_about" translatable="false">About 26 kbit/s. A little less clear.</string>
-    <string name="settings_quality_standard" translatable="false">Standard</string>
-    <string name="settings_quality_standard_about" translatable="false">About 67 kbit/s.</string>
-    <string name="settings_quality_high" translatable="false">High</string>
-    <string name="settings_quality_high_about" translatable="false">About 91 kbit/s, full band. The clearest; uses the most data.</string>
-    <string name="settings_duplex" translatable="false">Duplex</string>
-    <string name="settings_duplex_full" translatable="false">Full</string>
-    <string name="settings_duplex_full_about" translatable="false">Others and sounds play while you talk.</string>
-    <string name="settings_duplex_half" translatable="false">Half</string>
-    <string name="settings_duplex_half_about" translatable="false">While you talk, everything is silent except your own turn\'s tones, as on a radio.</string>
-    <string name="settings_replay_speed" translatable="false">Missed turns play at</string>
-    <string name="settings_replay_normal" translatable="false">Normal speed</string>
-    <string name="settings_replay_faster" translatable="false">%1$s times as fast, pitch kept</string>
-    <string name="vox_heading" translatable="false">Hands-free</string>
-    <string name="vox_switch" translatable="false">Talk hands-free (VOX)</string>
-    <string name="vox_switch_about" translatable="false">A turn starts when the microphone hears you and ends when you stop. The microphone stays open, listening on this phone; nothing is sent until you speak. Never while someone else\'s voice plays.</string>
-    <string name="vox_sensitivity" translatable="false">Sensitivity</string>
-    <string name="vox_sensitivity_low" translatable="false">Low</string>
-    <string name="vox_sensitivity_low_about" translatable="false">Only clear speech, for a noisy room.</string>
-    <string name="vox_sensitivity_medium" translatable="false">Medium</string>
-    <string name="vox_sensitivity_high" translatable="false">High</string>
-    <string name="vox_sensitivity_high_about" translatable="false">Quieter speech too, for a quiet room.</string>
-    <string name="vox_hang" translatable="false">Turn ends after you stop for</string>
-    <string name="vox_hang_seconds" translatable="false">%1$s seconds</string>
-    <string name="menu_vox_on" translatable="false">Hands-free on</string>
-    <string name="menu_vox_off" translatable="false">Hands-free off</string>
-    <string name="vox_hang_half" translatable="false">Half a second</string>
-    <string name="vox_hang_one" translatable="false">1 second</string>
-    <string name="settings_quality_ultra_low" translatable="false">Ultra low</string>
-    <string name="settings_quality_ultra_low_about" translatable="false">About 10 kbit/s. Robotic, for the worst connections.</string>
-    <string name="settings_quality_medium" translatable="false">Medium</string>
-    <string name="settings_quality_medium_about" translatable="false">About 37 kbit/s.</string>
-    <string name="settings_too_slow" translatable="false">If the phone is too slow for these</string>
-    <string name="settings_too_slow_turn_off" translatable="false">Turn them off for that turn, and say so</string>
-    <string name="settings_too_slow_warn" translatable="false">Keep them on, and say your voice may come late</string>
-    <string name="settings_too_slow_nothing" translatable="false">Keep them on, and say nothing</string>
+    <string name="account_invites">Invitations to the server</string>
+    <string name="account_password">Password</string>
+    <string name="account_password_change">Change password</string>
+    <string name="account_password_current">Current password</string>
+    <string name="account_password_new">New password</string>
+    <string name="account_profile">Name and status</string>
+    <string name="account_security">Password and recovery key</string>
+    <string name="account_web">Account page in the browser</string>
+    <string name="add_channel_about">A public channel on your server, by its name. For an invite-only channel, use its link.</string>
+    <string name="add_channel_button">Add</string>
+    <string name="add_channel_name">Channel name</string>
+    <string name="add_channel_title">Add a channel</string>
+    <string name="add_contact_about">They are asked, and become a contact when they add you too.</string>
+    <string name="add_contact_address">Address, like kim@example.org</string>
+    <string name="add_contact_button">Add</string>
+    <string name="add_contact_title">Add a contact</string>
+    <string name="admin_accounts">Accounts</string>
+    <string name="admin_announce">Announcement</string>
+    <string name="admin_announce_send">Send to everyone</string>
+    <string name="admin_announce_text">Announcement to everyone on the server</string>
+    <string name="admin_approve">Approve</string>
+    <string name="admin_approve_named">Approve %1$s</string>
+    <string name="admin_bots">Bots</string>
+    <string name="admin_bots_now">Bots</string>
+    <string name="admin_disable">Turn off</string>
+    <string name="admin_disable_body">They are logged out everywhere and cannot log in until an admin turns the account on again.</string>
+    <string name="admin_disable_named">Turn off %1$s</string>
+    <string name="admin_disable_title">Turn off %1$s?</string>
+    <string name="admin_enable">Turn on</string>
+    <string name="admin_enable_named">Turn on %1$s</string>
+    <string name="admin_is_admin">admin</string>
+    <string name="admin_is_bot">bot</string>
+    <string name="admin_is_disabled">turned off</string>
+    <string name="admin_is_owner">owner</string>
+    <string name="admin_make_admin">Make admin</string>
+    <string name="admin_make_admin_named">Make %1$s an admin</string>
+    <string name="admin_messages">Messages to everyone</string>
+    <string name="admin_motd_clear">Clear message of the day</string>
+    <string name="admin_motd_set">Set message of the day</string>
+    <string name="admin_motd_text">Message of the day</string>
+    <string name="admin_no_accounts">No accounts.</string>
+    <string name="admin_no_bots">No bots.</string>
+    <string name="admin_none_waiting">Nobody is waiting.</string>
+    <string name="admin_not">This account is not one of the server\'s admins.</string>
+    <string name="admin_page_waiting">%1$s, %2$d waiting</string>
+    <string name="admin_reject">Turn down</string>
+    <string name="admin_reject_named">Turn down %1$s</string>
+    <string name="admin_remove_admin">Remove as admin</string>
+    <string name="admin_remove_admin_named">Remove %1$s as an admin</string>
+    <string name="admin_restart">Restart</string>
+    <string name="admin_restart_cancel">Call off the restart</string>
+    <string name="admin_restart_minutes">Minutes from now</string>
+    <string name="admin_restart_plan">Plan the restart</string>
+    <string name="admin_restart_reason">Reason, said to everyone</string>
+    <string name="admin_server">Server</string>
+    <string name="admin_signup_approval">Anyone may ask; an admin approves each</string>
+    <string name="admin_signup_closed">Nobody: admins make accounts</string>
+    <string name="admin_signup_mode">Who may create an account</string>
+    <string name="admin_signup_note">%1$s: %2$s</string>
+    <string name="admin_signup_open">Anyone</string>
+    <string name="admin_signups">Sign-ups</string>
+    <string name="admin_talk_limit">Longest turn</string>
+    <string name="admin_talk_seconds">Seconds, 1 to 600; channels may set shorter</string>
+    <string name="admin_talk_set">Set longest turn</string>
+    <string name="admin_title">Server admin</string>
+    <string name="admin_unmark_bot">Take bot mark away</string>
+    <string name="admin_unmark_bot_named">Take %1$s\'s bot mark away</string>
+    <string name="admin_waiting">Waiting</string>
+    <string name="admin_web">Admin page in the browser</string>
+    <string name="channel_admin_ban">Ban</string>
+    <string name="channel_admin_kick">Put out</string>
+    <string name="channel_admin_make_admin">Make admin</string>
+    <string name="channel_admin_people">People</string>
+    <string name="channel_admin_private">Invite only</string>
+    <string name="channel_admin_public">Anyone may join</string>
+    <string name="channel_admin_remove_admin">Remove admin</string>
+    <string name="channel_admin_rules">Rules</string>
+    <string name="channel_admin_set_limit">Set longest turn</string>
+    <string name="channel_admin_set_welcome">Set welcome message</string>
+    <string name="channel_admin_show">Say the rules</string>
+    <string name="channel_admin_title">Channel admin: %1$s</string>
+    <string name="channel_admin_unban">Unban</string>
+    <string name="channel_admin_who">Who, by address or name</string>
+    <string name="clear_body">Its messages and voice turns are deleted from this phone. The others keep theirs.</string>
+    <string name="clear_button">Delete</string>
+    <string name="clear_title">Delete %1$s\'s history?</string>
+    <string name="contact_request_add">Add</string>
+    <string name="contact_request_add_named">Add %1$s</string>
+    <string name="contact_request_decline">Decline</string>
+    <string name="contact_request_decline_named">Decline %1$s</string>
+    <string name="conversation_channel_admin">Channel admin…</string>
+    <string name="conversation_clear">Delete history…</string>
+    <string name="conversation_invite">Invite someone…</string>
+    <string name="conversation_link">Share link…</string>
+    <string name="conversation_nudge">Nudge</string>
+    <string name="conversation_read_aloud">Read messages aloud…</string>
+    <string name="conversation_remove">Remove…</string>
+    <string name="conversation_solo">Solo: hear only this</string>
+    <string name="conversation_unsolo">Hear everyone again</string>
+    <string name="conversation_verify">Verify…</string>
+    <string name="conversation_voice_off">Stop playing voices here</string>
+    <string name="conversation_voice_on">Play voices here again</string>
+    <string name="conversation_who">Who can hear</string>
+    <string name="field_needed">Fill this in first.</string>
+    <string name="history_about">Messages and voice turns are kept on this phone, encrypted, for as long as each conversation\'s settings say.</string>
+    <string name="history_clear_all">Delete all history on this phone</string>
+    <string name="history_clear_all_body">Every conversation\'s messages and voice turns are deleted from this phone. The others keep theirs.</string>
+    <string name="invitation_decline">Decline</string>
+    <string name="invitation_decline_named">Decline %1$s</string>
+    <string name="invitation_from_contact">from %1$s, a contact</string>
+    <string name="invitation_from_stranger">from %1$s, not a contact</string>
+    <string name="invitation_from_verified">from %1$s, verified</string>
+    <string name="invitation_join">Join</string>
+    <string name="invitation_join_named">Join %1$s</string>
+    <string name="invitation_private">%1$s, invite only, %2$s</string>
+    <string name="invitation_public">%1$s, %2$s</string>
+    <string name="invitations_auto_join">Join contacts\' channels at once</string>
+    <string name="invitations_auto_join_about">An invitation from a contact joins the channel without asking.</string>
+    <string name="invitations_channels">Channels</string>
+    <string name="invitations_contacts">Contact requests</string>
+    <string name="invitations_none">None waiting.</string>
+    <string name="invitations_title">Invitations and requests</string>
+    <string name="invite_about">They get an invitation to join.</string>
+    <string name="invite_button">Invite</string>
+    <string name="invite_title">Invite someone to %1$s</string>
+    <string name="invites_about">An invitation lets people make an account on this server, when it asks for one.</string>
+    <string name="invites_days">Days before it runs out</string>
+    <string name="invites_line">%1$d left, %2$d used, runs out %3$s</string>
+    <string name="invites_made">Your invitations</string>
+    <string name="invites_make">Make an invitation</string>
+    <string name="invites_new">New invitation</string>
+    <string name="invites_new_about">Give this link or QR code to the people you invite. Its code is %1$s. Anyone with it can make an account.</string>
+    <string name="invites_none">None.</string>
+    <string name="invites_revoke">Take back</string>
+    <string name="invites_uses">How many people may use it</string>
+    <string name="join_link_about">A channel\'s link, or an invitation to a server, pasted or scanned from a QR code.</string>
+    <string name="join_link_button">Join</string>
+    <string name="join_link_field">Link</string>
+    <string name="join_link_title">Join with a link</string>
+    <string name="link_code_qr">QR code of this code</string>
+    <string name="link_copy">Copy link</string>
+    <string name="link_private_about">This channel is invite only: anyone with this link or QR code can join it, so give it only to the people you mean.</string>
+    <string name="link_public_about">Anyone with this link or QR code can join.</string>
+    <string name="link_share">Share</string>
+    <string name="link_title">Link to %1$s</string>
+    <string name="loading">Asking…</string>
+    <string name="login_scan">Scan a login QR code</string>
+    <string name="menu_add_channel">Add channel…</string>
+    <string name="menu_add_contact">Add contact…</string>
+    <string name="menu_deafen">Deafen: hear nobody</string>
+    <string name="menu_exit">Exit</string>
+    <string name="menu_invitations">Invitations and requests…</string>
+    <string name="menu_invitations_waiting">Invitations and requests, %1$d waiting…</string>
+    <string name="menu_join_link">Join with a link…</string>
+    <string name="menu_new_channel">New channel…</string>
+    <string name="menu_status">Status…</string>
+    <string name="menu_undeafen">Undeafen</string>
+    <string name="motd_none">There is no message of the day.</string>
+    <string name="motd_title">Message of the day</string>
+    <string name="new_channel_button">Make channel</string>
+    <string name="new_channel_invite">Invite</string>
+    <string name="new_channel_invite_about">Addresses, separated by commas.</string>
+    <string name="new_channel_invite_only">Invite only</string>
+    <string name="new_channel_invite_only_about">Only people invited, or with its link, can join.</string>
+    <string name="new_channel_name">Name</string>
+    <string name="new_channel_needs_name">Give it a name first.</string>
+    <string name="new_channel_talk_limit">Longest turn, in seconds</string>
+    <string name="new_channel_talk_limit_about">0 for the server\'s.</string>
+    <string name="new_channel_title">New channel</string>
+    <string name="new_channel_welcome">Welcome message</string>
+    <string name="new_channel_welcome_about">Said to each person who joins.</string>
+    <string name="qr_code_of">QR code: %1$s</string>
+    <string name="qr_scan">Scan a QR code</string>
+    <string name="qr_scan_prompt">Point the camera at the QR code</string>
+    <string name="read_aloud_default">As the app\'s setting</string>
+    <string name="read_aloud_off">Never</string>
+    <string name="read_aloud_on">Always</string>
+    <string name="read_aloud_title">Read %1$s\'s messages aloud</string>
+    <string name="remove_button">Remove</string>
+    <string name="remove_channel_body">You leave the channel. You can add it again if it is public.</string>
+    <string name="remove_contact_body">They are no longer a contact, on every device of your account.</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="settings_history">History</string>
+    <string name="settings_microphone">Microphone</string>
+    <string name="signup_address">Address you want, like kim@example.org</string>
+    <string name="signup_back">Back to logging in</string>
+    <string name="signup_button">Create account</string>
+    <string name="signup_heading">New account</string>
+    <string name="signup_invite">Invitation code or link, if you have one</string>
+    <string name="signup_invite_about">Or scan the invitation\'s QR code.</string>
+    <string name="signup_note">Note to the server\'s admins</string>
+    <string name="signup_note_about">If they approve new accounts.</string>
+    <string name="signup_open">Create an account</string>
+    <string name="verify_about">Compare these words with your contact, by voice or in person. When they match, nobody is in between.</string>
+    <string name="verify_accept_keys">Accept their new keys</string>
+    <string name="verify_is_verified">Verified.</string>
+    <string name="verify_match">They match: mark as verified</string>
+    <string name="verify_not_verified">Not verified yet.</string>
+    <string name="verify_theirs">Their words, %1$s</string>
+    <string name="verify_title">Verify %1$s</string>
+    <string name="verify_unmark">Mark as not verified</string>
+    <string name="verify_yours">Your words, %1$s</string>
+    <string name="who_bot">bot</string>
+    <string name="who_is_offline">offline</string>
+    <string name="who_is_online">online</string>
+    <string name="who_online">%1$d online</string>
+    <string name="who_strangers">Not contacts: %1$s</string>
+    <string name="who_title">Who can hear %1$s</string>
+    <string name="who_verified">verified</string>
+    <string name="a11y_aloud">Read aloud</string>
+    <string name="a11y_camera_light">Camera light for messages</string>
+    <string name="a11y_camera_light_about">The camera light blinks twice when a message or voice turn comes while Heimdall is open.</string>
+    <string name="a11y_flash">Flash for messages</string>
+    <string name="a11y_flash_about">A coloured frame shows round the screen for a moment when a message or voice turn comes while Heimdall is open, for when you can\'t hear the sounds.</string>
+    <string name="a11y_full_strength">Don\'t dim text</string>
+    <string name="a11y_full_strength_about">Descriptions and times show in the main text colour instead of a fainter one.</string>
+    <string name="a11y_hearing">Hearing</string>
+    <string name="a11y_interaction">Interaction</string>
+    <string name="a11y_keep_screen_on">Keep the screen on</string>
+    <string name="a11y_keep_screen_on_about">While Heimdall is on screen. Uses more battery.</string>
+    <string name="a11y_larger_targets">Larger touch targets</string>
+    <string name="a11y_larger_targets_about">Buttons, switches and other controls take touches over at least 56 dp instead of 48.</string>
+    <string name="a11y_read_every">Every conversation, saying where each is from</string>
+    <string name="a11y_read_from">Read aloud from</string>
+    <string name="a11y_read_messages">Read messages aloud</string>
+    <string name="a11y_read_messages_about">New messages are read as they come, such as \"Kim in Lobby: on my way\". Each conversation can choose for itself in its menu, and muted ones stay quiet.</string>
+    <string name="a11y_read_open">Only the conversation open</string>
+    <string name="a11y_readable_font">Easier-to-read font</string>
+    <string name="a11y_readable_font_about">Atkinson Hyperlegible, drawn so letters like I, l and 1 look different.</string>
+    <string name="a11y_speak_screen_reader">Screen reader</string>
+    <string name="a11y_speak_tts">Text-to-speech</string>
+    <string name="a11y_speak_tts_about">Android\'s speech engine, at the accessibility volume. Works even if a screen reader stops reading announcements; the screen reader is used if it cannot start.</string>
+    <string name="a11y_speak_with">Speak with</string>
+    <string name="a11y_theme">Theme</string>
+    <string name="a11y_theme_contrast_dark">High contrast dark</string>
+    <string name="a11y_theme_contrast_light">High contrast light</string>
+    <string name="a11y_theme_dark">Dark</string>
+    <string name="a11y_theme_light">Light</string>
+    <string name="a11y_theme_system">As the phone</string>
+    <string name="a11y_thick_focus">Thicker focus outline</string>
+    <string name="a11y_thick_focus_about">With a keyboard or switch, the control you\'re on has a thicker outline with a contrasting inner ring.</string>
+    <string name="a11y_vision">Vision</string>
+    <string name="settings_accessibility">Accessibility</string>
+    <string name="tts_lines_skipped">Lines skipped: %1$d.</string>
+    <string name="login_other">Log in on another device</string>
+    <string name="login_other_about">A one-time login link and QR code, for a phone or computer to log in to this account without its password.</string>
+    <string name="login_other_button">Make a login link</string>
+    <string name="login_other_warning">Scan this on the other device. It works once, for %1$d minutes. Anyone who has it can log in as you, so don\'t share it with anyone else.</string>
+    <string name="settings_account_summary">Name, status, password, devices and invitations</string>
+    <string name="settings_talking_summary">Talk and headset buttons, and hearing others</string>
+    <string name="settings_microphone_summary">Noise, echo and loudness of your voice</string>
+    <string name="settings_sounds_summary">Style, volume, each sound and its vibration</string>
+    <string name="settings_notifications_summary">Messages and Do Not Disturb</string>
+    <string name="settings_connection">Connection</string>
+    <string name="settings_connection_summary">In the background, push, data, other devices and away</string>
+    <string name="settings_history_summary">What this phone keeps</string>
+    <string name="settings_accessibility_summary">Reading aloud, theme, font, alerts and touch</string>
+    <string name="settings_network">Network</string>
+    <string name="settings_other_devices">Other devices</string>
+    <string name="settings_away">Away</string>
+    <string name="settings_group_buttons">Buttons</string>
+    <string name="settings_group_hearing">Hearing others</string>
+    <string name="dnd_choice">While Do Not Disturb is on</string>
+    <string name="push_distributor">Push app</string>
+    <string name="settings_echo_heimdall_about">Heimdall\'s own, the same on every phone: voices from the loudspeaker don\'t go back out.</string>
+    <string name="settings_gain_heimdall_about">Heimdall\'s own, the same on every phone: your voice evened out, loud or quiet.</string>
+    <string name="settings_effect_phone">The phone\'s</string>
+    <string name="settings_effect_heimdall">Heimdall\'s</string>
+    <string name="settings_effect_none">None</string>
+    <string name="settings_quality">Voice quality</string>
+    <string name="settings_quality_auto">Auto</string>
+    <string name="settings_quality_auto_about">Standard, lower by itself when your connection cannot keep up, and back up after 3 smooth turns. Never high, which uses the most data.</string>
+    <string name="settings_quality_very_low">Very low</string>
+    <string name="settings_quality_very_low_about">About 22 kbit/s. Telephone sound.</string>
+    <string name="settings_quality_low">Low</string>
+    <string name="settings_quality_low_about">About 26 kbit/s. A little less clear.</string>
+    <string name="settings_quality_standard">Standard</string>
+    <string name="settings_quality_standard_about">About 67 kbit/s.</string>
+    <string name="settings_quality_high">High</string>
+    <string name="settings_quality_high_about">About 91 kbit/s, full band. The clearest; uses the most data.</string>
+    <string name="settings_duplex">Duplex</string>
+    <string name="settings_duplex_full">Full</string>
+    <string name="settings_duplex_full_about">Others and sounds play while you talk.</string>
+    <string name="settings_duplex_half">Half</string>
+    <string name="settings_duplex_half_about">While you talk, everything is silent except your own turn\'s tones, as on a radio.</string>
+    <string name="settings_replay_speed">Missed turns play at</string>
+    <string name="settings_replay_normal">Normal speed</string>
+    <string name="settings_replay_faster">%1$s times as fast, pitch kept</string>
+    <string name="vox_heading">Hands-free</string>
+    <string name="vox_switch">Talk hands-free (VOX)</string>
+    <string name="vox_switch_about">A turn starts when the microphone hears you and ends when you stop. The microphone stays open, listening on this phone; nothing is sent until you speak. Never while someone else\'s voice plays.</string>
+    <string name="vox_sensitivity">Sensitivity</string>
+    <string name="vox_sensitivity_low">Low</string>
+    <string name="vox_sensitivity_low_about">Only clear speech, for a noisy room.</string>
+    <string name="vox_sensitivity_medium">Medium</string>
+    <string name="vox_sensitivity_high">High</string>
+    <string name="vox_sensitivity_high_about">Quieter speech too, for a quiet room.</string>
+    <string name="vox_hang">Turn ends after you stop for</string>
+    <string name="vox_hang_seconds">%1$s seconds</string>
+    <string name="menu_vox_on">Hands-free on</string>
+    <string name="menu_vox_off">Hands-free off</string>
+    <string name="vox_hang_half">Half a second</string>
+    <string name="vox_hang_one">1 second</string>
+    <string name="settings_quality_ultra_low">Ultra low</string>
+    <string name="settings_quality_ultra_low_about">About 10 kbit/s. Robotic, for the worst connections.</string>
+    <string name="settings_quality_medium">Medium</string>
+    <string name="settings_quality_medium_about">About 37 kbit/s.</string>
+    <string name="settings_too_slow">If the phone is too slow for these</string>
+    <string name="settings_too_slow_turn_off">Turn them off for that turn, and say so</string>
+    <string name="settings_too_slow_warn">Keep them on, and say your voice may come late</string>
+    <string name="settings_too_slow_nothing">Keep them on, and say nothing</string>
     <!-- A login link opened from another app or a web page: asked about first. -->
-    <string name="login_offer_title" translatable="false">Log in with this link?</string>
-    <string name="login_offer_body" translatable="false">A link asks to log this phone in as %1$s on %2$s. Only say yes if you made this link yourself.</string>
-    <string name="login_offer_replaces" translatable="false">A link asks to log this phone in as %1$s on %2$s. This ends your login as %3$s. Only say yes if you made this link yourself.</string>
-    <string name="login_offer_yes" translatable="false">Log in</string>
-    <string name="microphone_refused" translatable="false">Android would not let Heimdall use the microphone from the background. Open Heimdall and try again.</string>
+    <string name="login_offer_title">Log in with this link?</string>
+    <string name="login_offer_body">A link asks to log this phone in as %1$s on %2$s. Only say yes if you made this link yourself.</string>
+    <string name="login_offer_replaces">A link asks to log this phone in as %1$s on %2$s. This ends your login as %3$s. Only say yes if you made this link yourself.</string>
+    <string name="login_offer_yes">Log in</string>
+    <string name="microphone_refused">Android would not let Heimdall use the microphone from the background. Open Heimdall and try again.</string>
     <!-- Asked before acting on others, or what can't be taken back. -->
-    <string name="ask_kick" translatable="false">Remove %1$s from %2$s? They can join again.</string>
-    <string name="ask_ban" translatable="false">Ban %1$s from %2$s? They can\'t join again until unbanned.</string>
-    <string name="ask_remove_channel_admin" translatable="false">Take away %1$s\'s admin rights in %2$s?</string>
-    <string name="ask_reject_signup" translatable="false">Turn down %1$s\'s request to join this server?</string>
-    <string name="ask_make_admin" translatable="false">Make %1$s an admin of this server? They can then manage every account.</string>
-    <string name="ask_remove_admin" translatable="false">Take away %1$s\'s admin rights on this server?</string>
-    <string name="ask_reject_bot" translatable="false">Turn down %1$s\'s request to be a bot?</string>
-    <string name="ask_unmark_bot" translatable="false">Stop treating %1$s as a bot?</string>
-    <string name="ask_clear_motd" translatable="false">Clear the message of the day for everyone?</string>
-    <plurals name="ask_restart" translatable="false">
+    <string name="ask_kick">Remove %1$s from %2$s? They can join again.</string>
+    <string name="ask_ban">Ban %1$s from %2$s? They can\'t join again until unbanned.</string>
+    <string name="ask_remove_channel_admin">Take away %1$s\'s admin rights in %2$s?</string>
+    <string name="ask_reject_signup">Turn down %1$s\'s request to join this server?</string>
+    <string name="ask_make_admin">Make %1$s an admin of this server? They can then manage every account.</string>
+    <string name="ask_remove_admin">Take away %1$s\'s admin rights on this server?</string>
+    <string name="ask_reject_bot">Turn down %1$s\'s request to be a bot?</string>
+    <string name="ask_unmark_bot">Stop treating %1$s as a bot?</string>
+    <string name="ask_clear_motd">Clear the message of the day for everyone?</string>
+    <plurals name="ask_restart">
         <item quantity="one">Restart the server in %1$d minute? Everyone is told, and everyone is disconnected when it restarts.</item>
         <item quantity="other">Restart the server in %1$d minutes? Everyone is told, and everyone is disconnected when it restarts.</item>
     </plurals>
-    <string name="ask_log_out" translatable="false">Log out of %1$s? This phone forgets the login, and you need your password or another device to log in again.</string>
+    <string name="ask_log_out">Log out of %1$s? This phone forgets the login, and you need your password or another device to log in again.</string>
 </resources>
