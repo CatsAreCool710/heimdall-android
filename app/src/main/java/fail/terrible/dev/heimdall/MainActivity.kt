@@ -7,28 +7,51 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fail.terrible.dev.heimdall.audio.VoiceOutput
+import fail.terrible.dev.heimdall.engine.Connection
+import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.ui.ChecksScreen
+import fail.terrible.dev.heimdall.ui.ConversationsScreen
+import fail.terrible.dev.heimdall.ui.LinkScreen
+import fail.terrible.dev.heimdall.ui.LoginScreen
 import fail.terrible.dev.heimdall.ui.storageCheck
-import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
 import fail.terrible.dev.heimdall.settings.ThemeMode
+import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
 
 /**
- * For now the screen of checks, until the login screen comes. They can also be run from a
- * computer, with the results in the log under the tag HeimdallCheck:
- *   adb shell am start -n fail.terrible.dev.heimdall.debug/fail.terrible.dev.heimdall.MainActivity --ez run_checks true --es tls_url https://example.org/
+ * The one activity: the log-in screen until logged in, then the lists; the checks from either.
+ * A saved login is used at once. A `heimdall://login?...` link from the account page logs in
+ * with it (its token is never logged).
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { HeimdallTheme(themeMode = ThemeMode.SYSTEM) { ChecksScreen() } }
+        setContent { HeimdallTheme(themeMode = ThemeMode.SYSTEM) { AppRoot() } }
+        if (!openLoginLink(intent)) Connection.resume(this)
         runChecksFrom(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
+        openLoginLink(intent)
         runChecksFrom(intent)
+    }
+
+    private fun openLoginLink(intent: Intent): Boolean {
+        val link = intent.data?.takeIf { it.scheme == "heimdall" && it.host == "login" } ?: return false
+        Connection.logInWithLink(this, link.toString(), stayLoggedIn = true)
+        // Not kept in the activity's intent, where a restart would use it again.
+        intent.data = null
+        return true
     }
 
     // The checks can be run from adb as well as from the screen:
@@ -51,6 +74,20 @@ class MainActivity : ComponentActivity() {
             if (url != null) Log.i(CHECK_TAG, uniffi.heimdall_mobile.checkTls(url))
             Log.i(CHECK_TAG, "engine ${uniffi.heimdall_mobile.buildInfo()}")
         }.start()
+    }
+
+    @Composable
+    private fun AppRoot() {
+        val state by Connection.state.collectAsStateWithLifecycle()
+        var checks by rememberSaveable { mutableStateOf(false) }
+        BackHandler(enabled = checks) { checks = false }
+        when {
+            checks -> ChecksScreen(onBack = { checks = false })
+            state.linkCode != null -> LinkScreen(state.linkCode!!)
+            state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
+                ConversationsScreen(state, onChecks = { checks = true })
+            else -> LoginScreen(state, onChecks = { checks = true })
+        }
     }
 
     private companion object {

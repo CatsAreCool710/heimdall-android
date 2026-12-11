@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Heimdall contributors
+
+package fail.terrible.dev.heimdall.engine
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * The engine's events, as the control socket's JSON (heimdall-core's `Event`): a bare string for
+ * those without fields, such as `"Reconnecting"`, else `{"Name": fields}`. Only what the app shows
+ * so far is read; the rest arrive as [Other], by name.
+ */
+sealed interface EngineEvent {
+    data class Connected(val name: String, val address: String, val server: String, val resumed: Boolean) : EngineEvent
+    data object Reconnecting : EngineEvent
+    data class Lists(val channels: List<Channel>, val contacts: List<Contact>) : EngineEvent
+    data class Missed(val counts: Map<Target, Int>) : EngineEvent
+    data class LoginRefused(val refusal: String) : EngineEvent
+    data class SecondFactorNeeded(val totp: Boolean, val problem: String?) : EngineEvent
+    data class NeedsLink(val code: String) : EngineEvent
+    data object Linked : EngineEvent
+    data class SignupPending(val address: String) : EngineEvent
+    data class Say(val text: String) : EngineEvent
+    data class Warning(val text: String) : EngineEvent
+    data class Closed(val reason: String) : EngineEvent
+    data class Other(val name: String) : EngineEvent
+
+    companion object {
+        internal val json = Json { ignoreUnknownKeys = true }
+
+        fun parse(text: String): EngineEvent {
+            val element = json.parseToJsonElement(text)
+            if (element is JsonPrimitive) {
+                return when (val name = element.content) {
+                    "Reconnecting" -> Reconnecting
+                    "Linked" -> Linked
+                    else -> Other(name)
+                }
+            }
+            val (name, body) = (element as JsonObject).entries.single()
+            return when (name) {
+                "Connected" -> json.decodeFromJsonElement<ConnectedBody>(body)
+                    .let { Connected(it.name, it.address, it.server, it.resumed) }
+                "Lists" -> json.decodeFromJsonElement<ListsBody>(body).let { Lists(it.channels, it.contacts) }
+                "Missed" -> Missed(
+                    body.jsonArray.associate { pair ->
+                        val (target, count) = pair.jsonArray
+                        json.decodeFromJsonElement<Target>(target) to (count.jsonPrimitive.intOrNull ?: 0)
+                    },
+                )
+                "LoginRefused" -> LoginRefused(body.jsonPrimitive.content)
+                "SecondFactorNeeded" -> (body as JsonObject).let {
+                    SecondFactorNeeded(
+                        totp = it["totp"]?.jsonPrimitive?.booleanOrNull ?: false,
+                        problem = it["problem"]?.jsonPrimitive?.contentOrNull,
+                    )
+                }
+                "NeedsLink" -> NeedsLink(body.field("code"))
+                "SignupPending" -> SignupPending(body.field("address"))
+                "Say" -> Say(body.jsonPrimitive.content)
+                "Warning" -> Warning(body.jsonPrimitive.content)
+                "Closed" -> Closed(body.jsonPrimitive.content)
+                else -> Other(name)
+            }
+        }
+
+        private fun JsonElement.field(key: String): String =
+            ((this as JsonObject)[key] as? JsonPrimitive)?.content.orEmpty()
+    }
+}
+
+/** A conversation: a channel or a contact, by name, as commands name them. */
+@Serializable
+data class Target(val kind: Kind, val name: String) {
+    @Serializable
+    enum class Kind {
+        @SerialName("channel") CHANNEL,
+        @SerialName("contact") CONTACT,
+    }
+
+    /** As commands take it: `{"kind":"channel","name":"Lobby"}`. */
+    fun toJson(): String = EngineEvent.json.encodeToString(serializer(), this)
+}
+
+/** A channel in the list (heimdall-proto's `ChannelInfo`). */
+@Serializable
+data class Channel(
+    val name: String,
+    val online: Int = 0,
+    @SerialName("can_hear") val canHear: Int = 0,
+    val admin: Boolean = false,
+    val private: Boolean = false,
+    val muted: Boolean = false,
+    val volume: Int? = null,
+    /** This device's own volume for it, which counts instead of [volume] when set. */
+    @SerialName("local_volume") val localVolume: Int? = null,
+    @SerialName("voice_muted") val voiceMuted: Boolean = false,
+) {
+    /** How loud it plays here, in percent; null as it comes. */
+    val playVolume get() = localVolume ?: volume
+
+    val target get() = Target(Target.Kind.CHANNEL, name)
+}
+
+/** A contact in the list (heimdall-proto's `ContactInfo`). */
+@Serializable
+data class Contact(
+    val name: String,
+    val address: String = "",
+    @SerialName("display_name") val displayName: String? = null,
+    val online: Boolean = false,
+    val mutual: Boolean = false,
+    val status: Status = Status(),
+    val verified: Boolean = false,
+    @SerialName("can_hear") val canHear: Boolean = false,
+    val strangers: List<String> = emptyList(),
+    val muted: Boolean = false,
+    val volume: Int? = null,
+    /** This device's own volume for it, which counts instead of [volume] when set. */
+    @SerialName("local_volume") val localVolume: Int? = null,
+    @SerialName("voice_muted") val voiceMuted: Boolean = false,
+) {
+    /** How loud it plays here, in percent; null as it comes. */
+    val playVolume get() = localVolume ?: volume
+
+    val target get() = Target(Target.Kind.CONTACT, name)
+
+    /** The built-in contact that plays back what is said to it (heimdall-proto's `ECHO`). */
+    val isEcho get() = name == "Echo"
+}
+
+@Serializable
+data class Status(val availability: Availability = Availability.AVAILABLE, val message: String = "")
+
+@Serializable
+enum class Availability {
+    @SerialName("available") AVAILABLE,
+    @SerialName("away") AWAY,
+    @SerialName("busy") BUSY,
+    @SerialName("invisible") INVISIBLE,
+}
+
+@Serializable
+private data class ConnectedBody(
+    val name: String,
+    val address: String,
+    val server: String,
+    val resumed: Boolean = false,
+)
+
+@Serializable
+private data class ListsBody(val channels: List<Channel> = emptyList(), val contacts: List<Contact> = emptyList())

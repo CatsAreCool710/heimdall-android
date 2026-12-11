@@ -51,7 +51,7 @@ fun storageCheck(): String = try {
  * is read out once it settles, without moving focus.
  */
 @Composable
-fun ChecksScreen() {
+fun ChecksScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var result by remember { mutableStateOf("") }
@@ -64,6 +64,7 @@ fun ChecksScreen() {
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            KitButton(label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = onBack)
             Heading(stringResource(R.string.checks_heading), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.checks_intro))
             KitButton(

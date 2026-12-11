@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Heimdall contributors
+
+package fail.terrible.dev.heimdall.engine
+
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
+import android.util.Log
+import fail.terrible.dev.heimdall.ui.kit.tellScreenReader
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.JsonPrimitive
+import uniffi.heimdall_mobile.EventSink
+import uniffi.heimdall_mobile.LoginInfo
+import uniffi.heimdall_mobile.LoginSecret
+import uniffi.heimdall_mobile.MicControl
+import uniffi.heimdall_mobile.Session
+import uniffi.heimdall_mobile.VoiceOut
+
+/** Where the session stands, for the screens to follow. */
+data class ConnectionState(
+    val phase: Phase = Phase.LOGGED_OUT,
+    /** The address logged in to, or being logged in to. */
+    val address: String = "",
+    val channels: List<Channel> = emptyList(),
+    val contacts: List<Contact> = emptyList(),
+    val missed: Map<Target, Int> = emptyMap(),
+    /** Why the last session ended or a login failed, for the log-in screen. */
+    val ended: String? = null,
+    /** Logged in, but the account's keys are not on this phone yet: the code to type on a device that has them. */
+    val linkCode: String? = null,
+    /** What was wrong with the last code, while [Phase.SECOND_FACTOR]. */
+    val secondFactorProblem: String? = null,
+    /** Whether an authenticator app's code works, while [Phase.SECOND_FACTOR]; else backup codes only. */
+    val totp: Boolean = true,
+    /** The last warning, something to stop and read, shown until the session ends. */
+    val warning: String? = null,
+) {
+    enum class Phase { LOGGED_OUT, CONNECTING, SECOND_FACTOR, CONNECTED, RECONNECTING }
+}
+
+/**
+ * The app's one session with the engine: logging in and out, and the events, kept as a
+ * [ConnectionState]. One per process, so the foreground service and the screens share it.
+ *
+ * What the engine says for the user (someone came online, the connection came back) is read by
+ * the screen reader as announcements, in order, as Heidrun reads incoming lines: none is left on
+ * screen as a stop. A warning is also kept on screen.
+ *
+ * Secrets never pass through here except as typed: a password or second-factor code goes
+ * straight to the engine. Device tokens stay in the engine (heimdall-mobile saves them); a
+ * login link is handed over whole.
+ */
+object Connection {
+    private const val TAG = "HeimdallConnection"
+    private const val PREFS = "login"
+    private const val ADDRESS = "address"
+    private const val SERVER = "server"
+
+    private val mutableState = MutableStateFlow(ConnectionState())
+    val state: StateFlow<ConnectionState> = mutableState.asStateFlow()
+
+    @Volatile private var session: Session? = null
+    /** Counts sessions: events from one that was stopped are dropped. */
+    @Volatile private var generation = 0
+    /** For the screen reader's announcements; set at the first login. */
+    @Volatile private var appContext: Context? = null
+
+    /** The address and server last logged in to, to fill the log-in screen with. */
+    fun lastLogin(context: Context): Pair<String, String> {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return (prefs.getString(ADDRESS, null).orEmpty()) to (prefs.getString(SERVER, null).orEmpty())
+    }
+
+    /** Logs in with the saved login, if this phone stays logged in. Returns whether it started. */
+    fun resume(context: Context): Boolean {
+        if (session != null) return true
+        val (address, server) = lastLogin(context)
+        if (address.isEmpty() || !uniffi.heimdall_mobile.hasSavedLogin(address)) return false
+        start(context, address, server, LoginSecret.Saved, stayLoggedIn = true, keepTrying = true)
+        return true
+    }
+
+    fun logInWithPassword(context: Context, address: String, server: String, password: String, stayLoggedIn: Boolean) =
+        start(context, address, server, LoginSecret.Password(password), stayLoggedIn, keepTrying = false)
+
+    /** Logs in with a `heimdall://login?...` link from the account page, which names the address. */
+    fun logInWithLink(context: Context, link: String, stayLoggedIn: Boolean) {
+        val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
+            mutableState.update { it.copy(ended = "That is not a login link.") }
+            return
+        }
+        start(context, info.address, info.server, LoginSecret.Link(link), stayLoggedIn, keepTrying = false)
+    }
+
+    private fun start(
+        context: Context,
+        address: String,
+        server: String,
+        secret: LoginSecret,
+        stayLoggedIn: Boolean,
+        keepTrying: Boolean,
+    ) {
+        stop()
+        appContext = context.applicationContext
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(ADDRESS, address).putString(SERVER, server).apply()
+        mutableState.value = ConnectionState(phase = ConnectionState.Phase.CONNECTING, address = address)
+        val login = LoginInfo(
+            server = server,
+            username = address,
+            secret = secret,
+            rememberAs = if (stayLoggedIn) deviceName(context) else null,
+            keyStore = uniffi.heimdall_mobile.keyStorePath(address),
+            keepTrying = keepTrying,
+        )
+        session = uniffi.heimdall_mobile.startSession(login, NoMic, NoVoice, Events(++generation))
+    }
+
+    /** Sends a command, as the control socket's JSON. False if there is no session. */
+    fun send(command: String): Boolean {
+        val s = session ?: return false
+        return runCatching { s.send(command) }.onFailure { Log.w(TAG, "a command was refused: ${it.message}") }.isSuccess
+    }
+
+    /** The code a second factor asked for. */
+    fun secondFactor(code: String) {
+        send("{\"SecondFactor\":${JsonPrimitive(code.trim())}}")
+        mutableState.update { it.copy(phase = ConnectionState.Phase.CONNECTING, secondFactorProblem = null) }
+    }
+
+    /** Ends the session. With [forget], this phone no longer stays logged in to the address. */
+    fun logOut(forget: Boolean) {
+        val address = state.value.address
+        stop()
+        if (forget && address.isNotEmpty()) uniffi.heimdall_mobile.forgetSavedLogin(address)
+        mutableState.value = ConnectionState(address = address)
+    }
+
+    private fun stop() {
+        generation++
+        session?.let { runCatching { it.stop() }; it.destroy() }
+        session = null
+    }
+
+    /** The phone's name as its owner set it, for the account's device list. */
+    private fun deviceName(context: Context): String =
+        Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() }
+            ?: Build.MODEL
+
+    @Synchronized
+    private fun handle(from: Int, event: EngineEvent) {
+        if (from != generation) return
+        mutableState.update { s ->
+            when (event) {
+                is EngineEvent.Connected -> s.copy(
+                    phase = ConnectionState.Phase.CONNECTED,
+                    address = event.address,
+                    ended = null,
+                )
+                EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
+                is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
+                is EngineEvent.Missed -> s.copy(missed = event.counts)
+                is EngineEvent.SecondFactorNeeded -> s.copy(
+                    phase = ConnectionState.Phase.SECOND_FACTOR,
+                    totp = event.totp,
+                    secondFactorProblem = event.problem,
+                )
+                is EngineEvent.NeedsLink -> s.copy(linkCode = event.code)
+                EngineEvent.Linked -> s.copy(linkCode = null)
+                is EngineEvent.Say -> s.also { say(event.text) }
+                is EngineEvent.Warning -> s.copy(warning = event.text).also { say(event.text) }
+                is EngineEvent.Closed -> {
+                    session = null
+                    ConnectionState(address = s.address, ended = event.reason)
+                }
+                else -> s
+            }
+        }
+    }
+
+    private fun say(text: String) {
+        appContext?.tellScreenReader(text)
+    }
+
+    private class Events(private val generation: Int) : EventSink {
+        override fun event(json: String) {
+            val event = runCatching { EngineEvent.parse(json) }.getOrElse {
+                Log.w(TAG, "an event the app cannot read: ${it.message}")
+                return
+            }
+            handle(generation, event)
+        }
+    }
+
+    /** Talking comes with step 4 of the plan: until then the microphone never opens. */
+    private object NoMic : MicControl {
+        override fun beginTurn() {}
+        override fun endTurn() {}
+    }
+
+    /** Hearing comes with step 4 of the plan: until then incoming voice is not played. */
+    private object NoVoice : VoiceOut {
+        override fun voiceStarted(stream: UInt) {}
+        override fun voiceFrame(stream: UInt, seq: UInt, payload: ByteArray) {}
+        override fun voiceEnded(stream: UInt) {}
+        override fun voiceGain(stream: UInt, gain: Float) {}
+        override fun tone(name: String) {}
+    }
+}

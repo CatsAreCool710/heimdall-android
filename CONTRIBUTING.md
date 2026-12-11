@@ -41,7 +41,8 @@ and [shellcheck](https://www.shellcheck.net) if you can; the hooks and
 ./gradlew :app:installDebug
 ```
 
-The app is a screen of checks for now. They also run from a computer, with
+The checks (from the log-in screen, or More options on the lists) also run
+from a computer, with
 the results in the log under `HeimdallCheck` (`-S` restarts the app, so the
 extras are read):
 

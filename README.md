@@ -15,9 +15,16 @@ saved files still change in ways that break what came before. Don't rely
 on it yet to keep anything private or to reach anyone when it matters.
 It's written with AI help; see [How Heimdall is made](#how-heimdall-is-made).
 
-What there is so far: the engine built for Android and called from Kotlin,
-secrets kept with a key in the Android Keystore, and a screen of checks
-(the encrypted storage, certificates, and voice playing after a restart).
+What there is so far:
+- the engine built for Android and called from Kotlin;
+- logging in, with a password or a login link, staying logged in, and
+  linking the phone to the account;
+- the Channels and Contacts lists;
+- secrets kept with a key in the Android Keystore;
+- a screen of checks: the encrypted storage, certificates, and voice
+  playing after a restart.
+
+Talking and hearing come next.
 
 ## Layout
 
