@@ -3,6 +3,26 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import fail.terrible.dev.heimdall.ui.kit.SectionRow
+import fail.terrible.dev.heimdall.ui.kit.ChoiceSetting
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.Icons
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -64,25 +84,42 @@ import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 
 /** The settings' pages, listed in this order. */
 /** A page of settings; one with a [parent] is opened from that page rather than the list. */
-enum class SettingsPage(val title: Int, val parent: SettingsPage? = null) {
-    ACCOUNT(R.string.settings_account),
-    TALKING(R.string.settings_talking),
-    MICROPHONE(R.string.settings_microphone),
-    SOUNDS(R.string.settings_sounds),
-    NOTIFICATIONS(R.string.settings_notifications),
-    DATA(R.string.settings_data),
-    HISTORY(R.string.settings_history),
-    ACCESSIBILITY(R.string.settings_accessibility),
-    BACKGROUND(R.string.settings_background),
+enum class SettingsPage(
+    val title: Int,
+    val parent: SettingsPage? = null,
+    /** What the page holds, under its name in the list. */
+    val summary: Int? = null,
+    val icon: ImageVector? = null,
+) {
+    ACCOUNT(R.string.settings_account, summary = R.string.settings_account_summary, icon = Icons.Filled.AccountCircle),
+    TALKING(R.string.settings_talking, summary = R.string.settings_talking_summary, icon = Icons.Filled.RecordVoiceOver),
+    MICROPHONE(R.string.settings_microphone, summary = R.string.settings_microphone_summary, icon = Icons.Filled.Mic),
+    SOUNDS(R.string.settings_sounds, summary = R.string.settings_sounds_summary, icon = Icons.AutoMirrored.Filled.VolumeUp),
+    NOTIFICATIONS(R.string.settings_notifications, summary = R.string.settings_notifications_summary, icon = Icons.Filled.Notifications),
+    CONNECTION(R.string.settings_connection, summary = R.string.settings_connection_summary, icon = Icons.Filled.Wifi),
+    HISTORY(R.string.settings_history, summary = R.string.settings_history_summary, icon = Icons.Filled.History),
+    ACCESSIBILITY(R.string.settings_accessibility, summary = R.string.settings_accessibility_summary, icon = Icons.Filled.Accessibility),
     // The account's pages, opened from Account, each about one thing.
-    ACCOUNT_PROFILE(R.string.account_profile, ACCOUNT),
-    ACCOUNT_SECURITY(R.string.account_security, ACCOUNT),
-    ACCOUNT_DEVICES(R.string.account_devices, ACCOUNT),
-    ACCOUNT_INVITES(R.string.account_invites, ACCOUNT),
+    ACCOUNT_PROFILE(R.string.account_profile, ACCOUNT, icon = Icons.Filled.Badge),
+    ACCOUNT_SECURITY(R.string.account_security, ACCOUNT, icon = Icons.Filled.Lock),
+    ACCOUNT_DEVICES(R.string.account_devices, ACCOUNT, icon = Icons.Filled.Devices),
+    ACCOUNT_INVITES(R.string.account_invites, ACCOUNT, icon = Icons.Filled.PersonAdd),
     // Each kind of sound has a page of its own, opened from Sounds, so no page is too long to go through.
     SOUNDS_TALKING(R.string.settings_sounds_talking, SOUNDS),
     SOUNDS_CONNECTION(R.string.settings_sounds_connection, SOUNDS),
     SOUNDS_MESSAGES(R.string.settings_sounds_messages, SOUNDS),
+}
+
+/** A page's row in the list above it: its icon, name and what it holds. Focused on coming back. */
+@Composable
+internal fun PageRow(page: SettingsPage, open: (SettingsPage) -> Unit) {
+    SectionRow(
+        label = stringResource(page.title),
+        onClick = { open(page) },
+        summary = page.summary?.let { stringResource(it) },
+        icon = page.icon,
+        takeFocus = LocalCameFrom.current == page,
+    )
 }
 
 /**
@@ -109,15 +146,12 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            KitButton(label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
+            KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
             val shown = page
             Heading(stringResource(shown?.title ?: R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
             CompositionLocalProvider(LocalCameFrom provides cameFrom) {
             when (shown) {
-                null -> SettingsPage.entries.filter { it.parent == null }.forEach { p ->
-                    KitButton(label = stringResource(p.title), onClick = { open(p) }, style = ButtonStyle.TONAL,
-                        modifier = rememberReturnFocus(p))
-                }
+                null -> SettingsPage.entries.filter { it.parent == null }.forEach { p -> PageRow(p, open) }
                 SettingsPage.ACCOUNT -> AccountPage(state, open)
                 SettingsPage.ACCOUNT_PROFILE -> ProfilePage(state)
                 SettingsPage.ACCOUNT_SECURITY -> SecurityPage(state)
@@ -125,13 +159,12 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.ACCOUNT_INVITES -> InvitesPage(state)
                 SettingsPage.TALKING -> TalkingPage()
                 SettingsPage.MICROPHONE -> MicrophonePage()
-                SettingsPage.DATA -> DataPage()
                 SettingsPage.HISTORY -> HistoryPage()
                 SettingsPage.ACCESSIBILITY -> AccessibilityPage()
                 SettingsPage.SOUNDS -> SoundsPage(open)
                 SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
                 SettingsPage.NOTIFICATIONS -> NotificationsPage()
-                SettingsPage.BACKGROUND -> BackgroundPage()
+                SettingsPage.CONNECTION -> ConnectionPage()
             }
             }
         }
@@ -164,8 +197,9 @@ internal fun rememberReturnFocus(back: Boolean): Modifier {
 private fun TalkingPage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
-    Heading(stringResource(R.string.settings_talk_button))
-    RadioGroup(
+    Heading(stringResource(R.string.settings_group_buttons))
+    ChoiceSetting(
+        stringResource(R.string.settings_talk_button),
         listOf(
             Choice(false, stringResource(R.string.settings_hold_to_talk), stringResource(R.string.settings_hold_to_talk_about)),
             Choice(true, stringResource(R.string.settings_press_to_start), stringResource(R.string.settings_press_to_start_about)),
@@ -173,8 +207,8 @@ private fun TalkingPage() {
         s.pressToStart,
         { v -> Phone.update(ctx) { it.copy(pressToStart = v) } },
     )
-    Heading(stringResource(R.string.settings_headset_button))
-    RadioGroup(
+    ChoiceSetting(
+        stringResource(R.string.settings_headset_button),
         listOf(
             Choice(HeadsetMode.OFF, stringResource(R.string.settings_headset_off), stringResource(R.string.settings_headset_off_about)),
             Choice(HeadsetMode.TOGGLE, stringResource(R.string.settings_headset_toggle), stringResource(R.string.settings_headset_toggle_about)),
@@ -183,9 +217,10 @@ private fun TalkingPage() {
         s.headset,
         { v -> Phone.update(ctx) { it.copy(headset = v) } },
     )
-    Heading(stringResource(R.string.settings_voice_plays))
+    Heading(stringResource(R.string.settings_group_hearing))
     var output by remember { mutableStateOf(VoiceOutput.saved(ctx)) }
-    RadioGroup(
+    ChoiceSetting(
+        stringResource(R.string.settings_voice_plays),
         listOf(
             Choice(VoiceOutput.SPEAKER, stringResource(R.string.settings_output_speaker), stringResource(R.string.settings_output_speaker_about)),
             Choice(VoiceOutput.EARPIECE, stringResource(R.string.settings_output_earpiece), stringResource(R.string.settings_output_earpiece_about)),
@@ -194,8 +229,8 @@ private fun TalkingPage() {
         { output = it; VoiceOutput.save(ctx, it) },
     )
     val e by EngineAudio.settings.collectAsState()
-    Heading(stringResource(R.string.settings_while_talking))
-    RadioGroup(
+    ChoiceSetting(
+        stringResource(R.string.settings_while_talking),
         listOf(
             Choice(WhileTalking.PLAY, stringResource(R.string.settings_while_play)),
             Choice(WhileTalking.QUIETER, stringResource(R.string.settings_while_quieter)),
@@ -217,7 +252,6 @@ private fun MicrophonePage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
-    Heading(stringResource(R.string.settings_noise))
     val noiseChoices = buildList {
         add(Choice(NoiseChoice.HEIMDALL, stringResource(R.string.settings_noise_heimdall), stringResource(R.string.settings_noise_heimdall_about)))
         if (MicEffects.phoneSuppressor()) {
@@ -225,7 +259,7 @@ private fun MicrophonePage() {
         }
         add(Choice(NoiseChoice.NONE, stringResource(R.string.settings_noise_none)))
     }
-    RadioGroup(noiseChoices, s.noise, { v ->
+    ChoiceSetting(stringResource(R.string.settings_noise), noiseChoices, s.noise, { v ->
         Phone.update(ctx) { it.copy(noise = v) }
         // Never both: Heimdall's is on only when chosen, at medium unless a strength was chosen.
         EngineAudio.update { a ->
@@ -233,8 +267,8 @@ private fun MicrophonePage() {
         }
     })
     if (s.noise == NoiseChoice.HEIMDALL) {
-        Heading(stringResource(R.string.settings_noise_strength))
-        RadioGroup(
+        ChoiceSetting(
+        stringResource(R.string.settings_noise_strength),
             listOf(
                 Choice(EngineNoise.LOW, stringResource(R.string.settings_noise_low), stringResource(R.string.settings_noise_low_about)),
                 Choice(EngineNoise.MEDIUM, stringResource(R.string.settings_noise_medium), stringResource(R.string.settings_noise_medium_about)),
@@ -258,31 +292,14 @@ private fun MicrophonePage() {
     )
 }
 
-/** Sending less, and volumes on the account's other devices. */
-@Composable
-private fun DataPage() {
-    val e by EngineAudio.settings.collectAsState()
-    SwitchRow(
-        label = stringResource(R.string.settings_low_data),
-        checked = e.lowData,
-        onCheckedChange = { v -> EngineAudio.update { it.copy(lowData = v) } },
-        description = stringResource(R.string.settings_low_data_about),
-    )
-    SwitchRow(
-        label = stringResource(R.string.settings_sync_volumes),
-        checked = e.syncVolumes,
-        onCheckedChange = { v -> EngineAudio.update { it.copy(syncVolumes = v) } },
-        description = stringResource(R.string.settings_sync_volumes_about),
-    )
-}
-
 /** The choices of [ThroughDndDialog], on a page. */
 @Composable
 private fun ThroughDndChoices() {
     val ctx = LocalContext.current
     var choice by remember { mutableStateOf(Background.throughDnd(ctx)) }
     Text(stringResource(R.string.dnd_intro))
-    RadioGroup(
+    ChoiceSetting(
+        stringResource(R.string.dnd_choice),
         listOf(
             Choice(ThroughDnd.CALL, stringResource(R.string.dnd_call), stringResource(R.string.dnd_call_about)),
             Choice(ThroughDnd.ALARM, stringResource(R.string.dnd_alarm), stringResource(R.string.dnd_alarm_about)),
@@ -327,8 +344,8 @@ private fun AccessibilityPage() {
         onCheckedChange = { v -> set { it.copy(readMessages = v) } },
         description = stringResource(R.string.a11y_read_messages_about),
     )
-    Heading(stringResource(R.string.a11y_read_from), style = MaterialTheme.typography.titleSmall)
-    RadioGroup(
+    ChoiceSetting(
+        stringResource(R.string.a11y_read_from),
         listOf(
             Choice(ReadFrom.EVERY, stringResource(R.string.a11y_read_every)),
             Choice(ReadFrom.OPEN, stringResource(R.string.a11y_read_open)),
@@ -336,8 +353,8 @@ private fun AccessibilityPage() {
         p.readFrom,
         { v -> set { it.copy(readFrom = v) } },
     )
-    Heading(stringResource(R.string.a11y_speak_with), style = MaterialTheme.typography.titleSmall)
-    RadioGroup(
+    ChoiceSetting(
+        stringResource(R.string.a11y_speak_with),
         listOf(
             Choice(SpeakWith.SCREEN_READER, stringResource(R.string.a11y_speak_screen_reader)),
             Choice(SpeakWith.TTS, stringResource(R.string.a11y_speak_tts), stringResource(R.string.a11y_speak_tts_about)),
@@ -412,7 +429,7 @@ private fun AccessibilityPage() {
 private fun HistoryPage() {
     var clearing by remember { mutableStateOf(false) }
     Text(stringResource(R.string.history_about))
-    KitButton(label = stringResource(R.string.history_clear_all), destructive = true, onClick = { clearing = true })
+    KitButton(icon = Icons.Filled.DeleteForever, label = stringResource(R.string.history_clear_all), destructive = true, onClick = { clearing = true })
     if (clearing) {
         ConfirmDialog(
             title = stringResource(R.string.history_clear_all),
@@ -425,10 +442,11 @@ private fun HistoryPage() {
 }
 
 @Composable
-private fun BackgroundPage() {
+private fun ConnectionPage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
+    Heading(stringResource(R.string.settings_background))
     var restart by remember { mutableStateOf(Background.startAfterRestart(ctx)) }
     SwitchRow(
         label = stringResource(R.string.settings_start_after_restart),
@@ -438,7 +456,26 @@ private fun BackgroundPage() {
     )
     val unrestricted = rememberUnrestricted()
     Text(stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_not))
-    if (!unrestricted) KitButton(label = stringResource(R.string.menu_background_ask), onClick = { requestUnrestricted(ctx) })
+    if (!unrestricted) KitButton(icon = Icons.Filled.BatteryChargingFull, label = stringResource(R.string.menu_background_ask), onClick = { requestUnrestricted(ctx) })
+    PushSettings()
+
+    Heading(stringResource(R.string.settings_network))
+    SwitchRow(
+        label = stringResource(R.string.settings_low_data),
+        checked = e.lowData,
+        onCheckedChange = { v -> EngineAudio.update { it.copy(lowData = v) } },
+        description = stringResource(R.string.settings_low_data_about),
+    )
+
+    Heading(stringResource(R.string.settings_other_devices))
+    SwitchRow(
+        label = stringResource(R.string.settings_sync_volumes),
+        checked = e.syncVolumes,
+        onCheckedChange = { v -> EngineAudio.update { it.copy(syncVolumes = v) } },
+        description = stringResource(R.string.settings_sync_volumes_about),
+    )
+
+    Heading(stringResource(R.string.settings_away))
     SwitchRow(
         label = stringResource(R.string.settings_away_when_idle),
         checked = s.awayWhenIdle,
@@ -453,7 +490,6 @@ private fun BackgroundPage() {
             label = stringResource(R.string.settings_away_minutes),
         )
     }
-    PushSettings()
 }
 
 /** Android's notification settings for Heimdall: its channels, sounds and Do Not Disturb. */
@@ -461,7 +497,7 @@ private fun BackgroundPage() {
 fun AndroidNotificationSettingsButton() {
     val ctx = LocalContext.current
     KitButton(
-        label = stringResource(R.string.dnd_android_settings),
+        icon = Icons.Filled.Settings, label = stringResource(R.string.dnd_android_settings),
         onClick = {
             runCatching {
                 ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))

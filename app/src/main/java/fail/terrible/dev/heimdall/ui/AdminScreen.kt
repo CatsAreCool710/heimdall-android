@@ -3,6 +3,25 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.SectionRow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.ManageAccounts
+import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -49,12 +68,12 @@ import kotlinx.serialization.json.put
  * admin, messages to everyone, and the server itself for its owners only. Laid out as the
  * settings are: a list of pages, Back returning to the list and to the button it left from.
  */
-enum class AdminPage(val title: Int, val ownerOnly: Boolean = false) {
-    SIGNUPS(R.string.admin_signups),
-    ACCOUNTS(R.string.admin_accounts),
-    BOTS(R.string.admin_bots),
-    MESSAGES(R.string.admin_messages),
-    SERVER(R.string.admin_server, ownerOnly = true),
+enum class AdminPage(val title: Int, val icon: ImageVector, val ownerOnly: Boolean = false) {
+    SIGNUPS(R.string.admin_signups, Icons.Filled.HowToReg),
+    ACCOUNTS(R.string.admin_accounts, Icons.Filled.ManageAccounts),
+    BOTS(R.string.admin_bots, Icons.Filled.SmartToy),
+    MESSAGES(R.string.admin_messages, Icons.Filled.Campaign),
+    SERVER(R.string.admin_server, Icons.Filled.Dns, ownerOnly = true),
 }
 
 @Composable
@@ -70,7 +89,7 @@ fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
                 Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                KitButton(label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
+                KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
                 Heading(stringResource(page?.title ?: R.string.admin_title), style = MaterialTheme.typography.headlineSmall)
                 val admin = state.adminState
                 when {
@@ -102,15 +121,15 @@ private fun AdminPages(state: ConnectionState, cameFrom: AdminPage?, open: (Admi
             else -> null
         }?.takeIf { it > 0 }
         val label = stringResource(p.title)
-        KitButton(
+        SectionRow(
             label = if (count != null) stringResource(R.string.admin_page_waiting, label, count) else label,
             onClick = { open(p) },
-            style = ButtonStyle.TONAL,
-            modifier = rememberReturnFocus(cameFrom == p),
+            icon = p.icon,
+            takeFocus = cameFrom == p,
         )
     }
     state.webPage("/admin")?.let { url ->
-        KitButton(label = stringResource(R.string.admin_web), onClick = {
+        KitButton(icon = Icons.Filled.OpenInBrowser, label = stringResource(R.string.admin_web), onClick = {
             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         })
     }
@@ -137,12 +156,12 @@ private fun SignupsPage(admin: AdminState, owner: Boolean) {
         if (p.note.isBlank()) p.name else stringResource(R.string.admin_signup_note, p.name, p.note)
     }) { p ->
         KitButton(
-            label = stringResource(R.string.admin_approve),
+            icon = Icons.Filled.Check, label = stringResource(R.string.admin_approve),
             description = stringResource(R.string.admin_approve_named, p.name),
             onClick = { Connection.admin("approve") { put("name", p.name) } },
         )
         KitButton(
-            label = stringResource(R.string.admin_reject),
+            icon = Icons.Filled.Close, label = stringResource(R.string.admin_reject),
             description = stringResource(R.string.admin_reject_named, p.name),
             onClick = { Connection.admin("reject") { put("name", p.name) } },
         )
@@ -164,13 +183,13 @@ private fun AccountsPage(admin: AdminState, owner: Boolean) {
     }) { a ->
         if (a.disabled) {
             KitButton(
-                label = stringResource(R.string.admin_enable),
+                icon = Icons.Filled.CheckCircle, label = stringResource(R.string.admin_enable),
                 description = stringResource(R.string.admin_enable_named, a.name),
                 onClick = { Connection.admin("enable") { put("name", a.name) } },
             )
         } else if (!a.owner) {
             KitButton(
-                label = stringResource(R.string.admin_disable),
+                icon = Icons.Filled.Block, label = stringResource(R.string.admin_disable),
                 description = stringResource(R.string.admin_disable_named, a.name),
                 destructive = true,
                 onClick = { disabling = a },
@@ -203,12 +222,12 @@ private fun BotsPage(admin: AdminState) {
         if (b.about.isBlank()) b.name else stringResource(R.string.admin_signup_note, b.name, b.about)
     }) { b ->
         KitButton(
-            label = stringResource(R.string.admin_approve),
+            icon = Icons.Filled.Check, label = stringResource(R.string.admin_approve),
             description = stringResource(R.string.admin_approve_named, b.name),
             onClick = { Connection.admin("approve_bot") { put("name", b.name) } },
         )
         KitButton(
-            label = stringResource(R.string.admin_reject),
+            icon = Icons.Filled.Close, label = stringResource(R.string.admin_reject),
             description = stringResource(R.string.admin_reject_named, b.name),
             onClick = { Connection.admin("reject_bot") { put("name", b.name) } },
         )
@@ -216,7 +235,7 @@ private fun BotsPage(admin: AdminState) {
     Heading(stringResource(R.string.admin_bots_now))
     ItemsWithButtons(admin.accounts.filter { it.bot }, stringResource(R.string.admin_no_bots), { it.name }) { b ->
         KitButton(
-            label = stringResource(R.string.admin_unmark_bot),
+            icon = Icons.Filled.SmartToy, label = stringResource(R.string.admin_unmark_bot),
             description = stringResource(R.string.admin_unmark_bot_named, b.name),
             onClick = { Connection.admin("reject_bot") { put("name", b.name) } },
         )
@@ -230,16 +249,16 @@ private fun MessagesPage() {
     var motd by rememberSaveable { mutableStateOf("") }
     Heading(stringResource(R.string.admin_announce))
     KitField(value = announcement, onValueChange = { announcement = it }, label = stringResource(R.string.admin_announce_text), singleLine = false, modifier = Modifier.fillMaxWidth())
-    KitButton(label = stringResource(R.string.admin_announce_send), enabled = announcement.isNotBlank(), onClick = {
+    KitButton(icon = Icons.Filled.Campaign, label = stringResource(R.string.admin_announce_send), enabled = announcement.isNotBlank(), onClick = {
         Connection.admin("announce") { put("text", announcement.trim()) }
         announcement = ""
     })
     Heading(stringResource(R.string.motd_title))
     KitField(value = motd, onValueChange = { motd = it }, label = stringResource(R.string.admin_motd_text), singleLine = false, modifier = Modifier.fillMaxWidth())
-    KitButton(label = stringResource(R.string.admin_motd_set), enabled = motd.isNotBlank(), onClick = {
+    KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.admin_motd_set), enabled = motd.isNotBlank(), onClick = {
         Connection.admin("set_motd") { put("motd", motd.trim()) }
     })
-    KitButton(label = stringResource(R.string.admin_motd_clear), onClick = { Connection.admin("set_motd") })
+    KitButton(icon = Icons.Filled.Clear, label = stringResource(R.string.admin_motd_clear), onClick = { Connection.admin("set_motd") })
 }
 
 /** The owners' own: the longest turn on the server, and restarting it. */
@@ -250,17 +269,17 @@ private fun ServerPage(admin: AdminState) {
     var reason by rememberSaveable { mutableStateOf("") }
     Heading(stringResource(R.string.admin_talk_limit))
     KitNumberField(value = seconds, range = 1..600, onCommit = { seconds = it }, label = stringResource(R.string.admin_talk_seconds))
-    KitButton(label = stringResource(R.string.admin_talk_set), enabled = seconds != admin.talkSeconds, onClick = {
+    KitButton(icon = Icons.Filled.Timer, label = stringResource(R.string.admin_talk_set), enabled = seconds != admin.talkSeconds, onClick = {
         Connection.admin("set_talk_limit") { put("seconds", seconds) }
     })
     Heading(stringResource(R.string.admin_restart))
     KitNumberField(value = restartIn, range = 1..60, onCommit = { restartIn = it }, label = stringResource(R.string.admin_restart_minutes))
     KitField(value = reason, onValueChange = { reason = it }, label = stringResource(R.string.admin_restart_reason), modifier = Modifier.fillMaxWidth())
-    KitButton(label = stringResource(R.string.admin_restart_plan), onClick = {
+    KitButton(icon = Icons.Filled.RestartAlt, label = stringResource(R.string.admin_restart_plan), onClick = {
         Connection.admin("plan_restart") {
             put("seconds", restartIn * 60)
             if (reason.isNotBlank()) put("reason", reason.trim())
         }
     })
-    KitButton(label = stringResource(R.string.admin_restart_cancel), onClick = { Connection.admin("cancel_restart") })
+    KitButton(icon = Icons.Filled.Cancel, label = stringResource(R.string.admin_restart_cancel), onClick = { Connection.admin("cancel_restart") })
 }

@@ -175,6 +175,20 @@ fun CheckRow(
 /** One choice of a [RadioGroup]. */
 data class Choice<T>(val value: T, val label: String, val description: String? = null)
 
+/**
+ * A setting with several choices, as Heidrun's settings have them: a drop-down named [label],
+ * with the chosen one's description under it, shown and read.
+ */
+@Composable
+internal fun <T> ChoiceSetting(label: String, choices: List<Choice<T>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ChoicePicker(label = label, choices = choices.map { it.value to it.label }, current = selected, onPick = onSelect)
+        choices.firstOrNull { it.value == selected }?.description?.let { about ->
+            Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 /** One of a few choices, all shown, as a group a screen reader counts ("1 of 3"). */
 @Composable
 fun <T> RadioGroup(choices: List<Choice<T>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {

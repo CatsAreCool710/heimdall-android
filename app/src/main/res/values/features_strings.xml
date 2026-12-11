@@ -183,7 +183,6 @@
     <string name="remove_channel_body" translatable="false">You leave the channel. You can add it again if it is public.</string>
     <string name="remove_contact_body" translatable="false">They are no longer a contact, on every device of your account.</string>
     <string name="remove_title" translatable="false">Remove %1$s?</string>
-    <string name="settings_data" translatable="false">Data and other devices</string>
     <string name="settings_history" translatable="false">History</string>
     <string name="settings_microphone" translatable="false">Microphone</string>
     <string name="signup_address" translatable="false">Address you want, like kim@example.org</string>
@@ -250,4 +249,20 @@
     <string name="login_other_about" translatable="false">A one-time login link and QR code, for a phone or computer to log in to this account without its password.</string>
     <string name="login_other_button" translatable="false">Make a login link</string>
     <string name="login_other_warning" translatable="false">Scan this on the other device. It works once, for %1$d minutes. Anyone who has it can log in as you, so don\'t share it with anyone else.</string>
+    <string name="settings_account_summary" translatable="false">Name, status, password, devices and invitations</string>
+    <string name="settings_talking_summary" translatable="false">Talk and headset buttons, and hearing others</string>
+    <string name="settings_microphone_summary" translatable="false">Noise, echo and loudness of your voice</string>
+    <string name="settings_sounds_summary" translatable="false">Style, volume, each sound and its vibration</string>
+    <string name="settings_notifications_summary" translatable="false">Messages and Do Not Disturb</string>
+    <string name="settings_connection" translatable="false">Connection</string>
+    <string name="settings_connection_summary" translatable="false">In the background, push, data, other devices and away</string>
+    <string name="settings_history_summary" translatable="false">What this phone keeps</string>
+    <string name="settings_accessibility_summary" translatable="false">Reading aloud, theme, font, alerts and touch</string>
+    <string name="settings_network" translatable="false">Network</string>
+    <string name="settings_other_devices" translatable="false">Other devices</string>
+    <string name="settings_away" translatable="false">Away</string>
+    <string name="settings_group_buttons" translatable="false">Buttons</string>
+    <string name="settings_group_hearing" translatable="false">Hearing others</string>
+    <string name="dnd_choice" translatable="false">While Do Not Disturb is on</string>
+    <string name="push_distributor" translatable="false">Push app</string>
 </resources>

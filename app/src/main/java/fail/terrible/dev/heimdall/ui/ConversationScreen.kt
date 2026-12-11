@@ -3,6 +3,14 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.Close
+import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -119,23 +127,20 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                 actions = {
                     ActionsMenuButton(stringResource(R.string.conversation_options)) { close ->
                         if (missed > 0) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.play_missed, missed)) },
-                                onClick = { close(); Connection.playMissed(target) },
-                            )
+                            IconMenuItem(stringResource(R.string.play_missed, missed), Icons.Filled.PlayArrow) { close(); Connection.playMissed(target) }
                         }
-                        DropdownMenuItem(text = { Text(stringResource(R.string.stop_playing)) }, onClick = { close(); Connection.stopPlaying() })
+                        IconMenuItem(stringResource(R.string.stop_playing), Icons.Filled.Stop) { close(); Connection.stopPlaying() }
                         val muted = isMuted(state, target)
-                        DropdownMenuItem(
-                            text = { Text(stringResource(if (muted) R.string.unmute else R.string.mute)) },
-                            onClick = { close(); Connection.setMuted(target, !muted) },
-                        )
+                        IconMenuItem(
+                            stringResource(if (muted) R.string.unmute else R.string.mute),
+                            if (muted) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff,
+                        ) { close(); Connection.setMuted(target, !muted) }
                         if (volumes(state, target) != null) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.volume_menu)) }, onClick = { close(); volumeOpen = true })
+                            IconMenuItem(stringResource(R.string.volume_menu), Icons.AutoMirrored.Filled.VolumeUp) { close(); volumeOpen = true }
                         }
                         pinFlags(state, target)?.let { (pinned, local) ->
                             for ((label, act) in pinActions(target, pinned, local)) {
-                                DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
+                                IconMenuItem(label, Icons.Filled.PushPin) { close(); act() }
                             }
                         }
                         ConversationMenuItems(state, target, close) { action = it }
@@ -172,7 +177,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    KitButton(label = stringResource(R.string.cancel_reply), onClick = { replyTo = null }, style = ButtonStyle.TEXT)
+                    KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel_reply), onClick = { replyTo = null }, style = ButtonStyle.TEXT)
                 }
             }
             MessageComposer(

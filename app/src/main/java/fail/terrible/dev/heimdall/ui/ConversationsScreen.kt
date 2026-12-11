@@ -3,6 +3,27 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.HearingDisabled
+import androidx.compose.material.icons.filled.Hearing
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Circle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,26 +151,27 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
                         // As the desktop's menus: status, conversations, talking, then the app.
                         @Composable
-                        fun item(label: String, act: () -> Unit) =
-                            DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
+                        fun item(label: String, icon: ImageVector, act: () -> Unit) =
+                            IconMenuItem(label, icon) { close(); act() }
                         val waiting = state.invitations.size + state.contactRequests.size
-                        item(stringResource(R.string.menu_status)) { action = ListAction.STATUS }
-                        item(stringResource(R.string.menu_new_channel)) { action = ListAction.NEW_CHANNEL }
-                        item(stringResource(R.string.menu_add_channel)) { action = ListAction.ADD_CHANNEL }
-                        item(stringResource(R.string.menu_add_contact)) { action = ListAction.ADD_CONTACT }
+                        item(stringResource(R.string.menu_status), Icons.Filled.Circle) { action = ListAction.STATUS }
+                        item(stringResource(R.string.menu_new_channel), Icons.Filled.AddCircle) { action = ListAction.NEW_CHANNEL }
+                        item(stringResource(R.string.menu_add_channel), Icons.Filled.Tag) { action = ListAction.ADD_CHANNEL }
+                        item(stringResource(R.string.menu_add_contact), Icons.Filled.PersonAdd) { action = ListAction.ADD_CONTACT }
                         item(
                             if (waiting > 0) stringResource(R.string.menu_invitations_waiting, waiting)
                             else stringResource(R.string.menu_invitations),
+                            Icons.Filled.Mail,
                         ) { action = ListAction.INVITATIONS }
-                        item(stringResource(R.string.menu_join_link)) { action = ListAction.JOIN_LINK }
-                        item(stringResource(if (state.deafened) R.string.menu_undeafen else R.string.menu_deafen)) {
+                        item(stringResource(R.string.menu_join_link), Icons.Filled.QrCodeScanner) { action = ListAction.JOIN_LINK }
+                        item(stringResource(if (state.deafened) R.string.menu_undeafen else R.string.menu_deafen), if (state.deafened) Icons.Filled.Hearing else Icons.Filled.HearingDisabled) {
                             Connection.setDeafened(!state.deafened)
                         }
-                        item(stringResource(R.string.menu_sort)) { sorting = true }
-                        item(stringResource(R.string.motd_title)) { action = ListAction.MOTD }
-                        if (state.admin) item(stringResource(R.string.admin_title)) { menu.admin() }
-                        item(stringResource(R.string.settings_title)) { menu.settings() }
-                        item(stringResource(R.string.menu_exit)) { menu.exit() }
+                        item(stringResource(R.string.menu_sort), Icons.AutoMirrored.Filled.Sort) { sorting = true }
+                        item(stringResource(R.string.motd_title), Icons.Filled.Campaign) { action = ListAction.MOTD }
+                        if (state.admin) item(stringResource(R.string.admin_title), Icons.Filled.AdminPanelSettings) { menu.admin() }
+                        item(stringResource(R.string.settings_title), Icons.Filled.Settings) { menu.settings() }
+                        item(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) { menu.exit() }
                     }
                 },
             )
@@ -229,12 +251,25 @@ private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
                 }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Text(row.name, style = MaterialTheme.typography.bodyLarge)
-            Text(row.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // For the eye: a channel or a person, and pinned. The row is read as its name and details.
+                Icon(
+                    if (row.target.kind == Target.Kind.CHANNEL) Icons.Filled.Tag else Icons.Filled.Person,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(row.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(row.details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (row.pinned || row.localPinned == true) {
+                    Icon(Icons.Filled.PushPin, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             for ((label, act) in actions) {
-                DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; act() })
+                IconMenuItem(label, Icons.Filled.PushPin) { menu = false; act() }
             }
         }
     }

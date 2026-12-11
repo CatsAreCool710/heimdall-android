@@ -3,6 +3,9 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ContentCopy
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
@@ -80,8 +83,8 @@ fun LinkDialog(title: String, about: String, link: String, secret: Boolean, onDi
             QrCode(link, stringResource(R.string.qr_code_of, title))
             Text(link, style = MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KitButton(label = stringResource(R.string.link_copy), onClick = { copyText(ctx, link, title, sensitive = secret) })
-                KitButton(label = stringResource(R.string.link_share), onClick = {
+                KitButton(icon = Icons.Filled.ContentCopy, label = stringResource(R.string.link_copy), onClick = { copyText(ctx, link, title, sensitive = secret) })
+                KitButton(icon = Icons.Filled.Share, label = stringResource(R.string.link_share), onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
                     runCatching { ctx.startActivity(Intent.createChooser(send, title)) }
                 })

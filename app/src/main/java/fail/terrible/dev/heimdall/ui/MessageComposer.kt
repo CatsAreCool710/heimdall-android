@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -184,7 +185,7 @@ internal fun MessageComposer(key: String, label: String, onSend: (String) -> Uni
                 }
             }
             KitButton(
-                label = stringResource(R.string.send),
+                icon = Icons.AutoMirrored.Filled.Send, label = stringResource(R.string.send),
                 onClick = ::send,
                 enabled = input.text.isNotBlank(),
                 modifier = Modifier.padding(start = 8.dp),

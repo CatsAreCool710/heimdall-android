@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Heimdall contributors
+
+package fail.terrible.dev.heimdall.ui.kit
+
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
+
+/** A menu item with its icon before it, for the eye: the label is what is read. */
+@Composable
+fun IconMenuItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        onClick = onClick,
+        leadingIcon = icon?.let { { Icon(it, contentDescription = null) } },
+    )
+}

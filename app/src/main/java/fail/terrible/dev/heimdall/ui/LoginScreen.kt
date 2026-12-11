@@ -3,6 +3,14 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,7 +73,7 @@ private fun Connecting(state: ConnectionState) {
     val text = stringResource(R.string.login_connecting, state.address)
     Heading(stringResource(R.string.login_heading), style = MaterialTheme.typography.headlineSmall)
     Text(text, Modifier.announcedWhenSettled(text))
-    KitButton(label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
+    KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
 }
 
 @Composable
@@ -85,8 +93,8 @@ private fun SecondFactor(state: ConnectionState) {
         onImeAction = send,
         modifier = Modifier.fillMaxWidth(),
     )
-    KitButton(label = stringResource(R.string.second_factor_button), style = ButtonStyle.FILLED, onClick = send)
-    KitButton(label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
+    KitButton(icon = Icons.Filled.Check, label = stringResource(R.string.second_factor_button), style = ButtonStyle.FILLED, onClick = send)
+    KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
 }
 
 /** Logged in, waiting for the account's keys: shown over the lists until they come. */
@@ -108,7 +116,7 @@ private fun NeedsLink(code: String) {
     Text(code, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.announcedWhenSettled(code.toList().joinToString(" ")))
     // Or scanned, from Devices in the account's settings on a device that has the keys.
     QrCode(code, stringResource(R.string.link_code_qr))
-    KitButton(label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
+    KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
 }
 
 @Composable
@@ -172,7 +180,7 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
         checked = stay,
         onCheckedChange = { stay = it },
     )
-    KitButton(label = stringResource(R.string.login_button), style = ButtonStyle.FILLED, onClick = logIn)
+    KitButton(icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.login_button), style = ButtonStyle.FILLED, onClick = logIn)
 
     Heading(stringResource(R.string.login_link_heading))
     KitField(
@@ -183,7 +191,7 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     )
     KitButton(
-        label = stringResource(R.string.login_link_button),
+        icon = Icons.Filled.Link, label = stringResource(R.string.login_link_button),
         onClick = {
             if (link.isBlank()) {
                 problem = needsLink
@@ -196,10 +204,10 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
     )
     // A login link as a QR code, from another device's account page: logs in once scanned.
     val scan = rememberQrScanner { scanned -> problem = null; Connection.logInWithLink(context, scanned.trim(), stay) }
-    KitButton(label = stringResource(R.string.login_scan), onClick = scan)
+    KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.login_scan), onClick = scan)
 
     Heading(stringResource(R.string.signup_heading))
-    KitButton(label = stringResource(R.string.signup_open), onClick = onSignUp)
+    KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_open), onClick = onSignUp)
 }
 
 /** Making an account, then logging in to it, as the desktop's Create account dialog. */
@@ -222,10 +230,10 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     KitField(value = address, onValueChange = { address = it }, label = stringResource(R.string.signup_address), hint = stringResource(R.string.login_address_hint), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
     KitField(value = password, onValueChange = { password = it }, label = stringResource(R.string.login_password), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
     KitField(value = invite, onValueChange = { invite = it }, label = stringResource(R.string.signup_invite), hint = stringResource(R.string.signup_invite_about), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
-    KitButton(label = stringResource(R.string.qr_scan), onClick = scan)
+    KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
     KitField(value = note, onValueChange = { note = it }, label = stringResource(R.string.signup_note), hint = stringResource(R.string.signup_note_about), singleLine = false, modifier = Modifier.fillMaxWidth())
     KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.login_server), hint = stringResource(R.string.login_server_hint), kind = FieldKind.HOST, modifier = Modifier.fillMaxWidth())
-    KitButton(label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {
+    KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {
         problem = when {
             address.isBlank() -> needsAddress
             password.isEmpty() -> needsPassword
@@ -237,5 +245,5 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
             invite = ""
         }
     })
-    KitButton(label = stringResource(R.string.signup_back), style = ButtonStyle.TEXT, onClick = onBack)
+    KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.signup_back), style = ButtonStyle.TEXT, onClick = onBack)
 }

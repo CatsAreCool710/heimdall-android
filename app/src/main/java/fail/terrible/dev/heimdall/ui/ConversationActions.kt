@@ -3,6 +3,33 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.RemoveModerator
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.GppBad
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.automirrored.filled.Logout
+import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.HeadsetOff
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -59,29 +86,29 @@ private fun about(state: ConnectionState, target: Target): About? = when (target
 @Composable
 fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> Unit, open: (ConversationAction) -> Unit) {
     val a = about(state, target) ?: return
-    MenuItem(stringResource(R.string.conversation_nudge), close) { Connection.nudge(target) }
-    MenuItem(stringResource(R.string.conversation_who), close) { open(ConversationAction.WHO) }
-    MenuItem(stringResource(R.string.conversation_solo), close) { Connection.solo(target) }
-    MenuItem(stringResource(R.string.conversation_unsolo), close) { Connection.solo(null) }
-    MenuItem(stringResource(if (a.voiceMuted) R.string.conversation_voice_on else R.string.conversation_voice_off), close) {
+    MenuItem(stringResource(R.string.conversation_nudge), Icons.Filled.Vibration, close) { Connection.nudge(target) }
+    MenuItem(stringResource(R.string.conversation_who), Icons.Filled.Groups, close) { open(ConversationAction.WHO) }
+    MenuItem(stringResource(R.string.conversation_solo), Icons.Filled.Headphones, close) { Connection.solo(target) }
+    MenuItem(stringResource(R.string.conversation_unsolo), Icons.Filled.HeadsetOff, close) { Connection.solo(null) }
+    MenuItem(stringResource(if (a.voiceMuted) R.string.conversation_voice_on else R.string.conversation_voice_off), if (a.voiceMuted) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, close) {
         Connection.setVoiceMuted(target, !a.voiceMuted)
     }
-    MenuItem(stringResource(R.string.conversation_read_aloud), close) { open(ConversationAction.READ_ALOUD) }
+    MenuItem(stringResource(R.string.conversation_read_aloud), Icons.Filled.RecordVoiceOver, close) { open(ConversationAction.READ_ALOUD) }
     when (target.kind) {
-        Target.Kind.CONTACT -> MenuItem(stringResource(R.string.conversation_verify), close) { open(ConversationAction.VERIFY) }
+        Target.Kind.CONTACT -> MenuItem(stringResource(R.string.conversation_verify), Icons.Filled.VerifiedUser, close) { open(ConversationAction.VERIFY) }
         Target.Kind.CHANNEL -> {
-            MenuItem(stringResource(R.string.conversation_link), close) { open(ConversationAction.LINK) }
-            MenuItem(stringResource(R.string.conversation_invite), close) { open(ConversationAction.INVITE) }
-            if (a.admin) MenuItem(stringResource(R.string.conversation_channel_admin), close) { open(ConversationAction.CHANNEL_ADMIN) }
+            MenuItem(stringResource(R.string.conversation_link), Icons.Filled.Share, close) { open(ConversationAction.LINK) }
+            MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
+            if (a.admin) MenuItem(stringResource(R.string.conversation_channel_admin), Icons.Filled.AdminPanelSettings, close) { open(ConversationAction.CHANNEL_ADMIN) }
         }
     }
-    MenuItem(stringResource(R.string.conversation_clear), close) { open(ConversationAction.CLEAR) }
-    MenuItem(stringResource(R.string.conversation_remove), close) { open(ConversationAction.REMOVE) }
+    MenuItem(stringResource(R.string.conversation_clear), Icons.Filled.DeleteSweep, close) { open(ConversationAction.CLEAR) }
+    MenuItem(stringResource(R.string.conversation_remove), Icons.Filled.Delete, close) { open(ConversationAction.REMOVE) }
 }
 
 @Composable
-private fun MenuItem(label: String, close: () -> Unit, act: () -> Unit) {
-    DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
+private fun MenuItem(label: String, icon: ImageVector, close: () -> Unit, act: () -> Unit) {
+    IconMenuItem(label, icon) { close(); act() }
 }
 
 @Composable
@@ -179,9 +206,9 @@ private fun VerifyDialog(state: ConnectionState, target: Target, name: String, o
             }
             Text(stringResource(if (verified) R.string.verify_is_verified else R.string.verify_not_verified))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!verified) KitButton(label = stringResource(R.string.verify_match), onClick = { Connection.setVerified(target.name, true) })
-                else KitButton(label = stringResource(R.string.verify_unmark), onClick = { Connection.setVerified(target.name, false) })
-                KitButton(label = stringResource(R.string.verify_accept_keys), onClick = { Connection.acceptKeys(target.name) })
+                if (!verified) KitButton(icon = Icons.Filled.VerifiedUser, label = stringResource(R.string.verify_match), onClick = { Connection.setVerified(target.name, true) })
+                else KitButton(icon = Icons.Filled.GppBad, label = stringResource(R.string.verify_unmark), onClick = { Connection.setVerified(target.name, false) })
+                KitButton(icon = Icons.Filled.Key, label = stringResource(R.string.verify_accept_keys), onClick = { Connection.acceptKeys(target.name) })
             }
         }
     }
@@ -223,11 +250,11 @@ private fun ChannelAdminDialog(channel: String, onDismiss: () -> Unit) {
             KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val enabled = who.isNotBlank()
-                KitButton(label = stringResource(R.string.channel_admin_kick), enabled = enabled, onClick = { moderate("Kick", who.trim()) })
-                KitButton(label = stringResource(R.string.channel_admin_ban), enabled = enabled, onClick = { moderate("Ban", who.trim()) })
-                KitButton(label = stringResource(R.string.channel_admin_unban), enabled = enabled, onClick = { moderate("Unban", who.trim()) })
-                KitButton(label = stringResource(R.string.channel_admin_make_admin), enabled = enabled, onClick = { moderate("MakeAdmin", who.trim()) })
-                KitButton(label = stringResource(R.string.channel_admin_remove_admin), enabled = enabled, onClick = { moderate("RemoveAdmin", who.trim()) })
+                KitButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled, onClick = { moderate("Kick", who.trim()) })
+                KitButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled, onClick = { moderate("Ban", who.trim()) })
+                KitButton(icon = Icons.Filled.CheckCircle, label = stringResource(R.string.channel_admin_unban), enabled = enabled, onClick = { moderate("Unban", who.trim()) })
+                KitButton(icon = Icons.Filled.AdminPanelSettings, label = stringResource(R.string.channel_admin_make_admin), enabled = enabled, onClick = { moderate("MakeAdmin", who.trim()) })
+                KitButton(icon = Icons.Filled.RemoveModerator, label = stringResource(R.string.channel_admin_remove_admin), enabled = enabled, onClick = { moderate("RemoveAdmin", who.trim()) })
             }
             Heading(stringResource(R.string.channel_admin_rules))
             KitNumberField(
@@ -237,7 +264,7 @@ private fun ChannelAdminDialog(channel: String, onDismiss: () -> Unit) {
                 label = stringResource(R.string.new_channel_talk_limit),
                 hint = stringResource(R.string.new_channel_talk_limit_about),
             )
-            KitButton(label = stringResource(R.string.channel_admin_set_limit), onClick = {
+            KitButton(icon = Icons.Filled.Timer, label = stringResource(R.string.channel_admin_set_limit), onClick = {
                 Connection.moderate(channel, buildJsonObject { put("TalkLimit", limit) })
             })
             KitField(
@@ -247,11 +274,11 @@ private fun ChannelAdminDialog(channel: String, onDismiss: () -> Unit) {
                 singleLine = false,
                 modifier = Modifier.fillMaxWidth(),
             )
-            KitButton(label = stringResource(R.string.channel_admin_set_welcome), onClick = { moderate("Welcome", welcome.trim()) })
+            KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.channel_admin_set_welcome), onClick = { moderate("Welcome", welcome.trim()) })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KitButton(label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })
-                KitButton(label = stringResource(R.string.channel_admin_public), onClick = { Connection.moderate(channel, JsonPrimitive("MakePublic")) })
-                KitButton(label = stringResource(R.string.channel_admin_show), onClick = { Connection.moderate(channel, JsonPrimitive("Show")) })
+                KitButton(icon = Icons.Filled.Lock, label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })
+                KitButton(icon = Icons.Filled.LockOpen, label = stringResource(R.string.channel_admin_public), onClick = { Connection.moderate(channel, JsonPrimitive("MakePublic")) })
+                KitButton(icon = Icons.Filled.Gavel, label = stringResource(R.string.channel_admin_show), onClick = { Connection.moderate(channel, JsonPrimitive("Show")) })
             }
         }
     }

@@ -3,6 +3,19 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material.icons.filled.PersonRemove
+import androidx.compose.material.icons.filled.Password
+import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.Logout
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
@@ -43,15 +56,15 @@ fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     val ctx = LocalContext.current
     Text(state.address)
     for (p in listOf(SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES, SettingsPage.ACCOUNT_INVITES)) {
-        KitButton(label = stringResource(p.title), onClick = { open(p) }, style = ButtonStyle.TONAL, modifier = rememberReturnFocus(p))
+        PageRow(p, open)
     }
     state.webPage("/account")?.let { url ->
-        KitButton(label = stringResource(R.string.account_web), onClick = {
+        KitButton(icon = Icons.Filled.OpenInBrowser, label = stringResource(R.string.account_web), onClick = {
             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         })
     }
     Heading(stringResource(R.string.menu_log_out))
-    KitButton(label = stringResource(R.string.menu_log_out), onClick = { Connection.logOut(forget = true) }, destructive = true)
+    KitButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.menu_log_out), onClick = { Connection.logOut(forget = true) }, destructive = true)
 }
 
 /** Your display name and status. */
@@ -60,7 +73,7 @@ fun ProfilePage(state: ConnectionState) {
     Heading(stringResource(R.string.account_display_name))
     var name by rememberSaveable(state.displayName) { mutableStateOf(state.displayName) }
     KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.account_display_name), hint = stringResource(R.string.account_display_name_about))
-    KitButton(label = stringResource(R.string.account_save_name), onClick = { Connection.setDisplayName(name.trim()) }, enabled = name.trim() != state.displayName)
+    KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.account_save_name), onClick = { Connection.setDisplayName(name.trim()) }, enabled = name.trim() != state.displayName)
 
     Heading(stringResource(R.string.account_status))
     StatusChoices(state)
@@ -77,14 +90,14 @@ fun SecurityPage(state: ConnectionState) {
     KitField(value = current, onValueChange = { current = it }, label = stringResource(R.string.account_password_current), kind = FieldKind.PASSWORD)
     KitField(value = new, onValueChange = { new = it }, label = stringResource(R.string.account_password_new), kind = FieldKind.PASSWORD)
     KitButton(
-        label = stringResource(R.string.account_password_change),
+        icon = Icons.Filled.Password, label = stringResource(R.string.account_password_change),
         enabled = current.isNotEmpty() && new.isNotEmpty(),
         onClick = { Connection.changePassword(current, new); current = ""; new = "" },
     )
 
     Heading(stringResource(R.string.account_recovery))
     var confirmRecovery by remember { mutableStateOf(false) }
-    KitButton(label = stringResource(R.string.account_new_recovery), onClick = { confirmRecovery = true })
+    KitButton(icon = Icons.Filled.Key, label = stringResource(R.string.account_new_recovery), onClick = { confirmRecovery = true })
     if (confirmRecovery) {
         ConfirmDialog(
             title = stringResource(R.string.account_new_recovery),
@@ -113,12 +126,12 @@ fun DevicesPage(state: ConnectionState) {
     val scan = rememberQrScanner { code = it }
     if (state.linkRequested) Text(stringResource(R.string.account_link_requested))
     KitField(value = code, onValueChange = { code = it }, label = stringResource(R.string.account_link_code), hint = stringResource(R.string.account_link_code_about))
-    KitButton(label = stringResource(R.string.qr_scan), onClick = scan)
-    KitButton(label = stringResource(R.string.account_link), onClick = { Connection.linkDevice(code); code = "" }, enabled = code.isNotBlank())
+    KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
+    KitButton(icon = Icons.Filled.Link, label = stringResource(R.string.account_link), onClick = { Connection.linkDevice(code); code = "" }, enabled = code.isNotBlank())
 
     Heading(stringResource(R.string.login_other))
     Text(stringResource(R.string.login_other_about))
-    KitButton(label = stringResource(R.string.login_other_button), onClick = { Connection.askLoginLink() })
+    KitButton(icon = Icons.Filled.QrCode, label = stringResource(R.string.login_other_button), onClick = { Connection.askLoginLink() })
     state.loginLink?.let { login ->
         LinkDialog(
             title = stringResource(R.string.login_other),
@@ -142,7 +155,7 @@ fun InvitesPage(state: ConnectionState) {
     Text(stringResource(R.string.invites_about))
     KitNumberField(value = uses, range = 1..100, onCommit = { uses = it }, label = stringResource(R.string.invites_uses))
     KitNumberField(value = days, range = 1..365, onCommit = { days = it }, label = stringResource(R.string.invites_days))
-    KitButton(label = stringResource(R.string.invites_make), onClick = { Connection.createInvite(uses, days) })
+    KitButton(icon = Icons.Filled.Add, label = stringResource(R.string.invites_make), onClick = { Connection.createInvite(uses, days) })
     state.newInvite?.let { invite ->
         LinkDialog(
             title = stringResource(R.string.invites_new),
@@ -161,7 +174,7 @@ fun InvitesPage(state: ConnectionState) {
             val expires = DateUtils.getRelativeTimeSpanString(i.expiresAt * 1000).toString()
             stringResource(R.string.invites_line, i.usesLeft, i.used, expires)
         }) { i ->
-            KitButton(label = stringResource(R.string.invites_revoke), onClick = { Connection.revokeInvite(i.id); Connection.listInvites() })
+            KitButton(icon = Icons.Filled.Delete, label = stringResource(R.string.invites_revoke), onClick = { Connection.revokeInvite(i.id); Connection.listInvites() })
         }
     }
 }
@@ -170,7 +183,7 @@ fun InvitesPage(state: ConnectionState) {
 private fun DevicesList(devices: List<Device>?) {
     var forgetting by remember { mutableStateOf<Device?>(null) }
     if (devices == null) {
-        KitButton(label = stringResource(R.string.account_show_devices), onClick = { Connection.listDevices() })
+        KitButton(icon = Icons.Filled.Devices, label = stringResource(R.string.account_show_devices), onClick = { Connection.listDevices() })
         return
     }
     for (d in devices) {
@@ -180,7 +193,7 @@ private fun DevicesList(devices: List<Device>?) {
             Text(said, Modifier.weight(1f))
             if (!d.thisDevice) {
                 KitButton(
-                    label = stringResource(R.string.account_forget),
+                    icon = Icons.Filled.PersonRemove, label = stringResource(R.string.account_forget),
                     description = stringResource(R.string.account_forget_device, d.name),
                     onClick = { forgetting = d },
                     style = ButtonStyle.TEXT,

@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -28,7 +30,6 @@ import androidx.core.content.ContextCompat
 import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.ui.kit.Choice
 import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /** Whether Android lets Heimdall run in the background without stopping it to save battery. */
@@ -99,7 +100,7 @@ fun PushSettings() {
     if (distributors.isEmpty()) {
         Text(stringResource(R.string.push_none))
         KitButton(
-            label = stringResource(R.string.push_choose_one),
+            icon = Icons.Filled.Download, label = stringResource(R.string.push_choose_one),
             onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://unifiedpush.org/users/distributors/"))) } },
         )
         return
@@ -115,7 +116,8 @@ fun PushSettings() {
     )
     if (on && distributors.size > 1) {
         var current by remember { mutableStateOf(fail.terrible.dev.heimdall.push.Push.current(ctx)) }
-        RadioGroup(
+        fail.terrible.dev.heimdall.ui.kit.ChoiceSetting(
+            stringResource(R.string.push_distributor),
             distributors.map { Choice<String?>(it, distributorName(ctx, it)) },
             current,
             { d ->

@@ -3,6 +3,12 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -86,7 +92,7 @@ fun StatusChoices(state: ConnectionState) {
     var message by rememberSaveable(state.status.message) { mutableStateOf(state.status.message) }
     KitField(value = message, onValueChange = { if (it.length <= 100) message = it }, label = stringResource(R.string.account_status_message))
     KitButton(
-        label = stringResource(R.string.account_save_status_message),
+        icon = Icons.Filled.Save, label = stringResource(R.string.account_save_status_message),
         onClick = { Connection.setStatus(Status(state.status.availability, message.trim())) },
         enabled = message.trim() != state.status.message,
     )
@@ -202,12 +208,12 @@ private fun InvitationsDialog(state: ConnectionState, onDismiss: () -> Unit) {
                 Text(stringResource(if (i.private) R.string.invitation_private else R.string.invitation_public, i.channel, from))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KitButton(
-                        label = stringResource(R.string.invitation_join),
+                        icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.invitation_join),
                         description = stringResource(R.string.invitation_join_named, i.channel),
                         onClick = { Connection.acceptInvitation(i.id) },
                     )
                     KitButton(
-                        label = stringResource(R.string.invitation_decline),
+                        icon = Icons.Filled.Close, label = stringResource(R.string.invitation_decline),
                         description = stringResource(R.string.invitation_decline_named, i.channel),
                         onClick = { Connection.declineInvitation(i.id) },
                     )
@@ -226,12 +232,12 @@ private fun InvitationsDialog(state: ConnectionState, onDismiss: () -> Unit) {
                 Text(who)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KitButton(
-                        label = stringResource(R.string.contact_request_add),
+                        icon = Icons.Filled.PersonAdd, label = stringResource(R.string.contact_request_add),
                         description = stringResource(R.string.contact_request_add_named, who),
                         onClick = { Connection.addContact(r.address.ifEmpty { r.name }) },
                     )
                     KitButton(
-                        label = stringResource(R.string.contact_request_decline),
+                        icon = Icons.Filled.Close, label = stringResource(R.string.contact_request_decline),
                         description = stringResource(R.string.contact_request_decline_named, who),
                         onClick = { Connection.declineContact(r.name) },
                     )
@@ -258,7 +264,7 @@ private fun JoinLinkDialog(onDismiss: () -> Unit) {
     ) {
         Text(stringResource(R.string.join_link_about))
         KitField(value = link, onValueChange = { link = it }, label = stringResource(R.string.join_link_field), kind = FieldKind.PLAIN, modifier = Modifier.fillMaxWidth())
-        KitButton(label = stringResource(R.string.qr_scan), onClick = scan)
+        KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
     }
 }
 

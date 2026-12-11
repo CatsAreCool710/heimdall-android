@@ -21,6 +21,9 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Add
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -336,10 +339,10 @@ private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
         )
         Text(stringResource(R.string.sound_theme_about), style = MaterialTheme.typography.bodySmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KitButton(label = stringResource(R.string.sound_theme_add), onClick = {
+            KitButton(icon = Icons.Filled.Add, label = stringResource(R.string.sound_theme_add), onClick = {
                 zipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed"))
             })
-            if (current != null) KitButton(label = stringResource(R.string.sound_theme_remove), onClick = { removing = current })
+            if (current != null) KitButton(icon = Icons.Filled.Delete, label = stringResource(R.string.sound_theme_remove), onClick = { removing = current })
         }
     }
     removing?.let { t ->
