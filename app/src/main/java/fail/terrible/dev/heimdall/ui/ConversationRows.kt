@@ -75,9 +75,12 @@ object ConversationRows {
         if (waiting > 0) add(res.getString(R.string.row_missed, waiting))
     }.joinToString(", ")
 
-    /** Under the Contacts tab: how many are online (Echo aside), and turns missed from them. */
+    /**
+     * Under the Contacts tab: how many are online, and turns missed from them. Echo is a contact
+     * like any other and always answers, so it counts as online.
+     */
     fun contactsTab(res: Resources, contacts: List<Contact>, missed: Map<Target, Int>): String = buildList {
-        val online = contacts.count { !it.isEcho && it.mutual && it.online }
+        val online = contacts.count { it.isEcho || (it.mutual && it.online) }
         add(if (online == 0) res.getString(R.string.tab_nobody_online) else res.getString(R.string.tab_contacts_online, online))
         val waiting = contacts.sumOf { missed[it.target] ?: 0 }
         if (waiting > 0) add(res.getString(R.string.row_missed, waiting))

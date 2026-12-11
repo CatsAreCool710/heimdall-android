@@ -61,7 +61,8 @@ class ConversationRowsTest {
             Contact(name = "lee", online = true),
             Contact(name = "sam", mutual = true),
         )
-        assertEquals("1 online", ConversationRows.contactsTab(res, contacts, emptyMap()))
+        // Echo counts, as any contact; lee and sam are not both ways and online.
+        assertEquals("2 online", ConversationRows.contactsTab(res, contacts, emptyMap()))
         assertEquals("nobody online", ConversationRows.contactsTab(res, emptyList(), emptyMap()))
     }
 
