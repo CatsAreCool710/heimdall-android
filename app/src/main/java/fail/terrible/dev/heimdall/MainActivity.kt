@@ -3,6 +3,23 @@
 
 package fail.terrible.dev.heimdall
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import fail.terrible.dev.heimdall.settings.FontChoice
+import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.heimdall.ui.kit.LocalThickFocus
+import kotlinx.coroutines.delay
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -11,10 +28,10 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
@@ -25,7 +42,6 @@ import fail.terrible.dev.heimdall.ui.LinkScreen
 import fail.terrible.dev.heimdall.ui.LoginScreen
 import fail.terrible.dev.heimdall.ui.MainMenu
 import fail.terrible.dev.heimdall.ui.SettingsScreen
-import fail.terrible.dev.heimdall.settings.ThemeMode
 import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
 
 /**
@@ -37,7 +53,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Phone.load(this)
-        setContent { HeimdallTheme(themeMode = ThemeMode.SYSTEM) { FeedbackHost { AppRoot() } } }
+        setContent { AccessibleTheme { FeedbackHost { AppRoot() } } }
         if (!openLoginLink(intent)) Connection.resume(this)
         runChecksFrom(intent)
     }
@@ -124,3 +140,49 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/**
+ * The theme and the accessibility settings that reach every screen: contrast, font, undimmed
+ * text, focus outline, touch size, the screen kept on, and the frame that flashes for a message.
+ */
+@Composable
+private fun AccessibleTheme(content: @Composable () -> Unit) {
+    val p by Phone.settings.collectAsState()
+    HeimdallTheme(
+        themeMode = p.theme,
+        fontChoice = if (p.readableFont) FontChoice.ATKINSON_HYPERLEGIBLE else FontChoice.OPEN_SANS,
+        fullStrengthText = p.fullStrengthText,
+    ) {
+        CompositionLocalProvider(
+            LocalThickFocus provides p.thickFocus,
+            LocalMinimumInteractiveComponentSize provides if (p.largerTargets) 56.dp else 48.dp,
+        ) {
+            val view = LocalView.current
+            DisposableEffect(p.keepScreenOn) {
+                view.keepScreenOn = p.keepScreenOn
+                onDispose { view.keepScreenOn = false }
+            }
+            var flashing by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                Connection.alerts.collect {
+                    flashing = true
+                    delay(FLASH_MS)
+                    flashing = false
+                }
+            }
+            Box(Modifier.fillMaxSize()) {
+                content()
+                if (flashing) {
+                    // Seen, not read: the message itself is read or shown as usual.
+                    Box(
+                        Modifier.fillMaxSize()
+                            .border(12.dp, MaterialTheme.colorScheme.primary)
+                            .clearAndSetSemantics { },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val FLASH_MS = 600L

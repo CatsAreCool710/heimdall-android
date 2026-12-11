@@ -7,7 +7,20 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import fail.terrible.dev.heimdall.access.TtsSpeaker
+import fail.terrible.dev.heimdall.access.blinkCameraLight
+import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.heimdall.settings.ReadFrom
+import fail.terrible.dev.heimdall.settings.SpeakWith
 import fail.terrible.dev.heimdall.ui.kit.tellScreenReader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,9 +109,6 @@ data class ConnectionState(
     /** This account's server invitations, once asked for, and a new one's code and link. Never logged. */
     val invites: List<InviteInfo>? = null,
     val newInvite: NewInvite? = null,
-    /** This account is a bot, or has asked to be. */
-    val bot: Boolean = false,
-    val botPending: Boolean = false,
     /** History kept, by conversation, as asked for. */
     val retention: Map<Target, Retention> = emptyMap(),
 ) {
@@ -450,8 +460,6 @@ object Connection {
     /** Asks for the message of the day; it comes as [ConnectionState.motd]. */
     fun motd() = send("\"Motd\"")
 
-    /** Asks to be marked as a bot, saying what it does; null takes the request or mark back. */
-    fun askBot(about: String?) = command("AskBot", about?.let { JsonPrimitive(it) } ?: JsonNull)
 
     /** Changes the account's password. Both go straight to the engine and are never kept. */
     fun changePassword(current: String, new: String) =
@@ -480,6 +488,7 @@ object Connection {
         val address = state.value.address
         stop()
         mutableState.value = ConnectionState(address = address)
+        synchronized(this) { speaker?.shutdown(); speaker = null }
         runCatching { context.stopService(android.content.Intent(context, KeepAliveService::class.java)) }
     }
 
@@ -533,7 +542,6 @@ object Connection {
                 is EngineEvent.Motd -> s.copy(motd = event.text.orEmpty())
                 is EngineEvent.Invites -> s.copy(invites = event.invites)
                 is EngineEvent.InviteCreated -> s.copy(newInvite = ConnectionState.NewInvite(event.code, event.link))
-                is EngineEvent.OwnBot -> s.copy(bot = event.bot, botPending = event.pending)
                 is EngineEvent.RetentionOf -> s.copy(retention = s.retention + (event.conversation to event.retention))
                 EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
@@ -551,7 +559,10 @@ object Connection {
                 is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
                 is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
                 is EngineEvent.Item -> {
-                    if (event.live && !event.item.own) messageCame(s, event.conversation, event.item)
+                    if (event.live && !event.item.own) {
+                        messageCame(s, event.conversation, event.item)
+                        alert()
+                    }
                     val history = if (event.conversation == s.open) place(s.history, event.item) else s.history
                     val unread = if (event.live && !event.item.own && event.conversation != s.open &&
                         event.item.kind is HistoryItem.Kind.Text
@@ -586,7 +597,8 @@ object Connection {
 
     /**
      * A message came: read aloud, as the desktop does, unless its conversation is muted or set not
-     * to be read ([readMessages] is the app's own setting, on until the settings come).
+     * to be read, or, when only the open one is read, it is not open. The phone's settings say
+     * where a conversation does not.
      */
     private fun messageCame(s: ConnectionState, conversation: Target, item: HistoryItem) {
         val text = (item.kind as? HistoryItem.Kind.Text)?.text ?: return
@@ -594,9 +606,29 @@ object Connection {
             Target.Kind.CHANNEL -> s.channels.firstOrNull { it.name == conversation.name }?.let { it.muted to it.readAloud }
             Target.Kind.CONTACT -> s.contacts.firstOrNull { it.name == conversation.name }?.let { it.muted to it.readAloud }
         } ?: (false to null)
-        if (muted || !(readAloud ?: readMessages)) return
-        say(announcement(s, conversation, item, text))
+        val p = Phone.settings.value
+        if (muted || !(readAloud ?: p.readMessages)) return
+        if (p.readFrom == ReadFrom.OPEN && conversation != s.open) return
+        say(announcement(s, conversation, item, text), conversation.toJson())
     }
+
+    /**
+     * A new message or voice turn while Heimdall is on screen, for those who cannot hear its
+     * sound: [alerts] tells the screen to flash, and the camera light blinks, as chosen.
+     */
+    private fun alert() {
+        if (!Notifications.shown) return
+        val p = Phone.settings.value
+        if (p.flashScreen) mutableAlerts.tryEmit(Unit)
+        val c = appContext ?: return
+        if (p.cameraLight) alertScope.launch { blinkCameraLight(c) }
+    }
+
+    private val mutableAlerts = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val alertScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Each new message or voice turn the screen should flash for. */
+    val alerts: SharedFlow<Unit> = mutableAlerts.asSharedFlow()
 
     /** "Kim in Lobby: on my way", or with "replying to Sam, "where are you"" before the text. */
     private fun announcement(s: ConnectionState, conversation: Target, item: HistoryItem, text: String): String {
@@ -608,11 +640,16 @@ object Connection {
         return if (lead == null) "${item.name} in $where: $text" else "${item.name} in $where, $lead: $text"
     }
 
-    /** Whether messages are read aloud where a conversation does not say: the app's setting (step 8). */
-    @Volatile var readMessages = true
+    private var speaker: TtsSpeaker? = null
 
-    private fun say(text: String) {
-        appContext?.tellScreenReader(text)
+    /** Said by the screen reader, or by text-to-speech when chosen and it can speak. */
+    private fun say(text: String, from: String? = null) {
+        val c = appContext ?: return
+        if (Phone.settings.value.speakWith == SpeakWith.TTS) {
+            val tts = synchronized(this) { speaker ?: TtsSpeaker(c).also { speaker = it } }
+            if (tts.speak(text, from)) return
+        }
+        c.tellScreenReader(text)
     }
 
     private class Events(private val generation: Int) : EventSink {

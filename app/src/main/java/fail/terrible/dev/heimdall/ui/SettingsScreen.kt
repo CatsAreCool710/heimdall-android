@@ -48,6 +48,10 @@ import fail.terrible.dev.heimdall.settings.EngineAudio
 import fail.terrible.dev.heimdall.settings.EngineNoise
 import fail.terrible.dev.heimdall.settings.NoiseChoice
 import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.heimdall.settings.PhoneSettings
+import fail.terrible.dev.heimdall.settings.ReadFrom
+import fail.terrible.dev.heimdall.settings.SpeakWith
+import fail.terrible.dev.heimdall.settings.ThemeMode
 import fail.terrible.dev.heimdall.settings.ThroughDnd
 import fail.terrible.dev.heimdall.settings.WhileTalking
 import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
@@ -68,6 +72,7 @@ enum class SettingsPage(val title: Int, val parent: SettingsPage? = null) {
     NOTIFICATIONS(R.string.settings_notifications),
     DATA(R.string.settings_data),
     HISTORY(R.string.settings_history),
+    ACCESSIBILITY(R.string.settings_accessibility),
     BACKGROUND(R.string.settings_background),
     // The account's pages, opened from Account, each about one thing.
     ACCOUNT_PROFILE(R.string.account_profile, ACCOUNT),
@@ -122,6 +127,7 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.MICROPHONE -> MicrophonePage()
                 SettingsPage.DATA -> DataPage()
                 SettingsPage.HISTORY -> HistoryPage()
+                SettingsPage.ACCESSIBILITY -> AccessibilityPage()
                 SettingsPage.SOUNDS -> SoundsPage(open)
                 SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
                 SettingsPage.NOTIFICATIONS -> NotificationsPage()
@@ -302,6 +308,103 @@ private fun NotificationsPage() {
     )
     Heading(stringResource(R.string.dnd_title))
     ThroughDndChoices()
+}
+
+/**
+ * Heidrun's accessibility settings that fit a talking app: how messages are read aloud, how
+ * Heimdall looks, alerts that are seen or felt rather than heard, and touch.
+ */
+@Composable
+private fun AccessibilityPage() {
+    val ctx = LocalContext.current
+    val p by Phone.settings.collectAsState()
+    fun set(change: (PhoneSettings) -> PhoneSettings) = Phone.update(ctx, change)
+
+    Heading(stringResource(R.string.a11y_aloud))
+    SwitchRow(
+        label = stringResource(R.string.a11y_read_messages),
+        checked = p.readMessages,
+        onCheckedChange = { v -> set { it.copy(readMessages = v) } },
+        description = stringResource(R.string.a11y_read_messages_about),
+    )
+    Heading(stringResource(R.string.a11y_read_from), style = MaterialTheme.typography.titleSmall)
+    RadioGroup(
+        listOf(
+            Choice(ReadFrom.EVERY, stringResource(R.string.a11y_read_every)),
+            Choice(ReadFrom.OPEN, stringResource(R.string.a11y_read_open)),
+        ),
+        p.readFrom,
+        { v -> set { it.copy(readFrom = v) } },
+    )
+    Heading(stringResource(R.string.a11y_speak_with), style = MaterialTheme.typography.titleSmall)
+    RadioGroup(
+        listOf(
+            Choice(SpeakWith.SCREEN_READER, stringResource(R.string.a11y_speak_screen_reader)),
+            Choice(SpeakWith.TTS, stringResource(R.string.a11y_speak_tts), stringResource(R.string.a11y_speak_tts_about)),
+        ),
+        p.speakWith,
+        { v -> set { it.copy(speakWith = v) } },
+    )
+
+    Heading(stringResource(R.string.a11y_vision))
+    Heading(stringResource(R.string.a11y_theme), style = MaterialTheme.typography.titleSmall)
+    RadioGroup(
+        listOf(
+            Choice(ThemeMode.SYSTEM, stringResource(R.string.a11y_theme_system)),
+            Choice(ThemeMode.LIGHT, stringResource(R.string.a11y_theme_light)),
+            Choice(ThemeMode.DARK, stringResource(R.string.a11y_theme_dark)),
+            Choice(ThemeMode.HIGH_CONTRAST_DARK, stringResource(R.string.a11y_theme_contrast_dark)),
+            Choice(ThemeMode.HIGH_CONTRAST_LIGHT, stringResource(R.string.a11y_theme_contrast_light)),
+        ),
+        p.theme,
+        { v -> set { it.copy(theme = v) } },
+    )
+    SwitchRow(
+        label = stringResource(R.string.a11y_readable_font),
+        checked = p.readableFont,
+        onCheckedChange = { v -> set { it.copy(readableFont = v) } },
+        description = stringResource(R.string.a11y_readable_font_about),
+    )
+    SwitchRow(
+        label = stringResource(R.string.a11y_full_strength),
+        checked = p.fullStrengthText,
+        onCheckedChange = { v -> set { it.copy(fullStrengthText = v) } },
+        description = stringResource(R.string.a11y_full_strength_about),
+    )
+    SwitchRow(
+        label = stringResource(R.string.a11y_thick_focus),
+        checked = p.thickFocus,
+        onCheckedChange = { v -> set { it.copy(thickFocus = v) } },
+        description = stringResource(R.string.a11y_thick_focus_about),
+    )
+
+    Heading(stringResource(R.string.a11y_hearing))
+    SwitchRow(
+        label = stringResource(R.string.a11y_flash),
+        checked = p.flashScreen,
+        onCheckedChange = { v -> set { it.copy(flashScreen = v) } },
+        description = stringResource(R.string.a11y_flash_about),
+    )
+    SwitchRow(
+        label = stringResource(R.string.a11y_camera_light),
+        checked = p.cameraLight,
+        onCheckedChange = { v -> set { it.copy(cameraLight = v) } },
+        description = stringResource(R.string.a11y_camera_light_about),
+    )
+
+    Heading(stringResource(R.string.a11y_interaction))
+    SwitchRow(
+        label = stringResource(R.string.a11y_larger_targets),
+        checked = p.largerTargets,
+        onCheckedChange = { v -> set { it.copy(largerTargets = v) } },
+        description = stringResource(R.string.a11y_larger_targets_about),
+    )
+    SwitchRow(
+        label = stringResource(R.string.a11y_keep_screen_on),
+        checked = p.keepScreenOn,
+        onCheckedChange = { v -> set { it.copy(keepScreenOn = v) } },
+        description = stringResource(R.string.a11y_keep_screen_on_about),
+    )
 }
 
 /** The history kept on this phone. */

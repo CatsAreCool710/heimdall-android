@@ -34,7 +34,7 @@ import fail.terrible.dev.heimdall.ui.kit.KitField
 import fail.terrible.dev.heimdall.ui.kit.KitNumberField
 
 /**
- * The account, as pages of its own: your name, status and bot mark; your password, recovery key
+ * The account, as pages of its own: your name and status; your password, recovery key
  * and the account's web page; the devices that stay logged in, and linking a new one; and the
  * invitations to the server you made. Logging out is here too.
  */
@@ -54,7 +54,7 @@ fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     KitButton(label = stringResource(R.string.menu_log_out), onClick = { Connection.logOut(forget = true) }, destructive = true)
 }
 
-/** Your display name and status, and whether the account is a bot. */
+/** Your display name and status. */
 @Composable
 fun ProfilePage(state: ConnectionState) {
     Heading(stringResource(R.string.account_display_name))
@@ -65,23 +65,6 @@ fun ProfilePage(state: ConnectionState) {
     Heading(stringResource(R.string.account_status))
     StatusChoices(state)
 
-    Heading(stringResource(R.string.account_bot))
-    when {
-        state.bot -> {
-            Text(stringResource(R.string.account_bot_is))
-            KitButton(label = stringResource(R.string.account_bot_stop), onClick = { Connection.askBot(null) })
-        }
-        state.botPending -> {
-            Text(stringResource(R.string.account_bot_pending))
-            KitButton(label = stringResource(R.string.account_bot_withdraw), onClick = { Connection.askBot(null) })
-        }
-        else -> {
-            var about by rememberSaveable { mutableStateOf("") }
-            Text(stringResource(R.string.account_bot_about))
-            KitField(value = about, onValueChange = { about = it }, label = stringResource(R.string.account_bot_what), singleLine = false)
-            KitButton(label = stringResource(R.string.account_bot_ask), enabled = about.isNotBlank(), onClick = { Connection.askBot(about.trim()) })
-        }
-    }
 }
 
 /** Changing the password, and a new recovery key. */

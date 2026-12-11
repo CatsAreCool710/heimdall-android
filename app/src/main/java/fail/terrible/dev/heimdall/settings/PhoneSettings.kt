@@ -40,7 +40,31 @@ data class PhoneSettings(
     val hapticsOff: Set<String> = emptySet(),
     /** Shown as away after the engine's away minutes with the screen off and no turn. */
     val awayWhenIdle: Boolean = false,
+    // Accessibility, as Heidrun's: reading aloud, seeing, alerts without sound, and touch.
+    /** Messages read aloud where a conversation does not choose for itself. */
+    val readMessages: Boolean = true,
+    val speakWith: SpeakWith = SpeakWith.SCREEN_READER,
+    val readFrom: ReadFrom = ReadFrom.EVERY,
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** Atkinson Hyperlegible, drawn so I, l and 1 look different. */
+    val readableFont: Boolean = false,
+    /** Secondary text in the main text colour, not a fainter one. */
+    val fullStrengthText: Boolean = false,
+    val thickFocus: Boolean = false,
+    /** Controls take touches over 56 dp instead of 48. */
+    val largerTargets: Boolean = false,
+    val keepScreenOn: Boolean = false,
+    /** A coloured frame round the screen for a new message or voice turn, while Heimdall is open. */
+    val flashScreen: Boolean = false,
+    /** The camera light blinks twice for one. */
+    val cameraLight: Boolean = false,
 )
+
+/** Who reads messages aloud: the screen reader, in its voice, or Android's text-to-speech. */
+enum class SpeakWith { SCREEN_READER, TTS }
+
+/** Which conversations are read aloud: the one open, or every one, saying where each is from. */
+enum class ReadFrom { OPEN, EVERY }
 
 /** [PhoneSettings], kept in shared preferences as one JSON value and watched as a flow. */
 object Phone {

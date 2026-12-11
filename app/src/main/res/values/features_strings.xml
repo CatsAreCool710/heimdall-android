@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Menus, dialogs and pages for the features the desktop app has. English only for now. -->
 <resources>
-    <string name="account_bot" translatable="false">Bot</string>
-    <string name="account_bot_about" translatable="false">An account that a program runs can ask the server\'s admins to mark it as a bot, so people know.</string>
-    <string name="account_bot_ask" translatable="false">Ask to be marked as a bot</string>
-    <string name="account_bot_is" translatable="false">This account is marked as a bot.</string>
-    <string name="account_bot_pending" translatable="false">This account asked to be marked as a bot; the admins have not answered yet.</string>
-    <string name="account_bot_stop" translatable="false">Stop being a bot</string>
-    <string name="account_bot_what" translatable="false">What the bot does, and who runs it</string>
-    <string name="account_bot_withdraw" translatable="false">Take the request back</string>
     <string name="account_invites" translatable="false">Invitations to the server</string>
     <string name="account_password" translatable="false">Password</string>
     <string name="account_password_change" translatable="false">Change password</string>
     <string name="account_password_current" translatable="false">Current password</string>
     <string name="account_password_new" translatable="false">New password</string>
-    <string name="account_profile" translatable="false">Name, status and bot</string>
+    <string name="account_profile" translatable="false">Name and status</string>
     <string name="account_security" translatable="false">Password and recovery key</string>
     <string name="account_web" translatable="false">Account page in the browser</string>
     <string name="add_channel_about" translatable="false">A public channel on your server, by its name. For an invite-only channel, use its link.</string>
@@ -219,4 +211,39 @@
     <string name="who_strangers" translatable="false">Not contacts: %1$s</string>
     <string name="who_title" translatable="false">Who can hear %1$s</string>
     <string name="who_verified" translatable="false">verified</string>
+    <string name="a11y_aloud" translatable="false">Read aloud</string>
+    <string name="a11y_camera_light" translatable="false">Camera light for messages</string>
+    <string name="a11y_camera_light_about" translatable="false">The camera light blinks twice when a message or voice turn comes while Heimdall is open.</string>
+    <string name="a11y_flash" translatable="false">Flash for messages</string>
+    <string name="a11y_flash_about" translatable="false">A coloured frame shows round the screen for a moment when a message or voice turn comes while Heimdall is open, for when you can\'t hear the sounds.</string>
+    <string name="a11y_full_strength" translatable="false">Don\'t dim text</string>
+    <string name="a11y_full_strength_about" translatable="false">Descriptions and times show in the main text colour instead of a fainter one.</string>
+    <string name="a11y_hearing" translatable="false">Hearing</string>
+    <string name="a11y_interaction" translatable="false">Interaction</string>
+    <string name="a11y_keep_screen_on" translatable="false">Keep the screen on</string>
+    <string name="a11y_keep_screen_on_about" translatable="false">While Heimdall is on screen. Uses more battery.</string>
+    <string name="a11y_larger_targets" translatable="false">Larger touch targets</string>
+    <string name="a11y_larger_targets_about" translatable="false">Buttons, switches and other controls take touches over at least 56 dp instead of 48.</string>
+    <string name="a11y_read_every" translatable="false">Every conversation, saying where each is from</string>
+    <string name="a11y_read_from" translatable="false">Read aloud from</string>
+    <string name="a11y_read_messages" translatable="false">Read messages aloud</string>
+    <string name="a11y_read_messages_about" translatable="false">New messages are read as they come, such as \"Kim in Lobby: on my way\". Each conversation can choose for itself in its menu, and muted ones stay quiet.</string>
+    <string name="a11y_read_open" translatable="false">Only the conversation open</string>
+    <string name="a11y_readable_font" translatable="false">Easier-to-read font</string>
+    <string name="a11y_readable_font_about" translatable="false">Atkinson Hyperlegible, drawn so letters like I, l and 1 look different.</string>
+    <string name="a11y_speak_screen_reader" translatable="false">Screen reader</string>
+    <string name="a11y_speak_tts" translatable="false">Text-to-speech</string>
+    <string name="a11y_speak_tts_about" translatable="false">Android\'s speech engine, at the accessibility volume. Works even if a screen reader stops reading announcements; the screen reader is used if it cannot start.</string>
+    <string name="a11y_speak_with" translatable="false">Speak with</string>
+    <string name="a11y_theme" translatable="false">Theme</string>
+    <string name="a11y_theme_contrast_dark" translatable="false">High contrast dark</string>
+    <string name="a11y_theme_contrast_light" translatable="false">High contrast light</string>
+    <string name="a11y_theme_dark" translatable="false">Dark</string>
+    <string name="a11y_theme_light" translatable="false">Light</string>
+    <string name="a11y_theme_system" translatable="false">As the phone</string>
+    <string name="a11y_thick_focus" translatable="false">Thicker focus outline</string>
+    <string name="a11y_thick_focus_about" translatable="false">With a keyboard or switch, the control you\'re on has a thicker outline with a contrasting inner ring.</string>
+    <string name="a11y_vision" translatable="false">Vision</string>
+    <string name="settings_accessibility" translatable="false">Accessibility</string>
+    <string name="tts_lines_skipped" translatable="false">Lines skipped: %1$d.</string>
 </resources>

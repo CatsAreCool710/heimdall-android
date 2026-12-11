@@ -55,8 +55,6 @@ sealed interface EngineEvent {
     class InviteCreated(val invite: InviteInfo, val code: String, val link: String) : EngineEvent {
         override fun toString() = "InviteCreated(${invite.id})"
     }
-    /** Whether this account is a bot, or has asked to be. */
-    data class OwnBot(val bot: Boolean, val pending: Boolean) : EngineEvent
     data object PasswordChanged : EngineEvent
     /** How long a conversation's history is kept. */
     data class RetentionOf(val conversation: Target, val retention: Retention) : EngineEvent
@@ -128,7 +126,6 @@ sealed interface EngineEvent {
                 "Motd" -> Motd((body as? JsonPrimitive)?.contentOrNull)
                 "Invites" -> Invites(json.decodeFromJsonElement<List<InviteInfo>>(body))
                 "InviteCreated" -> json.decodeFromJsonElement<InviteCreatedBody>(body).let { InviteCreated(it.invite, it.code, it.link) }
-                "OwnBot" -> json.decodeFromJsonElement<OwnBotBody>(body).let { OwnBot(it.bot, it.pending) }
                 "Retention" -> json.decodeFromJsonElement<RetentionBody>(body).let { RetentionOf(it.conversation, it.retention) }
                 "Lists" -> json.decodeFromJsonElement<ListsBody>(body).let { Lists(it.channels, it.contacts) }
                 "Missed" -> Missed(
@@ -389,8 +386,6 @@ data class InviteInfo(
 @Serializable
 private class InviteCreatedBody(val invite: InviteInfo, val code: String, val link: String)
 
-@Serializable
-private data class OwnBotBody(val bot: Boolean = false, val pending: Boolean = false)
 
 /** How long history is kept: days and count of text messages, hours and count of voice turns. */
 @Serializable

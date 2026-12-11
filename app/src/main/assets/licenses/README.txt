@@ -6,7 +6,8 @@ GNU Affero General Public License 3.0 only (LICENSE at the top of the source).
   Heimdall's AGPL code; each copied file keeps its copyright lines. Among them, the vibration
   player (AppHaptics.kt), whose patterns Heimdall's HapticPatterns.kt plays from each
   sound's pulses, made with the sound as Heidrun's sound tools do, the sound themes (SoundThemes.kt) and the
-  Sounds settings page (SoundsPage.kt).
+  Sounds settings page (SoundsPage.kt), and text-to-speech and the camera light for
+  accessibility (access/TtsSpeaker.kt, access/CameraFlash.kt).
 - Apache-2.0.txt: heimdall-core and the Heimdall protocol crates, AndroidX, Jetpack Compose,
   Material 3, Media3 (the headset button), Kotlin and kotlinx, Tink, DataStore, UniFFI, the
   UnifiedPush connector (waking by push) with Guava, ZXing and ZXing Android Embedded
