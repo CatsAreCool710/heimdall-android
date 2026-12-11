@@ -3,6 +3,9 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import kotlin.math.roundToInt
+import fail.terrible.dev.heimdall.ui.kit.KitSlider
+import androidx.compose.material.icons.filled.Headphones
 import fail.terrible.dev.heimdall.ui.kit.PagedScreen
 import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import fail.terrible.dev.heimdall.settings.WhenTooSlow
@@ -98,7 +101,8 @@ enum class SettingsPage(
 ) {
     ACCOUNT(R.string.settings_account, summary = R.string.settings_account_summary, icon = Icons.Filled.AccountCircle),
     TALKING(R.string.settings_talking, summary = R.string.settings_talking_summary, icon = Icons.Filled.RecordVoiceOver),
-    MICROPHONE(R.string.settings_microphone, summary = R.string.settings_microphone_summary, icon = Icons.Filled.Mic),
+    INPUT(R.string.settings_input, summary = R.string.settings_input_summary, icon = Icons.Filled.Mic),
+    OUTPUT(R.string.settings_output, summary = R.string.settings_output_summary, icon = Icons.Filled.Headphones),
     SOUNDS(R.string.settings_sounds, summary = R.string.settings_sounds_summary, icon = Icons.AutoMirrored.Filled.VolumeUp),
     NOTIFICATIONS(R.string.settings_notifications, summary = R.string.settings_notifications_summary, icon = Icons.Filled.Notifications),
     CONNECTION(R.string.settings_connection, summary = R.string.settings_connection_summary, icon = Icons.Filled.Wifi),
@@ -154,7 +158,8 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.ACCOUNT_DEVICES -> DevicesPage(state)
                 SettingsPage.ACCOUNT_INVITES -> InvitesPage(state)
                 SettingsPage.TALKING -> TalkingPage()
-                SettingsPage.MICROPHONE -> MicrophonePage()
+                SettingsPage.INPUT -> InputPage()
+                SettingsPage.OUTPUT -> OutputPage()
                 SettingsPage.HISTORY -> HistoryPage()
                 SettingsPage.ACCESSIBILITY -> AccessibilityPage()
                 SettingsPage.SOUNDS -> SoundsPage(open)
@@ -191,8 +196,6 @@ internal fun rememberReturnFocus(back: Boolean): Modifier {
 private fun TalkingPage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
-    val e by EngineAudio.settings.collectAsState()
-    Heading(stringResource(R.string.settings_group_buttons))
     ChoiceSetting(
         stringResource(R.string.settings_talk_button),
         listOf(
@@ -212,94 +215,20 @@ private fun TalkingPage() {
         s.headset,
         { v -> Phone.update(ctx) { it.copy(headset = v) } },
     )
-    Heading(stringResource(R.string.vox_heading))
-    val vox = Connection.state.collectAsState().value.vox
-    SwitchRow(
-        label = stringResource(R.string.vox_switch),
-        checked = vox,
-        onCheckedChange = { Connection.setVox(it) },
-        description = stringResource(R.string.vox_switch_about),
-    )
-    ChoiceSetting(
-        stringResource(R.string.vox_sensitivity),
-        listOf(
-            Choice(VoxSensitivity.LOWEST, stringResource(R.string.vox_sensitivity_lowest), stringResource(R.string.vox_sensitivity_lowest_about)),
-            Choice(VoxSensitivity.VERY_LOW, stringResource(R.string.vox_sensitivity_very_low)),
-            Choice(VoxSensitivity.LOW, stringResource(R.string.vox_sensitivity_low), stringResource(R.string.vox_sensitivity_low_about)),
-            Choice(VoxSensitivity.MEDIUM, stringResource(R.string.vox_sensitivity_medium)),
-            Choice(VoxSensitivity.HIGH, stringResource(R.string.vox_sensitivity_high)),
-            Choice(VoxSensitivity.VERY_HIGH, stringResource(R.string.vox_sensitivity_very_high), stringResource(R.string.vox_sensitivity_very_high_about)),
-        ),
-        e.voxSensitivity,
-        { v -> EngineAudio.update { it.copy(voxSensitivity = v) } },
-    )
-    ChoiceSetting(
-        stringResource(R.string.vox_hang),
-        listOf(500, 1000, 1500, 2000, 3000).map { ms ->
-            Choice(
-                ms,
-                when (ms) {
-                    500 -> stringResource(R.string.vox_hang_half)
-                    1000 -> stringResource(R.string.vox_hang_one)
-                    else -> stringResource(R.string.vox_hang_seconds, (ms / 1000.0).toString().trimEnd('0').trimEnd('.'))
-                },
-            )
-        },
-        e.voxHangMs,
-        { v -> EngineAudio.update { it.copy(voxHangMs = v) } },
-    )
-
-    Heading(stringResource(R.string.settings_group_hearing))
-    var output by remember { mutableStateOf(VoiceOutput.saved(ctx)) }
-    ChoiceSetting(
-        stringResource(R.string.settings_voice_plays),
-        listOf(
-            Choice(VoiceOutput.SPEAKER, stringResource(R.string.settings_output_speaker), stringResource(R.string.settings_output_speaker_about)),
-            Choice(VoiceOutput.EARPIECE, stringResource(R.string.settings_output_earpiece), stringResource(R.string.settings_output_earpiece_about)),
-        ),
-        output,
-        { output = it; VoiceOutput.save(ctx, it) },
-    )
-    ChoiceSetting(
-        stringResource(R.string.settings_while_talking),
-        listOf(
-            Choice(WhileTalking.PLAY, stringResource(R.string.settings_while_play)),
-            Choice(WhileTalking.QUIETER, stringResource(R.string.settings_while_quieter)),
-            Choice(WhileTalking.SILENT, stringResource(R.string.settings_while_silent)),
-        ),
-        e.whileTalking,
-        { v -> EngineAudio.update { it.copy(whileTalking = v) } },
-    )
-    ChoiceSetting(
-        stringResource(R.string.settings_duplex),
-        listOf(
-            Choice(Duplex.FULL, stringResource(R.string.settings_duplex_full), stringResource(R.string.settings_duplex_full_about)),
-            Choice(Duplex.HALF, stringResource(R.string.settings_duplex_half), stringResource(R.string.settings_duplex_half_about)),
-        ),
-        e.duplex,
-        { v -> EngineAudio.update { it.copy(duplex = v) } },
-    )
-    ChoiceSetting(
-        stringResource(R.string.settings_replay_speed),
-        listOf(100, 125, 150, 175, 200).map { pct ->
-            Choice(pct, if (pct == 100) stringResource(R.string.settings_replay_normal) else stringResource(R.string.settings_replay_faster, (pct / 100.0).toString().trimEnd('0').trimEnd('.')))
-        },
-        e.replaySpeed,
-        { v -> EngineAudio.update { it.copy(replaySpeed = v) } },
-    )
-    SwitchRow(
-        label = stringResource(R.string.settings_hear_yourself),
-        checked = e.hearYourself,
-        onCheckedChange = { v -> EngineAudio.update { it.copy(hearYourself = v) } },
-        description = stringResource(R.string.settings_hear_yourself_about),
-    )
 }
 
 @Composable
-private fun MicrophonePage() {
+private fun InputPage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
+    VolumeSlider(
+        label = stringResource(R.string.mic_volume),
+        value = e.micVolume,
+        max = 200,
+        set = { v -> EngineAudio.update { it.copy(micVolume = v) } },
+    )
+    Heading(stringResource(R.string.settings_group_voice))
     val noiseChoices = buildList {
         add(Choice(NoiseChoice.HEIMDALL, stringResource(R.string.settings_noise_heimdall), stringResource(R.string.settings_noise_heimdall_about)))
         if (MicEffects.phoneSuppressor()) {
@@ -360,6 +289,137 @@ private fun MicrophonePage() {
         ),
         e.whenTooSlow,
         { v -> EngineAudio.update { it.copy(whenTooSlow = v) } },
+    )
+
+    Heading(stringResource(R.string.vox_heading))
+    val vox = Connection.state.collectAsState().value.vox
+    SwitchRow(
+        label = stringResource(R.string.vox_switch),
+        checked = vox,
+        onCheckedChange = { Connection.setVox(it) },
+        description = stringResource(R.string.vox_switch_about),
+    )
+    ChoiceSetting(
+        stringResource(R.string.vox_sensitivity),
+        listOf(
+            Choice(VoxSensitivity.LOWEST, stringResource(R.string.vox_sensitivity_lowest), stringResource(R.string.vox_sensitivity_lowest_about)),
+            Choice(VoxSensitivity.VERY_LOW, stringResource(R.string.vox_sensitivity_very_low)),
+            Choice(VoxSensitivity.LOW, stringResource(R.string.vox_sensitivity_low), stringResource(R.string.vox_sensitivity_low_about)),
+            Choice(VoxSensitivity.MEDIUM, stringResource(R.string.vox_sensitivity_medium)),
+            Choice(VoxSensitivity.HIGH, stringResource(R.string.vox_sensitivity_high)),
+            Choice(VoxSensitivity.VERY_HIGH, stringResource(R.string.vox_sensitivity_very_high), stringResource(R.string.vox_sensitivity_very_high_about)),
+        ),
+        e.voxSensitivity,
+        { v -> EngineAudio.update { it.copy(voxSensitivity = v) } },
+    )
+    ChoiceSetting(
+        stringResource(R.string.vox_hang),
+        listOf(500, 1000, 1500, 2000, 3000).map { ms ->
+            Choice(
+                ms,
+                when (ms) {
+                    500 -> stringResource(R.string.vox_hang_half)
+                    1000 -> stringResource(R.string.vox_hang_one)
+                    else -> stringResource(R.string.vox_hang_seconds, (ms / 1000.0).toString().trimEnd('0').trimEnd('.'))
+                },
+            )
+        },
+        e.voxHangMs,
+        { v -> EngineAudio.update { it.copy(voxHangMs = v) } },
+    )
+
+    Heading(stringResource(R.string.settings_network))
+    ChoiceSetting(
+        stringResource(R.string.settings_quality),
+        listOf(
+            Choice(QualityChoice.AUTO, stringResource(R.string.settings_quality_auto), stringResource(R.string.settings_quality_auto_about)),
+            Choice(QualityChoice.ULTRA_LOW, stringResource(R.string.settings_quality_ultra_low), stringResource(R.string.settings_quality_ultra_low_about)),
+            Choice(QualityChoice.VERY_LOW, stringResource(R.string.settings_quality_very_low), stringResource(R.string.settings_quality_very_low_about)),
+            Choice(QualityChoice.LOW, stringResource(R.string.settings_quality_low), stringResource(R.string.settings_quality_low_about)),
+            Choice(QualityChoice.MEDIUM, stringResource(R.string.settings_quality_medium), stringResource(R.string.settings_quality_medium_about)),
+            Choice(QualityChoice.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
+            Choice(QualityChoice.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
+        ),
+        e.quality,
+        { v -> EngineAudio.update { it.copy(quality = v) } },
+    )
+}
+
+/** What plays: where and how loud, deafening, and how others are heard while you talk. */
+@Composable
+private fun OutputPage() {
+    val ctx = LocalContext.current
+    val e by EngineAudio.settings.collectAsState()
+    val deafened = Connection.state.collectAsState().value.deafened
+    VolumeSlider(
+        label = stringResource(R.string.output_volume),
+        value = e.outputVolume,
+        max = 100,
+        set = { v -> EngineAudio.update { it.copy(outputVolume = v) } },
+    )
+    SwitchRow(
+        label = stringResource(R.string.settings_deafen),
+        checked = deafened,
+        onCheckedChange = { Connection.setDeafened(it) },
+        description = stringResource(R.string.settings_deafen_about),
+    )
+    Heading(stringResource(R.string.settings_group_hearing))
+    var output by remember { mutableStateOf(VoiceOutput.saved(ctx)) }
+    ChoiceSetting(
+        stringResource(R.string.settings_voice_plays),
+        listOf(
+            Choice(VoiceOutput.SPEAKER, stringResource(R.string.settings_output_speaker), stringResource(R.string.settings_output_speaker_about)),
+            Choice(VoiceOutput.EARPIECE, stringResource(R.string.settings_output_earpiece), stringResource(R.string.settings_output_earpiece_about)),
+        ),
+        output,
+        { output = it; VoiceOutput.save(ctx, it) },
+    )
+    ChoiceSetting(
+        stringResource(R.string.settings_while_talking),
+        listOf(
+            Choice(WhileTalking.PLAY, stringResource(R.string.settings_while_play)),
+            Choice(WhileTalking.QUIETER, stringResource(R.string.settings_while_quieter)),
+            Choice(WhileTalking.SILENT, stringResource(R.string.settings_while_silent)),
+        ),
+        e.whileTalking,
+        { v -> EngineAudio.update { it.copy(whileTalking = v) } },
+    )
+    ChoiceSetting(
+        stringResource(R.string.settings_duplex),
+        listOf(
+            Choice(Duplex.FULL, stringResource(R.string.settings_duplex_full), stringResource(R.string.settings_duplex_full_about)),
+            Choice(Duplex.HALF, stringResource(R.string.settings_duplex_half), stringResource(R.string.settings_duplex_half_about)),
+        ),
+        e.duplex,
+        { v -> EngineAudio.update { it.copy(duplex = v) } },
+    )
+    ChoiceSetting(
+        stringResource(R.string.settings_replay_speed),
+        listOf(100, 125, 150, 175, 200).map { pct ->
+            Choice(pct, if (pct == 100) stringResource(R.string.settings_replay_normal) else stringResource(R.string.settings_replay_faster, (pct / 100.0).toString().trimEnd('0').trimEnd('.')))
+        },
+        e.replaySpeed,
+        { v -> EngineAudio.update { it.copy(replaySpeed = v) } },
+    )
+    SwitchRow(
+        label = stringResource(R.string.settings_hear_yourself),
+        checked = e.hearYourself,
+        onCheckedChange = { v -> EngineAudio.update { it.copy(hearYourself = v) } },
+        description = stringResource(R.string.settings_hear_yourself_about),
+    )
+}
+
+/** A volume in percent, 0 to [max], in steps of ten, read as its percent. */
+@Composable
+private fun VolumeSlider(label: String, value: Int, max: Int, set: (Int) -> Unit) {
+    Text(label)
+    KitSlider(
+        value = value.toFloat(),
+        onValueChange = { v -> ((v / 10f).roundToInt() * 10).coerceIn(0, max).let { if (it != value) set(it) } },
+        range = 0f..max.toFloat(),
+        name = label,
+        spoken = stringResource(R.string.volume_percent, value),
+        steps = max / 10 - 1,
     )
 }
 
@@ -554,22 +614,6 @@ private fun ConnectionPage() {
     Text(stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_not))
     if (!unrestricted) KitButton(icon = Icons.Filled.BatteryChargingFull, label = stringResource(R.string.menu_background_ask), onClick = { requestUnrestricted(ctx) })
     PushSettings()
-
-    Heading(stringResource(R.string.settings_network))
-    ChoiceSetting(
-        stringResource(R.string.settings_quality),
-        listOf(
-            Choice(QualityChoice.AUTO, stringResource(R.string.settings_quality_auto), stringResource(R.string.settings_quality_auto_about)),
-            Choice(QualityChoice.ULTRA_LOW, stringResource(R.string.settings_quality_ultra_low), stringResource(R.string.settings_quality_ultra_low_about)),
-            Choice(QualityChoice.VERY_LOW, stringResource(R.string.settings_quality_very_low), stringResource(R.string.settings_quality_very_low_about)),
-            Choice(QualityChoice.LOW, stringResource(R.string.settings_quality_low), stringResource(R.string.settings_quality_low_about)),
-            Choice(QualityChoice.MEDIUM, stringResource(R.string.settings_quality_medium), stringResource(R.string.settings_quality_medium_about)),
-            Choice(QualityChoice.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
-            Choice(QualityChoice.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
-        ),
-        e.quality,
-        { v -> EngineAudio.update { it.copy(quality = v) } },
-    )
 
     Heading(stringResource(R.string.settings_other_devices))
     SwitchRow(

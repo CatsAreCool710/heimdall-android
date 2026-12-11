@@ -26,7 +26,8 @@ import uniffi.heimdall_mobile.OutputRoute
  * does not touch, and voice plays as media speech beside it (or as a call, on the earpiece).
  *
  * Talking with a Bluetooth or wired headset connected uses its microphone: communication mode,
- * with the headset as the communication device, while the turn is on. Headsets coming and going
+ * with the headset as the communication device, while the turn is on. Hands-free only listening
+ * takes none of that: only a turn that sends does. Headsets coming and going
  * are followed, and said while something plays or records.
  *
  * Called on the engine's sound threads.
@@ -36,6 +37,7 @@ class PhoneAudio(context: Context) : AudioRouting {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val lock = Any()
     private var playing = false
+    /** Your voice is going out: a turn, by the talk key or hands-free. Focus and routing follow this. */
     private var recording = false
     /** The output in use while playing, so it is undone as it was done. */
     private var output: VoiceOutput? = null
@@ -74,10 +76,19 @@ class PhoneAudio(context: Context) : AudioRouting {
         }
     }
 
+    /**
+     * The microphone opened or closed, hands-free listening included. Nothing to take for that:
+     * listening alone leaves music, focus and the call mode alone. The service holds the
+     * microphone type while hands-free is on.
+     */
     override fun inputActive(active: Boolean) = guarded("input") {
+        if (!active) synchronized(lock) { effects.release() }
+    }
+
+    /** A turn of yours starts or ends: focus, and a headset's microphone, while it is on. */
+    override fun inputSending(sending: Boolean) = guarded("sending") {
         synchronized(lock) {
-            recording = active
-            if (!active) effects.release()
+            recording = sending
             route()
             updateFocus()
         }

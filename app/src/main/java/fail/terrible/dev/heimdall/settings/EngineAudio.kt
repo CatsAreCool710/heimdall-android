@@ -64,6 +64,10 @@ data class EngineAudioSettings(
     @SerialName("vox_sensitivity") val voxSensitivity: VoxSensitivity = VoxSensitivity.MEDIUM,
     /** How long after you stop speaking a hands-free turn ends. */
     @SerialName("vox_hang_ms") val voxHangMs: Int = 1000,
+    /** The microphone's volume, in percent, 0 to 200: before echo, noise and gain. */
+    @SerialName("mic_volume") val micVolume: Int = 100,
+    /** Everything the engine plays, voices and sounds, in percent, 0 to 100. */
+    @SerialName("output_volume") val outputVolume: Int = 100,
 )
 
 /**

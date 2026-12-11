@@ -182,7 +182,6 @@
     <string name="remove_contact_body">They are no longer a contact, on every device of your account.</string>
     <string name="remove_title">Remove %1$s?</string>
     <string name="settings_history">History</string>
-    <string name="settings_microphone">Microphone</string>
     <string name="signup_address">Address you want, like kim@example.org</string>
     <string name="signup_back">Back to logging in</string>
     <string name="signup_button">Create account</string>
@@ -248,8 +247,7 @@
     <string name="login_other_button">Make a login link</string>
     <string name="login_other_warning">Scan this on the other device. It works once, for %1$d minutes. Anyone who has it can log in as you, so don\'t share it with anyone else.</string>
     <string name="settings_account_summary">Name, status, password, devices and invitations</string>
-    <string name="settings_talking_summary">Talk and headset buttons, and hearing others</string>
-    <string name="settings_microphone_summary">Noise, echo and loudness of your voice</string>
+    <string name="settings_talking_summary">The talk button and a headset\'s button</string>
     <string name="settings_sounds_summary">Style, volume, each sound and its vibration</string>
     <string name="settings_notifications_summary">Messages and Do Not Disturb</string>
     <string name="settings_connection">Connection</string>
@@ -259,7 +257,6 @@
     <string name="settings_network">Network</string>
     <string name="settings_other_devices">Other devices</string>
     <string name="settings_away">Away</string>
-    <string name="settings_group_buttons">Buttons</string>
     <string name="settings_group_hearing">Hearing others</string>
     <string name="dnd_choice">While Do Not Disturb is on</string>
     <string name="push_distributor">Push app</string>
@@ -354,4 +351,13 @@
     <string name="server_settings_unchanged">Nothing changed.</string>
     <string name="server_settings_less_history">Keeping less history deletes what is older or over the new limits from the server, for everyone, within a minute. Save?</string>
     <string name="save">Save</string>
+    <string name="settings_input">Input</string>
+    <string name="settings_input_summary">Microphone volume, noise, echo, hands-free and quality</string>
+    <string name="settings_output">Output</string>
+    <string name="settings_output_summary">Where voices play, volume, deafening and hearing others</string>
+    <string name="settings_group_voice">Your voice</string>
+    <string name="mic_volume">Microphone volume</string>
+    <string name="output_volume">Output volume, for voices and sounds</string>
+    <string name="settings_deafen">Deafen</string>
+    <string name="settings_deafen_about">Hear nobody, on every conversation, until you turn it off.</string>
 </resources>
