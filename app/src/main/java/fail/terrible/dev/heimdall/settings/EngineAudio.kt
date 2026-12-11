@@ -25,6 +25,9 @@ enum class QualityChoice {
     @SerialName("standard") STANDARD, @SerialName("high") HIGH,
 }
 
+/** How quiet a voice hands-free talking still hears: low for a noisy room, high for a quiet one. */
+enum class VoxSensitivity { @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("high") HIGH }
+
 /** Half: while you talk, everything else is silent except your own turn's tones. */
 enum class Duplex { @SerialName("full") FULL, @SerialName("half") HALF }
 
@@ -47,6 +50,9 @@ data class EngineAudioSettings(
     /** Heimdall's own echo canceller and automatic gain, in the engine. */
     @SerialName("echo_cancellation") val echoCancellation: Boolean = false,
     @SerialName("auto_gain") val autoGain: Boolean = false,
+    @SerialName("vox_sensitivity") val voxSensitivity: VoxSensitivity = VoxSensitivity.MEDIUM,
+    /** How long after you stop speaking a hands-free turn ends. */
+    @SerialName("vox_hang_ms") val voxHangMs: Int = 1000,
 )
 
 /**

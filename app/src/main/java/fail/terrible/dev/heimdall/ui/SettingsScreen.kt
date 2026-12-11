@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.settings.VoxSensitivity
 import fail.terrible.dev.heimdall.settings.Duplex
 import fail.terrible.dev.heimdall.settings.QualityChoice
 import androidx.compose.material.icons.filled.Settings
@@ -199,6 +200,7 @@ internal fun rememberReturnFocus(back: Boolean): Modifier {
 private fun TalkingPage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
+    val e by EngineAudio.settings.collectAsState()
     Heading(stringResource(R.string.settings_group_buttons))
     ChoiceSetting(
         stringResource(R.string.settings_talk_button),
@@ -219,6 +221,40 @@ private fun TalkingPage() {
         s.headset,
         { v -> Phone.update(ctx) { it.copy(headset = v) } },
     )
+    Heading(stringResource(R.string.vox_heading))
+    val vox = Connection.state.collectAsState().value.vox
+    SwitchRow(
+        label = stringResource(R.string.vox_switch),
+        checked = vox,
+        onCheckedChange = { Connection.setVox(it) },
+        description = stringResource(R.string.vox_switch_about),
+    )
+    ChoiceSetting(
+        stringResource(R.string.vox_sensitivity),
+        listOf(
+            Choice(VoxSensitivity.LOW, stringResource(R.string.vox_sensitivity_low), stringResource(R.string.vox_sensitivity_low_about)),
+            Choice(VoxSensitivity.MEDIUM, stringResource(R.string.vox_sensitivity_medium)),
+            Choice(VoxSensitivity.HIGH, stringResource(R.string.vox_sensitivity_high), stringResource(R.string.vox_sensitivity_high_about)),
+        ),
+        e.voxSensitivity,
+        { v -> EngineAudio.update { it.copy(voxSensitivity = v) } },
+    )
+    ChoiceSetting(
+        stringResource(R.string.vox_hang),
+        listOf(500, 1000, 1500, 2000, 3000).map { ms ->
+            Choice(
+                ms,
+                when (ms) {
+                    500 -> stringResource(R.string.vox_hang_half)
+                    1000 -> stringResource(R.string.vox_hang_one)
+                    else -> stringResource(R.string.vox_hang_seconds, (ms / 1000.0).toString().trimEnd('0').trimEnd('.'))
+                },
+            )
+        },
+        e.voxHangMs,
+        { v -> EngineAudio.update { it.copy(voxHangMs = v) } },
+    )
+
     Heading(stringResource(R.string.settings_group_hearing))
     var output by remember { mutableStateOf(VoiceOutput.saved(ctx)) }
     ChoiceSetting(
@@ -230,7 +266,6 @@ private fun TalkingPage() {
         output,
         { output = it; VoiceOutput.save(ctx, it) },
     )
-    val e by EngineAudio.settings.collectAsState()
     ChoiceSetting(
         stringResource(R.string.settings_while_talking),
         listOf(

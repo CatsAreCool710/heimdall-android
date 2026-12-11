@@ -289,4 +289,19 @@
     <string name="settings_replay_speed" translatable="false">Missed turns play at</string>
     <string name="settings_replay_normal" translatable="false">Normal speed</string>
     <string name="settings_replay_faster" translatable="false">%1$s times as fast, pitch kept</string>
+    <string name="vox_heading" translatable="false">Hands-free</string>
+    <string name="vox_switch" translatable="false">Talk hands-free (VOX)</string>
+    <string name="vox_switch_about" translatable="false">A turn starts when the microphone hears you and ends when you stop. The microphone stays open, listening on this phone; nothing is sent until you speak. Never while someone else\'s voice plays.</string>
+    <string name="vox_sensitivity" translatable="false">Sensitivity</string>
+    <string name="vox_sensitivity_low" translatable="false">Low</string>
+    <string name="vox_sensitivity_low_about" translatable="false">Only clear speech, for a noisy room.</string>
+    <string name="vox_sensitivity_medium" translatable="false">Medium</string>
+    <string name="vox_sensitivity_high" translatable="false">High</string>
+    <string name="vox_sensitivity_high_about" translatable="false">Quieter speech too, for a quiet room.</string>
+    <string name="vox_hang" translatable="false">Turn ends after you stop for</string>
+    <string name="vox_hang_seconds" translatable="false">%1$s seconds</string>
+    <string name="menu_vox_on" translatable="false">Hands-free on</string>
+    <string name="menu_vox_off" translatable="false">Hands-free off</string>
+    <string name="vox_hang_half" translatable="false">Half a second</string>
+    <string name="vox_hang_one" translatable="false">1 second</string>
 </resources>

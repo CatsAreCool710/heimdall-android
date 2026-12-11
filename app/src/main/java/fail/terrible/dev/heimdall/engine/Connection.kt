@@ -100,6 +100,8 @@ data class ConnectionState(
     val contactRequests: List<ContactRequest> = emptyList(),
     /** Nobody's voice plays. */
     val deafened: Boolean = false,
+    /** Hands-free: a turn starts when the microphone hears you. */
+    val vox: Boolean = false,
     /** Who can hear a conversation, last asked for. */
     val audience: AudienceInfo? = null,
     /** A channel's link, last asked for, to share. */
@@ -403,6 +405,7 @@ object Connection {
     fun nudge(t: Target) = command("Nudge", target(t))
     fun solo(t: Target?) = command("Solo", t?.let(::target) ?: JsonNull)
     fun setDeafened(on: Boolean) = command("SetDeafened", JsonPrimitive(on))
+    fun setVox(on: Boolean) = command("SetVox", JsonPrimitive(on))
     fun setVoiceMuted(t: Target, muted: Boolean) = command("SetVoiceMuted", pair(t, JsonPrimitive(muted)))
     fun setReadAloud(t: Target, on: Boolean?) = command("SetReadAloud", pair(t, JsonPrimitive(on)))
 
@@ -548,6 +551,7 @@ object Connection {
                 is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin)
                 is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)
                 is EngineEvent.Deafened -> s.copy(deafened = event.on)
+                is EngineEvent.Vox -> s.copy(vox = event.on)
                 is EngineEvent.Audience -> s.copy(audience = event.audience)
                 is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private))
                 is EngineEvent.SafetyWords -> s.copy(safetyWords = ConnectionState.SafetyWordsInfo(event.contact, event.rows))

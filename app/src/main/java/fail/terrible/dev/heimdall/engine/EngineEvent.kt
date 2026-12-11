@@ -41,6 +41,8 @@ sealed interface EngineEvent {
     /** People asking to add this account as a contact. */
     data class ContactRequests(val waiting: List<ContactRequest>) : EngineEvent
     data class Deafened(val on: Boolean) : EngineEvent
+    /** Hands-free talking (VOX) is on or off: on login and on every change. */
+    data class Vox(val on: Boolean) : EngineEvent
     /** Who can hear a conversation, as asked for. */
     data class Audience(val audience: AudienceInfo) : EngineEvent
     /** A channel's link, to share. */
@@ -125,6 +127,7 @@ sealed interface EngineEvent {
                 "Invitations" -> json.decodeFromJsonElement<InvitationsBody>(body).let { Invitations(it.waiting, it.autoJoin) }
                 "ContactRequests" -> ContactRequests(json.decodeFromJsonElement<ContactRequestsBody>(body).waiting)
                 "Deafened" -> Deafened(body.jsonPrimitive.booleanOrNull ?: false)
+                "Vox" -> Vox(body.jsonPrimitive.booleanOrNull ?: false)
                 "Audience" -> Audience(json.decodeFromJsonElement<AudienceInfo>(body))
                 "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private) }
                 "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words) }

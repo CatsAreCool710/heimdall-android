@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
@@ -166,6 +168,9 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                         item(stringResource(R.string.menu_join_link), Icons.Filled.QrCodeScanner) { action = ListAction.JOIN_LINK }
                         item(stringResource(if (state.deafened) R.string.menu_undeafen else R.string.menu_deafen), if (state.deafened) Icons.Filled.Hearing else Icons.Filled.HearingDisabled) {
                             Connection.setDeafened(!state.deafened)
+                        }
+                        item(stringResource(if (state.vox) R.string.menu_vox_off else R.string.menu_vox_on), if (state.vox) Icons.Filled.MicOff else Icons.Filled.Mic) {
+                            Connection.setVox(!state.vox)
                         }
                         item(stringResource(R.string.menu_sort), Icons.AutoMirrored.Filled.Sort) { sorting = true }
                         item(stringResource(R.string.motd_title), Icons.Filled.Campaign) { action = ListAction.MOTD }
