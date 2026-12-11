@@ -61,6 +61,8 @@
     <string name="sort_name" translatable="false">By name</string>
     <string name="sort_online_first" translatable="false">Online first, then by name</string>
     <string name="sort_recent" translatable="false">Most recent first</string>
+    <string name="pane_conversations" translatable="false">Conversations</string>
+    <string name="pane_conversation" translatable="false">Conversation</string>
     <string name="choose_conversation" translatable="false">Choose a channel or contact to open it here.</string>
     <string name="conversation_options" translatable="false">Conversation options</string>
     <string name="play_missed" translatable="false">Play %1$d missed</string>

@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Connection
@@ -48,7 +47,6 @@ import fail.terrible.dev.heimdall.engine.Target
 import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
 import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
 import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitField
 
 /**
  * One conversation: its history (messages and turns, newest at the bottom), a field to write a
@@ -63,7 +61,6 @@ import fail.terrible.dev.heimdall.ui.kit.KitField
 fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Unit)?) {
     val name = conversationName(state, target)
     val missed = state.missed[target] ?: 0
-    var draft by rememberSaveable(target) { mutableStateOf("") }
     var replyTo by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     val answering = replyTo?.let { id -> state.history.firstOrNull { it.id == id } }
     val list = rememberLazyListState()
@@ -133,31 +130,14 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                     KitButton(label = stringResource(R.string.cancel_reply), onClick = { replyTo = null }, style = ButtonStyle.TEXT)
                 }
             }
-            fun send() {
-                val text = draft.trim()
-                if (text.isEmpty()) return
-                Connection.sendMessage(target, text, replyTo)
-                draft = ""
-                replyTo = null
-            }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                KitField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    label = stringResource(R.string.message_to, name),
-                    modifier = Modifier.weight(1f),
-                    singleLine = false,
-                    maxLines = 4,
-                    imeAction = ImeAction.Send,
-                    onImeAction = ::send,
-                )
-                KitButton(
-                    label = stringResource(R.string.send),
-                    onClick = ::send,
-                    enabled = draft.isNotBlank(),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
+            MessageComposer(
+                key = target.toJson(),
+                label = stringResource(R.string.message_to, name),
+                onSend = { text ->
+                    Connection.sendMessage(target, text, replyTo)
+                    replyTo = null
+                },
+            )
             TalkButton(target, name, state.talking && state.talkingTo == target)
         }
     }

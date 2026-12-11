@@ -7,6 +7,9 @@ GNU Affero General Public License 3.0 only (LICENSE at the top of the source).
 - Apache-2.0.txt: heimdall-core and the Heimdall protocol crates, AndroidX, Jetpack Compose,
   Material 3, Kotlin and kotlinx, Tink, DataStore, UniFFI, and rustls-platform-verifier
   (also under MIT)
+- Unicode-3.0.txt: the emoji picker's emoji, names and keywords, from Unicode's emoji list and
+  CLDR, by Unicode, Inc. tools/emoji/make_emoji_data.py (from Heidrun) makes assets/emoji
+  from them
 
 Fonts, each under the SIL Open Font License 1.1, unmodified, as published at
 https://github.com/google/fonts (ofl/):

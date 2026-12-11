@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
@@ -84,7 +83,7 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
     NavigableListDetailPaneScaffold(
         navigator = navigator,
         listPane = {
-            AnimatedPane {
+            NamedPane(stringResource(R.string.pane_conversations)) {
                 ListsPane(state, onChecks) { target ->
                     Connection.open(target)
                     scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, target.toJson()) }
@@ -92,8 +91,9 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit) {
             }
         },
         detailPane = {
-            AnimatedPane {
-                val target = shownKey?.let { runCatching { Target.fromJson(it) }.getOrNull() }
+            val target = shownKey?.let { runCatching { Target.fromJson(it) }.getOrNull() }
+            // Named by the conversation open, or as the place one opens.
+            NamedPane(target?.let { conversationName(state, it) } ?: stringResource(R.string.pane_conversation)) {
                 if (target == null) {
                     Text(stringResource(R.string.choose_conversation), Modifier.padding(24.dp))
                 } else {
