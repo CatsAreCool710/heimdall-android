@@ -44,9 +44,9 @@ class ConversationRowsTest {
             status = Status(Availability.BUSY, "driving"),
             verified = true,
         )
-        assertEquals("Kim", ConversationRows.contactName(kim))
+        assertEquals("Kim", ConversationRows.contactName(res, kim))
         assertEquals("kim@example.org, online, busy, driving, verified", ConversationRows.contact(res, kim, missed = 0))
-        assertEquals("has not added you back", ConversationRows.contact(res, Contact(name = "lee"), missed = 0))
+        assertEquals("request pending", ConversationRows.contact(res, Contact(name = "lee"), missed = 0))
         assertEquals("test contact, plays back what you say, 1 missed", ConversationRows.contact(res, Contact(name = "Echo"), missed = 1))
     }
 
@@ -68,8 +68,8 @@ class ConversationRowsTest {
 
     @Test
     fun botsAreMarkedAfterTheirName() {
-        assertEquals("helper, bot", ConversationRows.contactName(Contact(name = "helper", bot = true)))
-        assertEquals("Kim", ConversationRows.contactName(Contact(name = "kim", displayName = "Kim")))
+        assertEquals("helper, bot", ConversationRows.contactName(res, Contact(name = "helper", bot = true)))
+        assertEquals("Kim", ConversationRows.contactName(res, Contact(name = "kim", displayName = "Kim")))
     }
 
     @Test

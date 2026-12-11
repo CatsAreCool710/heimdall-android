@@ -54,7 +54,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Pushes from the UnifiedPush distributor the person installed; never Google's. -->
+        <!-- Pushes from the UnifiedPush distributor the person installed; never the platform's own push. -->
         <service
             android:name=".push.HeimdallPushService"
             android:exported="false">

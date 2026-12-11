@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.engine
 
+import fail.terrible.dev.heimdall.R
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
@@ -247,7 +248,7 @@ object Connection {
     /** A login link opened from elsewhere: asked about before it is used. */
     fun offerLoginLink(link: String) {
         val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
-            mutableState.update { it.copy(ended = "That is not a login link.") }
+            mutableState.update { it.copy(ended = appContext?.getString(R.string.not_a_login_link) ?: "That is not a login link.") }
             return
         }
         mutableOffered.value = OfferedLogin(link, info.address, info.server)
@@ -265,7 +266,7 @@ object Connection {
     /** Logs in with a `heimdall://login?...` link from the account page, which names the address. */
     fun logInWithLink(context: Context, link: String, stayLoggedIn: Boolean) {
         val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
-            mutableState.update { it.copy(ended = "That is not a login link.") }
+            mutableState.update { it.copy(ended = appContext?.getString(R.string.not_a_login_link) ?: "That is not a login link.") }
             return
         }
         start(context, info.address, info.server, LoginSecret.Link(link), stayLoggedIn, keepTrying = false)
@@ -731,7 +732,7 @@ object Connection {
     }
 
     /**
-     * A new message or voice turn while Heimdall is on screen, for those who cannot hear its
+     * A new message or voice message while Heimdall is on screen, for those who cannot hear its
      * sound: [alerts] tells the screen to flash, and the camera light blinks, as chosen.
      */
     private fun alert() {
@@ -745,7 +746,7 @@ object Connection {
     private val mutableAlerts = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val alertScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** Each new message or voice turn the screen should flash for. */
+    /** Each new message or voice message the screen should flash for. */
     val alerts: SharedFlow<Unit> = mutableAlerts.asSharedFlow()
 
     private var speaker: TtsSpeaker? = null

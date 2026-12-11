@@ -52,7 +52,7 @@ adb logcat -s HeimdallCheck
 ```
 
 The voice test plays a stream through `AudioTrack` from the foreground
-service, as incoming turns will, on the loudspeaker, or on the earpiece
+service, as incoming voice will, on the loudspeaker, or on the earpiece
 with "Play voice on the earpiece" on (`--es voice_output EARPIECE`). With
 "Play the voice test after a restart" on (`--ez arm_voice_test true`), it
 plays after the phone restarts. Its log tag is `HeimdallVoiceTest`; what
@@ -64,7 +64,7 @@ target it, unless the app holds `BLUETOOTH_CONNECT`. The app asks for it
 later; for now grant it with
 `adb shell pm grant fail.terrible.dev.heimdall.debug android.permission.BLUETOOTH_CONNECT`.
 
-## Licence
+## License
 
 Contributions are under the GNU Affero General Public License, version 3
 only. Files copied from Heidrun keep their GPL-3.0-or-later notice and
@@ -116,7 +116,8 @@ unsigned when none are; some but not all stops the build.
 
 Use well-known, maintained libraries rather than writing our own, above all
 for cryptography; and copy Heidrun's kit rather than writing controls
-again. No Google Play Services or Firebase: they send data to Google.
+again. No proprietary platform services for push, analytics or crashes: they send
+data to their vendor.
 
 ## Using AI tools
 
@@ -135,10 +136,10 @@ welcome too, on the same terms as any other:
 ## Privacy and accessibility
 
 - Nothing leaves the phone but what the desktop app sends: no analytics,
-  no crash reporting service, no Google services, no update checks.
+  no crash reporting service, no platform vendor services, no update checks.
 - Login links and recovery words are never logged or put in the
   clipboard by the app.
-- The app must work fully with TalkBack and Samsung's screen reader, and
+- The app must work fully with Android's screen readers, and
   with a braille display and a keyboard: one focus stop per row, real
   toggle and selection semantics, headings for sections, nothing said
   twice, and every custom action also in a visible menu.

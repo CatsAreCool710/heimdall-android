@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Connection
@@ -179,7 +180,7 @@ fun InvitesPage(state: ConnectionState) {
     } else {
         ItemsWithButtons(invites, stringResource(R.string.invites_none), { i ->
             val expires = DateUtils.getRelativeTimeSpanString(i.expiresAt * 1000).toString()
-            stringResource(R.string.invites_line, i.usesLeft, i.used, expires)
+            pluralStringResource(R.plurals.invites_line, i.usesLeft, i.usesLeft, i.used, expires)
         }) { i ->
             KitButton(icon = Icons.Filled.Delete, label = stringResource(R.string.invites_revoke), onClick = { Connection.revokeInvite(i.id); Connection.listInvites() })
         }

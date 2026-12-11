@@ -13,7 +13,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
-/** RNNoise's strength, in the engine: off, or low, medium or high. */
+/** The engine noise suppressor's strength, in the engine: off, or low, medium or high. */
 @Serializable
 enum class EngineNoise { @SerialName("off") OFF, @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("high") HIGH }
 

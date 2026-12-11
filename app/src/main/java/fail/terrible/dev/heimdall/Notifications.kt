@@ -32,7 +32,7 @@ object Notifications {
     const val KEY_REPLY = "reply"
     const val EXTRA_TARGET = "target"
 
-    /** Stable request codes, one per purpose: some Samsung builds limit PendingIntent creation. */
+    /** Stable request codes, one per purpose: some phone makers' builds limit PendingIntent creation. */
     private const val REQUEST_OPEN = 1
     private const val REQUEST_TALK = 2
     private const val REQUEST_REPLY = 3
@@ -189,7 +189,7 @@ object Notifications {
     }
 
     /**
-     * Some Samsung builds throw a SecurityException when PendingIntents are made often: a
+     * Some phone makers' builds throw a SecurityException when PendingIntents are made often: a
      * notification without its action beats a crash. The pattern of Heidrun's helper of the same
      * name.
      */

@@ -126,7 +126,7 @@ fun Modifier.focusHighlight(shape: Shape = RoundedCornerShape(8.dp)): Modifier {
  * adjust mode the arrows move focus.
  */
 @Composable
-fun Modifier.dpadColourWheel(
+fun Modifier.dpadColorWheel(
     onHue: (deltaDegrees: Float) -> Unit,
     onSat: (delta: Float) -> Unit,
     hueStep: Float = 10f,

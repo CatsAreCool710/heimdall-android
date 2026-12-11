@@ -161,7 +161,7 @@ fun HeimdallTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Atkinson Hyperlegible instead of Open Sans. */
     readableFont: Boolean = false,
-    /** Secondary text at full strength: the dimmed text roles use the main text colour. */
+    /** Secondary text at full strength: the dimmed text roles use the main text color. */
     fullStrengthText: Boolean = false,
     content: @Composable () -> Unit
 ) {

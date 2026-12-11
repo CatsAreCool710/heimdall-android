@@ -101,7 +101,7 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
         }
     }
     MenuItem(stringResource(R.string.conversation_clear), Icons.Filled.DeleteSweep, close) { open(ConversationAction.CLEAR) }
-    MenuItem(stringResource(R.string.conversation_remove), Icons.Filled.Delete, close) { open(ConversationAction.REMOVE) }
+    MenuItem(stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.conversation_leave else R.string.conversation_remove), Icons.Filled.Delete, close) { open(ConversationAction.REMOVE) }
 }
 
 @Composable
@@ -133,9 +133,9 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             onDismiss = onDismiss,
         )
         ConversationAction.REMOVE -> ConfirmDialog(
-            title = stringResource(R.string.remove_title, name),
+            title = stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.leave_title else R.string.remove_title, name),
             body = stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.remove_channel_body else R.string.remove_contact_body),
-            confirmLabel = stringResource(R.string.remove_button),
+            confirmLabel = stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.leave_button else R.string.remove_button),
             onConfirm = { Connection.remove(target); onDismiss() },
             onDismiss = onDismiss,
         )
@@ -234,7 +234,7 @@ private fun ChannelLinkDialog(state: ConnectionState, channel: String, onDismiss
 
 /**
  * A channel admin's tools, as the desktop's Admin menu: putting someone out or back, its admins,
- * its longest turn and welcome message, and who may join.
+ * its talk time limit and welcome message, and who may join.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

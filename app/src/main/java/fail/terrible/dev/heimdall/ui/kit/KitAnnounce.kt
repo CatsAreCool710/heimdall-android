@@ -73,7 +73,7 @@ fun Modifier.announcedWhenSettled(
     }
     return semantics {
         // Empty, it has no name at all: a screen reader stops on a node named "", and may
-        // recognise the text on screen to read instead.
+        // recognize the text on screen to read instead.
         if (settled.isNotEmpty()) contentDescription = settled
         liveRegion = LiveRegionMode.Polite
     }

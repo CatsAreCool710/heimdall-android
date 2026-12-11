@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Noise taken out of your voice: Heimdall's own (RNNoise, in the engine), the phone's, or none. */
+/** Noise taken out of your voice: Heimdall's own (in the engine), the phone's, or none. */
 enum class NoiseChoice { HEIMDALL, PHONE, NONE }
 
 /** How vibrations are made, as Heidrun offers: the phone's effects, pulses, or on and off. */
@@ -63,15 +63,15 @@ data class PhoneSettings(
     val speakWith: SpeakWith = SpeakWith.SCREEN_READER,
     val readFrom: ReadFrom = ReadFrom.EVERY,
     val theme: ThemeMode = ThemeMode.SYSTEM,
-    /** Atkinson Hyperlegible, drawn so I, l and 1 look different. */
+    /** A font drawn so I, l and 1 look different. */
     val readableFont: Boolean = false,
-    /** Secondary text in the main text colour, not a fainter one. */
+    /** Secondary text in the main text color, not a fainter one. */
     val fullStrengthText: Boolean = false,
     val thickFocus: Boolean = false,
     /** Controls take touches over 56 dp instead of 48. */
     val largerTargets: Boolean = false,
     val keepScreenOn: Boolean = false,
-    /** A coloured frame round the screen for a new message or voice turn, while Heimdall is open. */
+    /** A colored frame around the screen for a new message or voice message, while Heimdall is open. */
     val flashScreen: Boolean = false,
     /** The camera light blinks twice for one. */
     val cameraLight: Boolean = false,

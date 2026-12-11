@@ -89,7 +89,7 @@ enum class VoiceOutput(val usage: VoiceUsage) {
         /**
          * The output for a turn now: the one chosen, or while Do Not Disturb would silence media
          * on the loudspeaker, as [ThroughDnd] says. Android letting Heimdall through Do Not
-         * Disturb (a channel of its allowed, as One UI's app exceptions do) counts as wanting it
+         * Disturb (a channel of its allowed, as some phones' app exceptions do) counts as wanting it
          * heard: as a call, if the setting follows Do Not Disturb.
          */
         fun forNow(context: Context): VoiceOutput {

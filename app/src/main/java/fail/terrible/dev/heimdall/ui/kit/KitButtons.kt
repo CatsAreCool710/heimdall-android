@@ -65,13 +65,13 @@ enum class ButtonStyle { FILLED, TONAL, OUTLINED, TEXT }
 
 /**
  * The app's button. It has the focus outline, an outline that shows on a card as well as on the
- * background, and, when [destructive], the error colour. [description] is what a screen reader
+ * background, and, when [destructive], the error color. [description] is what a screen reader
  * says in place of [label] when the label alone doesn't say enough, such as "Import, libera" for
  * a row's Import; it should start with [label], so voice control can still say what's shown.
  *
  * [large] is a setup screen's main button, tall and with large text. [compact] has little padding,
  * for a button that sits in a line of text. [textStyle] sets the label's style, and
- * [contentColor] its colour on a coloured bar.
+ * [contentColor] its color on a colored bar.
  *
  * While [loading], the button shows a spinner and [loadingLabel] in place of [label], and a press
  * does nothing; it stays enabled, so keyboard and screen reader focus isn't dropped. When loading
@@ -175,7 +175,7 @@ fun KitButton(
 /**
  * A full-width row that does one thing when chosen, such as an item in an actions sheet or a
  * link on the About screen: [label], with [description] below it and an [icon] before it, both
- * read as part of the row; [iconTint] colours the icon to show a state, such as on. [destructive]
+ * read as part of the row; [iconTint] colors the icon to show a state, such as on. [destructive]
  * marks one that deletes or can't be undone. A disabled row is faded and read as disabled.
  */
 @Composable

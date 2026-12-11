@@ -21,7 +21,7 @@ import org.unifiedpush.android.connector.data.PushMessage
 data class PushSubscription(val endpoint: String, val p256dh: String, val auth: String)
 
 /**
- * Waking by push, through UnifiedPush: never Google's. While the phone is not connected, the
+ * Waking by push, through a push app the person chose: never the platform's own. While the phone is not connected, the
  * server sends a push naming no one ("someone talked", "your inbox has something"); it wakes
  * Heimdall, which connects and plays what it missed.
  */

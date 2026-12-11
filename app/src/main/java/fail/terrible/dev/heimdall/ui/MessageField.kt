@@ -3,7 +3,7 @@
 * Copyright (C) 2026 Heidrun contributors
 * Copyright (C) 2026 Heimdall contributors
 *
-* Copied from Heidrun for Heimdall: package renamed; IRC formatting and the background colour left out; the keyboard no longer comes up as focus lands in the field; see the commit history for other changes.
+* Copied from Heidrun for Heimdall: package renamed; IRC formatting and the background color left out; the keyboard no longer comes up as focus lands in the field; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by

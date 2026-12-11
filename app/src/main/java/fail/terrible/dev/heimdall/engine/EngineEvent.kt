@@ -294,7 +294,7 @@ data class AdminState(
 data class ServerSettings(
     val name: String? = null,
     val signups: SignupMode = SignupMode.CLOSED,
-    /** The longest turn anywhere, in seconds. */
+    /** The talk time limit anywhere, in seconds. */
     @SerialName("talk_seconds") val talkSeconds: Int = 60,
     /** The most history kept for those who were away. */
     val history: Retention = Retention(0, 0, 0, 0),
@@ -407,7 +407,7 @@ data class InviteInfo(
 private class InviteCreatedBody(val invite: InviteInfo, val code: String, val link: String)
 
 
-/** How long history is kept: days and count of text messages, hours and count of voice turns. */
+/** How long history is kept: days and count of text messages, hours and count of voice messages. */
 @Serializable
 data class Retention(
     @SerialName("text_days") val textDays: Int,

@@ -132,7 +132,7 @@ class KeepAliveService : Service() {
                     }
                     runCatching {
                         getSystemService(NotificationManager::class.java)
-                            .notify(Notifications.ID_CONNECTION, Notifications.connection(this@KeepAliveService, s) { conversationName(s, it) })
+                            .notify(Notifications.ID_CONNECTION, Notifications.connection(this@KeepAliveService, s) { conversationName(resources, s, it) })
                     }
                 }
         }
@@ -219,7 +219,7 @@ class KeepAliveService : Service() {
         val s = Connection.state.value
         runCatching {
             getSystemService(NotificationManager::class.java)
-                .notify(Notifications.ID_CONNECTION, Notifications.connection(this, s) { conversationName(s, it) })
+                .notify(Notifications.ID_CONNECTION, Notifications.connection(this, s) { conversationName(resources, s, it) })
         }
     }
 
@@ -234,7 +234,7 @@ class KeepAliveService : Service() {
         return runCatching {
             ServiceCompat.startForeground(
                 this, Notifications.ID_CONNECTION,
-                Notifications.connection(this, s) { conversationName(s, it) }, type,
+                Notifications.connection(this, s) { conversationName(resources, s, it) }, type,
             )
             microphone = on
         }.onFailure { Log.w(TAG, "the microphone type was refused: ${it.javaClass.simpleName}") }.isSuccess

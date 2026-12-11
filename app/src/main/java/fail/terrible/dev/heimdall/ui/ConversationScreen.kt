@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.ui.platform.LocalContext
 import fail.terrible.dev.heimdall.engine.contact
 import fail.terrible.dev.heimdall.engine.find
 import androidx.compose.material.icons.filled.Close
@@ -70,7 +71,7 @@ import fail.terrible.dev.heimdall.ui.kit.KitButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Unit)?) {
-    val name = conversationName(state, target)
+    val name = conversationName(LocalContext.current.resources, state, target)
     val missed = state.missed[target] ?: 0
     var replyTo by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     val answering = replyTo?.let { id -> state.history.firstOrNull { it.id == id } }
@@ -240,9 +241,9 @@ private fun HistoryRow(
 }
 
 /** How a conversation is named on screen: a contact by the name the user knows them by. */
-internal fun conversationName(state: ConnectionState, target: Target): String = when (target.kind) {
+internal fun conversationName(res: android.content.res.Resources, state: ConnectionState, target: Target): String = when (target.kind) {
     Target.Kind.CHANNEL -> target.name
-    Target.Kind.CONTACT -> state.contact(target)?.let(ConversationRows::contactName) ?: target.name
+    Target.Kind.CONTACT -> state.contact(target)?.let { ConversationRows.contactName(res, it) } ?: target.name
 }
 
 private fun isMuted(state: ConnectionState, target: Target): Boolean = state.find(target)?.muted ?: false

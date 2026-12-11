@@ -54,7 +54,7 @@ Clone with `git clone --recursive`, then see
 ## Installing
 
 There are no releases yet. Signed APKs will come on this repository's
-releases page, not on Google Play at first: stable releases from `main`, and
+releases page, not in an app store at first: stable releases from `main`, and
 a dev build for every push to `dev`, marked pre-release. Both are the same
 app, signed with the same key, so you can move between them without
 uninstalling.
@@ -83,13 +83,13 @@ reader, please report it.
 If software made with AI isn't for you, that's completely fine, and no hard
 feelings.
 
-## Licence
+## License
 
 Heimdall for Android is free software under the GNU Affero General Public
 License, version 3 only ([LICENSE](LICENSE)). You may use, change and
 share it. If you share a changed version, or let people use a changed one
 over a network, you must offer them its source code under the same
-licence.
+license.
 
 The accessibility kit and some other files are copied from Heidrun, under
 the GNU General Public License, version 3 or later, which may be combined

@@ -118,7 +118,7 @@ fun ConversationsScreen(state: ConnectionState, menu: MainMenu) {
         detailPane = {
             val target = shownKey?.let { runCatching { Target.fromJson(it) }.getOrNull() }
             // Named by the conversation open, or as the place one opens.
-            NamedPane(target?.let { conversationName(state, it) } ?: stringResource(R.string.pane_conversation)) {
+            NamedPane(target?.let { conversationName(LocalContext.current.resources, state, it) } ?: stringResource(R.string.pane_conversation)) {
                 if (target == null) {
                     Text(stringResource(R.string.choose_conversation), Modifier.padding(24.dp))
                 } else {
@@ -201,7 +201,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             } else {
                 state.contacts.map {
                     Row(
-                        it.target, ConversationRows.contactName(it),
+                        it.target, ConversationRows.contactName(res, it),
                         ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0),
                         it.pinned, it.localPinned,
                     )

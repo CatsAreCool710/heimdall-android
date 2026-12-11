@@ -87,7 +87,8 @@ object ConversationRows {
     }.joinToString(", ")
 
     /** The name a contact is shown by: their display name, else their name. */
-    fun contactName(c: Contact): String = (c.displayName ?: c.name).let { if (c.bot) "$it, bot" else it }
+    fun contactName(res: Resources, c: Contact): String =
+        (c.displayName ?: c.name).let { if (c.bot) res.getString(R.string.row_bot, it) else it }
 
     /** How loud it plays here: this phone's own volume, or the account's while volumes are synced. */
     private fun played(account: Int?, here: Int?): Int? =

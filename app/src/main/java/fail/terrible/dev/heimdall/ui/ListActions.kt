@@ -134,7 +134,7 @@ internal fun OneFieldDialog(
 }
 
 /**
- * A new channel, set up as the desktop's New channel dialog does: who may join, its longest turn
+ * A new channel, set up as the desktop's New channel dialog does: who may join, its talk time limit
  * and welcome message as its first rules, and who to invite.
  */
 @Composable
@@ -271,7 +271,7 @@ private fun MotdDialog(state: ConnectionState, onDismiss: () -> Unit) {
     }
 }
 
-/** A channel's longest turn in seconds, 0 for the server's: when making one or changing it. */
+/** A channel's talk time limit in seconds, 0 for the server's: when making one or changing it. */
 @Composable
 internal fun TalkLimitField(seconds: Int, onCommit: (Int) -> Unit) = KitNumberField(
     value = seconds,
