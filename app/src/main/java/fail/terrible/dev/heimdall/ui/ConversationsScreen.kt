@@ -68,7 +68,7 @@ import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit, onSettings: () -> Unit) {
+fun ConversationsScreen(state: ConnectionState, menu: MainMenu) {
     val navigator = rememberListDetailPaneScaffoldNavigator<String>()
     val scope = rememberCoroutineScope()
     val singlePane = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden ||
@@ -86,7 +86,7 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit, onSettings
         navigator = navigator,
         listPane = {
             NamedPane(stringResource(R.string.pane_conversations)) {
-                ListsPane(state, onChecks, onSettings) { target ->
+                ListsPane(state, menu) { target ->
                     Connection.open(target)
                     scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, target.toJson()) }
                 }
@@ -115,24 +115,41 @@ fun ConversationsScreen(state: ConnectionState, onChecks: () -> Unit, onSettings
 /** The lists, with the account's menu. [onOpen] opens a conversation. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onSettings: () -> Unit, onOpen: (Target) -> Unit) {
+private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -> Unit) {
     val res = LocalContext.current.resources
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var sorting by rememberSaveable { mutableStateOf(false) }
     if (sorting) SortDialog(state) { sorting = false }
+    var action by rememberSaveable { mutableStateOf<ListAction?>(null) }
+    action?.let { ListActionDialog(it, state, onDismiss = { action = null }) }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(state.address) },
                 actions = {
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
-                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_sort)) }, onClick = { close(); sorting = true })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.settings_title)) }, onClick = { close(); onSettings() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_checks)) }, onClick = { close(); onChecks() })
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.menu_log_out)) },
-                            onClick = { close(); Connection.logOut(forget = true) },
-                        )
+                        // As the desktop's menus: status, conversations, talking, then the app.
+                        @Composable
+                        fun item(label: String, act: () -> Unit) =
+                            DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
+                        val waiting = state.invitations.size + state.contactRequests.size
+                        item(stringResource(R.string.menu_status)) { action = ListAction.STATUS }
+                        item(stringResource(R.string.menu_new_channel)) { action = ListAction.NEW_CHANNEL }
+                        item(stringResource(R.string.menu_add_channel)) { action = ListAction.ADD_CHANNEL }
+                        item(stringResource(R.string.menu_add_contact)) { action = ListAction.ADD_CONTACT }
+                        item(
+                            if (waiting > 0) stringResource(R.string.menu_invitations_waiting, waiting)
+                            else stringResource(R.string.menu_invitations),
+                        ) { action = ListAction.INVITATIONS }
+                        item(stringResource(R.string.menu_join_link)) { action = ListAction.JOIN_LINK }
+                        item(stringResource(if (state.deafened) R.string.menu_undeafen else R.string.menu_deafen)) {
+                            Connection.setDeafened(!state.deafened)
+                        }
+                        item(stringResource(R.string.menu_sort)) { sorting = true }
+                        item(stringResource(R.string.motd_title)) { action = ListAction.MOTD }
+                        if (state.admin) item(stringResource(R.string.admin_title)) { menu.admin() }
+                        item(stringResource(R.string.settings_title)) { menu.settings() }
+                        item(stringResource(R.string.menu_exit)) { menu.exit() }
                     }
                 },
             )
@@ -177,6 +194,9 @@ private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onSettings: 
         }
     }
 }
+
+/** What the lists' menu opens beyond its own dialogs: the other screens, and leaving. */
+class MainMenu(val settings: () -> Unit, val admin: () -> Unit, val exit: () -> Unit)
 
 /** A row of either list, as shown and read. */
 private data class Row(

@@ -96,6 +96,8 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
         ReactionDetailsSheet(it, whoShown, onSelect = { whoShown = it }, onDismiss = { whoFor = null })
     }
     var volumeOpen by rememberSaveable(target) { mutableStateOf(false) }
+    var action by rememberSaveable(target) { mutableStateOf<ConversationAction?>(null) }
+    action?.let { ConversationActionDialog(it, state, target, name, onDismiss = { action = null }) }
     if (volumeOpen) volumes(state, target)?.let { (account, here) ->
         VolumeDialog(name, target, account, here, onDismiss = { volumeOpen = false })
     }
@@ -136,6 +138,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                                 DropdownMenuItem(text = { Text(label) }, onClick = { close(); act() })
                             }
                         }
+                        ConversationMenuItems(state, target, close) { action = it }
                     }
                 },
             )

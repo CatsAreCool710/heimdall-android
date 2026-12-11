@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menus, dialogs and pages for the features the desktop app has. English only for now. -->
+<resources>
+    <string name="account_bot" translatable="false">Bot</string>
+    <string name="account_bot_about" translatable="false">An account that a program runs can ask the server\'s admins to mark it as a bot, so people know.</string>
+    <string name="account_bot_ask" translatable="false">Ask to be marked as a bot</string>
+    <string name="account_bot_is" translatable="false">This account is marked as a bot.</string>
+    <string name="account_bot_pending" translatable="false">This account asked to be marked as a bot; the admins have not answered yet.</string>
+    <string name="account_bot_stop" translatable="false">Stop being a bot</string>
+    <string name="account_bot_what" translatable="false">What the bot does, and who runs it</string>
+    <string name="account_bot_withdraw" translatable="false">Take the request back</string>
+    <string name="account_invites" translatable="false">Invitations to the server</string>
+    <string name="account_password" translatable="false">Password</string>
+    <string name="account_password_change" translatable="false">Change password</string>
+    <string name="account_password_current" translatable="false">Current password</string>
+    <string name="account_password_new" translatable="false">New password</string>
+    <string name="account_profile" translatable="false">Name, status and bot</string>
+    <string name="account_security" translatable="false">Password and recovery key</string>
+    <string name="account_web" translatable="false">Account page in the browser</string>
+    <string name="add_channel_about" translatable="false">A public channel on your server, by its name. For an invite-only channel, use its link.</string>
+    <string name="add_channel_button" translatable="false">Add</string>
+    <string name="add_channel_name" translatable="false">Channel name</string>
+    <string name="add_channel_title" translatable="false">Add a channel</string>
+    <string name="add_contact_about" translatable="false">They are asked, and become a contact when they add you too.</string>
+    <string name="add_contact_address" translatable="false">Address, like kim@example.org</string>
+    <string name="add_contact_button" translatable="false">Add</string>
+    <string name="add_contact_title" translatable="false">Add a contact</string>
+    <string name="admin_accounts" translatable="false">Accounts</string>
+    <string name="admin_announce" translatable="false">Announcement</string>
+    <string name="admin_announce_send" translatable="false">Send to everyone</string>
+    <string name="admin_announce_text" translatable="false">Announcement to everyone on the server</string>
+    <string name="admin_approve" translatable="false">Approve</string>
+    <string name="admin_approve_named" translatable="false">Approve %1$s</string>
+    <string name="admin_bots" translatable="false">Bots</string>
+    <string name="admin_bots_now" translatable="false">Bots</string>
+    <string name="admin_disable" translatable="false">Turn off</string>
+    <string name="admin_disable_body" translatable="false">They are logged out everywhere and cannot log in until an admin turns the account on again.</string>
+    <string name="admin_disable_named" translatable="false">Turn off %1$s</string>
+    <string name="admin_disable_title" translatable="false">Turn off %1$s?</string>
+    <string name="admin_enable" translatable="false">Turn on</string>
+    <string name="admin_enable_named" translatable="false">Turn on %1$s</string>
+    <string name="admin_is_admin" translatable="false">admin</string>
+    <string name="admin_is_bot" translatable="false">bot</string>
+    <string name="admin_is_disabled" translatable="false">turned off</string>
+    <string name="admin_is_owner" translatable="false">owner</string>
+    <string name="admin_make_admin" translatable="false">Make admin</string>
+    <string name="admin_make_admin_named" translatable="false">Make %1$s an admin</string>
+    <string name="admin_messages" translatable="false">Messages to everyone</string>
+    <string name="admin_motd_clear" translatable="false">Clear message of the day</string>
+    <string name="admin_motd_set" translatable="false">Set message of the day</string>
+    <string name="admin_motd_text" translatable="false">Message of the day</string>
+    <string name="admin_no_accounts" translatable="false">No accounts.</string>
+    <string name="admin_no_bots" translatable="false">No bots.</string>
+    <string name="admin_none_waiting" translatable="false">Nobody is waiting.</string>
+    <string name="admin_not" translatable="false">This account is not one of the server\'s admins.</string>
+    <string name="admin_page_waiting" translatable="false">%1$s, %2$d waiting</string>
+    <string name="admin_reject" translatable="false">Turn down</string>
+    <string name="admin_reject_named" translatable="false">Turn down %1$s</string>
+    <string name="admin_remove_admin" translatable="false">Remove as admin</string>
+    <string name="admin_remove_admin_named" translatable="false">Remove %1$s as an admin</string>
+    <string name="admin_restart" translatable="false">Restart</string>
+    <string name="admin_restart_cancel" translatable="false">Call off the restart</string>
+    <string name="admin_restart_minutes" translatable="false">Minutes from now</string>
+    <string name="admin_restart_plan" translatable="false">Plan the restart</string>
+    <string name="admin_restart_reason" translatable="false">Reason, said to everyone</string>
+    <string name="admin_server" translatable="false">Server</string>
+    <string name="admin_signup_approval" translatable="false">Anyone may ask; an admin approves each</string>
+    <string name="admin_signup_closed" translatable="false">Nobody: admins make accounts</string>
+    <string name="admin_signup_mode" translatable="false">Who may create an account</string>
+    <string name="admin_signup_note" translatable="false">%1$s: %2$s</string>
+    <string name="admin_signup_open" translatable="false">Anyone</string>
+    <string name="admin_signups" translatable="false">Sign-ups</string>
+    <string name="admin_talk_limit" translatable="false">Longest turn</string>
+    <string name="admin_talk_seconds" translatable="false">Seconds, 1 to 600; channels may set shorter</string>
+    <string name="admin_talk_set" translatable="false">Set longest turn</string>
+    <string name="admin_title" translatable="false">Server admin</string>
+    <string name="admin_unmark_bot" translatable="false">Take bot mark away</string>
+    <string name="admin_unmark_bot_named" translatable="false">Take %1$s\'s bot mark away</string>
+    <string name="admin_waiting" translatable="false">Waiting</string>
+    <string name="admin_web" translatable="false">Admin page in the browser</string>
+    <string name="channel_admin_ban" translatable="false">Ban</string>
+    <string name="channel_admin_kick" translatable="false">Put out</string>
+    <string name="channel_admin_make_admin" translatable="false">Make admin</string>
+    <string name="channel_admin_people" translatable="false">People</string>
+    <string name="channel_admin_private" translatable="false">Invite only</string>
+    <string name="channel_admin_public" translatable="false">Anyone may join</string>
+    <string name="channel_admin_remove_admin" translatable="false">Remove admin</string>
+    <string name="channel_admin_rules" translatable="false">Rules</string>
+    <string name="channel_admin_set_limit" translatable="false">Set longest turn</string>
+    <string name="channel_admin_set_welcome" translatable="false">Set welcome message</string>
+    <string name="channel_admin_show" translatable="false">Say the rules</string>
+    <string name="channel_admin_title" translatable="false">Channel admin: %1$s</string>
+    <string name="channel_admin_unban" translatable="false">Unban</string>
+    <string name="channel_admin_who" translatable="false">Who, by address or name</string>
+    <string name="clear_body" translatable="false">Its messages and voice turns are deleted from this phone. The others keep theirs.</string>
+    <string name="clear_button" translatable="false">Delete</string>
+    <string name="clear_title" translatable="false">Delete %1$s\'s history?</string>
+    <string name="contact_request_add" translatable="false">Add</string>
+    <string name="contact_request_add_named" translatable="false">Add %1$s</string>
+    <string name="contact_request_decline" translatable="false">Decline</string>
+    <string name="contact_request_decline_named" translatable="false">Decline %1$s</string>
+    <string name="conversation_channel_admin" translatable="false">Channel admin…</string>
+    <string name="conversation_clear" translatable="false">Delete history…</string>
+    <string name="conversation_invite" translatable="false">Invite someone…</string>
+    <string name="conversation_link" translatable="false">Share link…</string>
+    <string name="conversation_nudge" translatable="false">Nudge</string>
+    <string name="conversation_read_aloud" translatable="false">Read messages aloud…</string>
+    <string name="conversation_remove" translatable="false">Remove…</string>
+    <string name="conversation_solo" translatable="false">Solo: hear only this</string>
+    <string name="conversation_unsolo" translatable="false">Hear everyone again</string>
+    <string name="conversation_verify" translatable="false">Verify…</string>
+    <string name="conversation_voice_off" translatable="false">Stop playing voices here</string>
+    <string name="conversation_voice_on" translatable="false">Play voices here again</string>
+    <string name="conversation_who" translatable="false">Who can hear</string>
+    <string name="field_needed" translatable="false">Fill this in first.</string>
+    <string name="history_about" translatable="false">Messages and voice turns are kept on this phone, encrypted, for as long as each conversation\'s settings say.</string>
+    <string name="history_clear_all" translatable="false">Delete all history on this phone</string>
+    <string name="history_clear_all_body" translatable="false">Every conversation\'s messages and voice turns are deleted from this phone. The others keep theirs.</string>
+    <string name="invitation_decline" translatable="false">Decline</string>
+    <string name="invitation_decline_named" translatable="false">Decline %1$s</string>
+    <string name="invitation_from_contact" translatable="false">from %1$s, a contact</string>
+    <string name="invitation_from_stranger" translatable="false">from %1$s, not a contact</string>
+    <string name="invitation_from_verified" translatable="false">from %1$s, verified</string>
+    <string name="invitation_join" translatable="false">Join</string>
+    <string name="invitation_join_named" translatable="false">Join %1$s</string>
+    <string name="invitation_private" translatable="false">%1$s, invite only, %2$s</string>
+    <string name="invitation_public" translatable="false">%1$s, %2$s</string>
+    <string name="invitations_auto_join" translatable="false">Join contacts\' channels at once</string>
+    <string name="invitations_auto_join_about" translatable="false">An invitation from a contact joins the channel without asking.</string>
+    <string name="invitations_channels" translatable="false">Channels</string>
+    <string name="invitations_contacts" translatable="false">Contact requests</string>
+    <string name="invitations_none" translatable="false">None waiting.</string>
+    <string name="invitations_title" translatable="false">Invitations and requests</string>
+    <string name="invite_about" translatable="false">They get an invitation to join.</string>
+    <string name="invite_button" translatable="false">Invite</string>
+    <string name="invite_title" translatable="false">Invite someone to %1$s</string>
+    <string name="invites_about" translatable="false">An invitation lets people make an account on this server, when it asks for one.</string>
+    <string name="invites_days" translatable="false">Days before it runs out</string>
+    <string name="invites_line" translatable="false">%1$d left, %2$d used, runs out %3$s</string>
+    <string name="invites_made" translatable="false">Your invitations</string>
+    <string name="invites_make" translatable="false">Make an invitation</string>
+    <string name="invites_new" translatable="false">New invitation</string>
+    <string name="invites_new_about" translatable="false">Give this link or QR code to the people you invite. Its code is %1$s. Anyone with it can make an account.</string>
+    <string name="invites_none" translatable="false">None.</string>
+    <string name="invites_revoke" translatable="false">Take back</string>
+    <string name="invites_uses" translatable="false">How many people may use it</string>
+    <string name="join_link_about" translatable="false">A channel\'s link, or an invitation to a server, pasted or scanned from a QR code.</string>
+    <string name="join_link_button" translatable="false">Join</string>
+    <string name="join_link_field" translatable="false">Link</string>
+    <string name="join_link_title" translatable="false">Join with a link</string>
+    <string name="link_code_qr" translatable="false">QR code of this code</string>
+    <string name="link_copy" translatable="false">Copy link</string>
+    <string name="link_private_about" translatable="false">This channel is invite only: anyone with this link or QR code can join it, so give it only to the people you mean.</string>
+    <string name="link_public_about" translatable="false">Anyone with this link or QR code can join.</string>
+    <string name="link_share" translatable="false">Share</string>
+    <string name="link_title" translatable="false">Link to %1$s</string>
+    <string name="loading" translatable="false">Asking…</string>
+    <string name="login_scan" translatable="false">Scan a login QR code</string>
+    <string name="menu_add_channel" translatable="false">Add channel…</string>
+    <string name="menu_add_contact" translatable="false">Add contact…</string>
+    <string name="menu_deafen" translatable="false">Deafen: hear nobody</string>
+    <string name="menu_exit" translatable="false">Exit</string>
+    <string name="menu_invitations" translatable="false">Invitations and requests…</string>
+    <string name="menu_invitations_waiting" translatable="false">Invitations and requests, %1$d waiting…</string>
+    <string name="menu_join_link" translatable="false">Join with a link…</string>
+    <string name="menu_new_channel" translatable="false">New channel…</string>
+    <string name="menu_status" translatable="false">Status…</string>
+    <string name="menu_undeafen" translatable="false">Undeafen</string>
+    <string name="motd_none" translatable="false">There is no message of the day.</string>
+    <string name="motd_title" translatable="false">Message of the day</string>
+    <string name="new_channel_button" translatable="false">Make channel</string>
+    <string name="new_channel_invite" translatable="false">Invite</string>
+    <string name="new_channel_invite_about" translatable="false">Addresses, separated by commas.</string>
+    <string name="new_channel_invite_only" translatable="false">Invite only</string>
+    <string name="new_channel_invite_only_about" translatable="false">Only people invited, or with its link, can join.</string>
+    <string name="new_channel_name" translatable="false">Name</string>
+    <string name="new_channel_needs_name" translatable="false">Give it a name first.</string>
+    <string name="new_channel_talk_limit" translatable="false">Longest turn, in seconds</string>
+    <string name="new_channel_talk_limit_about" translatable="false">0 for the server\'s.</string>
+    <string name="new_channel_title" translatable="false">New channel</string>
+    <string name="new_channel_welcome" translatable="false">Welcome message</string>
+    <string name="new_channel_welcome_about" translatable="false">Said to each person who joins.</string>
+    <string name="qr_code_of" translatable="false">QR code: %1$s</string>
+    <string name="qr_scan" translatable="false">Scan a QR code</string>
+    <string name="qr_scan_prompt" translatable="false">Point the camera at the QR code</string>
+    <string name="read_aloud_default" translatable="false">As the app\'s setting</string>
+    <string name="read_aloud_off" translatable="false">Never</string>
+    <string name="read_aloud_on" translatable="false">Always</string>
+    <string name="read_aloud_title" translatable="false">Read %1$s\'s messages aloud</string>
+    <string name="remove_button" translatable="false">Remove</string>
+    <string name="remove_channel_body" translatable="false">You leave the channel. You can add it again if it is public.</string>
+    <string name="remove_contact_body" translatable="false">They are no longer a contact, on every device of your account.</string>
+    <string name="remove_title" translatable="false">Remove %1$s?</string>
+    <string name="settings_data" translatable="false">Data and other devices</string>
+    <string name="settings_history" translatable="false">History</string>
+    <string name="settings_microphone" translatable="false">Microphone</string>
+    <string name="signup_address" translatable="false">Address you want, like kim@example.org</string>
+    <string name="signup_back" translatable="false">Back to logging in</string>
+    <string name="signup_button" translatable="false">Create account</string>
+    <string name="signup_heading" translatable="false">New account</string>
+    <string name="signup_invite" translatable="false">Invitation code or link, if you have one</string>
+    <string name="signup_invite_about" translatable="false">Or scan the invitation\'s QR code.</string>
+    <string name="signup_note" translatable="false">Note to the server\'s admins</string>
+    <string name="signup_note_about" translatable="false">If they approve new accounts.</string>
+    <string name="signup_open" translatable="false">Create an account</string>
+    <string name="verify_about" translatable="false">Compare these words with your contact, by voice or in person. When they match, nobody is in between.</string>
+    <string name="verify_accept_keys" translatable="false">Accept their new keys</string>
+    <string name="verify_is_verified" translatable="false">Verified.</string>
+    <string name="verify_match" translatable="false">They match: mark as verified</string>
+    <string name="verify_not_verified" translatable="false">Not verified yet.</string>
+    <string name="verify_theirs" translatable="false">Their words, %1$s</string>
+    <string name="verify_title" translatable="false">Verify %1$s</string>
+    <string name="verify_unmark" translatable="false">Mark as not verified</string>
+    <string name="verify_yours" translatable="false">Your words, %1$s</string>
+    <string name="who_bot" translatable="false">bot</string>
+    <string name="who_is_offline" translatable="false">offline</string>
+    <string name="who_is_online" translatable="false">online</string>
+    <string name="who_online" translatable="false">%1$d online</string>
+    <string name="who_strangers" translatable="false">Not contacts: %1$s</string>
+    <string name="who_title" translatable="false">Who can hear %1$s</string>
+    <string name="who_verified" translatable="false">verified</string>
+</resources>

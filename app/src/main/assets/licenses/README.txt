@@ -9,7 +9,8 @@ GNU Affero General Public License 3.0 only (LICENSE at the top of the source).
   Sounds settings page (SoundsPage.kt).
 - Apache-2.0.txt: heimdall-core and the Heimdall protocol crates, AndroidX, Jetpack Compose,
   Material 3, Media3 (the headset button), Kotlin and kotlinx, Tink, DataStore, UniFFI, the
-  UnifiedPush connector (waking by push) with Guava, and rustls-platform-verifier (also under
+  UnifiedPush connector (waking by push) with Guava, ZXing and ZXing Android Embedded
+  (making and scanning QR codes), and rustls-platform-verifier (also under
   MIT)
 - Unicode-3.0.txt: the emoji picker's emoji, names and keywords, from Unicode's emoji list and
   CLDR, by Unicode, Inc. tools/emoji/make_emoji_data.py (from Heidrun) makes assets/emoji

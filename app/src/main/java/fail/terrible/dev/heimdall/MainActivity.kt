@@ -7,7 +7,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,13 +18,13 @@ import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.ui.ChecksScreen
+import fail.terrible.dev.heimdall.ui.AdminScreen
 import fail.terrible.dev.heimdall.ui.ConversationsScreen
 import fail.terrible.dev.heimdall.ui.FeedbackHost
 import fail.terrible.dev.heimdall.ui.LinkScreen
 import fail.terrible.dev.heimdall.ui.LoginScreen
+import fail.terrible.dev.heimdall.ui.MainMenu
 import fail.terrible.dev.heimdall.ui.SettingsScreen
-import fail.terrible.dev.heimdall.ui.storageCheck
 import fail.terrible.dev.heimdall.settings.ThemeMode
 import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
 
@@ -96,20 +95,32 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun AppRoot() {
         val state by Connection.state.collectAsStateWithLifecycle()
-        var checks by rememberSaveable { mutableStateOf(false) }
         var settings by rememberSaveable { mutableStateOf(false) }
-        BackHandler(enabled = checks) { checks = false }
+        var admin by rememberSaveable { mutableStateOf(false) }
+        val loggedIn = state.phase != ConnectionState.Phase.LOGGED_OUT
+        val menu = MainMenu(
+            settings = { settings = true },
+            admin = { admin = true },
+            exit = { Connection.exit(this); finishAndRemoveTask() },
+        )
         when {
-            checks -> ChecksScreen(onBack = { checks = false })
-            settings && state.phase != ConnectionState.Phase.LOGGED_OUT -> SettingsScreen(state, onBack = { settings = false })
+            settings && loggedIn -> SettingsScreen(state, onBack = { settings = false })
+            admin && loggedIn -> AdminScreen(state, onBack = { admin = false })
             state.linkCode != null -> LinkScreen(state.linkCode!!)
             state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
-                ConversationsScreen(state, onChecks = { checks = true }, onSettings = { settings = true })
-            else -> LoginScreen(state, onChecks = { checks = true })
+                ConversationsScreen(state, menu)
+            else -> LoginScreen(state)
         }
     }
 
     private companion object {
         const val CHECK_TAG = "HeimdallCheck"
+
+        /** Runs the engine's storage check: a sentence either way. */
+        fun storageCheck(): String = try {
+            uniffi.heimdall_mobile.checkStorage()
+        } catch (e: Exception) {
+            "The encrypted history failed: ${e.message}"
+        }
     }
 }

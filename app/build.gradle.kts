@@ -219,6 +219,7 @@ dependencies {
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.tink.android)
+    implementation(libs.zxing.android.embedded)
     // The headset button, through a media session.
     implementation(libs.androidx.media3.session)
     // Waking by push through the distributor the person installed; no Google push.

@@ -12,7 +12,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import fail.terrible.dev.heimdall.KeepAliveService
 import fail.terrible.dev.heimdall.Notifications
 import uniffi.heimdall_mobile.EventSink
@@ -62,7 +69,53 @@ data class ConnectionState(
     val linkRequested: Boolean = false,
     /** The server's VAPID key for pushes, from its welcome, once the engine passes it on. */
     val pushKey: String? = null,
+    /** The server's websocket address, from its welcome, for its web pages. */
+    val server: String = "",
+    /** Whether the server has web pages (an account page, and an admin page for admins). */
+    val web: Boolean = false,
+    /** This account is one of the server's admins, or its owner. */
+    val admin: Boolean = false,
+    val owner: Boolean = false,
+    /** The server's administration, once asked for, for admins. */
+    val adminState: AdminState? = null,
+    /** Channel invitations waiting, and whether contacts' are taken at once. */
+    val invitations: List<Invitation> = emptyList(),
+    val autoJoin: Boolean = false,
+    /** People asking to add this account as a contact. */
+    val contactRequests: List<ContactRequest> = emptyList(),
+    /** Nobody's voice plays. */
+    val deafened: Boolean = false,
+    /** Who can hear a conversation, last asked for. */
+    val audience: AudienceInfo? = null,
+    /** A channel's link, last asked for, to share. */
+    val channelLink: ChannelLinkInfo? = null,
+    /** A contact's safety words, last asked for, to compare. */
+    val safetyWords: SafetyWordsInfo? = null,
+    /** The message of the day, once it came; empty for none. */
+    val motd: String? = null,
+    /** This account's server invitations, once asked for, and a new one's code and link. Never logged. */
+    val invites: List<InviteInfo>? = null,
+    val newInvite: NewInvite? = null,
+    /** This account is a bot, or has asked to be. */
+    val bot: Boolean = false,
+    val botPending: Boolean = false,
+    /** History kept, by conversation, as asked for. */
+    val retention: Map<Target, Retention> = emptyMap(),
 ) {
+    /** The web page at [path] on the server, such as /account; null without web pages. */
+    fun webPage(path: String): String? {
+        if (!web) return null
+        val uri = runCatching { java.net.URI(server) }.getOrNull() ?: return null
+        val scheme = when (uri.scheme) { "wss" -> "https"; "ws" -> "http"; else -> return null }
+        return runCatching { java.net.URI(scheme, null, uri.host ?: return null, uri.port, path, null, null).toString() }.getOrNull()
+    }
+
+    data class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean)
+    data class SafetyWordsInfo(val contact: String, val rows: List<SafetyRow>)
+    class NewInvite(val code: String, val link: String) {
+        override fun toString() = "NewInvite"
+    }
+
     // The recovery words are left out, so a logged state gives them away nowhere.
     override fun toString() = "ConnectionState(phase=$phase, address=$address, selected=$selected, talking=$talking)"
 
@@ -119,6 +172,13 @@ object Connection {
 
     fun logInWithPassword(context: Context, address: String, server: String, password: String, stayLoggedIn: Boolean) =
         start(context, address, server, LoginSecret.Password(password), stayLoggedIn, keepTrying = false)
+
+    /**
+     * Makes an account and logs in to it: with an invitation's code or link when the server asks
+     * for one, and a note for its admins when they approve new accounts.
+     */
+    fun signUp(context: Context, address: String, server: String, password: String, invite: String?, note: String) =
+        start(context, address, server, LoginSecret.Signup(password, invite?.trim()?.ifEmpty { null }, note.trim()), stayLoggedIn = true, keepTrying = false)
 
     /** Logs in with a `heimdall://login?...` link from the account page, which names the address. */
     fun logInWithLink(context: Context, link: String, stayLoggedIn: Boolean) {
@@ -307,6 +367,122 @@ object Connection {
         send("""{"SetLocalSort":${order?.toJson() ?: "null"}}""")
     }
 
+    private fun command(name: String, body: JsonElement): Boolean = send(buildJsonObject { put(name, body) }.toString())
+
+    private fun target(t: Target): JsonElement = EngineEvent.json.parseToJsonElement(t.toJson())
+
+    private fun pair(t: Target, value: JsonElement): JsonElement = buildJsonArray { add(target(t)); add(value) }
+
+    /** Sends a request to the server, as heimdall-proto's `ClientMessage` with its `type`. */
+    private fun server(type: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}): Boolean =
+        command("Send", buildJsonObject { put("type", type); fields() })
+
+    /** An administration request (heimdall-proto's `AdminRequest`), by its `action`. */
+    fun admin(action: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) =
+        server("admin") { put("action", action); fields() }
+
+    /** Asks the server for its administration; it comes as [ConnectionState.adminState]. */
+    fun adminState() = admin("state")
+
+    fun nudge(t: Target) = command("Nudge", target(t))
+    fun solo(t: Target?) = command("Solo", t?.let(::target) ?: JsonNull)
+    fun setDeafened(on: Boolean) = command("SetDeafened", JsonPrimitive(on))
+    fun setVoiceMuted(t: Target, muted: Boolean) = command("SetVoiceMuted", pair(t, JsonPrimitive(muted)))
+    fun setReadAloud(t: Target, on: Boolean?) = command("SetReadAloud", pair(t, JsonPrimitive(on)))
+
+    /** Asks who can hear [t]; it comes as [ConnectionState.audience]. */
+    fun whoCanHear(t: Target) {
+        mutableState.update { it.copy(audience = null) }
+        command("WhoCanHear", target(t))
+    }
+
+    fun remove(t: Target) = command("Remove", target(t))
+    fun addChannel(name: String) = command("AddChannel", JsonPrimitive(name.trim()))
+    fun addContact(who: String) = command("AddContact", JsonPrimitive(who.trim()))
+    fun declineContact(who: String) = command("DeclineContact", JsonPrimitive(who))
+    fun acceptInvitation(id: String) = command("AcceptInvitation", JsonPrimitive(id))
+    fun declineInvitation(id: String) = command("DeclineInvitation", JsonPrimitive(id))
+    fun setAutoJoin(on: Boolean) = command("SetAutoJoin", JsonPrimitive(on))
+    fun inviteToChannel(channel: String, who: String) =
+        command("InviteToChannel", buildJsonObject { put("channel", channel); put("who", who.trim()) })
+
+    /** Joins by a channel link or server invitation link, as pasted or scanned. */
+    fun joinLink(text: String) = command("JoinLink", JsonPrimitive(text.trim()))
+
+    /** Asks for a channel's link; it comes as [ConnectionState.channelLink]. */
+    fun channelLink(channel: String) {
+        mutableState.update { it.copy(channelLink = null) }
+        command("ChannelLink", JsonPrimitive(channel))
+    }
+
+    fun forgetChannelLink() = mutableState.update { it.copy(channelLink = null) }
+
+    /**
+     * Makes a channel: [inviteOnly] for one only those invited can join, with its first [rules]
+     * (the engine's `Moderate`, as JSON) and the people to [invite].
+     */
+    fun newChannel(name: String, inviteOnly: Boolean, rules: List<JsonElement>, invite: List<String>) =
+        command("NewChannel", buildJsonObject {
+            put("name", name.trim())
+            put("invite_only", inviteOnly)
+            if (rules.isNotEmpty()) put("rules", JsonArray(rules))
+            if (invite.isNotEmpty()) put("invite", buildJsonArray { invite.forEach { add(it) } })
+        })
+
+    /** A channel admin's command: [what] is the engine's `Moderate`, such as `{"Kick":"kim"}` or `"Show"`. */
+    fun moderate(channel: String, what: JsonElement) =
+        command("Moderate", buildJsonObject { put("channel", channel); put("what", what) })
+
+    /** Asks for a contact's safety words; they come as [ConnectionState.safetyWords]. */
+    fun safetyWords(contact: String) {
+        mutableState.update { it.copy(safetyWords = null) }
+        command("SafetyWords", JsonPrimitive(contact))
+    }
+
+    fun forgetSafetyWords() = mutableState.update { it.copy(safetyWords = null) }
+    fun setVerified(contact: String, verified: Boolean) =
+        command("SetVerified", buildJsonArray { add(contact); add(verified) })
+    fun acceptKeys(contact: String) = command("AcceptKeys", JsonPrimitive(contact))
+
+    /** Deletes a conversation's history on this phone, or all of it with null. */
+    fun clearHistory(t: Target?) = command("ClearHistory", t?.let(::target) ?: JsonNull)
+
+    /** Asks for the message of the day; it comes as [ConnectionState.motd]. */
+    fun motd() = send("\"Motd\"")
+
+    /** Asks to be marked as a bot, saying what it does; null takes the request or mark back. */
+    fun askBot(about: String?) = command("AskBot", about?.let { JsonPrimitive(it) } ?: JsonNull)
+
+    /** Changes the account's password. Both go straight to the engine and are never kept. */
+    fun changePassword(current: String, new: String) =
+        command("ChangePassword", buildJsonObject { put("current", current); put("new", new) })
+
+    /** Server invitations: make one, for [uses] people within [days] (null for the server's limits). */
+    fun createInvite(uses: Int?, days: Int?) = server("invite") {
+        put("request", buildJsonObject {
+            put("action", "create")
+            uses?.let { put("uses", it) }
+            days?.let { put("days", it) }
+        })
+    }
+
+    fun listInvites() = server("invite") { put("request", buildJsonObject { put("action", "list") }) }
+    fun revokeInvite(id: Long) = server("invite") { put("request", buildJsonObject { put("action", "revoke"); put("id", id) }) }
+
+    /** The new invitation was shown and closed: its code is not kept. */
+    fun forgetNewInvite() = mutableState.update { it.copy(newInvite = null) }
+
+    /**
+     * Ends the session and closes Heimdall: the service stops, and it stays logged in, to
+     * connect again when opened.
+     */
+    fun exit(context: Context) {
+        val address = state.value.address
+        stop()
+        mutableState.value = ConnectionState(address = address)
+        runCatching { context.stopService(android.content.Intent(context, KeepAliveService::class.java)) }
+    }
+
     /** The code a second factor asked for. */
     fun secondFactor(code: String) {
         send("{\"SecondFactor\":${JsonPrimitive(code.trim())}}")
@@ -341,7 +517,24 @@ object Connection {
                     phase = ConnectionState.Phase.CONNECTED,
                     address = event.address,
                     ended = null,
+                    server = event.server,
+                    web = event.web,
+                    admin = event.admin || event.owner,
+                    owner = event.owner,
                 )
+                is EngineEvent.AdminChanged -> s.copy(admin = event.admin || event.owner, owner = event.owner)
+                is EngineEvent.Admin -> s.copy(adminState = event.state)
+                is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin)
+                is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)
+                is EngineEvent.Deafened -> s.copy(deafened = event.on)
+                is EngineEvent.Audience -> s.copy(audience = event.audience)
+                is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private))
+                is EngineEvent.SafetyWords -> s.copy(safetyWords = ConnectionState.SafetyWordsInfo(event.contact, event.rows))
+                is EngineEvent.Motd -> s.copy(motd = event.text.orEmpty())
+                is EngineEvent.Invites -> s.copy(invites = event.invites)
+                is EngineEvent.InviteCreated -> s.copy(newInvite = ConnectionState.NewInvite(event.code, event.link))
+                is EngineEvent.OwnBot -> s.copy(bot = event.bot, botPending = event.pending)
+                is EngineEvent.RetentionOf -> s.copy(retention = s.retention + (event.conversation to event.retention))
                 EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
                 is EngineEvent.Missed -> s.copy(missed = event.counts)

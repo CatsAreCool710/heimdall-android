@@ -42,7 +42,7 @@ import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
  * read out once it settles. Logging in through the server's web page comes later.
  */
 @Composable
-fun LoginScreen(state: ConnectionState, onChecks: () -> Unit) {
+fun LoginScreen(state: ConnectionState) {
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
@@ -51,7 +51,10 @@ fun LoginScreen(state: ConnectionState, onChecks: () -> Unit) {
             when (state.phase) {
                 Phase.CONNECTING -> Connecting(state)
                 Phase.SECOND_FACTOR -> SecondFactor(state)
-                else -> LoginForm(state, onChecks)
+                else -> {
+                    var signingUp by rememberSaveable { mutableStateOf(false) }
+                    if (signingUp) SignupForm(state) { signingUp = false } else LoginForm(state) { signingUp = true }
+                }
             }
         }
     }
@@ -103,11 +106,13 @@ private fun NeedsLink(code: String) {
     Text(stringResource(R.string.link_explain))
     // Spaced out, so a screen reader reads it a character at a time.
     Text(code, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.announcedWhenSettled(code.toList().joinToString(" ")))
+    // Or scanned, from Devices in the account's settings on a device that has the keys.
+    QrCode(code, stringResource(R.string.link_code_qr))
     KitButton(label = stringResource(R.string.cancel), onClick = { Connection.logOut(forget = false) })
 }
 
 @Composable
-private fun LoginForm(state: ConnectionState, onChecks: () -> Unit) {
+private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
     val context = LocalContext.current
     val last = remember { Connection.lastLogin(context) }
     var address by rememberSaveable { mutableStateOf(state.address.ifEmpty { last.first }) }
@@ -189,5 +194,48 @@ private fun LoginForm(state: ConnectionState, onChecks: () -> Unit) {
             }
         },
     )
-    KitButton(label = stringResource(R.string.menu_checks), style = ButtonStyle.TEXT, onClick = onChecks)
+    // A login link as a QR code, from another device's account page: logs in once scanned.
+    val scan = rememberQrScanner { scanned -> problem = null; Connection.logInWithLink(context, scanned.trim(), stay) }
+    KitButton(label = stringResource(R.string.login_scan), onClick = scan)
+
+    Heading(stringResource(R.string.signup_heading))
+    KitButton(label = stringResource(R.string.signup_open), onClick = onSignUp)
+}
+
+/** Making an account, then logging in to it, as the desktop's Create account dialog. */
+@Composable
+private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var address by rememberSaveable { mutableStateOf("") }
+    var server by rememberSaveable { mutableStateOf("") }
+    // Never saved across a restart of the screen.
+    var password by remember { mutableStateOf("") }
+    var invite by remember { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val needsAddress = stringResource(R.string.login_needs_address)
+    val needsPassword = stringResource(R.string.login_needs_password)
+    val scan = rememberQrScanner { invite = it }
+    Heading(stringResource(R.string.signup_heading), style = MaterialTheme.typography.headlineSmall)
+    val said = problem ?: state.ended
+    if (said != null) Text(said, color = MaterialTheme.colorScheme.error, modifier = Modifier.announcedWhenSettled(said))
+    KitField(value = address, onValueChange = { address = it }, label = stringResource(R.string.signup_address), hint = stringResource(R.string.login_address_hint), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
+    KitField(value = password, onValueChange = { password = it }, label = stringResource(R.string.login_password), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
+    KitField(value = invite, onValueChange = { invite = it }, label = stringResource(R.string.signup_invite), hint = stringResource(R.string.signup_invite_about), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
+    KitButton(label = stringResource(R.string.qr_scan), onClick = scan)
+    KitField(value = note, onValueChange = { note = it }, label = stringResource(R.string.signup_note), hint = stringResource(R.string.signup_note_about), singleLine = false, modifier = Modifier.fillMaxWidth())
+    KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.login_server), hint = stringResource(R.string.login_server_hint), kind = FieldKind.HOST, modifier = Modifier.fillMaxWidth())
+    KitButton(label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {
+        problem = when {
+            address.isBlank() -> needsAddress
+            password.isEmpty() -> needsPassword
+            else -> null
+        }
+        if (problem == null) {
+            Connection.signUp(context, address.trim(), server.trim(), password, invite, note)
+            password = ""
+            invite = ""
+        }
+    })
+    KitButton(label = stringResource(R.string.signup_back), style = ButtonStyle.TEXT, onClick = onBack)
 }

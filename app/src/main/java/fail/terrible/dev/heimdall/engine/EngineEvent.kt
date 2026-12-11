@@ -23,7 +23,43 @@ import kotlinx.serialization.json.longOrNull
  * so far is read; the rest arrive as [Other], by name.
  */
 sealed interface EngineEvent {
-    data class Connected(val name: String, val address: String, val server: String, val resumed: Boolean) : EngineEvent
+    data class Connected(
+        val name: String,
+        val address: String,
+        val server: String,
+        val resumed: Boolean,
+        val admin: Boolean = false,
+        val owner: Boolean = false,
+        val web: Boolean = true,
+    ) : EngineEvent
+    /** This account became, or stopped being, a server admin or owner. */
+    data class AdminChanged(val admin: Boolean, val owner: Boolean) : EngineEvent
+    /** The server's administration, for its admins. */
+    data class Admin(val state: AdminState) : EngineEvent
+    /** Channel invitations waiting for an answer, and whether contacts' invitations are taken at once. */
+    data class Invitations(val waiting: List<Invitation>, val autoJoin: Boolean) : EngineEvent
+    /** People asking to add this account as a contact. */
+    data class ContactRequests(val waiting: List<ContactRequest>) : EngineEvent
+    data class Deafened(val on: Boolean) : EngineEvent
+    /** Who can hear a conversation, as asked for. */
+    data class Audience(val audience: AudienceInfo) : EngineEvent
+    /** A channel's link, to share. */
+    data class ChannelLink(val channel: String, val link: String, val private: Boolean) : EngineEvent
+    /** A contact's safety words, to compare. */
+    data class SafetyWords(val contact: String, val rows: List<SafetyRow>) : EngineEvent
+    /** The server's message of the day, or none. */
+    data class Motd(val text: String?) : EngineEvent
+    /** The server invitations this account made. */
+    data class Invites(val invites: List<InviteInfo>) : EngineEvent
+    /** A new server invitation: its code and link. Never logged. */
+    class InviteCreated(val invite: InviteInfo, val code: String, val link: String) : EngineEvent {
+        override fun toString() = "InviteCreated(${invite.id})"
+    }
+    /** Whether this account is a bot, or has asked to be. */
+    data class OwnBot(val bot: Boolean, val pending: Boolean) : EngineEvent
+    data object PasswordChanged : EngineEvent
+    /** How long a conversation's history is kept. */
+    data class RetentionOf(val conversation: Target, val retention: Retention) : EngineEvent
     data object Reconnecting : EngineEvent
     data class Lists(val channels: List<Channel>, val contacts: List<Contact>) : EngineEvent
     data class Missed(val counts: Map<Target, Int>) : EngineEvent
@@ -73,13 +109,27 @@ sealed interface EngineEvent {
                     "Reconnecting" -> Reconnecting
                     "Linked" -> Linked
                     "LinkRequested" -> LinkRequested
+                    "PasswordChanged" -> PasswordChanged
                     else -> Other(name)
                 }
             }
             val (name, body) = (element as JsonObject).entries.single()
             return when (name) {
                 "Connected" -> json.decodeFromJsonElement<ConnectedBody>(body)
-                    .let { Connected(it.name, it.address, it.server, it.resumed) }
+                    .let { Connected(it.name, it.address, it.server, it.resumed, it.admin, it.owner, it.web) }
+                "AdminChanged" -> json.decodeFromJsonElement<AdminChangedBody>(body).let { AdminChanged(it.admin, it.owner) }
+                "Admin" -> Admin(json.decodeFromJsonElement<AdminState>(body))
+                "Invitations" -> json.decodeFromJsonElement<InvitationsBody>(body).let { Invitations(it.waiting, it.autoJoin) }
+                "ContactRequests" -> ContactRequests(json.decodeFromJsonElement<ContactRequestsBody>(body).waiting)
+                "Deafened" -> Deafened(body.jsonPrimitive.booleanOrNull ?: false)
+                "Audience" -> Audience(json.decodeFromJsonElement<AudienceInfo>(body))
+                "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private) }
+                "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words) }
+                "Motd" -> Motd((body as? JsonPrimitive)?.contentOrNull)
+                "Invites" -> Invites(json.decodeFromJsonElement<List<InviteInfo>>(body))
+                "InviteCreated" -> json.decodeFromJsonElement<InviteCreatedBody>(body).let { InviteCreated(it.invite, it.code, it.link) }
+                "OwnBot" -> json.decodeFromJsonElement<OwnBotBody>(body).let { OwnBot(it.bot, it.pending) }
+                "Retention" -> json.decodeFromJsonElement<RetentionBody>(body).let { RetentionOf(it.conversation, it.retention) }
                 "Lists" -> json.decodeFromJsonElement<ListsBody>(body).let { Lists(it.channels, it.contacts) }
                 "Missed" -> Missed(
                     body.jsonArray.associate { pair ->
@@ -226,7 +276,133 @@ private data class ConnectedBody(
     val address: String,
     val server: String,
     val resumed: Boolean = false,
+    val admin: Boolean = false,
+    val owner: Boolean = false,
+    val web: Boolean = true,
 )
+
+@Serializable
+private data class AdminChangedBody(val admin: Boolean = false, val owner: Boolean = false)
+
+/** The server as its admins see it (the engine's `Event::Admin`). */
+@Serializable
+data class AdminState(
+    val signups: SignupMode = SignupMode.CLOSED,
+    val pending: List<PendingSignup> = emptyList(),
+    val accounts: List<AccountInfo> = emptyList(),
+    val bots: List<PendingBot> = emptyList(),
+    /** The longest turn on the server, in seconds; 0 when the server did not say. */
+    @SerialName("talk_seconds") val talkSeconds: Int = 0,
+)
+
+/** Who may create an account on the server. */
+@Serializable
+enum class SignupMode {
+    @SerialName("closed") CLOSED,
+    @SerialName("approval") APPROVAL,
+    @SerialName("open") OPEN,
+}
+
+@Serializable
+data class PendingSignup(val name: String, val note: String = "", @SerialName("requested_at") val requestedAt: Long = 0)
+
+@Serializable
+data class PendingBot(val name: String, val about: String = "", @SerialName("requested_at") val requestedAt: Long = 0)
+
+@Serializable
+data class AccountInfo(
+    val name: String,
+    val admin: Boolean = false,
+    val owner: Boolean = false,
+    val disabled: Boolean = false,
+    val bot: Boolean = false,
+)
+
+/** An invitation to a channel, waiting for an answer. */
+@Serializable
+data class Invitation(
+    val id: String,
+    val from: String,
+    val channel: String,
+    val private: Boolean = false,
+    /** From a contact. */
+    val contact: Boolean = false,
+    /** From a contact whose safety words were compared. */
+    val verified: Boolean = false,
+)
+
+@Serializable
+private data class InvitationsBody(val waiting: List<Invitation> = emptyList(), @SerialName("auto_join") val autoJoin: Boolean = false)
+
+/** Someone asking to add this account as a contact. */
+@Serializable
+data class ContactRequest(
+    val name: String,
+    val address: String = "",
+    @SerialName("display_name") val displayName: String? = null,
+    val since: Long = 0,
+)
+
+@Serializable
+private data class ContactRequestsBody(val waiting: List<ContactRequest> = emptyList())
+
+/** Who can hear a conversation. */
+@Serializable
+data class AudienceInfo(
+    val conversation: Target,
+    val hearers: List<Hearer> = emptyList(),
+    val online: Int = 0,
+    val strangers: List<String> = emptyList(),
+)
+
+@Serializable
+data class Hearer(
+    val address: String,
+    @SerialName("display_name") val displayName: String? = null,
+    val devices: Int = 0,
+    val bot: Boolean = false,
+    val verified: Boolean = false,
+    val online: Boolean = false,
+)
+
+@Serializable
+private data class ChannelLinkBody(val channel: String, val link: String, val private: Boolean = false)
+
+/** One side's safety words, for a contact. */
+@Serializable
+data class SafetyRow(val address: String, val own: Boolean = false, val words: List<String> = emptyList())
+
+@Serializable
+private data class SafetyWordsBody(val contact: String, val words: List<SafetyRow> = emptyList())
+
+/** A server invitation this account made. */
+@Serializable
+data class InviteInfo(
+    val id: Long,
+    @SerialName("uses_left") val usesLeft: Int = 0,
+    val used: Int = 0,
+    @SerialName("created_at") val createdAt: Long = 0,
+    @SerialName("expires_at") val expiresAt: Long = 0,
+    val by: String? = null,
+)
+
+@Serializable
+private class InviteCreatedBody(val invite: InviteInfo, val code: String, val link: String)
+
+@Serializable
+private data class OwnBotBody(val bot: Boolean = false, val pending: Boolean = false)
+
+/** How long history is kept: days and count of text messages, hours and count of voice turns. */
+@Serializable
+data class Retention(
+    @SerialName("text_days") val textDays: Int,
+    @SerialName("text_count") val textCount: Int,
+    @SerialName("voice_hours") val voiceHours: Int,
+    @SerialName("voice_count") val voiceCount: Int,
+)
+
+@Serializable
+private data class RetentionBody(val conversation: Target, val retention: Retention)
 
 @Serializable
 private data class ListsBody(val channels: List<Channel> = emptyList(), val contacts: List<Contact> = emptyList())

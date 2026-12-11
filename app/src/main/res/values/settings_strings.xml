@@ -4,7 +4,6 @@
     <string name="settings_title" translatable="false">Settings</string>
     <string name="settings_account" translatable="false">Account</string>
     <string name="settings_talking" translatable="false">Talking</string>
-    <string name="settings_audio" translatable="false">Microphone and voice</string>
     <string name="settings_sounds" translatable="false">Sounds and vibration</string>
     <string name="settings_notifications" translatable="false">Notifications</string>
     <string name="settings_background" translatable="false">In the background</string>
@@ -155,7 +154,6 @@
     <string name="settings_sounds_messages" translatable="false">Messages and invitations sounds</string>
     <string name="settings_sounds_on_count" translatable="false">Sounds: %1$d of %2$d on</string>
     <string name="settings_vibrations_on_count" translatable="false">vibrations: %1$d of %2$d on</string>
-    <string name="settings_network" translatable="false">Data and other devices</string>
     <string name="settings_low_data" translatable="false">Low data</string>
     <string name="settings_low_data_about" translatable="false">Your voice uses about 19 kbit/s instead of 46, for slow or costly connections. It sounds a little less clear.</string>
     <string name="settings_sync_volumes" translatable="false">Sync conversation volumes with my other devices</string>

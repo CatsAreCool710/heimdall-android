@@ -20,19 +20,6 @@
     <string name="notification_quit" translatable="false">Quit</string>
     <string name="notification_open_once_title" translatable="false">Open Heimdall once</string>
     <string name="notification_open_once" translatable="false">Heimdall connected after the phone restarted. Android may keep incoming voice silent until you open Heimdall once.</string>
-    <string name="notification_voice_test" translatable="false">Playing the voice test</string>
-    <string name="checks_heading" translatable="false">Checks</string>
-    <string name="checks_intro" translatable="false">Heimdall for Android is very experimental. These checks show whether the engine works on this phone.</string>
-    <string name="check_storage" translatable="false">Check the encrypted storage</string>
-    <string name="check_tls_address" translatable="false">Address to check certificates with</string>
-    <string name="check_tls" translatable="false">Check certificates</string>
-    <string name="check_tls_needs_address" translatable="false">Type an address beginning with https:// first.</string>
-    <string name="voice_test_now" translatable="false">Play the voice test</string>
-    <string name="voice_on_earpiece" translatable="false">Play voice on the earpiece</string>
-    <string name="voice_on_earpiece_description" translatable="false">Hold the phone to your ear, as in a call. Off, voice plays on the loudspeaker, or on a connected headset.</string>
-    <string name="voice_test_after_restart" translatable="false">Play the voice test after a restart</string>
-    <string name="voice_test_after_restart_description" translatable="false">After the phone restarts, Heimdall starts in the background and plays a test sound for 20 seconds.</string>
-    <string name="result_heading" translatable="false">Result</string>
     <!-- Logging in -->
     <string name="login_heading" translatable="false">Log in</string>
     <string name="login_address" translatable="false">Address</string>
@@ -125,7 +112,6 @@
     <string name="lists_no_contacts" translatable="false">No contacts yet.</string>
     <string name="reconnecting" translatable="false">Connection lost. Reconnecting…</string>
     <string name="more_options" translatable="false">More options</string>
-    <string name="menu_checks" translatable="false">Checks</string>
     <string name="menu_log_out" translatable="false">Log out</string>
     <string name="back" translatable="false">Back</string>
     <string name="row_channel" translatable="false">channel</string>

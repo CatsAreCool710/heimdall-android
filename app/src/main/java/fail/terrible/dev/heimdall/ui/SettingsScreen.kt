@@ -40,7 +40,9 @@ import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.audio.HeadsetMode
 import fail.terrible.dev.heimdall.audio.MicEffects
 import fail.terrible.dev.heimdall.audio.VoiceOutput
+import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
+import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.settings.EngineAudio
 import fail.terrible.dev.heimdall.settings.EngineNoise
@@ -61,10 +63,17 @@ import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 enum class SettingsPage(val title: Int, val parent: SettingsPage? = null) {
     ACCOUNT(R.string.settings_account),
     TALKING(R.string.settings_talking),
-    AUDIO(R.string.settings_audio),
+    MICROPHONE(R.string.settings_microphone),
     SOUNDS(R.string.settings_sounds),
     NOTIFICATIONS(R.string.settings_notifications),
+    DATA(R.string.settings_data),
+    HISTORY(R.string.settings_history),
     BACKGROUND(R.string.settings_background),
+    // The account's pages, opened from Account, each about one thing.
+    ACCOUNT_PROFILE(R.string.account_profile, ACCOUNT),
+    ACCOUNT_SECURITY(R.string.account_security, ACCOUNT),
+    ACCOUNT_DEVICES(R.string.account_devices, ACCOUNT),
+    ACCOUNT_INVITES(R.string.account_invites, ACCOUNT),
     // Each kind of sound has a page of its own, opened from Sounds, so no page is too long to go through.
     SOUNDS_TALKING(R.string.settings_sounds_talking, SOUNDS),
     SOUNDS_CONNECTION(R.string.settings_sounds_connection, SOUNDS),
@@ -104,9 +113,15 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                     KitButton(label = stringResource(p.title), onClick = { open(p) }, style = ButtonStyle.TONAL,
                         modifier = rememberReturnFocus(p))
                 }
-                SettingsPage.ACCOUNT -> AccountPage(state)
+                SettingsPage.ACCOUNT -> AccountPage(state, open)
+                SettingsPage.ACCOUNT_PROFILE -> ProfilePage(state)
+                SettingsPage.ACCOUNT_SECURITY -> SecurityPage(state)
+                SettingsPage.ACCOUNT_DEVICES -> DevicesPage(state)
+                SettingsPage.ACCOUNT_INVITES -> InvitesPage(state)
                 SettingsPage.TALKING -> TalkingPage()
-                SettingsPage.AUDIO -> AudioPage()
+                SettingsPage.MICROPHONE -> MicrophonePage()
+                SettingsPage.DATA -> DataPage()
+                SettingsPage.HISTORY -> HistoryPage()
                 SettingsPage.SOUNDS -> SoundsPage(open)
                 SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
                 SettingsPage.NOTIFICATIONS -> NotificationsPage()
@@ -128,8 +143,12 @@ internal val LocalCameFrom = staticCompositionLocalOf<SettingsPage?> { null }
 // A remembered modifier, like rememberScrollState, rather than a factory to chain.
 @Suppress("ModifierFactoryExtensionFunction")
 @Composable
-internal fun rememberReturnFocus(page: SettingsPage): Modifier {
-    val back = LocalCameFrom.current == page
+internal fun rememberReturnFocus(page: SettingsPage): Modifier = rememberReturnFocus(LocalCameFrom.current == page)
+
+/** As [rememberReturnFocus] for a page, for a button that [back] says was just come back to. */
+@Suppress("ModifierFactoryExtensionFunction")
+@Composable
+internal fun rememberReturnFocus(back: Boolean): Modifier {
     val requester = remember { FocusRequester() }
     LaunchedEffect(back) { if (back) runCatching { requester.requestFocus() } }
     return Modifier.focusRequester(requester).then(if (back) Modifier.semantics { focused = true } else Modifier)
@@ -168,10 +187,27 @@ private fun TalkingPage() {
         output,
         { output = it; VoiceOutput.save(ctx, it) },
     )
+    val e by EngineAudio.settings.collectAsState()
+    Heading(stringResource(R.string.settings_while_talking))
+    RadioGroup(
+        listOf(
+            Choice(WhileTalking.PLAY, stringResource(R.string.settings_while_play)),
+            Choice(WhileTalking.QUIETER, stringResource(R.string.settings_while_quieter)),
+            Choice(WhileTalking.SILENT, stringResource(R.string.settings_while_silent)),
+        ),
+        e.whileTalking,
+        { v -> EngineAudio.update { it.copy(whileTalking = v) } },
+    )
+    SwitchRow(
+        label = stringResource(R.string.settings_hear_yourself),
+        checked = e.hearYourself,
+        onCheckedChange = { v -> EngineAudio.update { it.copy(hearYourself = v) } },
+        description = stringResource(R.string.settings_hear_yourself_about),
+    )
 }
 
 @Composable
-private fun AudioPage() {
+private fun MicrophonePage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
@@ -214,25 +250,12 @@ private fun AudioPage() {
         onCheckedChange = { v -> Phone.update(ctx) { it.copy(autoGain = v) } },
         description = stringResource(R.string.settings_gain_about),
     )
-    Heading(stringResource(R.string.settings_while_talking))
-    RadioGroup(
-        listOf(
-            Choice(WhileTalking.PLAY, stringResource(R.string.settings_while_play)),
-            Choice(WhileTalking.QUIETER, stringResource(R.string.settings_while_quieter)),
-            Choice(WhileTalking.SILENT, stringResource(R.string.settings_while_silent)),
-        ),
-        e.whileTalking,
-        { v -> EngineAudio.update { it.copy(whileTalking = v) } },
-    )
-    SwitchRow(
-        label = stringResource(R.string.settings_hear_yourself),
-        checked = e.hearYourself,
-        onCheckedChange = { v -> EngineAudio.update { it.copy(hearYourself = v) } },
-        description = stringResource(R.string.settings_hear_yourself_about),
-    )
-    Heading(stringResource(R.string.dnd_title))
-    ThroughDndChoices()
-    Heading(stringResource(R.string.settings_network))
+}
+
+/** Sending less, and volumes on the account's other devices. */
+@Composable
+private fun DataPage() {
+    val e by EngineAudio.settings.collectAsState()
     SwitchRow(
         label = stringResource(R.string.settings_low_data),
         checked = e.lowData,
@@ -277,7 +300,25 @@ private fun NotificationsPage() {
         onCheckedChange = { messages = it; Background.setMessageNotifications(ctx, it) },
         description = stringResource(R.string.notifications_messages_about),
     )
-    AndroidNotificationSettingsButton()
+    Heading(stringResource(R.string.dnd_title))
+    ThroughDndChoices()
+}
+
+/** The history kept on this phone. */
+@Composable
+private fun HistoryPage() {
+    var clearing by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.history_about))
+    KitButton(label = stringResource(R.string.history_clear_all), destructive = true, onClick = { clearing = true })
+    if (clearing) {
+        ConfirmDialog(
+            title = stringResource(R.string.history_clear_all),
+            body = stringResource(R.string.history_clear_all_body),
+            confirmLabel = stringResource(R.string.clear_button),
+            onConfirm = { clearing = false; Connection.clearHistory(null) },
+            onDismiss = { clearing = false },
+        )
+    }
 }
 
 @Composable
