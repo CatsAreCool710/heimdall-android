@@ -30,6 +30,8 @@ data class EngineAudioSettings(
     @SerialName("sounds_off") val soundsOff: Set<String> = emptySet(),
     @SerialName("sounds_volume") val soundsVolume: Int = 50,
     @SerialName("away_minutes") val awayMinutes: Int = 10,
+    @SerialName("sync_volumes") val syncVolumes: Boolean = true,
+    @SerialName("low_data") val lowData: Boolean = false,
 )
 
 /**

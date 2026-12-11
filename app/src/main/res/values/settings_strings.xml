@@ -115,4 +115,49 @@
     <string name="account_new_recovery_confirm" translatable="false">Make it</string>
     <string name="account_recovery_words" translatable="false">Your recovery words</string>
     <string name="account_recovery_words_about" translatable="false">Write them down and keep them safe. They show only now, and are not copied anywhere.</string>
+    <string name="settings_all_sounds_on" translatable="false">All sounds on</string>
+    <string name="settings_all_sounds_off" translatable="false">All sounds off</string>
+    <string name="settings_all_vibrations_on" translatable="false">All vibrations on</string>
+    <string name="settings_all_vibrations_off" translatable="false">All vibrations off</string>
+    <string name="settings_vibration_for" translatable="false">%1$s: vibrate</string>
+    <string name="sound_theme" translatable="false">Sound theme</string>
+    <string name="sound_theme_by" translatable="false">%1$s, by %2$s</string>
+    <string name="sound_theme_heimdall" translatable="false">Heimdall, by Heimdall contributors</string>
+    <string name="sound_theme_heimdall_about" translatable="false">Heimdall\'s own sounds. Each vibration follows its sound\'s notes.</string>
+    <string name="sound_theme_coverage" translatable="false">Has %1$d of %2$d sounds; the rest are Heimdall\'s.</string>
+    <string name="sound_theme_about" translatable="false">Sets all of Heimdall\'s sounds at once. Add a theme from a zip of sounds named for Heimdall\'s (granted.wav, incoming_start.ogg and so on) with a theme.txt that has a Name: and an Author: line. Themes are shared with Heimdall\'s sound packs on a computer.</string>
+    <string name="sound_theme_add" translatable="false">Add a theme</string>
+    <string name="sound_theme_added" translatable="false">Added %1$s, with %2$d sounds.</string>
+    <string name="sound_theme_none" translatable="false">No sounds in that zip have names Heimdall knows.</string>
+    <string name="sound_theme_no_info" translatable="false">That zip has no theme.txt with a Name: and an Author: line, so it can\'t be added.</string>
+    <string name="sound_theme_problems" translatable="false">Some sounds would not load, so Heimdall\'s play for them: %1$s</string>
+    <string name="sound_theme_remove" translatable="false">Remove this theme</string>
+    <string name="sound_theme_remove_title" translatable="false">Remove %1$s?</string>
+    <string name="sound_theme_remove_body" translatable="false">Its sounds are deleted from Heimdall, including any you set with Change, and Heimdall\'s own sounds are used instead.</string>
+    <string name="sound_theme_removed" translatable="false">Removed %1$s.</string>
+    <string name="sound_play" translatable="false">Play</string>
+    <string name="sound_play_named" translatable="false">Play: %1$s</string>
+    <string name="sound_change" translatable="false">Change</string>
+    <string name="sound_change_named" translatable="false">Change: %1$s</string>
+    <string name="sound_android" translatable="false">Android sounds</string>
+    <string name="sound_file" translatable="false">Audio file</string>
+    <string name="sound_reset" translatable="false">Heimdall\'s sound</string>
+    <string name="sound_action_android" translatable="false">Change to an Android sound</string>
+    <string name="sound_action_file" translatable="false">Change to an audio file</string>
+    <string name="sound_action_reset" translatable="false">Back to Heimdall\'s sound</string>
+    <string name="sound_own" translatable="false">The theme\'s own sound</string>
+    <string name="sound_changed" translatable="false">Changed: %1$s.</string>
+    <string name="sound_built_in_now" translatable="false">%1$s: Heimdall\'s sound.</string>
+    <string name="sound_change_failed" translatable="false">That sound can\'t be used: %1$s</string>
+    <string name="sound_unreadable" translatable="false">the file could not be read</string>
+    <string name="settings_sounds_talking" translatable="false">Talking sounds</string>
+    <string name="settings_sounds_connection" translatable="false">Connection and contacts sounds</string>
+    <string name="settings_sounds_messages" translatable="false">Messages and invitations sounds</string>
+    <string name="settings_sounds_on_count" translatable="false">Sounds: %1$d of %2$d on</string>
+    <string name="settings_vibrations_on_count" translatable="false">vibrations: %1$d of %2$d on</string>
+    <string name="settings_network" translatable="false">Data and other devices</string>
+    <string name="settings_low_data" translatable="false">Low data</string>
+    <string name="settings_low_data_about" translatable="false">Your voice uses about 19 kbit/s instead of 46, for slow or costly connections. It sounds a little less clear.</string>
+    <string name="settings_sync_volumes" translatable="false">Sync conversation volumes with my other devices</string>
+    <string name="settings_sync_volumes_about" translatable="false">Off, volumes set on your other devices don\'t count here, and volumes set here stay here.</string>
 </resources>

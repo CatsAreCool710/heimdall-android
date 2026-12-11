@@ -17,6 +17,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.focused
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,7 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.audio.Haptics
 import fail.terrible.dev.heimdall.audio.HeadsetMode
 import fail.terrible.dev.heimdall.audio.MicEffects
 import fail.terrible.dev.heimdall.audio.VoiceOutput
@@ -38,8 +44,6 @@ import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.settings.EngineAudio
 import fail.terrible.dev.heimdall.settings.EngineNoise
-import fail.terrible.dev.heimdall.settings.HapticKind
-import fail.terrible.dev.heimdall.settings.HapticStrength
 import fail.terrible.dev.heimdall.settings.NoiseChoice
 import fail.terrible.dev.heimdall.settings.Phone
 import fail.terrible.dev.heimdall.settings.ThroughDnd
@@ -53,13 +57,18 @@ import fail.terrible.dev.heimdall.ui.kit.RadioGroup
 import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 
 /** The settings' pages, listed in this order. */
-enum class SettingsPage(val title: Int) {
+/** A page of settings; one with a [parent] is opened from that page rather than the list. */
+enum class SettingsPage(val title: Int, val parent: SettingsPage? = null) {
     ACCOUNT(R.string.settings_account),
     TALKING(R.string.settings_talking),
     AUDIO(R.string.settings_audio),
     SOUNDS(R.string.settings_sounds),
     NOTIFICATIONS(R.string.settings_notifications),
     BACKGROUND(R.string.settings_background),
+    // Each kind of sound has a page of its own, opened from Sounds, so no page is too long to go through.
+    SOUNDS_TALKING(R.string.settings_sounds_talking, SOUNDS),
+    SOUNDS_CONNECTION(R.string.settings_sounds_connection, SOUNDS),
+    SOUNDS_MESSAGES(R.string.settings_sounds_messages, SOUNDS),
 }
 
 /**
@@ -69,29 +78,61 @@ enum class SettingsPage(val title: Int) {
 @Composable
 fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
     var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    BackHandler { if (page != null) page = null else onBack() }
+    // The page just left, whose button on the page above takes the focus, so going back doesn't
+    // start the screen reader again from the top.
+    var cameFrom by remember { mutableStateOf<SettingsPage?>(null) }
+    val back = {
+        val from = page
+        if (from != null) { cameFrom = from; page = from.parent } else onBack()
+    }
+    val open = { p: SettingsPage -> cameFrom = null; page = p }
+    BackHandler { back() }
     LaunchedEffect(Unit) { EngineAudio.load() }
     Scaffold { padding ->
+        // A scroll of its own for each page, so one opens at its top.
+        key(page) {
         Column(
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            KitButton(label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = { if (page != null) page = null else onBack() })
+            KitButton(label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
             val shown = page
             Heading(stringResource(shown?.title ?: R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
+            CompositionLocalProvider(LocalCameFrom provides cameFrom) {
             when (shown) {
-                null -> SettingsPage.entries.forEach { p ->
-                    KitButton(label = stringResource(p.title), onClick = { page = p }, style = ButtonStyle.TONAL)
+                null -> SettingsPage.entries.filter { it.parent == null }.forEach { p ->
+                    KitButton(label = stringResource(p.title), onClick = { open(p) }, style = ButtonStyle.TONAL,
+                        modifier = rememberReturnFocus(p))
                 }
                 SettingsPage.ACCOUNT -> AccountPage(state)
                 SettingsPage.TALKING -> TalkingPage()
                 SettingsPage.AUDIO -> AudioPage()
-                SettingsPage.SOUNDS -> SoundsPage()
+                SettingsPage.SOUNDS -> SoundsPage(open)
+                SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
                 SettingsPage.NOTIFICATIONS -> NotificationsPage()
                 SettingsPage.BACKGROUND -> BackgroundPage()
             }
+            }
+        }
         }
     }
+}
+
+/** The page just gone back from, if any. */
+internal val LocalCameFrom = staticCompositionLocalOf<SettingsPage?> { null }
+
+/**
+ * For the button that opens [page]: on coming back from it, the button takes the focus, as
+ * Heidrun's do, so the screen reader carries on from where it was.
+ */
+// A remembered modifier, like rememberScrollState, rather than a factory to chain.
+@Suppress("ModifierFactoryExtensionFunction")
+@Composable
+internal fun rememberReturnFocus(page: SettingsPage): Modifier {
+    val back = LocalCameFrom.current == page
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(back) { if (back) runCatching { requester.requestFocus() } }
+    return Modifier.focusRequester(requester).then(if (back) Modifier.semantics { focused = true } else Modifier)
 }
 
 @Composable
@@ -191,6 +232,19 @@ private fun AudioPage() {
     )
     Heading(stringResource(R.string.dnd_title))
     ThroughDndChoices()
+    Heading(stringResource(R.string.settings_network))
+    SwitchRow(
+        label = stringResource(R.string.settings_low_data),
+        checked = e.lowData,
+        onCheckedChange = { v -> EngineAudio.update { it.copy(lowData = v) } },
+        description = stringResource(R.string.settings_low_data_about),
+    )
+    SwitchRow(
+        label = stringResource(R.string.settings_sync_volumes),
+        checked = e.syncVolumes,
+        onCheckedChange = { v -> EngineAudio.update { it.copy(syncVolumes = v) } },
+        description = stringResource(R.string.settings_sync_volumes_about),
+    )
 }
 
 /** The choices of [ThroughDndDialog], on a page. */
@@ -211,77 +265,6 @@ private fun ThroughDndChoices() {
     )
     Text(stringResource(if (VoiceOutput.allowedThroughDnd(ctx)) R.string.dnd_android_allows else R.string.dnd_android_not))
     AndroidNotificationSettingsButton()
-}
-
-@Composable
-private fun SoundsPage() {
-    val ctx = LocalContext.current
-    val s by Phone.settings.collectAsState()
-    val e by EngineAudio.settings.collectAsState()
-    val sounds = remember { uniffi.heimdall_mobile.sounds() }
-    KitNumberField(
-        value = e.soundsVolume,
-        range = 0..100,
-        onCommit = { v -> EngineAudio.update { it.copy(soundsVolume = v) } },
-        label = stringResource(R.string.settings_sounds_volume),
-        hint = stringResource(R.string.settings_sounds_volume_about),
-    )
-    Heading(stringResource(R.string.settings_vibration))
-    SwitchRow(
-        label = stringResource(R.string.settings_vibrate),
-        checked = s.haptics,
-        onCheckedChange = { v -> Phone.update(ctx) { it.copy(haptics = v) } },
-        description = stringResource(R.string.settings_vibrate_about),
-    )
-    if (s.haptics) {
-        Heading(stringResource(R.string.settings_vibration_kind))
-        RadioGroup(
-            listOf(
-                Choice(HapticKind.EFFECTS, stringResource(R.string.settings_haptic_effects), stringResource(R.string.settings_haptic_effects_about)),
-                Choice(HapticKind.PULSES, stringResource(R.string.settings_haptic_pulses), stringResource(R.string.settings_haptic_pulses_about)),
-                Choice(HapticKind.ON_OFF, stringResource(R.string.settings_haptic_on_off), stringResource(R.string.settings_haptic_on_off_about)),
-            ),
-            s.hapticKind,
-            { v -> Phone.update(ctx) { it.copy(hapticKind = v) } },
-        )
-        Heading(stringResource(R.string.settings_vibration_strength))
-        RadioGroup(
-            listOf(
-                Choice(HapticStrength.LOW, stringResource(R.string.settings_strength_low)),
-                Choice(HapticStrength.MEDIUM, stringResource(R.string.settings_strength_medium)),
-                Choice(HapticStrength.HIGH, stringResource(R.string.settings_strength_high)),
-            ),
-            s.hapticStrength,
-            { v -> Phone.update(ctx) { it.copy(hapticStrength = v) } },
-        )
-        SwitchRow(
-            label = stringResource(R.string.settings_vibrate_silent),
-            checked = s.vibrateWhenSilent,
-            onCheckedChange = { v -> Phone.update(ctx) { it.copy(vibrateWhenSilent = v) } },
-        )
-    }
-    Heading(stringResource(R.string.settings_each_sound))
-    for (sound in sounds) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SwitchRow(
-                label = sound.about,
-                checked = sound.name !in e.soundsOff,
-                onCheckedChange = { on ->
-                    EngineAudio.update { a -> a.copy(soundsOff = if (on) a.soundsOff - sound.name else a.soundsOff + sound.name) }
-                },
-                modifier = Modifier.weight(1f),
-            )
-            if (s.haptics) {
-                KitButton(
-                    label = stringResource(R.string.settings_feel),
-                    description = stringResource(R.string.settings_feel_sound, sound.about),
-                    onClick = { Haptics.feel(ctx, sound.name) },
-                    style = ButtonStyle.TEXT,
-                    compact = true,
-                )
-            }
-        }
-    }
 }
 
 @Composable

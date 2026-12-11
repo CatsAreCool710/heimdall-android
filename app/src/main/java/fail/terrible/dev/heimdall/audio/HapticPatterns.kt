@@ -3,40 +3,80 @@
 
 package fail.terrible.dev.heimdall.audio
 
+// Each sound's vibration is written from its notes, as the engine makes the sound from them, so
+// what you feel follows what you hear: a short note is a click and a held one a thud, and a note
+// higher or lower than the one before rises or falls. Heidrun makes its vibrations the same way
+// from its own sounds. A theme's sound has the vibration of the built-in sound it stands in for.
+
+/** How long each kind of pulse lasts, in ms, where the phone plays it as a plain vibration. */
+private const val CLICK_MS = 40L
+private const val THUD_MS = 90L
+private const val SWEEP_MS = 50L
+
+/** A note at least this long is held, and felt as a thud. */
+private const val HELD_MS = 80
+
+/** Notes closer than this are felt as one pulse. */
+private const val MERGE_MS = 40
+
+/** The shortest pause kept between pulses, and the most pulses a sound has. */
+private const val MIN_GAP_MS = 40L
+private const val MAX_PULSES = 4
+
 /**
- * The vibration for each of the engine's sounds, by its name (heimdall-core's `Tone::name`), or
- * null for one with none. Each takes the pattern of Heidrun's nearest sound, so they feel alike in
- * both apps: rising for something starting or arriving, falling for it ending, thuds for trouble.
- * The talk ones are the strongest, as with the phone in a pocket they say when to speak.
+ * How strongly each sound is felt, at Android's three levels: telling you when to talk at full
+ * strength, as with the phone in a pocket they say when to speak; frequent ones light.
  */
-internal fun hapticPattern(sound: String, p: HapticPrimitives): List<Pulse>? = when (sound) {
-    // You can talk: Heidrun's Connected, at full strength.
-    "granted" -> listOf(Pulse(90, 1f, 40, p.thud), Pulse(50, 1f, 50, p.rise), Pulse(50, 1f, 0, p.rise))
-    // You stop talking: Heidrun's own message.
-    "own_end" -> listOf(Pulse(50, 0.7f, 0, p.fall))
-    // You cannot talk: Heidrun's Banned.
-    "busy" -> listOf(Pulse(90, 1f, 210, p.thud), Pulse(90, 1f, 0, p.thud))
-    // Someone starts and stops talking: Heidrun's Voice and Devoice.
-    "incoming_start" -> listOf(Pulse(50, 1f, 60, p.rise), Pulse(50, 1f, 0, p.rise))
-    "incoming_end" -> listOf(Pulse(50, 0.5f, 0, p.fall))
-    "connected" -> listOf(Pulse(90, 0.7f, 40, p.thud), Pulse(50, 0.7f, 50, p.rise), Pulse(50, 0.7f, 0, p.rise))
-    "connection_lost" -> listOf(Pulse(90, 1f, 40, p.thud), Pulse(50, 1f, 50, p.fall), Pulse(50, 1f, 0, p.fall))
-    "contact_online" -> listOf(Pulse(50, 0.7f, 70, p.rise), Pulse(40, 0.7f, 0, p.click))
-    "contact_offline" -> listOf(Pulse(50, 0.7f, 70, p.fall), Pulse(40, 0.7f, 0, p.click))
-    // Your turn ended for you: Heidrun's Kicked.
-    "cut_off" -> listOf(Pulse(90, 1f, 40, p.thud), Pulse(50, 1f, 230, p.fall), Pulse(90, 1f, 0, p.thud))
-    // Five seconds left: Heidrun's own notice.
-    "time_warning" -> listOf(Pulse(20, 1f, 50, p.tick), Pulse(20, 1f, 50, p.tick), Pulse(20, 1f, 50, p.tick), Pulse(20, 1f, 0, p.tick))
-    "invitation" -> listOf(Pulse(40, 1f, 40, p.click), Pulse(50, 1f, 40, p.rise), Pulse(50, 1f, 40, p.rise), Pulse(50, 1f, 0, p.rise))
-    // Someone's keys changed: Heidrun's Unencrypted.
-    "keys_changed" -> listOf(Pulse(40, 0.7f, 50, p.click), Pulse(50, 0.7f, 40, p.fall), Pulse(50, 0.7f, 0, p.fall))
-    "message" -> listOf(Pulse(60, 1f, 60, p.spin), Pulse(50, 1f, 0, p.fall))
-    "message_sent" -> listOf(Pulse(50, 0.5f, 0, p.fall))
-    // A nudge: Heidrun's Knock.
-    "nudge" -> listOf(Pulse(90, 0.7f, 70, p.thud), Pulse(90, 0.7f, 70, p.thud), Pulse(90, 0.7f, 0, p.thud))
-    // A missed turn: Heidrun's Memo.
-    "missed" -> listOf(Pulse(40, 0.7f, 80, p.click), Pulse(50, 0.7f, 180, p.rise), Pulse(50, 0.7f, 70, p.fall), Pulse(50, 0.7f, 0, p.rise))
-    // An announcement: Heidrun's server alert.
-    "announcement" -> listOf(Pulse(90, 1f, 40, p.thud), Pulse(90, 1f, 40, p.thud), Pulse(50, 1f, 40, p.rise), Pulse(50, 1f, 0, p.rise))
-    else -> null
+private fun level(sound: String): Float = when (sound) {
+    "granted", "busy", "cut_off", "incoming_start", "time_warning", "invitation", "announcement" -> 1f
+    "incoming_end", "own_end", "message_sent" -> 0.5f
+    else -> 0.7f
+}
+
+/** Each sound's notes, by name, from the engine: (pitch in Hz, 0 for a gap; length in ms). */
+private val notes: Map<String, List<Pair<Float, Int>>> by lazy {
+    runCatching {
+        uniffi.heimdall_mobile.sounds().associate { s -> s.name to s.notes.map { it.hz to it.ms.toInt() } }
+    }.getOrDefault(emptyMap())
+}
+
+/** The vibration for one of the engine's sounds, by name, or null for one with no notes. */
+internal fun hapticPattern(sound: String, p: HapticPrimitives): List<Pulse>? =
+    patternFromNotes(notes[sound] ?: return null, level(sound), p)
+
+/** A pulse per note, at the time it starts: its kind, in ms from the sound's start. */
+private data class Felt(val at: Int, val kind: Kind)
+
+private enum class Kind { CLICK, THUD, RISE, FALL }
+
+/** The vibration [notes] make, at [level]; null with no notes. */
+internal fun patternFromNotes(notes: List<Pair<Float, Int>>, level: Float, p: HapticPrimitives): List<Pulse>? {
+    val felt = mutableListOf<Felt>()
+    var at = 0
+    var pitch: Float? = null
+    for ((hz, ms) in notes) {
+        if (hz > 0f) {
+            val last = pitch
+            val kind = when {
+                last != null && hz > last * 1.02f -> Kind.RISE
+                last != null && hz < last / 1.02f -> Kind.FALL
+                ms >= HELD_MS -> Kind.THUD
+                else -> Kind.CLICK
+            }
+            pitch = hz
+            if (felt.isEmpty() || at - felt.last().at >= MERGE_MS) felt += Felt(at, kind)
+        }
+        at += ms
+    }
+    val kept = felt.take(MAX_PULSES).ifEmpty { return null }
+    return kept.mapIndexed { i, f ->
+        val (ms, primitive) = when (f.kind) {
+            Kind.CLICK -> CLICK_MS to p.click
+            Kind.THUD -> THUD_MS to p.thud
+            Kind.RISE -> SWEEP_MS to p.rise
+            Kind.FALL -> SWEEP_MS to p.fall
+        }
+        val gap = kept.getOrNull(i + 1)?.let { maxOf(MIN_GAP_MS, (it.at - f.at) - ms) } ?: 0L
+        Pulse(ms, level, gap, primitive)
+    }
 }

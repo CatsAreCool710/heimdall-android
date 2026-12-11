@@ -36,6 +36,8 @@ data class PhoneSettings(
     val hapticKind: HapticKind = HapticKind.EFFECTS,
     val hapticStrength: HapticStrength = HapticStrength.MEDIUM,
     val vibrateWhenSilent: Boolean = true,
+    /** The sounds, by the engine's names, that vibrate no longer; each has its own switch. */
+    val hapticsOff: Set<String> = emptySet(),
     /** Shown as away after the engine's away minutes with the screen off and no turn. */
     val awayWhenIdle: Boolean = false,
 )

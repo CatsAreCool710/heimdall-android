@@ -15,7 +15,7 @@ object Haptics {
     /** The engine played (or would have played) sound [name]. */
     fun sound(context: Context, name: String) {
         val s = Phone.settings.value
-        if (!s.haptics) return
+        if (!s.haptics || name in s.hapticsOff) return
         feel(context, name)
     }
 
