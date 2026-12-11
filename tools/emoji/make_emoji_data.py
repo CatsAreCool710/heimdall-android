@@ -8,9 +8,8 @@ Arg 3 (optional): the assets folder to write, app/src/main/assets/emoji by defau
 
 Writes emoji.tsv, each emoji the picker offers with its page, in Unicode's order: every fully
 qualified emoji without a skin tone, then, for those that have them, its five skin tones, light to
-dark, split by spaces. And for each language Heidrun is
-translated into, <lang>.tsv: each emoji, its name, and its keywords split by |. A name or keywords
-the language lacks are left out, and the app falls back to English.
+dark, split by spaces. And en.tsv: each emoji, its English name, and its keywords split by |.
+Heimdall is in English only.
 """
 import os
 import sys
@@ -28,14 +27,8 @@ PAGES = {
     "Symbols": "symbols",
     "Flags": "flags",
 }
-# Heidrun's languages, each with the CLDR locales it's made from, most specific last.
-LANGS = {
-    "en": ["en"], "ar": ["ar"], "de": ["de"], "es": ["es"], "fr": ["fr"], "hu": ["hu"],
-    "it": ["it"], "ja": ["ja"], "ko": ["ko"], "nl": ["nl"], "pl": ["pl"],
-    # The app's Portuguese is European.
-    "pt": ["pt", "pt_PT"],
-    "ru": ["ru"], "tr": ["tr"], "uk": ["uk"], "zh": ["zh"],
-}
+# The one language, with the CLDR locales it's made from, most specific last.
+LANGS = {"en": ["en"]}
 SKIN_TONES = {chr(c) for c in range(0x1F3FB, 0x1F400)}
 INHERIT = "↑↑↑"
 

@@ -171,10 +171,10 @@ internal fun phoneDraws(): (String) -> Boolean {
 
 /** The emoji data from assets/emoji, loaded once per language. Load it off the main thread. */
 internal object EmojiAssets {
-    @Volatile private var loaded: Pair<String, EmojiData>? = null
+    @Volatile private var loaded: EmojiData? = null
 
-    /** What's already loaded for [lang], if anything, so reopening the picker doesn't wait. */
-    fun cached(lang: String): EmojiData? = loaded?.takeIf { it.first == lang }?.second
+    /** What's already loaded, if anything, so reopening the picker doesn't wait. */
+    fun cached(): EmojiData? = loaded
 
     /** Drops what's loaded, so a test's own load isn't an earlier test's. */
     @androidx.annotation.VisibleForTesting
@@ -183,16 +183,17 @@ internal object EmojiAssets {
     }
 
     /** [draws] says what the phone can draw; left out, it's the phone's own answer, kept by [EmojiDrawCache]. */
-    fun load(ctx: Context, lang: String, draws: ((String) -> Boolean)? = null): EmojiData {
-        cached(lang)?.let { return it }
+    fun load(ctx: Context, draws: ((String) -> Boolean)? = null): EmojiData {
+        cached()?.let { return it }
         fun lines(name: String): List<String>? =
             runCatching { ctx.assets.open("emoji/$name").bufferedReader().use { it.readLines() } }.getOrNull()
         val emoji = lines("emoji.tsv").orEmpty()
-        val words = listOf(lang, "en").distinct().mapNotNull { l -> lines("$l.tsv")?.let { EmojiData.wordsFrom(it.asSequence()) } }
+        // Names and keywords in English, the one language Heimdall has.
+        val words = listOfNotNull(lines("en.tsv")?.let { EmojiData.wordsFrom(it.asSequence()) })
         fun build(d: (String) -> Boolean) =
             EmojiData(EmojiData.pagesFrom(emoji.asSequence(), d), words, EmojiData.tonesFrom(emoji.asSequence(), d))
         val data = if (draws != null) build(draws) else EmojiDrawCache.using(ctx, phoneDraws(), ::build)
-        return data.also { loaded = lang to it }
+        return data.also { loaded = it }
     }
 }
 

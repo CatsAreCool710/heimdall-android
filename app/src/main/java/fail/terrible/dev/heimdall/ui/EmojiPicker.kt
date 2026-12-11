@@ -59,7 +59,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -170,10 +169,8 @@ private fun ColumnScope.EmojiPickerBody(onPick: (String) -> Unit, tone: Int, onT
     var recents by remember { mutableStateOf(EmojiRecents.load(ctx)) }
     var tab by remember { mutableIntStateOf(if (recents.isEmpty()) 1 else 0) }
     var query by remember { mutableStateOf("") }
-    // Names follow the app's language, with English as well.
-    val lang = LocalConfiguration.current.locales[0].language
-    val data by produceState(EmojiAssets.cached(lang), lang) {
-        if (value == null) value = withContext(Dispatchers.Default) { EmojiAssets.load(ctx, lang) }
+    val data by produceState(EmojiAssets.cached()) {
+        if (value == null) value = withContext(Dispatchers.Default) { EmojiAssets.load(ctx) }
     }
     val keyboard = LocalSoftwareKeyboardController.current
     val recentLabel = stringResource(R.string.emoji_recent)

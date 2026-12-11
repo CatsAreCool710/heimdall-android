@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -71,11 +70,10 @@ internal fun MessageComposer(key: String, label: String, onSend: (String) -> Uni
     // The word after a ":" at the end, and the emoji to search, loaded off the main thread: a
     // moment after the conversation opens, or at once if a ":" comes first.
     val emojiQ = remember(input.text) { emojiQuery(input.text) }
-    val lang = LocalConfiguration.current.locales[0].language
-    val emojiData by produceState(EmojiAssets.cached(lang), lang, emojiQ != null) {
+    val emojiData by produceState(EmojiAssets.cached(), emojiQ != null) {
         if (value == null) {
             if (emojiQ == null) delay(EMOJI_WARMUP_MS)
-            value = withContext(Dispatchers.Default) { EmojiAssets.load(ctx, lang) }
+            value = withContext(Dispatchers.Default) { EmojiAssets.load(ctx) }
         }
     }
 
