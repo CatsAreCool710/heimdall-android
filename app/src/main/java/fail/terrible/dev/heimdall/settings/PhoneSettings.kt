@@ -25,6 +25,15 @@ enum class HapticStrength { LOW, MEDIUM, HIGH }
  */
 @Serializable
 data class PhoneSettings(
+    /** The microphone a turn uses; null for the one Android picks. */
+    val inputDevice: fail.terrible.dev.heimdall.audio.SavedDevice? = null,
+    /** Where voice plays when it plays as media; null for where Android sends it. */
+    val outputDevice: fail.terrible.dev.heimdall.audio.SavedDevice? = null,
+    /**
+     * Keeps a Bluetooth headset in music quality: turns use the phone's own (or a wired)
+     * microphone, opened as for speech recognition, and never the call link.
+     */
+    val bluetoothMedia: Boolean = false,
     /** Connects again after the phone restarts or Heimdall is updated, if a login is saved. */
     val startAfterRestart: Boolean = true,
     /** How incoming voice plays while Do Not Disturb would silence it on the loudspeaker. */

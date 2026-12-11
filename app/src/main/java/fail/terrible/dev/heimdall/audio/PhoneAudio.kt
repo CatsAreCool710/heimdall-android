@@ -15,6 +15,9 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.util.Log
 import uniffi.heimdall_mobile.AudioRouting
+import uniffi.heimdall_mobile.InputPreset
+import uniffi.heimdall_mobile.InputRoute
+import uniffi.heimdall_mobile.VoiceUsage
 import uniffi.heimdall_mobile.OutputRoute
 
 /**
@@ -26,7 +29,9 @@ import uniffi.heimdall_mobile.OutputRoute
  * does not touch, and voice plays as media speech beside it (or as a call, on the earpiece).
  *
  * Talking with a Bluetooth or wired headset connected uses its microphone: communication mode,
- * with the headset as the communication device, while the turn is on. Hands-free only listening
+ * with the headset as the communication device, while the turn is on. A microphone and an output
+ * can be chosen instead (see [Devices]), and music-quality mode keeps a Bluetooth headset off the
+ * call link altogether. Hands-free only listening
  * takes none of that: only a turn that sends does. Headsets coming and going
  * are followed, and said while something plays or records.
  *
@@ -95,10 +100,32 @@ class PhoneAudio(context: Context) : AudioRouting {
     }
 
     override fun outputRoute(): OutputRoute = runCatching {
-        synchronized(lock) { OutputRoute(usage = (output ?: VoiceOutput.forNow(context)).usage, deviceId = 0) }
+        synchronized(lock) {
+            val usage = (output ?: VoiceOutput.forNow(context)).usage
+            // A chosen output is for media; a call goes where its route sends it.
+            val device = if (usage == VoiceUsage.MEDIA) Devices.findOutput(audio, Phone.settings.value.outputDevice) else null
+            OutputRoute(usage = usage, deviceId = device?.id ?: 0)
+        }
     }.getOrElse {
         Log.w(TAG, "the output route failed: ${it.javaClass.simpleName}")
         OutputRoute(usage = VoiceOutput.SPEAKER.usage, deviceId = 0)
+    }
+
+    /**
+     * The microphone as it opens: the one chosen, or in music-quality mode a wired one or the
+     * phone's own. A Bluetooth microphone, and Android's own pick, open as for a call, so the
+     * phone's echo canceller and noise suppressor can work; the others as for speech recognition,
+     * which keeps a Bluetooth headset off the call link.
+     */
+    override fun inputRoute(): InputRoute = runCatching {
+        val s = Phone.settings.value
+        val mic = Devices.findInput(audio, s.inputDevice)
+            ?: if (s.bluetoothMedia) Devices.firstInput(audio, MEDIA_MICS) else null
+        val call = mic?.type in Devices.BLUETOOTH_MICS || !s.bluetoothMedia
+        InputRoute(deviceId = mic?.id ?: 0, preset = if (call) InputPreset.COMMUNICATION else InputPreset.RECOGNITION)
+    }.getOrElse {
+        Log.w(TAG, "the input route failed: ${it.javaClass.simpleName}")
+        InputRoute(deviceId = 0, preset = InputPreset.COMMUNICATION)
     }
 
     /** A sound played, or would have: its vibration, as chosen. */
@@ -134,11 +161,7 @@ class PhoneAudio(context: Context) : AudioRouting {
      * recording, else a call's device while playing one; with neither, back to normal.
      */
     private fun route() {
-        val headset = if (recording) {
-            audio.availableCommunicationDevices.firstOrNull { it.type in HEADSET_MICS }
-        } else {
-            null
-        }
+        val headset = if (recording) callMic() else null
         val want = headset ?: if (playing) output?.device(audio) else null
         val needsMode = want != null || (playing && output?.call == true)
         if (needsMode) {
@@ -153,6 +176,27 @@ class PhoneAudio(context: Context) : AudioRouting {
             audio.mode = AudioManager.MODE_NORMAL
             routedTo = null
             Log.i(TAG, "route: normal")
+        }
+    }
+
+    /**
+     * The device a turn needs the call link for: a chosen Bluetooth microphone, or with nothing
+     * chosen, a connected headset's. A chosen wired or built-in microphone, and music-quality
+     * mode, need none: the engine opens those by their number.
+     */
+    private fun callMic(): AudioDeviceInfo? {
+        val s = Phone.settings.value
+        val chosen = Devices.findInput(audio, s.inputDevice)
+        val candidates = audio.availableCommunicationDevices
+        return when {
+            chosen != null -> if (chosen.type in Devices.BLUETOOTH_MICS) {
+                candidates.firstOrNull { it.type == chosen.type && it.productName == chosen.productName }
+                    ?: candidates.firstOrNull { it.type == chosen.type }
+            } else {
+                null
+            }
+            s.bluetoothMedia -> null
+            else -> candidates.firstOrNull { it.type in HEADSET_MICS }
         }
     }
 
@@ -183,6 +227,14 @@ class PhoneAudio(context: Context) : AudioRouting {
             AudioDeviceInfo.TYPE_USB_HEADSET,
             AudioDeviceInfo.TYPE_BLE_HEADSET,
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        )
+
+        /** Microphones music-quality mode uses when none is chosen, most wanted first. */
+        val MEDIA_MICS = listOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
+            AudioDeviceInfo.TYPE_BUILTIN_MIC,
         )
 
         /** Devices worth saying when they come or go. */

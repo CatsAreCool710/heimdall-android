@@ -3,6 +3,14 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.audio.SavedDevice
+import fail.terrible.dev.heimdall.audio.Devices
+import androidx.compose.runtime.DisposableEffect
+import android.os.Looper
+import android.os.Handler
+import android.media.AudioManager
+import android.media.AudioDeviceInfo
+import android.media.AudioDeviceCallback
 import kotlin.math.roundToInt
 import fail.terrible.dev.heimdall.ui.kit.KitSlider
 import androidx.compose.material.icons.filled.Headphones
@@ -221,6 +229,20 @@ private fun InputPage() {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
+    DeviceChoice(
+        label = stringResource(R.string.device_mic),
+        automaticAbout = stringResource(R.string.device_mic_automatic_about),
+        list = Devices::inputs,
+        chosen = s.inputDevice,
+        aboutOf = { d -> if (d.type in Devices.BLUETOOTH_MICS) stringResource(R.string.device_bluetooth_mic_about) else null },
+        choose = { d -> Phone.update(ctx) { it.copy(inputDevice = d) } },
+    )
+    SwitchRow(
+        label = stringResource(R.string.settings_bluetooth_media),
+        checked = s.bluetoothMedia,
+        onCheckedChange = { v -> Phone.update(ctx) { it.copy(bluetoothMedia = v) } },
+        description = stringResource(R.string.settings_bluetooth_media_about),
+    )
     VolumeSlider(
         label = stringResource(R.string.mic_volume),
         value = e.micVolume,
@@ -351,6 +373,14 @@ private fun OutputPage() {
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
     val deafened = Connection.state.collectAsState().value.deafened
+    DeviceChoice(
+        label = stringResource(R.string.device_play_on),
+        automaticAbout = stringResource(R.string.device_output_automatic_about),
+        list = Devices::outputs,
+        chosen = s.outputDevice,
+        aboutOf = { null },
+        choose = { d -> Phone.update(ctx) { it.copy(outputDevice = d) } },
+    )
     VolumeSlider(
         label = stringResource(R.string.output_volume),
         value = e.outputVolume,
@@ -652,4 +682,38 @@ fun AndroidNotificationSettingsButton() {
             }
         },
     )
+}
+
+/**
+ * A choice of microphone or output: Automatic, then each one connected, kept up to date as they
+ * come and go. A chosen one that is not connected stays listed, so it can be seen and changed.
+ */
+@Composable
+private fun DeviceChoice(
+    label: String,
+    automaticAbout: String,
+    list: (AudioManager) -> List<SavedDevice>,
+    chosen: SavedDevice?,
+    aboutOf: @Composable (SavedDevice) -> String?,
+    choose: (SavedDevice?) -> Unit,
+) {
+    val ctx = LocalContext.current
+    val audio = remember { ctx.getSystemService(AudioManager::class.java) }
+    var connected by remember { mutableStateOf(list(audio)) }
+    DisposableEffect(audio) {
+        val callback = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) { connected = list(audio) }
+            override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) { connected = list(audio) }
+        }
+        audio.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
+        onDispose { audio.unregisterAudioDeviceCallback(callback) }
+    }
+    val choices = buildList<Choice<SavedDevice?>> {
+        add(Choice(null, stringResource(R.string.device_automatic), automaticAbout))
+        connected.forEach { add(Choice(it, Devices.label(ctx, it), aboutOf(it))) }
+        if (chosen != null && chosen !in connected) {
+            add(Choice(chosen, stringResource(R.string.device_not_connected, Devices.label(ctx, chosen)), aboutOf(chosen)))
+        }
+    }
+    ChoiceSetting(label, choices, chosen, choose)
 }

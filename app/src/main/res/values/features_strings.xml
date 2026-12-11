@@ -360,4 +360,19 @@
     <string name="output_volume">Output volume, for voices and sounds</string>
     <string name="settings_deafen">Deafen</string>
     <string name="settings_deafen_about">Hear nobody, on every conversation, until you turn it off.</string>
+    <string name="device_mic">Microphone</string>
+    <string name="device_play_on">Play voices on</string>
+    <string name="device_automatic">Automatic</string>
+    <string name="device_mic_automatic_about">A connected headset\'s microphone while you talk, else the phone\'s.</string>
+    <string name="device_output_automatic_about">Wherever the phone plays music now.</string>
+    <string name="device_not_connected">%1$s (not connected)</string>
+    <string name="device_bluetooth_mic_about">Uses the headset\'s call link while you talk, so the headset sounds like a phone call then.</string>
+    <string name="device_phone_mic">Phone\'s microphone</string>
+    <string name="device_phone_speaker">Phone\'s speaker</string>
+    <string name="device_wired">Wired headset</string>
+    <string name="device_usb">USB audio</string>
+    <string name="device_bluetooth">Bluetooth</string>
+    <string name="device_named">%1$s: %2$s</string>
+    <string name="settings_bluetooth_media">Keep Bluetooth in music quality</string>
+    <string name="settings_bluetooth_media_about">Talk through the phone\'s microphone, or a wired one, so a Bluetooth headset never drops to call quality. The phone\'s own echo and noise filters are off then; Heimdall\'s still work.</string>
 </resources>
