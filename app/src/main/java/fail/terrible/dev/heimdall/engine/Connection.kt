@@ -98,9 +98,12 @@ data class ConnectionState(
     val server: String = "",
     /** Whether the server has web pages (an account page, and an admin page for admins). */
     val web: Boolean = false,
-    /** This account is one of the server's admins, or its owner. */
-    val admin: Boolean = false,
-    val owner: Boolean = false,
+    /** This account's place on the server's staff, if any. */
+    val role: Role? = null,
+    /** The server's channels, once asked for, for its staff. */
+    val serverChannels: List<ServerChannel>? = null,
+    /** Channels' staff and rules in words, by channel, once asked for. */
+    val channelStaff: Map<String, EngineEvent.ChannelStaff> = emptyMap(),
     /** The server's administration, once asked for, for admins. */
     val adminState: AdminState? = null,
     /** Channel invitations waiting, and whether contacts' are taken at once. */
@@ -536,6 +539,44 @@ object Connection {
     fun moderate(channel: String, what: JsonElement) =
         command("Moderate", buildJsonObject { put("channel", channel); put("what", what) })
 
+    /** Asks for a channel's staff and rules; they come in [ConnectionState.channelStaff]. */
+    fun channelStaff(channel: String) = command("ChannelStaff", JsonPrimitive(channel))
+
+    /** Puts [who] on [channel]'s staff at [level], or takes them off it with null. */
+    fun setChannelStaff(channel: String, who: String, level: Role?) = moderate(
+        channel,
+        buildJsonObject { put("Staff", buildJsonArray { add(who); add(level?.let { JsonPrimitive(it.word) } ?: JsonNull) }) },
+    )
+
+    /** Deletes a channel for everyone: its owners only. */
+    fun deleteChannel(channel: String) = moderate(channel, JsonPrimitive("Close"))
+
+    /**
+     * Tells the server's moderators about [who], in [conversation] if it happened in one, with
+     * what was said copied as plain text in [quoted]: an item's line, never the signed message.
+     */
+    fun report(who: String, conversation: Target?, reason: String, quoted: String?) = command("Report", buildJsonObject {
+        put("who", who)
+        put("conversation", conversation?.let(::target) ?: JsonNull)
+        put("reason", reason.trim())
+        put("quoted", quoted?.let(::JsonPrimitive) ?: JsonNull)
+    })
+
+    /** Asks for the server's channels, for its staff; they come as [ConnectionState.serverChannels]. */
+    fun serverChannels() = admin("channels")
+
+    /** As server staff, deletes a channel, by its room or public name. */
+    fun closeServerChannel(channel: String) = command("ServerChannel", buildJsonArray { add("Close"); add(channel) })
+
+    /** As server staff, keeps [who] out of a channel, or with [allow] lets them back in. */
+    fun keepOut(channel: String, who: String, allow: Boolean = false) = command(
+        "ServerChannel",
+        buildJsonArray { add(buildJsonObject { put(if (allow) "Allow" else "Remove", who.trim()) }); add(channel) },
+    )
+
+    /** Gives [who] a place on the server's staff, or with null takes it away: owners only. */
+    fun setServerRole(who: String, role: Role?) = admin("set_role") { put("name", who); role?.let { put("role", it.word) } }
+
     /** Asks for a contact's safety words; they come as [ConnectionState.safetyWords]. */
     fun safetyWords(contact: String) {
         mutableState.update { it.copy(safetyWords = null) }
@@ -644,10 +685,11 @@ object Connection {
                     ended = null,
                     server = event.server,
                     web = event.web,
-                    admin = event.admin || event.owner,
-                    owner = event.owner,
+                    role = event.role,
                 )
-                is EngineEvent.AdminChanged -> s.copy(admin = event.admin || event.owner, owner = event.owner)
+                is EngineEvent.AdminChanged -> s.copy(role = event.role)
+                is EngineEvent.ServerChannels -> s.copy(serverChannels = event.channels)
+                is EngineEvent.ChannelStaff -> s.copy(channelStaff = s.channelStaff + (event.channel to event))
                 is EngineEvent.Admin -> s.copy(adminState = event.state)
                 is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin)
                 is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)

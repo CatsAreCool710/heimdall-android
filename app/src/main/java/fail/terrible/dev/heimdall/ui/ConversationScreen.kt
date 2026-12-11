@@ -82,6 +82,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     var customFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     var whoFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     var whoShown by rememberSaveable(target) { mutableStateOf<String?>(null) }
+    var reportFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     fun item(id: Long?) = id?.let { i -> state.history.firstOrNull { it.id == i } }
     item(actionsFor)?.let { it ->
         ItemActionsSheet(
@@ -93,7 +94,12 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
             onPlay = if (it.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, it.id) }) else null,
             onShowWho = { whoShown = null; whoFor = it.id },
             onDismiss = { actionsFor = null },
+            onReport = if (it.own) null else ({ reportFor = it.id }),
         )
+    }
+    item(reportFor)?.let { it ->
+        // What was said goes as its line, copied as plain text: never the signed message.
+        ReportDialog(who = it.from, name = it.name, conversation = target, quoted = it.lineNow()) { reportFor = null }
     }
     customFor?.let { id ->
         CustomReactionDialog(

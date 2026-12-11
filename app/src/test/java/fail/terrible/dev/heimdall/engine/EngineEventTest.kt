@@ -70,4 +70,38 @@ class EngineEventTest {
         assertEquals(EngineEvent.Sort(SortOrder.RECENT, null), EngineEvent.parse("""{"Sort":{"account":"recent","here":null}}"""))
         assertEquals("\"online_first\"", SortOrder.ONLINE_FIRST.toJson())
     }
+
+    @Test
+    fun readsStaffRolesReportsAndChannels() {
+        val connected = EngineEvent.parse(
+            """{"Connected":{"name":"kim","address":"kim@example.org","server":"wss://example.org","role":"moderator","quic":true}}""",
+        ) as EngineEvent.Connected
+        assertEquals(Role.MODERATOR, connected.role)
+        assertEquals(EngineEvent.AdminChanged(null), EngineEvent.parse("""{"AdminChanged":{}}"""))
+        val lists = EngineEvent.parse("""{"Lists":{"channels":[{"name":"Lobby","level":"admin"},{"name":"Team"}],"contacts":[]}}""") as EngineEvent.Lists
+        assertEquals(listOf(Role.ADMIN, null), lists.channels.map { it.level })
+        val admin = (EngineEvent.parse(
+            """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false}],"bots":[],""" +
+                """"settings":{"signups":"closed","talk_seconds":60,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
+                """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,""" +
+                """"channels":{"public":"staff","private":"nobody","per_account":3,"members":0,"auto_join":["Lobby"]}},""" +
+                """"reports":[{"id":4,"from":"kim@example.org","about":"lee@example.org","channel":"Lobby","reason":"spam","quoted":"Lee, 14:02: buy","at":5}],""" +
+                """"blocked_names":["admins"]}}""",
+        ) as EngineEvent.Admin).state
+        assertEquals(Role.OWNER, admin.accounts.single().role)
+        assertEquals(ChannelRules(ChannelMakers.STAFF, ChannelMakers.NOBODY, 3, 0, listOf("Lobby")), admin.settings.channels)
+        assertEquals("Lee, 14:02: buy", admin.reports.single().quoted)
+        assertEquals(listOf("admins"), admin.blockedNames)
+        val channels = EngineEvent.parse(
+            """{"ServerChannels":[{"room":"r1","name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1},""" +
+                """{"room":"r2","created_at":2,"members":2,"online":0,"removed":["lee@example.org"]}]}""",
+        ) as EngineEvent.ServerChannels
+        assertEquals(listOf("Lobby", null), channels.channels.map { it.name })
+        assertEquals(listOf("lee@example.org"), channels.channels[1].removed)
+        val staff = EngineEvent.parse(
+            """{"ChannelStaff":{"channel":"Lobby","staff":[{"address":"sam@example.org","name":"Sam","level":"owner"}],"summary":"Owners: Sam."}}""",
+        ) as EngineEvent.ChannelStaff
+        assertEquals(StaffMember("sam@example.org", "Sam", Role.OWNER), staff.staff.single())
+        assertTrue(Role.ADMIN.reaches(Role.MODERATOR) && !Role.MODERATOR.reaches(Role.ADMIN))
+    }
 }

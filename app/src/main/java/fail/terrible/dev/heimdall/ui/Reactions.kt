@@ -25,6 +25,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -135,6 +136,8 @@ internal fun ItemActionsSheet(
     onPlay: (() -> Unit)?,
     onShowWho: () -> Unit,
     onDismiss: () -> Unit,
+    /** Reports who sent it to the server's moderators; null for one's own. */
+    onReport: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     // Named as a pane, so the screen reader says which sheet opened.
@@ -228,6 +231,13 @@ internal fun ItemActionsSheet(
                         copyText(ctx, text.text)
                         onDismiss()
                     },
+                )
+            }
+            if (onReport != null) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.report)) },
+                    leadingContent = { Icon(Icons.Filled.Flag, contentDescription = null) },
+                    modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onReport(); onDismiss() },
                 )
             }
         }

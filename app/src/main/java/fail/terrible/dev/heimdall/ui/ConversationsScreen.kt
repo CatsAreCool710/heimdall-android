@@ -174,7 +174,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                         }
                         item(stringResource(R.string.menu_sort), Icons.AutoMirrored.Filled.Sort) { sorting = true }
                         item(stringResource(R.string.motd_title), Icons.Filled.Campaign) { action = ListAction.MOTD }
-                        if (state.admin) item(stringResource(R.string.admin_title), Icons.Filled.AdminPanelSettings) { menu.admin() }
+                        if (state.role != null) item(stringResource(R.string.admin_title), Icons.Filled.AdminPanelSettings) { menu.admin() }
                         item(stringResource(R.string.settings_title), Icons.Filled.Settings) { menu.settings() }
                         item(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) { menu.exit() }
                     }

@@ -3,6 +3,18 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonOff
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Flag
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.JsonObjectBuilder
+import fail.terrible.dev.heimdall.engine.ChannelMakers
+import fail.terrible.dev.heimdall.engine.ServerChannel
+import fail.terrible.dev.heimdall.engine.Staff
+import fail.terrible.dev.heimdall.engine.Role
 import androidx.compose.material.icons.filled.Tune
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonObject
@@ -77,17 +89,25 @@ import fail.terrible.dev.heimdall.ui.kit.KitNumberField
 import kotlinx.serialization.json.put
 
 /**
- * The server's administration, as the desktop's admin menu: accounts, sign-ups and bots for every
- * admin, messages to everyone, and the server itself for its owners only. Laid out as the
- * settings are: a list of pages, Back returning to the list and to the button it left from.
+ * The server's staff tools, as the desktop's: reports and channels for every moderator; accounts,
+ * sign-ups, bots, announcements and blocked channel names for admins; the server's settings and
+ * restarts for its owners. Each page shows when the engine says the staff role reaches a request
+ * of its own ([action]). Laid out as the settings are: a list of pages, Back returning to the list
+ * and to the button it left from.
  */
-enum class AdminPage(val title: Int, val icon: ImageVector, val ownerOnly: Boolean = false) {
-    SIGNUPS(R.string.admin_signups, Icons.Filled.HowToReg),
-    ACCOUNTS(R.string.admin_accounts, Icons.Filled.ManageAccounts),
-    BOTS(R.string.admin_bots, Icons.Filled.SmartToy),
-    MESSAGES(R.string.admin_messages, Icons.Filled.Campaign),
-    SETTINGS(R.string.server_settings, Icons.Filled.Tune, ownerOnly = true),
-    SERVER(R.string.admin_server, Icons.Filled.Dns, ownerOnly = true),
+enum class AdminPage(val title: Int, val icon: ImageVector, val action: String, val fields: JsonObjectBuilder.() -> Unit = {}) {
+    REPORTS(R.string.admin_reports, Icons.Filled.Flag, "dismiss_report", { put("id", 0) }),
+    CHANNELS(R.string.admin_channels, Icons.Filled.Forum, "channels"),
+    SIGNUPS(R.string.admin_signups, Icons.Filled.HowToReg, "approve", { put("name", "") }),
+    ACCOUNTS(R.string.admin_accounts, Icons.Filled.ManageAccounts, "disable", { put("name", "") }),
+    BOTS(R.string.admin_bots, Icons.Filled.SmartToy, "approve_bot", { put("name", "") }),
+    MESSAGES(R.string.admin_messages, Icons.Filled.Campaign, "announce", { put("text", "") }),
+    BLOCKED(R.string.admin_blocked, Icons.Filled.Block, "block_name", { put("name", "") }),
+    SETTINGS(R.string.server_settings, Icons.Filled.Tune, "set_settings", { put("change", buildJsonObject {}) }),
+    SERVER(R.string.admin_server, Icons.Filled.Dns, "cancel_restart"),
+    ;
+
+    fun open(role: Role?) = Staff.may(role, action, fields)
 }
 
 @Composable
@@ -99,12 +119,15 @@ fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
     PagedScreen(stringResource(page?.title ?: R.string.admin_title), page, back) {
                 val admin = state.adminState
                 when {
-                    !state.admin -> Text(stringResource(R.string.admin_not))
+                    state.role == null -> Text(stringResource(R.string.admin_not))
                     page == null -> AdminPages(state, cameFrom) { cameFrom = null; page = it }
                     admin == null -> Text(stringResource(R.string.loading))
                     else -> when (page) {
+                        AdminPage.REPORTS -> ReportsPage(admin)
+                        AdminPage.CHANNELS -> ChannelsPage(state.serverChannels)
+                        AdminPage.BLOCKED -> BlockedPage(admin)
                         AdminPage.SIGNUPS -> SignupsPage(admin)
-                        AdminPage.ACCOUNTS -> AccountsPage(admin, state.owner)
+                        AdminPage.ACCOUNTS -> AccountsPage(admin, state.role)
                         AdminPage.BOTS -> BotsPage(admin)
                         AdminPage.MESSAGES -> MessagesPage()
                         AdminPage.SETTINGS -> ServerSettingsPage(admin.settings)
@@ -120,10 +143,11 @@ private fun AdminPages(state: ConnectionState, cameFrom: AdminPage?, open: (Admi
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
     val admin = state.adminState
-    for (p in AdminPage.entries.filter { !it.ownerOnly || state.owner }) {
+    for (p in AdminPage.entries.filter { it.open(state.role) }) {
         val count = when (p) {
             AdminPage.SIGNUPS -> admin?.pending?.size
             AdminPage.BOTS -> admin?.bots?.size
+            AdminPage.REPORTS -> admin?.reports?.size
             else -> null
         }?.takeIf { it > 0 }
         val label = stringResource(p.title)
@@ -162,25 +186,31 @@ private fun SignupsPage(admin: AdminState) {
     }
 }
 
-/** Every account: turning one off or on, and (owners) who the admins are. */
+/**
+ * Every account: disabling or enabling one, for anyone below this role, and (owners) each one's
+ * place on the server's staff.
+ */
 @Composable
-private fun AccountsPage(admin: AdminState, owner: Boolean) {
+private fun AccountsPage(admin: AdminState, mine: Role?) {
+    val setsRoles = Staff.may(mine, "set_role") { put("name", "") }
+    var changing by remember { mutableStateOf<Pair<AccountInfo, Role?>?>(null) }
     ItemsWithButtons(admin.accounts, stringResource(R.string.admin_no_accounts), { a ->
         listOfNotNull(
             a.name,
-            stringResource(R.string.admin_is_owner).takeIf { a.owner },
-            stringResource(R.string.admin_is_admin).takeIf { a.admin && !a.owner },
+            a.role?.let { roleWord(it) },
             stringResource(R.string.admin_is_bot).takeIf { a.bot },
             stringResource(R.string.admin_is_disabled).takeIf { a.disabled },
         ).joinToString(", ")
     }) { a ->
+        // Nobody acts on someone at or above their own place.
+        val below = a.role == null || (mine != null && mine.ordinal > a.role.ordinal)
         if (a.disabled) {
             KitButton(
                 icon = Icons.Filled.CheckCircle, label = stringResource(R.string.admin_enable),
                 description = stringResource(R.string.admin_enable_named, a.name),
                 onClick = { Connection.admin("enable") { put("name", a.name) } },
             )
-        } else if (!a.owner) {
+        } else if (below) {
             AskFirstButton(
                 icon = Icons.Filled.Block, label = stringResource(R.string.admin_disable),
                 description = stringResource(R.string.admin_disable_named, a.name),
@@ -189,15 +219,134 @@ private fun AccountsPage(admin: AdminState, owner: Boolean) {
                 onConfirm = { Connection.admin("disable") { put("name", a.name) } },
             )
         }
-        if (owner && !a.owner) {
+        if (setsRoles) {
+            RolePicker(stringResource(R.string.admin_role_of, a.name), a.role) { changing = a to it }
+        }
+    }
+    changing?.let { (a, role) ->
+        ConfirmDialog(
+            title = stringResource(R.string.admin_role_of, a.name),
+            body = if (role == null) stringResource(R.string.ask_no_role, a.name) else stringResource(R.string.ask_role, a.name, roleWord(role)),
+            confirmLabel = stringResource(R.string.admin_role_change),
+            onConfirm = { changing = null; Connection.setServerRole(a.name, role) },
+            onDismiss = { changing = null },
+        )
+    }
+}
+
+/** A role, as a word to show: "Moderator", "Admin", "Owner". */
+@Composable
+internal fun roleWord(role: Role): String = stringResource(
+    when (role) {
+        Role.MODERATOR -> R.string.role_moderator
+        Role.ADMIN -> R.string.role_admin
+        Role.OWNER -> R.string.role_owner
+    },
+)
+
+/** A choice of role, none included, up to [highest]: changing it calls [onPick]. */
+@Composable
+internal fun RolePicker(label: String, current: Role?, highest: Role = Role.OWNER, onPick: (Role?) -> Unit) {
+    val choices = listOf<Pair<Role?, String>>(null to stringResource(R.string.role_none)) +
+        Role.entries.filter { highest.reaches(it) }.map { it to roleWord(it) }
+    ChoicePicker(label = label, choices = choices, current = current, onPick = { if (it != current) onPick(it) })
+}
+
+/** Reports about people, newest first, each to dismiss once handled. */
+@Composable
+private fun ReportsPage(admin: AdminState) {
+    ItemsWithButtons(admin.reports.sortedByDescending { it.at }, stringResource(R.string.admin_no_reports), { r ->
+        buildString {
+            append(stringResource(R.string.admin_report_line, r.about, r.from))
+            r.channel?.let { append(", ").append(stringResource(R.string.admin_report_in, it)) }
+            if (r.reason.isNotBlank()) append(": ").append(r.reason)
+            r.quoted?.let { append(". ").append(stringResource(R.string.admin_report_quoted, it)) }
+        }
+    }) { r ->
+        KitButton(
+            icon = Icons.Filled.Check, label = stringResource(R.string.admin_report_dismiss),
+            description = stringResource(R.string.admin_report_dismiss_named, r.about),
+            onClick = { Connection.admin("dismiss_report") { put("id", r.id) } },
+        )
+        r.channel?.let { channel ->
             AskFirstButton(
-                label = stringResource(if (a.admin) R.string.admin_remove_admin else R.string.admin_make_admin),
-                description = stringResource(if (a.admin) R.string.admin_remove_admin_named else R.string.admin_make_admin_named, a.name),
-                question = stringResource(if (a.admin) R.string.ask_remove_admin else R.string.ask_make_admin, a.name),
-                destructive = a.admin,
-                onConfirm = { Connection.admin("set_admin") { put("name", a.name); put("admin", !a.admin) } },
+                icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
+                description = stringResource(R.string.admin_keep_out_named, r.about, channel),
+                question = stringResource(R.string.ask_keep_out, r.about, channel),
+                onConfirm = { Connection.keepOut(r.room ?: channel, r.about) },
             )
         }
+    }
+}
+
+/**
+ * The server's channels: deleting one for everyone, keeping someone out of one, and letting them
+ * back in.
+ */
+@Composable
+private fun ChannelsPage(channels: List<ServerChannel>?) {
+    LaunchedEffect(Unit) { Connection.serverChannels() }
+    var keepOutOf by remember { mutableStateOf<ServerChannel?>(null) }
+    if (channels == null) {
+        Text(stringResource(R.string.loading))
+        return
+    }
+    val inviteOnly = stringResource(R.string.admin_channel_invite_only)
+    ItemsWithButtons(channels.sortedBy { it.name ?: "\uFFFF" }, stringResource(R.string.admin_no_channels), { c ->
+        listOfNotNull(
+            c.name ?: inviteOnly,
+            pluralStringResource(R.plurals.admin_channel_members, c.members, c.members),
+            stringResource(R.string.who_online, c.online),
+            c.owners.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_owners, it.joinToString()) },
+            c.removed.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_kept_out, it.joinToString()) },
+        ).joinToString(", ")
+    }) { c ->
+        val name = c.name ?: inviteOnly
+        AskFirstButton(
+            icon = Icons.Filled.Delete, label = stringResource(R.string.channel_delete),
+            description = stringResource(R.string.channel_delete_named, name),
+            question = stringResource(R.string.ask_delete_channel, name),
+            onConfirm = { Connection.closeServerChannel(c.room) },
+        )
+        KitButton(
+            icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
+            description = stringResource(R.string.admin_keep_out_of, name),
+            onClick = { keepOutOf = c },
+        )
+        for (who in c.removed) {
+            KitButton(
+                icon = Icons.Filled.PersonAdd, label = stringResource(R.string.admin_let_back),
+                description = stringResource(R.string.admin_let_back_named, who, name),
+                onClick = { Connection.keepOut(c.room, who, allow = true) },
+            )
+        }
+    }
+    keepOutOf?.let { c ->
+        OneFieldDialog(
+            title = stringResource(R.string.admin_keep_out_of, c.name ?: inviteOnly),
+            label = stringResource(R.string.channel_admin_who),
+            confirm = stringResource(R.string.admin_keep_out),
+            onDismiss = { keepOutOf = null },
+        ) { who -> Connection.keepOut(c.room, who); Connection.serverChannels() }
+    }
+}
+
+/** Names nobody may give a new public channel. */
+@Composable
+private fun BlockedPage(admin: AdminState) {
+    var name by rememberSaveable { mutableStateOf("") }
+    KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.admin_block_name_field),
+        modifier = Modifier.fillMaxWidth())
+    KitButton(icon = Icons.Filled.Block, label = stringResource(R.string.admin_block_name), onClick = {
+        if (name.isNotBlank()) Connection.admin("block_name") { put("name", name.trim()) }
+        name = ""
+    })
+    ItemsWithButtons(admin.blockedNames, stringResource(R.string.admin_no_blocked), { it }) { n ->
+        KitButton(
+            icon = Icons.Filled.Clear, label = stringResource(R.string.admin_unblock_name),
+            description = stringResource(R.string.admin_unblock_named, n),
+            onClick = { Connection.admin("unblock_name") { put("name", n) } },
+        )
     }
 }
 
@@ -272,6 +421,11 @@ private fun ServerSettingsPage(now: ServerSettings) {
     var inviteDays by rememberSaveable(now) { mutableIntStateOf(now.invites.days) }
     var perMember by rememberSaveable(now) { mutableIntStateOf(now.invites.perMember) }
     var announceDays by rememberSaveable(now) { mutableIntStateOf(now.announcementDays) }
+    var publicMakers by rememberSaveable(now) { mutableStateOf(now.channels.public) }
+    var privateMakers by rememberSaveable(now) { mutableStateOf(now.channels.private) }
+    var perAccount by rememberSaveable(now) { mutableIntStateOf(now.channels.perAccount) }
+    var channelMembers by rememberSaveable(now) { mutableIntStateOf(now.channels.members) }
+    var autoJoin by rememberSaveable(now) { mutableStateOf(now.channels.autoJoin.joinToString(", ")) }
     var lessHistory by remember { mutableStateOf<JsonObject?>(null) }
 
     KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.server_settings_name),
@@ -298,6 +452,20 @@ private fun ServerSettingsPage(now: ServerSettings) {
     KitNumberField(value = inviteDays, range = 1..365, onCommit = { inviteDays = it }, label = stringResource(R.string.server_settings_invite_days))
     KitNumberField(value = perMember, range = 0..1000, onCommit = { perMember = it }, label = stringResource(R.string.server_settings_per_member))
     KitNumberField(value = announceDays, range = 1..365, onCommit = { announceDays = it }, label = stringResource(R.string.server_settings_announcement_days))
+    Heading(stringResource(R.string.server_settings_channels))
+    val makers = listOf(
+        Choice(ChannelMakers.EVERYONE, stringResource(R.string.makers_everyone)),
+        Choice(ChannelMakers.STAFF, stringResource(R.string.makers_staff)),
+        Choice(ChannelMakers.NOBODY, stringResource(R.string.makers_nobody)),
+    )
+    ChoiceSetting(stringResource(R.string.server_settings_public_makers), makers, publicMakers, { publicMakers = it })
+    ChoiceSetting(stringResource(R.string.server_settings_private_makers), makers, privateMakers, { privateMakers = it })
+    KitNumberField(value = perAccount, range = 0..100_000, onCommit = { perAccount = it }, label = stringResource(R.string.server_settings_per_account),
+        hint = stringResource(R.string.server_settings_zero_no_limit))
+    KitNumberField(value = channelMembers, range = 0..100_000, onCommit = { channelMembers = it }, label = stringResource(R.string.server_settings_channel_members),
+        hint = stringResource(R.string.server_settings_zero_no_limit))
+    KitField(value = autoJoin, onValueChange = { autoJoin = it }, label = stringResource(R.string.server_settings_auto_join),
+        hint = stringResource(R.string.server_settings_auto_join_about), modifier = Modifier.fillMaxWidth())
 
     KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.save), style = ButtonStyle.FILLED, onClick = {
         // Only what changed, as the server's SettingsChange takes it.
@@ -314,6 +482,13 @@ private fun ServerSettingsPage(now: ServerSettings) {
             if (inviteDays != now.invites.days) put("invite_days", inviteDays)
             if (perMember != now.invites.perMember) put("invites_per_member", perMember)
             if (announceDays != now.announcementDays) put("announcement_days", announceDays)
+            val makersJson = { m: ChannelMakers -> EngineEvent.json.encodeToJsonElement(ChannelMakers.serializer(), m) }
+            if (publicMakers != now.channels.public) put("public_channels", makersJson(publicMakers))
+            if (privateMakers != now.channels.private) put("private_channels", makersJson(privateMakers))
+            if (perAccount != now.channels.perAccount) put("channels_per_account", perAccount)
+            if (channelMembers != now.channels.members) put("members_per_channel", channelMembers)
+            val joins = autoJoin.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            if (joins != now.channels.autoJoin) put("auto_join", buildJsonArray { joins.forEach { add(it) } })
         }
         val check = Connection.checkServerSettings(now, change)
         when {

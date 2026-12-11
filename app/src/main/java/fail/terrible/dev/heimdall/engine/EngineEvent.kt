@@ -28,12 +28,16 @@ sealed interface EngineEvent {
         val address: String,
         val server: String,
         val resumed: Boolean,
-        val admin: Boolean = false,
-        val owner: Boolean = false,
+        /** This account's place on the server's staff, if any. */
+        val role: Role? = null,
         val web: Boolean = true,
     ) : EngineEvent
-    /** This account became, or stopped being, a server admin or owner. */
-    data class AdminChanged(val admin: Boolean, val owner: Boolean) : EngineEvent
+    /** This account's place on the server's staff changed. */
+    data class AdminChanged(val role: Role?) : EngineEvent
+    /** The server's channels, for its staff. */
+    data class ServerChannels(val channels: List<ServerChannel>) : EngineEvent
+    /** A channel's staff, owners first, and its rules in words. */
+    data class ChannelStaff(val channel: String, val staff: List<StaffMember>, val summary: String) : EngineEvent
     /** The server's administration, for its admins. */
     data class Admin(val state: AdminState) : EngineEvent
     /** Channel invitations waiting for an answer, and whether contacts' invitations are taken at once. */
@@ -123,8 +127,10 @@ sealed interface EngineEvent {
             val (name, body) = (element as JsonObject).entries.single()
             return when (name) {
                 "Connected" -> json.decodeFromJsonElement<ConnectedBody>(body)
-                    .let { Connected(it.name, it.address, it.server, it.resumed, it.admin, it.owner, it.web) }
-                "AdminChanged" -> json.decodeFromJsonElement<AdminChangedBody>(body).let { AdminChanged(it.admin, it.owner) }
+                    .let { Connected(it.name, it.address, it.server, it.resumed, it.role, it.web) }
+                "AdminChanged" -> AdminChanged(json.decodeFromJsonElement<AdminChangedBody>(body).role)
+                "ServerChannels" -> ServerChannels(json.decodeFromJsonElement<List<ServerChannel>>(body))
+                "ChannelStaff" -> json.decodeFromJsonElement<ChannelStaffBody>(body).let { ChannelStaff(it.channel, it.staff, it.summary) }
                 "Admin" -> Admin(json.decodeFromJsonElement<AdminState>(body))
                 "Invitations" -> json.decodeFromJsonElement<InvitationsBody>(body).let { Invitations(it.waiting, it.autoJoin) }
                 "ContactRequests" -> ContactRequests(json.decodeFromJsonElement<ContactRequestsBody>(body).waiting)
@@ -214,7 +220,8 @@ data class Channel(
     override val name: String,
     val online: Int = 0,
     @SerialName("can_hear") val canHear: Int = 0,
-    val admin: Boolean = false,
+    /** This account's level on the channel's staff, if any. */
+    val level: Role? = null,
     val private: Boolean = false,
     override val muted: Boolean = false,
     override val volume: Int? = null,
@@ -272,13 +279,68 @@ private data class ConnectedBody(
     val address: String,
     val server: String,
     val resumed: Boolean = false,
-    val admin: Boolean = false,
-    val owner: Boolean = false,
+    val role: Role? = null,
     val web: Boolean = true,
 )
 
 @Serializable
-private data class AdminChangedBody(val admin: Boolean = false, val owner: Boolean = false)
+private data class AdminChangedBody(val role: Role? = null)
+
+@Serializable
+private data class ChannelStaffBody(val channel: String, val staff: List<StaffMember> = emptyList(), val summary: String = "")
+
+/**
+ * A place on the staff of the server or of a channel (heimdall-proto's `ServerRole` and channel
+ * `Level`): each may do all the one before it may, and more.
+ */
+@Serializable
+enum class Role {
+    @SerialName("moderator") MODERATOR,
+    @SerialName("admin") ADMIN,
+    @SerialName("owner") OWNER,
+    ;
+
+    val word get() = name.lowercase()
+
+    /** Whether this role reaches [needed]. */
+    fun reaches(needed: Role) = ordinal >= needed.ordinal
+}
+
+/** Whether [role] reaches [needed]; no role reaches nothing. */
+fun reaches(role: Role?, needed: Role) = role != null && role.reaches(needed)
+
+/** One of a channel's staff. */
+@Serializable
+data class StaffMember(val address: String, val name: String = address, val level: Role = Role.OWNER)
+
+/** A channel on the server, as its staff see it (heimdall-proto's `ServerChannel`). */
+@Serializable
+data class ServerChannel(
+    val room: String,
+    /** A public channel's name; invite-only ones have none the server knows. */
+    val name: String? = null,
+    @SerialName("created_at") val createdAt: Long = 0,
+    val owners: List<String> = emptyList(),
+    val members: Int = 0,
+    val online: Int = 0,
+    /** Accounts the server keeps out of it. */
+    val removed: List<String> = emptyList(),
+)
+
+/** Someone reported to the server's moderators (heimdall-proto's `Report`). */
+@Serializable
+data class Report(
+    val id: Long,
+    val from: String,
+    val about: String,
+    val room: String? = null,
+    /** The channel's name, if it is a public one. */
+    val channel: String? = null,
+    val reason: String = "",
+    /** What was said, as the reporter copied it: not proof of anything. */
+    val quoted: String? = null,
+    val at: Long = 0,
+)
 
 /** The server as its admins see it (the engine's `Event::Admin`). */
 @Serializable
@@ -287,6 +349,8 @@ data class AdminState(
     val accounts: List<AccountInfo> = emptyList(),
     val bots: List<PendingBot> = emptyList(),
     val settings: ServerSettings = ServerSettings(),
+    val reports: List<Report> = emptyList(),
+    @SerialName("blocked_names") val blockedNames: List<String> = emptyList(),
 )
 
 /** What a server's owners change from the apps (heimdall-proto's `ServerSettings`). */
@@ -301,7 +365,29 @@ data class ServerSettings(
     val invites: InviteRules = InviteRules(),
     /** Days an announcement waits for those not logged in. */
     @SerialName("announcement_days") val announcementDays: Int = 7,
+    val channels: ChannelRules = ChannelRules(),
 )
+
+/** Who may make channels, and how many (heimdall-proto's `ChannelRules`). */
+@Serializable
+data class ChannelRules(
+    val public: ChannelMakers = ChannelMakers.EVERYONE,
+    val private: ChannelMakers = ChannelMakers.EVERYONE,
+    /** Most channels one account may have made; 0 for no limit. */
+    @SerialName("per_account") val perAccount: Int = 0,
+    /** Most members of one channel; 0 for no limit. */
+    val members: Int = 0,
+    /** Public channels everyone joins once. */
+    @SerialName("auto_join") val autoJoin: List<String> = emptyList(),
+)
+
+/** Who may make a kind of channel. */
+@Serializable
+enum class ChannelMakers {
+    @SerialName("everyone") EVERYONE,
+    @SerialName("staff") STAFF,
+    @SerialName("nobody") NOBODY,
+}
 
 /** Who may make server invitations, and for how long. */
 @Serializable
@@ -329,8 +415,8 @@ data class PendingBot(val name: String, val about: String = "", @SerialName("req
 @Serializable
 data class AccountInfo(
     val name: String,
-    val admin: Boolean = false,
-    val owner: Boolean = false,
+    /** Its place on the server's staff, if any. */
+    val role: Role? = null,
     val disabled: Boolean = false,
     val bot: Boolean = false,
 )

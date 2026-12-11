@@ -3,13 +3,21 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.runtime.remember
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonElement
+import fail.terrible.dev.heimdall.engine.Staff
+import fail.terrible.dev.heimdall.engine.Role
 import fail.terrible.dev.heimdall.engine.Channel
 import fail.terrible.dev.heimdall.engine.contact
 import fail.terrible.dev.heimdall.engine.find
 import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.RemoveModerator
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Key
@@ -69,13 +77,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs a conversation's menu opens, as the desktop's Conversations and Admin menus. */
-enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, INVITE, CHANNEL_ADMIN, CLEAR, REMOVE }
+enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, INVITE, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
 
 /** A conversation's own: what is shown about it in the lists. */
 private class About(val admin: Boolean, val readAloud: Boolean?, val voiceMuted: Boolean)
 
 private fun about(state: ConnectionState, target: Target): About? =
-    state.find(target)?.let { About((it as? Channel)?.admin ?: false, it.readAloud, it.voiceMuted) }
+    state.find(target)?.let { About((it as? Channel)?.level != null, it.readAloud, it.voiceMuted) }
 
 /**
  * The items of a conversation's menu beyond playing, muting, volume and pins: each acts at once,
@@ -93,7 +101,12 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
     }
     MenuItem(stringResource(R.string.conversation_read_aloud), Icons.Filled.RecordVoiceOver, close) { open(ConversationAction.READ_ALOUD) }
     when (target.kind) {
-        Target.Kind.CONTACT -> MenuItem(stringResource(R.string.conversation_verify), Icons.Filled.VerifiedUser, close) { open(ConversationAction.VERIFY) }
+        Target.Kind.CONTACT -> {
+            MenuItem(stringResource(R.string.conversation_verify), Icons.Filled.VerifiedUser, close) { open(ConversationAction.VERIFY) }
+            if (state.contact(target)?.isEcho != true) {
+                MenuItem(stringResource(R.string.report_menu), Icons.Filled.Flag, close) { open(ConversationAction.REPORT) }
+            }
+        }
         Target.Kind.CHANNEL -> {
             MenuItem(stringResource(R.string.conversation_link), Icons.Filled.Share, close) { open(ConversationAction.LINK) }
             MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
@@ -124,7 +137,8 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             kind = FieldKind.EMAIL,
             onDismiss = onDismiss,
         ) { Connection.inviteToChannel(target.name, it) }
-        ConversationAction.CHANNEL_ADMIN -> ChannelAdminDialog(target.name, onDismiss)
+        ConversationAction.CHANNEL_ADMIN -> ChannelAdminDialog(state, target.name, onDismiss)
+        ConversationAction.REPORT -> ReportDialog(who = target.name, name = name, conversation = target, quoted = null, onDismiss = onDismiss)
         ConversationAction.CLEAR -> ConfirmDialog(
             title = stringResource(R.string.clear_title, name),
             body = stringResource(R.string.clear_body),
@@ -233,43 +247,111 @@ private fun ChannelLinkDialog(state: ConnectionState, channel: String, onDismiss
 }
 
 /**
- * A channel admin's tools, as the desktop's Admin menu: putting someone out or back, its admins,
- * its talk time limit and welcome message, and who may join.
+ * A channel's settings, as the desktop's Channel settings dialog: its staff and rules, then only
+ * what this account's level reaches, as the engine says. Moderators kick; admins also ban and
+ * unban, set the rules and choose moderators; owners also choose admins and owners, make it
+ * invite-only or public, and delete it. Nobody acts on someone at or above their own level.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChannelAdminDialog(channel: String, onDismiss: () -> Unit) {
+private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismiss: () -> Unit) {
+    val level = (state.find(Target(Target.Kind.CHANNEL, channel)) as? Channel)?.level
+    val staff = state.channelStaff[channel]
+    LaunchedEffect(channel) { Connection.channelStaff(channel) }
     var who by rememberSaveable { mutableStateOf("") }
     var limit by rememberSaveable { mutableIntStateOf(0) }
     var welcome by rememberSaveable { mutableStateOf("") }
+    var changing by remember { mutableStateOf<Pair<String, Role?>?>(null) }
+    fun may(what: JsonElement) = Staff.mayModerate(level, what)
     fun moderate(name: String, value: String) = Connection.moderate(channel, buildJsonObject { put(name, value) })
+    val sample = JsonPrimitive("x")
     InfoDialog(title = stringResource(R.string.channel_admin_title, channel), onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Heading(stringResource(R.string.channel_admin_people))
-            KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val enabled = who.isNotBlank()
-                AskFirstButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled,
-                    question = stringResource(R.string.ask_kick, who.trim(), channel), onConfirm = { moderate("Kick", who.trim()) })
-                AskFirstButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled,
-                    question = stringResource(R.string.ask_ban, who.trim(), channel), onConfirm = { moderate("Ban", who.trim()) })
-                KitButton(icon = Icons.Filled.CheckCircle, label = stringResource(R.string.channel_admin_unban), enabled = enabled, onClick = { moderate("Unban", who.trim()) })
-                KitButton(icon = Icons.Filled.AdminPanelSettings, label = stringResource(R.string.channel_admin_make_admin), enabled = enabled, onClick = { moderate("MakeAdmin", who.trim()) })
-                AskFirstButton(icon = Icons.Filled.RemoveModerator, label = stringResource(R.string.channel_admin_remove_admin), enabled = enabled,
-                    question = stringResource(R.string.ask_remove_channel_admin, who.trim(), channel), onConfirm = { moderate("RemoveAdmin", who.trim()) })
+            if (staff == null) Text(stringResource(R.string.loading)) else {
+                if (staff.summary.isNotBlank()) Text(staff.summary)
+                Heading(stringResource(R.string.channel_staff))
+                for (m in staff.staff) Text(stringResource(R.string.channel_staff_line, m.name, roleWord(m.level)))
             }
-            Heading(stringResource(R.string.channel_admin_rules))
-            TalkLimitField(limit) { limit = it }
-            KitButton(icon = Icons.Filled.Timer, label = stringResource(R.string.channel_admin_set_limit), onClick = {
-                Connection.moderate(channel, buildJsonObject { put("TalkLimit", limit) })
-            })
-            WelcomeField(welcome) { welcome = it }
-            KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.channel_admin_set_welcome), onClick = { moderate("Welcome", welcome.trim()) })
+            val typed = who.trim()
+            val theirs = staff?.staff?.firstOrNull { it.name == typed || it.address == typed }?.level
+            // Nobody acts on someone at or above their own level.
+            val below = theirs == null || (level != null && level.ordinal > theirs.ordinal)
+            if (may(buildJsonObject { put("Kick", sample) })) {
+                Heading(stringResource(R.string.channel_admin_people))
+                KitField(value = who, onValueChange = { who = it }, label = stringResource(R.string.channel_admin_who), kind = FieldKind.EMAIL, modifier = Modifier.fillMaxWidth())
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val enabled = typed.isNotEmpty() && below
+                    AskFirstButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled,
+                        question = stringResource(R.string.ask_kick, typed, channel), onConfirm = { moderate("Kick", typed) })
+                    if (may(buildJsonObject { put("Ban", sample) })) {
+                        AskFirstButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled,
+                            question = stringResource(R.string.ask_ban, typed, channel), onConfirm = { moderate("Ban", typed) })
+                        KitButton(icon = Icons.Filled.CheckCircle, label = stringResource(R.string.channel_admin_unban), enabled = typed.isNotEmpty(),
+                            onClick = { moderate("Unban", typed) })
+                    }
+                }
+                val choosesStaff = may(buildJsonObject { put("Staff", buildJsonArray { add("x"); add(JsonNull) }) })
+                if (choosesStaff && typed.isNotEmpty() && below) {
+                    // Admins choose moderators; owners choose anyone.
+                    RolePicker(stringResource(R.string.channel_role_of, typed), theirs, highest = if (level == Role.OWNER) Role.OWNER else Role.MODERATOR) {
+                        changing = typed to it
+                    }
+                }
+            }
+            if (may(buildJsonObject { put("TalkLimit", 0) })) {
+                Heading(stringResource(R.string.channel_admin_rules))
+                TalkLimitField(limit) { limit = it }
+                KitButton(icon = Icons.Filled.Timer, label = stringResource(R.string.channel_admin_set_limit), onClick = {
+                    Connection.moderate(channel, buildJsonObject { put("TalkLimit", limit) })
+                })
+                WelcomeField(welcome) { welcome = it }
+                KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.channel_admin_set_welcome), onClick = { moderate("Welcome", welcome.trim()) })
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KitButton(icon = Icons.Filled.Lock, label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })
-                KitButton(icon = Icons.Filled.LockOpen, label = stringResource(R.string.channel_admin_public), onClick = { Connection.moderate(channel, JsonPrimitive("MakePublic")) })
-                KitButton(icon = Icons.Filled.Gavel, label = stringResource(R.string.channel_admin_show), onClick = { Connection.moderate(channel, JsonPrimitive("Show")) })
+                if (may(JsonPrimitive("MakePrivate"))) {
+                    KitButton(icon = Icons.Filled.Lock, label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })
+                    KitButton(icon = Icons.Filled.LockOpen, label = stringResource(R.string.channel_admin_public), onClick = { Connection.moderate(channel, JsonPrimitive("MakePublic")) })
+                }
+                if (may(JsonPrimitive("Show"))) {
+                    KitButton(icon = Icons.Filled.Gavel, label = stringResource(R.string.channel_admin_show), onClick = { Connection.moderate(channel, JsonPrimitive("Show")) })
+                }
+                if (may(JsonPrimitive("Close"))) {
+                    AskFirstButton(icon = Icons.Filled.Delete, label = stringResource(R.string.channel_delete),
+                        question = stringResource(R.string.ask_delete_channel, channel),
+                        onConfirm = { Connection.deleteChannel(channel); onDismiss() })
+                }
             }
         }
+    }
+    changing?.let { (name, role) ->
+        ConfirmDialog(
+            title = stringResource(R.string.channel_role_of, name),
+            body = if (role == null) stringResource(R.string.ask_no_channel_role, name, channel)
+            else stringResource(R.string.ask_channel_role, name, roleWord(role), channel),
+            confirmLabel = stringResource(R.string.admin_role_change),
+            onConfirm = { changing = null; Connection.setChannelStaff(channel, name, role) },
+            onDismiss = { changing = null },
+        )
+    }
+}
+
+/**
+ * Tells the server's moderators about someone ([who], shown as [name]), in [conversation], with
+ * why; [quoted] is what was said, as plain text, when a message is reported.
+ */
+@Composable
+internal fun ReportDialog(who: String, name: String, conversation: Target?, quoted: String?, onDismiss: () -> Unit) {
+    val tell = LocalFeedback.current
+    val sent = stringResource(R.string.report_sent, name)
+    OneFieldDialog(
+        title = stringResource(R.string.report_title, name),
+        label = stringResource(R.string.report_reason),
+        hint = quoted?.let { stringResource(R.string.report_quoting, it) } ?: stringResource(R.string.report_about),
+        confirm = stringResource(R.string.report_send),
+        singleLine = false,
+        onDismiss = onDismiss,
+    ) { reason ->
+        Connection.report(who, conversation, reason, quoted)
+        tell(sent)
     }
 }
