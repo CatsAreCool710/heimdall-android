@@ -19,6 +19,15 @@ enum class EngineNoise { @SerialName("off") OFF, @SerialName("low") LOW, @Serial
 
 /** What other conversations' voices do while you talk. */
 @Serializable
+/** Voice quality: Auto, which steps down when the connection cannot keep up, or one kept to. */
+enum class QualityChoice {
+    @SerialName("auto") AUTO, @SerialName("very_low") VERY_LOW, @SerialName("low") LOW,
+    @SerialName("standard") STANDARD, @SerialName("high") HIGH,
+}
+
+/** Half: while you talk, everything else is silent except your own turn's tones. */
+enum class Duplex { @SerialName("full") FULL, @SerialName("half") HALF }
+
 enum class WhileTalking { @SerialName("play") PLAY, @SerialName("quieter") QUIETER, @SerialName("silent") SILENT }
 
 /** The parts of the engine's audio settings (audio.json) this phone shows. Others are kept as they are. */
@@ -31,7 +40,13 @@ data class EngineAudioSettings(
     @SerialName("sounds_volume") val soundsVolume: Int = 50,
     @SerialName("away_minutes") val awayMinutes: Int = 10,
     @SerialName("sync_volumes") val syncVolumes: Boolean = true,
-    @SerialName("low_data") val lowData: Boolean = false,
+    @SerialName("quality") val quality: QualityChoice = QualityChoice.AUTO,
+    @SerialName("duplex") val duplex: Duplex = Duplex.FULL,
+    /** Missed turns play this much faster, in percent, keeping their pitch. */
+    @SerialName("replay_speed") val replaySpeed: Int = 100,
+    /** Heimdall's own echo canceller and automatic gain, in the engine. */
+    @SerialName("echo_cancellation") val echoCancellation: Boolean = false,
+    @SerialName("auto_gain") val autoGain: Boolean = false,
 )
 
 /**

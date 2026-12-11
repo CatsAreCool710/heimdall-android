@@ -40,9 +40,9 @@
     <string name="settings_noise_high" translatable="false">High</string>
     <string name="settings_noise_high_about" translatable="false">That, and silence between words.</string>
     <string name="settings_echo" translatable="false">Echo canceller</string>
-    <string name="settings_echo_about" translatable="false">The phone\'s own, so voices from the loudspeaker don\'t go back out.</string>
+    <string name="settings_echo_about" translatable="false">Voices from the loudspeaker don\'t go back out.</string>
     <string name="settings_gain" translatable="false">Automatic gain</string>
-    <string name="settings_gain_about" translatable="false">The phone\'s own: your voice evened out, loud or quiet.</string>
+    <string name="settings_gain_about" translatable="false">Your voice evened out, loud or quiet.</string>
     <string name="settings_while_talking" translatable="false">While you talk, other conversations</string>
     <string name="settings_while_play" translatable="false">Play as usual</string>
     <string name="settings_while_quieter" translatable="false">Play quieter</string>
@@ -154,8 +154,6 @@
     <string name="settings_sounds_messages" translatable="false">Messages and invitations sounds</string>
     <string name="settings_sounds_on_count" translatable="false">Sounds: %1$d of %2$d on</string>
     <string name="settings_vibrations_on_count" translatable="false">vibrations: %1$d of %2$d on</string>
-    <string name="settings_low_data" translatable="false">Low data</string>
-    <string name="settings_low_data_about" translatable="false">Your voice uses about 19 kbit/s instead of 46, for slow or costly connections. It sounds a little less clear.</string>
     <string name="settings_sync_volumes" translatable="false">Sync conversation volumes with my other devices</string>
     <string name="settings_sync_volumes_about" translatable="false">Off, volumes set on your other devices don\'t count here, and volumes set here stay here.</string>
 </resources>

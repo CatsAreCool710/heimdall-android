@@ -48,5 +48,7 @@ class MicEffects {
 
         /** Whether this phone has its own noise suppressor to offer. */
         fun phoneSuppressor(): Boolean = NoiseSuppressor.isAvailable()
+        fun phoneEchoCanceller(): Boolean = AcousticEchoCanceler.isAvailable()
+        fun phoneAutoGain(): Boolean = AutomaticGainControl.isAvailable()
     }
 }

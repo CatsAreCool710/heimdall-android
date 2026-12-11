@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.settings.Duplex
+import fail.terrible.dev.heimdall.settings.QualityChoice
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.BatteryChargingFull
@@ -239,6 +241,23 @@ private fun TalkingPage() {
         e.whileTalking,
         { v -> EngineAudio.update { it.copy(whileTalking = v) } },
     )
+    ChoiceSetting(
+        stringResource(R.string.settings_duplex),
+        listOf(
+            Choice(Duplex.FULL, stringResource(R.string.settings_duplex_full), stringResource(R.string.settings_duplex_full_about)),
+            Choice(Duplex.HALF, stringResource(R.string.settings_duplex_half), stringResource(R.string.settings_duplex_half_about)),
+        ),
+        e.duplex,
+        { v -> EngineAudio.update { it.copy(duplex = v) } },
+    )
+    ChoiceSetting(
+        stringResource(R.string.settings_replay_speed),
+        listOf(100, 125, 150, 175, 200).map { pct ->
+            Choice(pct, if (pct == 100) stringResource(R.string.settings_replay_normal) else stringResource(R.string.settings_replay_faster, (pct / 100.0).toString().trimEnd('0').trimEnd('.')))
+        },
+        e.replaySpeed,
+        { v -> EngineAudio.update { it.copy(replaySpeed = v) } },
+    )
     SwitchRow(
         label = stringResource(R.string.settings_hear_yourself),
         checked = e.hearYourself,
@@ -278,17 +297,60 @@ private fun MicrophonePage() {
             { v -> EngineAudio.update { it.copy(noise = v) } },
         )
     }
-    SwitchRow(
+    // Echo and loudness, as noise: the phone's, Heimdall's, or none, never both.
+    EffectChoice(
         label = stringResource(R.string.settings_echo),
-        checked = s.echoCanceller,
-        onCheckedChange = { v -> Phone.update(ctx) { it.copy(echoCanceller = v) } },
-        description = stringResource(R.string.settings_echo_about),
+        phoneAbout = stringResource(R.string.settings_echo_about),
+        heimdallAbout = stringResource(R.string.settings_echo_heimdall_about),
+        phoneHas = MicEffects.phoneEchoCanceller(),
+        phoneOn = s.echoCanceller,
+        heimdallOn = e.echoCancellation,
+        set = { phone, heimdall ->
+            Phone.update(ctx) { it.copy(echoCanceller = phone) }
+            EngineAudio.update { it.copy(echoCancellation = heimdall) }
+        },
     )
-    SwitchRow(
+    EffectChoice(
         label = stringResource(R.string.settings_gain),
-        checked = s.autoGain,
-        onCheckedChange = { v -> Phone.update(ctx) { it.copy(autoGain = v) } },
-        description = stringResource(R.string.settings_gain_about),
+        phoneAbout = stringResource(R.string.settings_gain_about),
+        heimdallAbout = stringResource(R.string.settings_gain_heimdall_about),
+        phoneHas = MicEffects.phoneAutoGain(),
+        phoneOn = s.autoGain,
+        heimdallOn = e.autoGain,
+        set = { phone, heimdall ->
+            Phone.update(ctx) { it.copy(autoGain = phone) }
+            EngineAudio.update { it.copy(autoGain = heimdall) }
+        },
+    )
+}
+
+private enum class EffectBy { PHONE, HEIMDALL, NONE }
+
+/** One of the microphone's effects, done by the phone, by Heimdall, or not at all. */
+@Composable
+private fun EffectChoice(
+    label: String,
+    phoneAbout: String,
+    heimdallAbout: String,
+    phoneHas: Boolean,
+    phoneOn: Boolean,
+    heimdallOn: Boolean,
+    set: (phone: Boolean, heimdall: Boolean) -> Unit,
+) {
+    val current = when {
+        heimdallOn -> EffectBy.HEIMDALL
+        phoneOn && phoneHas -> EffectBy.PHONE
+        else -> EffectBy.NONE
+    }
+    ChoiceSetting(
+        label,
+        buildList {
+            if (phoneHas) add(Choice(EffectBy.PHONE, stringResource(R.string.settings_effect_phone), phoneAbout))
+            add(Choice(EffectBy.HEIMDALL, stringResource(R.string.settings_effect_heimdall), heimdallAbout))
+            add(Choice(EffectBy.NONE, stringResource(R.string.settings_effect_none)))
+        },
+        current,
+        { v -> set(v == EffectBy.PHONE, v == EffectBy.HEIMDALL) },
     )
 }
 
@@ -460,11 +522,17 @@ private fun ConnectionPage() {
     PushSettings()
 
     Heading(stringResource(R.string.settings_network))
-    SwitchRow(
-        label = stringResource(R.string.settings_low_data),
-        checked = e.lowData,
-        onCheckedChange = { v -> EngineAudio.update { it.copy(lowData = v) } },
-        description = stringResource(R.string.settings_low_data_about),
+    ChoiceSetting(
+        stringResource(R.string.settings_quality),
+        listOf(
+            Choice(QualityChoice.AUTO, stringResource(R.string.settings_quality_auto), stringResource(R.string.settings_quality_auto_about)),
+            Choice(QualityChoice.VERY_LOW, stringResource(R.string.settings_quality_very_low), stringResource(R.string.settings_quality_very_low_about)),
+            Choice(QualityChoice.LOW, stringResource(R.string.settings_quality_low), stringResource(R.string.settings_quality_low_about)),
+            Choice(QualityChoice.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
+            Choice(QualityChoice.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
+        ),
+        e.quality,
+        { v -> EngineAudio.update { it.copy(quality = v) } },
     )
 
     Heading(stringResource(R.string.settings_other_devices))
