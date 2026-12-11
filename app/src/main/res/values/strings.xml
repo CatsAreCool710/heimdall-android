@@ -4,6 +4,8 @@
     <string name="app_name" translatable="false">Heimdall</string>
     <string name="channel_connection" translatable="false">Connection</string>
     <string name="channel_connection_description" translatable="false">Shows that Heimdall is connected while it runs in the background.</string>
+    <string name="channel_messages" translatable="false">Messages and requests</string>
+    <string name="channel_messages_description" translatable="false">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen.</string>
     <string name="channel_attention" translatable="false">Needs you</string>
     <string name="channel_attention_description" translatable="false">Something to do, such as opening Heimdall once after the phone restarts.</string>
     <string name="notification_connecting" translatable="false">Connecting</string>
@@ -77,6 +79,10 @@
     <string name="sort_recent" translatable="false">Most recent first</string>
     <string name="menu_background_ask" translatable="false">Let Heimdall run in the background</string>
     <string name="menu_background_ok" translatable="false">Runs in the background: allowed</string>
+    <string name="menu_notifications" translatable="false">Notifications</string>
+    <string name="notifications_title" translatable="false">Notifications</string>
+    <string name="notifications_messages" translatable="false">Notifications for messages and requests</string>
+    <string name="notifications_messages_about" translatable="false">Messages, reactions to yours, nudges, contact requests and invitations, while Heimdall isn\'t on screen. Never for a muted conversation, nor while you are busy.</string>
     <string name="menu_dnd" translatable="false">Voice in Do Not Disturb</string>
     <string name="dnd_title" translatable="false">Voice in Do Not Disturb</string>
     <string name="dnd_intro" translatable="false">When Do Not Disturb would silence voice on the loudspeaker, play it as:</string>

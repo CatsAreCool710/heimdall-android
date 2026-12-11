@@ -122,6 +122,8 @@ private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Tar
     if (sorting) SortDialog(state) { sorting = false }
     var dnd by rememberSaveable { mutableStateOf(false) }
     if (dnd) ThroughDndDialog { dnd = false }
+    var notifications by rememberSaveable { mutableStateOf(false) }
+    if (notifications) NotificationsDialog { notifications = false }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -136,6 +138,7 @@ private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Tar
                             text = { Text(stringResource(if (unrestricted) R.string.menu_background_ok else R.string.menu_background_ask)) },
                             onClick = { close(); requestUnrestricted(ctx) },
                         )
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_notifications)) }, onClick = { close(); notifications = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_dnd)) }, onClick = { close(); dnd = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_checks)) }, onClick = { close(); onChecks() })
                         DropdownMenuItem(

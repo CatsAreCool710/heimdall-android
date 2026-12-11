@@ -21,6 +21,7 @@ object Background {
     private const val PREFS = "background"
     private const val START_AFTER_RESTART = "start_after_restart"
     private const val THROUGH_DND = "through_dnd"
+    private const val MESSAGE_NOTIFICATIONS = "message_notifications"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -35,6 +36,13 @@ object Background {
     fun throughDnd(context: Context): ThroughDnd = runCatching {
         ThroughDnd.valueOf(prefs(context).getString(THROUGH_DND, null) ?: ThroughDnd.CALL.name)
     }.getOrDefault(ThroughDnd.CALL)
+
+    /** Notifications for messages, reactions, nudges and requests while Heimdall isn't in front. */
+    fun messageNotifications(context: Context): Boolean = prefs(context).getBoolean(MESSAGE_NOTIFICATIONS, true)
+
+    fun setMessageNotifications(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(MESSAGE_NOTIFICATIONS, on).apply()
+    }
 
     fun setThroughDnd(context: Context, choice: ThroughDnd) {
         prefs(context).edit().putString(THROUGH_DND, choice.name).apply()

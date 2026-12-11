@@ -35,6 +35,8 @@ sealed interface EngineEvent {
     data class Say(val text: String) : EngineEvent
     data class Warning(val text: String) : EngineEvent
     data class Closed(val reason: String) : EngineEvent
+    /** Worth a notification while Heimdall isn't in front: a message, reaction, nudge or request. */
+    data class Notify(val title: String, val body: String) : EngineEvent
     /** A turn of ours started ([on]) or ended, in [to]. */
     data class Talking(val on: Boolean, val to: Target?) : EngineEvent
     /** An item of a conversation's history came or changed; [live] when a message just came. */
@@ -83,6 +85,7 @@ sealed interface EngineEvent {
                 "Say" -> Say(body.jsonPrimitive.content)
                 "Warning" -> Warning(body.jsonPrimitive.content)
                 "Closed" -> Closed(body.jsonPrimitive.content)
+                "Notify" -> Notify(body.field("title"), body.field("body"))
                 "Talking" -> (body as JsonObject).let {
                     Talking(it["on"]?.jsonPrimitive?.booleanOrNull ?: false, it.target("to"))
                 }

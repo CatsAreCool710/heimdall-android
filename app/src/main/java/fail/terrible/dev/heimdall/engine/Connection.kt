@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonPrimitive
 import fail.terrible.dev.heimdall.KeepAliveService
+import fail.terrible.dev.heimdall.Notifications
 import uniffi.heimdall_mobile.EventSink
 import uniffi.heimdall_mobile.LoginInfo
 import uniffi.heimdall_mobile.LoginSecret
@@ -277,6 +278,7 @@ object Connection {
                 EngineEvent.Linked -> s.copy(linkCode = null)
                 is EngineEvent.Say -> s.also { say(event.text) }
                 is EngineEvent.Warning -> s.copy(warning = event.text).also { say(event.text) }
+                is EngineEvent.Notify -> s.also { appContext?.let { Notifications.notify(it, event.title, event.body) } }
                 is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
                 is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
                 is EngineEvent.Item -> {

@@ -43,6 +43,13 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Opened: whatever Android held back after a restart is allowed now.
         Notifications.cancelOpenOnce(this)
+        Notifications.shown = true
+        Notifications.cancelMessages(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Notifications.shown = false
     }
 
     override fun onNewIntent(intent: Intent) {

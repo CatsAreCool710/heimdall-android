@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
+import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.engine.Target
 
@@ -20,6 +21,13 @@ object Notifications {
     const val CHANNEL_ATTENTION = "attention"
     const val ID_CONNECTION = 1
     const val ID_OPEN_ONCE = 2
+    const val CHANNEL_MESSAGES = "messages"
+
+    /** Whether Heimdall is on screen; notifications for messages wait for it not to be. */
+    @Volatile var shown = false
+
+    /** Each message notification its own, so none replaces another. */
+    private val nextId = java.util.concurrent.atomic.AtomicInteger(100)
     /** The text typed in the notification's Reply. */
     const val KEY_REPLY = "reply"
 
@@ -47,7 +55,14 @@ object Notifications {
         ).apply {
             description = context.getString(R.string.channel_attention_description)
         }
-        manager.createNotificationChannels(listOf(connection, attention))
+        val messages = NotificationChannel(
+            CHANNEL_MESSAGES,
+            context.getString(R.string.channel_messages),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = context.getString(R.string.channel_messages_description)
+        }
+        manager.createNotificationChannels(listOf(connection, attention, messages))
     }
 
     /** A plain one, for the voice test and while the service starts. */
@@ -111,6 +126,33 @@ object Notifications {
 
     fun cancelOpenOnce(context: Context) {
         context.getSystemService(NotificationManager::class.java).cancel(ID_OPEN_ONCE)
+    }
+
+    /**
+     * A message from someone, a reaction to yours, a nudge, a contact request or an invitation,
+     * as the engine says (never for a muted conversation, nor while you are busy). Posted only
+     * while Heimdall isn't on screen, and only with "Notifications for messages" on.
+     */
+    fun notify(context: Context, title: String, body: String) {
+        if (shown || !Background.messageNotifications(context)) return
+        val n = NotificationCompat.Builder(context, CHANNEL_MESSAGES)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setAutoCancel(true)
+            .setContentIntent(openApp(context))
+            .build()
+        runCatching { context.getSystemService(NotificationManager::class.java).notify(nextId.getAndIncrement(), n) }
+    }
+
+    /** Opened: the message notifications have been seen. */
+    fun cancelMessages(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        runCatching {
+            manager.activeNotifications.filter { it.notification.channelId == CHANNEL_MESSAGES }.forEach { manager.cancel(it.id) }
+        }
     }
 
     private fun base(context: Context): NotificationCompat.Builder =

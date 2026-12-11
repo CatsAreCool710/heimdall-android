@@ -34,6 +34,7 @@ import fail.terrible.dev.heimdall.ui.kit.Choice
 import fail.terrible.dev.heimdall.ui.kit.ChoiceDialog
 import fail.terrible.dev.heimdall.ui.kit.KitButton
 import fail.terrible.dev.heimdall.ui.kit.RadioGroup
+import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /** Whether Android lets Heimdall run in the background without stopping it to save battery. */
@@ -113,6 +114,40 @@ fun ThroughDndDialog(onClose: () -> Unit) {
             { choice = it; Background.setThroughDnd(ctx, it) },
         )
         Text(stringResource(if (allowed) R.string.dnd_android_allows else R.string.dnd_android_not))
+        KitButton(
+            label = stringResource(R.string.dnd_android_settings),
+            onClick = {
+                runCatching {
+                    ctx.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName),
+                    )
+                }
+            },
+            style = ButtonStyle.OUTLINED,
+        )
+    }
+}
+
+/**
+ * Notifications, under their own heading: those for messages and requests while Heimdall isn't on
+ * screen, and a way to Android's notification settings for Heimdall (sounds, Do Not Disturb).
+ */
+@Composable
+fun NotificationsDialog(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var messages by remember { mutableStateOf(Background.messageNotifications(ctx)) }
+    ChoiceDialog(
+        title = stringResource(R.string.notifications_title),
+        onDismiss = onClose,
+        choices = emptyList(),
+        dismissLabel = stringResource(R.string.close),
+    ) {
+        SwitchRow(
+            label = stringResource(R.string.notifications_messages),
+            checked = messages,
+            onCheckedChange = { messages = it; Background.setMessageNotifications(ctx, it) },
+            description = stringResource(R.string.notifications_messages_about),
+        )
         KitButton(
             label = stringResource(R.string.dnd_android_settings),
             onClick = {
