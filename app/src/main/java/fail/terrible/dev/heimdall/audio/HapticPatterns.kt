@@ -3,11 +3,12 @@
 
 package fail.terrible.dev.heimdall.audio
 
-// Each sound's vibration is written from its notes, as the engine makes the sound from them, so
-// what you feel follows what you hear: each of Heimdall's notes is a tone, felt as a thud, as
-// Heidrun's tones are, and a note higher or lower than the one before rises or falls. Heidrun
-// makes its vibrations the same way from its own sounds. A theme's sound has the vibration of the
-// built-in sound it stands in for.
+// Each sound's vibration comes from the engine with the sound, made with it by the same score, so
+// what you feel follows what you hear: a note is a thud, a note higher or lower than the one
+// before rises or falls, a long rising sweep rises slowly, and noise or a burst of data, as a
+// radio's squelch tail or its digital squawk, spins. No two sounds of a style feel alike: the
+// engine's generator checks it. A theme's sound has the vibration of the built-in sound it stands
+// in for.
 //
 // Heidrun found on the owner's phone that clicks are too brief to feel, and are what TalkBack taps
 // with on every move, and that 0.5 scaled down by strength vanishes: so no clicks, and nothing
@@ -16,9 +17,8 @@ package fail.terrible.dev.heimdall.audio
 /** How long each kind of pulse lasts, in ms, where the phone plays it as a plain vibration. */
 private const val THUD_MS = 90L
 private const val SWEEP_MS = 50L
-
-/** Notes closer than this are felt as one pulse. */
-private const val MERGE_MS = 40
+private const val SLOW_RISE_MS = 120L
+private const val SPIN_MS = 60L
 
 /** The shortest pause kept between pulses, and the most pulses a sound has. */
 private const val MIN_GAP_MS = 40L
@@ -34,48 +34,48 @@ private fun level(sound: String): Float = when (sound) {
     else -> 0.7f
 }
 
-/** Each sound's notes, by name, from the engine: (pitch in Hz, 0 for a gap; length in ms). */
-private val notes: Map<String, List<Pair<Float, Int>>> by lazy {
-    runCatching {
-        uniffi.heimdall_mobile.sounds().associate { s -> s.name to s.notes.map { it.hz to it.ms.toInt() } }
-    }.getOrDefault(emptyMap())
+/** How a pulse feels. */
+internal enum class Felt { THUD, RISE, FALL, SLOW_RISE, SPIN }
+
+/** Each sound's pulses, by name, from the engine, for the sound style in use. */
+@Volatile
+private var feels: Map<String, List<Pair<Int, Felt>>>? = null
+
+private fun feels(): Map<String, List<Pair<Int, Felt>>> = feels ?: runCatching {
+    uniffi.heimdall_mobile.sounds().associate { s ->
+        s.name to s.feel.map { pulse ->
+            pulse.atMs.toInt() to when (pulse.feel) {
+                uniffi.heimdall_mobile.SoundFeel.THUD -> Felt.THUD
+                uniffi.heimdall_mobile.SoundFeel.RISE -> Felt.RISE
+                uniffi.heimdall_mobile.SoundFeel.FALL -> Felt.FALL
+                uniffi.heimdall_mobile.SoundFeel.SLOW_RISE -> Felt.SLOW_RISE
+                uniffi.heimdall_mobile.SoundFeel.SPIN -> Felt.SPIN
+            }
+        }
+    }
+}.getOrDefault(emptyMap()).also { feels = it }
+
+/** Reads the vibrations again, after the sound style changes. */
+internal fun forgetSoundFeels() {
+    feels = null
 }
 
-/** The vibration for one of the engine's sounds, by name, or null for one with no notes. */
+/** The vibration for one of the engine's sounds, by name, or null for one with none. */
 internal fun hapticPattern(sound: String, p: HapticPrimitives): List<Pulse>? =
-    patternFromNotes(notes[sound] ?: return null, level(sound), p)
+    patternFromFeel(feels()[sound] ?: return null, level(sound), p)
 
-/** A pulse per note, at the time it starts: its kind, in ms from the sound's start. */
-private data class Felt(val at: Int, val kind: Kind)
-
-private enum class Kind { THUD, RISE, FALL }
-
-/** The vibration [notes] make, at [level]; null with no notes. */
-internal fun patternFromNotes(notes: List<Pair<Float, Int>>, level: Float, p: HapticPrimitives): List<Pulse>? {
-    val felt = mutableListOf<Felt>()
-    var at = 0
-    var pitch: Float? = null
-    for ((hz, ms) in notes) {
-        if (hz > 0f) {
-            val last = pitch
-            val kind = when {
-                last != null && hz > last * 1.02f -> Kind.RISE
-                last != null && hz < last / 1.02f -> Kind.FALL
-                else -> Kind.THUD
-            }
-            pitch = hz
-            if (felt.isEmpty() || at - felt.last().at >= MERGE_MS) felt += Felt(at, kind)
+/** The vibration of [pulses], each (ms from the sound's start, how it feels), at [level]. */
+internal fun patternFromFeel(pulses: List<Pair<Int, Felt>>, level: Float, p: HapticPrimitives): List<Pulse>? {
+    val kept = pulses.take(MAX_PULSES).ifEmpty { return null }
+    return kept.mapIndexed { i, (at, felt) ->
+        val (ms, primitive) = when (felt) {
+            Felt.THUD -> THUD_MS to p.thud
+            Felt.RISE -> SWEEP_MS to p.rise
+            Felt.FALL -> SWEEP_MS to p.fall
+            Felt.SLOW_RISE -> SLOW_RISE_MS to p.slowRise
+            Felt.SPIN -> SPIN_MS to p.spin
         }
-        at += ms
-    }
-    val kept = felt.take(MAX_PULSES).ifEmpty { return null }
-    return kept.mapIndexed { i, f ->
-        val (ms, primitive) = when (f.kind) {
-            Kind.THUD -> THUD_MS to p.thud
-            Kind.RISE -> SWEEP_MS to p.rise
-            Kind.FALL -> SWEEP_MS to p.fall
-        }
-        val gap = kept.getOrNull(i + 1)?.let { maxOf(MIN_GAP_MS, (it.at - f.at) - ms) } ?: 0L
+        val gap = kept.getOrNull(i + 1)?.let { maxOf(MIN_GAP_MS, (it.first - at) - ms) } ?: 0L
         Pulse(ms, level, gap, primitive)
     }
 }

@@ -61,6 +61,7 @@ import fail.terrible.dev.heimdall.audio.HEIMDALL_THEME
 import fail.terrible.dev.heimdall.audio.Haptics
 import fail.terrible.dev.heimdall.audio.SoundTheme
 import fail.terrible.dev.heimdall.audio.ThemeInstall
+import fail.terrible.dev.heimdall.audio.forgetSoundFeels
 import fail.terrible.dev.heimdall.audio.forgetThemes
 import fail.terrible.dev.heimdall.audio.installThemeZip
 import fail.terrible.dev.heimdall.audio.installedThemes
@@ -98,6 +99,7 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
     val sounds = remember(changes) { uniffi.heimdall_mobile.sounds() }
     val changed: () -> Unit = { forgetThemes(); changes++ }
 
+    SoundStylePicker(changes, changed)
     SoundThemePicker(changes, changed)
     // As Heidrun's: a slider in tens, its value read as a percentage.
     Column(Modifier.fillMaxWidth()) {
@@ -169,7 +171,7 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
 
 /** Each kind of sound's page, by the engine's names for its sounds. */
 private val SOUND_GROUPS: Map<SettingsPage, List<String>> = linkedMapOf(
-    SettingsPage.SOUNDS_TALKING to listOf("granted", "own_end", "busy", "incoming_start", "incoming_end", "cut_off", "time_warning", "missed", "deafened", "undeafened"),
+    SettingsPage.SOUNDS_TALKING to listOf("granted", "own_end", "busy", "incoming_start", "incoming_end", "cut_off", "time_warning", "missed", "deafened", "undeafened", "channel_changed"),
     SettingsPage.SOUNDS_CONNECTION to listOf("connected", "connection_lost", "contact_online", "contact_offline", "keys_changed"),
     SettingsPage.SOUNDS_MESSAGES to listOf("message", "reply", "message_sent", "reaction", "nudge", "contact_request", "invitation", "announcement"),
 )
@@ -258,6 +260,31 @@ internal fun SoundGroupPage(page: SettingsPage) {
  * The sound theme: Heimdall's own or one added from a zip, by name and author, with how much of
  * it is its own; Add a theme, and Remove for an added one. Each says what it did.
  */
+/** The style of the built-in sounds, from the engine: a radio's, soft or classic beeps. */
+@Composable
+private fun SoundStylePicker(changes: Int, changed: () -> Unit) {
+    val tell = LocalFeedback.current
+    val styles = remember { uniffi.heimdall_mobile.soundStyles() }
+    val current = remember(changes) { uniffi.heimdall_mobile.soundStyle() }
+    Column(Modifier.fillMaxWidth()) {
+        ChoicePicker(
+            label = stringResource(R.string.sound_style),
+            choices = styles.map { it.name to it.label },
+            current = current,
+        ) { v ->
+            // It plays its "You can talk", to hear it.
+            val problem = uniffi.heimdall_mobile.chooseSoundStyle(v)
+            forgetSoundFeels()
+            changed()
+            if (problem != null) tell(problem)
+        }
+        styles.firstOrNull { it.name == current }?.let {
+            Text(it.about, style = MaterialTheme.typography.bodySmall)
+        }
+        Text(stringResource(R.string.sound_style_about), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
@@ -381,17 +408,18 @@ private fun SoundRow(sound: SoundInfo, soundOn: Boolean, haptics: Boolean, vibra
         putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, label)
     })
     fun pickFile() = filePicker.launch(arrayOf("audio/*"))
-    val play = { uniffi.heimdall_mobile.previewSound(sound.name) }
-    val feel = { Haptics.feel(ctx, sound.name) }
-    val playAction = stringResource(R.string.sound_play)
-    val feelAction = stringResource(R.string.settings_feel)
+    // The sound and, with vibration on, how it is felt, together.
+    val preview = {
+        uniffi.heimdall_mobile.previewSound(sound.name)
+        if (haptics) Haptics.feel(ctx, sound.name)
+    }
+    val previewAction = stringResource(R.string.sound_preview)
     val androidAction = stringResource(R.string.sound_action_android)
     val fileAction = stringResource(R.string.sound_action_file)
     val resetAction = stringResource(R.string.sound_action_reset)
     val actions = Modifier.semantics {
         customActions = listOfNotNull(
-            CustomAccessibilityAction(playAction) { play(); true },
-            if (haptics) CustomAccessibilityAction(feelAction) { feel(); true } else null,
+            CustomAccessibilityAction(previewAction) { preview(); true },
             CustomAccessibilityAction(androidAction) { pickAndroidSound(); true },
             CustomAccessibilityAction(fileAction) { pickFile(); true },
             if (sound.own) CustomAccessibilityAction(resetAction) { useBuiltIn(); true } else null,
@@ -413,8 +441,7 @@ private fun SoundRow(sound: SoundInfo, soundOn: Boolean, haptics: Boolean, vibra
             )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (haptics) KitButton(label = feelAction, onClick = feel, description = stringResource(R.string.settings_feel_sound, label))
-            KitButton(label = playAction, onClick = play, description = stringResource(R.string.sound_play_named, label))
+            KitButton(label = previewAction, onClick = preview, description = stringResource(R.string.sound_preview_named, label))
             MenuButton(label = stringResource(R.string.sound_change), description = stringResource(R.string.sound_change_named, label)) { close ->
                 DropdownMenuItem(text = { Text(stringResource(R.string.sound_android)) }, onClick = { close(); pickAndroidSound() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.sound_file)) }, onClick = { close(); pickFile() })

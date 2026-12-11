@@ -69,8 +69,6 @@
     <string name="settings_strength_high" translatable="false">High</string>
     <string name="settings_vibrate_silent" translatable="false">Vibrate in silent mode</string>
     <string name="settings_each_sound" translatable="false">Each sound</string>
-    <string name="settings_feel" translatable="false">Feel</string>
-    <string name="settings_feel_sound" translatable="false">Feel: %1$s</string>
 
     <string name="settings_start_after_restart" translatable="false">Start after a restart</string>
     <string name="settings_start_after_restart_about" translatable="false">Connects again with the saved login after the phone restarts or Heimdall is updated.</string>
@@ -120,12 +118,14 @@
     <string name="settings_all_vibrations_on" translatable="false">All vibrations on</string>
     <string name="settings_all_vibrations_off" translatable="false">All vibrations off</string>
     <string name="settings_vibration_for" translatable="false">%1$s: vibrate</string>
+    <string name="sound_style" translatable="false">Style of sounds</string>
+    <string name="sound_style_about" translatable="false">The sounds Heimdall has built in. A theme below can change any of them.</string>
     <string name="sound_theme" translatable="false">Sound theme</string>
     <string name="sound_theme_by" translatable="false">%1$s, by %2$s</string>
-    <string name="sound_theme_heimdall" translatable="false">Heimdall, by Heimdall contributors</string>
-    <string name="sound_theme_heimdall_about" translatable="false">Heimdall\'s own sounds. Each vibration follows its sound\'s notes.</string>
-    <string name="sound_theme_coverage" translatable="false">Has %1$d of %2$d sounds; the rest are Heimdall\'s.</string>
-    <string name="sound_theme_about" translatable="false">Sets all of Heimdall\'s sounds at once. Add a theme from a zip of sounds named for Heimdall\'s (granted.wav, incoming_start.ogg and so on) with a theme.txt that has a Name: and an Author: line. Themes are shared with Heimdall\'s sound packs on a computer.</string>
+    <string name="sound_theme_heimdall" translatable="false">None</string>
+    <string name="sound_theme_heimdall_about" translatable="false">No theme: the style\'s sounds play. Each vibration follows its sound.</string>
+    <string name="sound_theme_coverage" translatable="false">Has %1$d of %2$d sounds; the rest are the style\'s.</string>
+    <string name="sound_theme_about" translatable="false">Changes Heimdall\'s sounds at once. Add a theme from a zip of sounds named for Heimdall\'s (granted.wav, incoming_start.ogg and so on) with a theme.txt that has a Name: and an Author: line. Themes are shared with Heimdall\'s sound packs on a computer.</string>
     <string name="sound_theme_add" translatable="false">Add a theme</string>
     <string name="sound_theme_added" translatable="false">Added %1$s, with %2$d sounds.</string>
     <string name="sound_theme_none" translatable="false">No sounds in that zip have names Heimdall knows.</string>
@@ -135,8 +135,8 @@
     <string name="sound_theme_remove_title" translatable="false">Remove %1$s?</string>
     <string name="sound_theme_remove_body" translatable="false">Its sounds are deleted from Heimdall, including any you set with Change, and Heimdall\'s own sounds are used instead.</string>
     <string name="sound_theme_removed" translatable="false">Removed %1$s.</string>
-    <string name="sound_play" translatable="false">Play</string>
-    <string name="sound_play_named" translatable="false">Play: %1$s</string>
+    <string name="sound_preview" translatable="false">Preview</string>
+    <string name="sound_preview_named" translatable="false">Preview: %1$s</string>
     <string name="sound_change" translatable="false">Change</string>
     <string name="sound_change_named" translatable="false">Change: %1$s</string>
     <string name="sound_android" translatable="false">Android sounds</string>

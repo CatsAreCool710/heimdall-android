@@ -10,42 +10,43 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** A sound's vibration follows its notes. */
+/** A sound's vibration follows the engine's pulses. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class HapticPatternsTest {
     private val p = HapticPrimitives()
 
-    private fun kinds(vararg notes: Pair<Float, Int>) =
-        patternFromNotes(notes.toList(), 1f, p)!!.map { it.primitive }
+    private fun kinds(vararg pulses: Pair<Int, Felt>) =
+        patternFromFeel(pulses.toList(), 1f, p)!!.map { it.primitive }
 
     @Test
-    fun aRisingPairThudsThenRises() {
-        // incoming_start: 880 Hz then 1320 Hz. A tone is a thud, never a click, which is too
-        // brief to feel and is what TalkBack taps with.
-        assertEquals(listOf(p.thud, p.rise), kinds(880f to 50, 1320f to 70))
-        // incoming_end, the same falling.
-        assertEquals(listOf(p.thud, p.fall), kinds(1320f to 50, 880f to 70))
-        // A single short note, as own_end's, is still felt: a thud.
-        assertEquals(listOf(p.thud), kinds(784f to 60))
+    fun eachFeelHasItsOwnTexture() {
+        // Never a click, which is too brief to feel and is what TalkBack taps with.
+        assertEquals(
+            listOf(p.thud, p.rise, p.fall, p.spin),
+            kinds(0 to Felt.THUD, 60 to Felt.RISE, 120 to Felt.FALL, 180 to Felt.SPIN),
+        )
+        assertEquals(listOf(p.slowRise), kinds(0 to Felt.SLOW_RISE))
     }
 
     @Test
-    fun aHeldNoteThudsAndGapsSeparatePulses() {
-        // busy: two held notes the same, a gap between.
-        val busy = patternFromNotes(listOf(420f to 140, 0f to 80, 420f to 140), 1f, p)!!
-        assertEquals(listOf(p.thud, p.thud), busy.map { it.primitive })
-        assertEquals(220L - 90L, busy[0].gapAfter)
+    fun pausesFollowThePulses() {
+        // Two thuds 260 ms apart: a 90 ms thud, then 170 ms still.
+        val busy = patternFromFeel(listOf(0 to Felt.THUD, 260 to Felt.THUD), 1f, p)!!
+        assertEquals(170L, busy[0].gapAfter)
         assertEquals(0L, busy[1].gapAfter)
+        // Pulses close together still get a pause that can be felt.
+        val close = patternFromFeel(listOf(0 to Felt.THUD, 50 to Felt.RISE), 1f, p)!!
+        assertEquals(40L, close[0].gapAfter)
     }
 
     @Test
     fun atMostFourPulses() {
-        assertEquals(4, kinds(100f to 50, 200f to 50, 300f to 50, 400f to 50, 500f to 50).size)
+        assertEquals(4, kinds(*Array(6) { it * 100 to Felt.THUD }).size)
     }
 
     @Test
-    fun silenceHasNoVibration() {
-        assertNull(patternFromNotes(listOf(0f to 100), 1f, p))
+    fun noPulsesHasNoVibration() {
+        assertNull(patternFromFeel(emptyList(), 1f, p))
     }
 }
