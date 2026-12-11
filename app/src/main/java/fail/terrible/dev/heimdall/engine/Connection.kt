@@ -313,23 +313,23 @@ object Connection {
     /** Chooses the conversation the talk button talks to. Shown at once; the engine confirms it. */
     fun select(target: Target?) {
         mutableState.update { it.copy(selected = target) }
-        send(if (target == null) """{"Select":null}""" else """{"Select":${target.toJson()}}""")
+        command("Select", target?.let(::target) ?: JsonNull)
     }
 
     /** Starts a turn to [target]: the floor is asked for, and a tone says when it is given. */
     fun talkStart(target: Target) {
-        send("""{"TalkStart":${target.toJson()}}""")
+        command("TalkStart", target(target))
     }
 
     fun talkStop() {
-        send("\"TalkStop\"")
+        unit("TalkStop")
     }
 
     /** Opens a conversation: it becomes the one talked to, and its history comes. */
     fun open(target: Target) {
         mutableState.update { it.copy(open = target, history = emptyList(), unread = it.unread - target, selected = target) }
-        send("""{"Select":${target.toJson()}}""")
-        send("""{"History":${target.toJson()}}""")
+        command("Select", target(target))
+        command("History", target(target))
     }
 
     /** Back to the lists; the conversation stays the one talked to. */
@@ -339,35 +339,33 @@ object Connection {
 
     /** Sends a text message, answering history item [replyTo] when given. */
     fun sendMessage(to: Target, text: String, replyTo: Long? = null) {
-        val body = buildString {
-            append("""{"SendMessage":{"to":""").append(to.toJson())
-            append(""","text":""").append(JsonPrimitive(text).toString())
-            if (replyTo != null) append(""","reply_to":""").append(replyTo)
-            append("}}")
-        }
-        send(body)
+        command("SendMessage", buildJsonObject {
+            put("to", target(to))
+            put("text", text)
+            if (replyTo != null) put("reply_to", replyTo)
+        })
     }
 
     fun playItem(conversation: Target, id: Long) {
-        send("""{"PlayItem":{"conversation":${conversation.toJson()},"id":$id}}""")
+        command("PlayItem", buildJsonObject { put("conversation", target(conversation)); put("id", id) })
     }
 
     fun playMissed(conversation: Target) {
-        send("""{"PlayMissed":${conversation.toJson()}}""")
+        command("PlayMissed", target(conversation))
     }
 
     fun stopPlaying() {
-        send("\"StopPlaying\"")
+        unit("StopPlaying")
     }
 
     /** Adds a reaction to an item, or takes this account's back. */
     fun react(conversation: Target, id: Long, emoji: String, on: Boolean) {
-        send("""{"React":{"conversation":${conversation.toJson()},"id":$id,"emoji":${JsonPrimitive(emoji)},"on":$on}}""")
+        command("React", buildJsonObject { put("conversation", target(conversation)); put("id", id); put("emoji", emoji); put("on", on) })
     }
 
     /** The phone is put away (true) or in use again: idle, the others see the account as away. */
     fun setIdle(idle: Boolean) {
-        send("""{"SetIdle":$idle}""")
+        command("SetIdle", JsonPrimitive(idle))
     }
 
     /**
@@ -375,35 +373,35 @@ object Connection {
      * connected; the engine then watches each room it opens.
      */
     fun pushSubscribe(s: fail.terrible.dev.heimdall.push.PushSubscription) {
-        send("""{"PushSubscribe":{"endpoint":${JsonPrimitive(s.endpoint)},"p256dh":${JsonPrimitive(s.p256dh)},"auth":${JsonPrimitive(s.auth)}}}""")
+        command("PushSubscribe", buildJsonObject { put("endpoint", s.endpoint); put("p256dh", s.p256dh); put("auth", s.auth) })
     }
 
     fun pushUnsubscribe() {
-        send("\"PushUnsubscribe\"")
+        unit("PushUnsubscribe")
     }
 
     fun setStatus(status: Status) {
-        send("""{"SetStatus":${EngineEvent.json.encodeToString(Status.serializer(), status)}}""")
+        command("SetStatus", EngineEvent.json.encodeToJsonElement(Status.serializer(), status))
     }
 
     fun setDisplayName(name: String) {
-        send("""{"SetDisplayName":${JsonPrimitive(name)}}""")
+        command("SetDisplayName", JsonPrimitive(name))
     }
 
     /** Asks for the account's devices; they come as [ConnectionState.devices]. */
     fun listDevices() {
-        send("""{"Send":{"type":"list_devices"}}""")
+        server("list_devices")
     }
 
     /** Logs a device of the account out for good. */
     fun forgetDevice(id: Long) {
-        send("""{"Send":{"type":"forget_device","device":$id}}""")
+        server("forget_device") { put("device", id) }
     }
 
     /** Links the new device that shows [code]. */
     fun linkDevice(code: String) {
         mutableState.update { it.copy(linkRequested = false) }
-        send("""{"LinkDevice":${JsonPrimitive(code.trim())}}""")
+        command("LinkDevice", JsonPrimitive(code.trim()))
     }
 
     fun dismissLinkRequest() {
@@ -412,7 +410,7 @@ object Connection {
 
     /** Makes a new recovery key; its words come as [ConnectionState.recoveryWords]. */
     fun setUpRecovery() {
-        send("\"SetUpRecovery\"")
+        unit("SetUpRecovery")
     }
 
     /** The recovery words were shown and closed: they are not kept. */
@@ -421,42 +419,45 @@ object Connection {
     }
 
     fun setMuted(target: Target, muted: Boolean) {
-        send("""{"SetMuted":[${target.toJson()},$muted]}""")
+        command("SetMuted", pair(target, JsonPrimitive(muted)))
     }
 
     /** [target]'s volume in percent, 0 to 200, on every device while volumes are synced. */
     fun setVolume(target: Target, percent: Int) {
-        send("""{"SetVolume":[${target.toJson()},$percent]}""")
+        command("SetVolume", pair(target, JsonPrimitive(percent)))
     }
 
     /** [target]'s volume on this phone only; null follows the account. */
     fun setLocalVolume(target: Target, percent: Int?) {
-        send("""{"SetLocalVolume":[${target.toJson()},${percent ?: "null"}]}""")
+        command("SetLocalVolume", pair(target, JsonPrimitive(percent)))
     }
 
     /** Pins [target] on every device, or unpins it. The engine says what it did. */
     fun setPinned(target: Target, pinned: Boolean) {
-        send("""{"SetPinned":[${target.toJson()},$pinned]}""")
+        command("SetPinned", pair(target, JsonPrimitive(pinned)))
     }
 
     /** Pins [target] on this phone only, or unpins it here; null follows the account. */
     fun setLocalPinned(target: Target, pinned: Boolean?) {
-        send("""{"SetLocalPinned":[${target.toJson()},${pinned ?: "null"}]}""")
+        command("SetLocalPinned", pair(target, JsonPrimitive(pinned)))
     }
 
     /** How the lists are ordered on every device. */
     fun setSort(order: SortOrder) {
-        send("""{"SetSort":${order.toJson()}}""")
+        command("SetSort", EngineEvent.json.encodeToJsonElement(SortOrder.serializer(), order))
     }
 
     /** How the lists are ordered on this phone; null follows the account. */
     fun setLocalSort(order: SortOrder?) {
-        send("""{"SetLocalSort":${order?.toJson() ?: "null"}}""")
+        command("SetLocalSort", order?.let { EngineEvent.json.encodeToJsonElement(SortOrder.serializer(), it) } ?: JsonNull)
     }
 
     private fun command(name: String, body: JsonElement): Boolean = send(buildJsonObject { put(name, body) }.toString())
 
-    private fun target(t: Target): JsonElement = EngineEvent.json.parseToJsonElement(t.toJson())
+    private fun target(t: Target): JsonElement = EngineEvent.json.encodeToJsonElement(Target.serializer(), t)
+
+    /** A command with nothing more to it, which serde writes as its bare name. */
+    private fun unit(name: String): Boolean = send(JsonPrimitive(name).toString())
 
     private fun pair(t: Target, value: JsonElement): JsonElement = buildJsonArray { add(target(t)); add(value) }
 
@@ -549,7 +550,7 @@ object Connection {
     fun clearHistory(t: Target?) = command("ClearHistory", t?.let(::target) ?: JsonNull)
 
     /** Asks for the message of the day; it comes as [ConnectionState.motd]. */
-    fun motd() = send("\"Motd\"")
+    fun motd() = unit("Motd")
 
 
     /** Changes the account's password. Both go straight to the engine and are never kept. */
@@ -591,7 +592,7 @@ object Connection {
 
     /** The code a second factor asked for. */
     fun secondFactor(code: String) {
-        send("{\"SecondFactor\":${JsonPrimitive(code.trim())}}")
+        command("SecondFactor", JsonPrimitive(code.trim()))
         mutableState.update { it.copy(phase = ConnectionState.Phase.CONNECTING, secondFactorProblem = null) }
     }
 

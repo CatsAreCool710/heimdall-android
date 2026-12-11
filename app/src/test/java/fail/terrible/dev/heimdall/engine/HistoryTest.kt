@@ -63,4 +63,19 @@ class HistoryTest {
         assertEquals(listOf(a.copy(name = "Sam")), place(listOf(a), a.copy(name = "Sam")))
         assertEquals(listOf(b), place(listOf(b), a))
     }
+
+    @Test
+    fun aDeletedOriginalAndUnknownVariantsStillRead() {
+        val item = HistoryItem.parse(
+            EngineEvent.json.parseToJsonElement(
+                """{"id":2,"at":1,"kind":{"Sticker":{"pack":"x"}},"reply":{"original":"Deleted"}}""",
+            ),
+        )
+        assertEquals(HistoryItem.Kind.Text(""), item.kind)
+        assertEquals(HistoryItem.Reply.Deleted, item.reply)
+        val other = HistoryItem.parse(
+            EngineEvent.json.parseToJsonElement("""{"id":3,"at":1,"kind":{"Text":{"text":"hi"}},"reply":{"original":"Gone"}}"""),
+        )
+        assertEquals(HistoryItem.Reply.Unknown, other.reply)
+    }
 }

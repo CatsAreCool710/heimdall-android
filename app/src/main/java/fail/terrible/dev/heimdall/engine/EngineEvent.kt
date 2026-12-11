@@ -146,47 +146,28 @@ sealed interface EngineEvent {
                     },
                 )
                 "LoginRefused" -> LoginRefused(body.jsonPrimitive.content)
-                "SecondFactorNeeded" -> (body as JsonObject).let {
-                    SecondFactorNeeded(
-                        totp = it["totp"]?.jsonPrimitive?.booleanOrNull ?: false,
-                        problem = it["problem"]?.jsonPrimitive?.contentOrNull,
-                    )
-                }
-                "NeedsLink" -> NeedsLink(body.field("code"))
-                "SignupPending" -> SignupPending(body.field("address"))
+                "SecondFactorNeeded" -> json.decodeFromJsonElement<SecondFactorBody>(body).let { SecondFactorNeeded(it.totp, it.problem) }
+                "NeedsLink" -> NeedsLink(json.decodeFromJsonElement<CodeBody>(body).code)
+                "SignupPending" -> SignupPending(json.decodeFromJsonElement<AddressBody>(body).address)
                 "Say" -> Say(body.jsonPrimitive.content)
                 "Warning" -> Warning(body.jsonPrimitive.content)
                 "Closed" -> Closed(body.jsonPrimitive.content)
-                "Notify" -> Notify(body.field("title"), body.field("body"))
+                "Notify" -> json.decodeFromJsonElement<NotifyBody>(body).let { Notify(it.title, it.body) }
                 "OwnStatus" -> OwnStatus(json.decodeFromJsonElement<Status>(body))
-                "OwnProfile" -> OwnProfile(body.field("display_name"))
+                "OwnProfile" -> OwnProfile(json.decodeFromJsonElement<ProfileBody>(body).displayName)
                 "Devices" -> Devices(json.decodeFromJsonElement<List<Device>>(body))
-                "RecoveryKey" -> RecoveryKey(body.field("words"))
-                "LoginLink" -> (body as JsonObject).let { LoginLink(it.field("link"), it["seconds"]?.jsonPrimitive?.intOrNull ?: 0) }
+                "RecoveryKey" -> RecoveryKey(json.decodeFromJsonElement<WordsBody>(body).words)
+                "LoginLink" -> json.decodeFromJsonElement<LoginLinkBody>(body).let { LoginLink(it.link, it.seconds) }
                 "PushKey" -> PushKey((body as? JsonPrimitive)?.contentOrNull)
-                "Talking" -> (body as JsonObject).let {
-                    Talking(it["on"]?.jsonPrimitive?.booleanOrNull ?: false, it.target("to"))
-                }
-                "Item" -> (body as JsonObject).let {
-                    Item(it.target("conversation")!!, HistoryItem.parse(it["item"]!!), it["live"]?.jsonPrimitive?.booleanOrNull ?: false)
-                }
-                "History" -> (body as JsonObject).let { o ->
-                    History(o.target("conversation")!!, o["items"]!!.jsonArray.map(HistoryItem::parse))
-                }
-                "ItemRemoved" -> (body as JsonObject).let {
-                    ItemRemoved(it.target("conversation")!!, it["id"]?.jsonPrimitive?.longOrNull ?: 0L)
-                }
+                "Talking" -> json.decodeFromJsonElement<TalkingBody>(body).let { Talking(it.on, it.to) }
+                "Item" -> json.decodeFromJsonElement<ItemBody>(body).let { Item(it.conversation, it.item, it.live) }
+                "History" -> json.decodeFromJsonElement<HistoryBody>(body).let { History(it.conversation, it.items) }
+                "ItemRemoved" -> json.decodeFromJsonElement<ItemRemovedBody>(body).let { ItemRemoved(it.conversation, it.id) }
                 "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here) }
-                "TalkTargets" -> (body as JsonObject).let { TalkTargets(it.target("selected"), it.target("last_heard")) }
+                "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard) }
                 else -> Other(name)
             }
         }
-
-        private fun JsonObject.target(key: String): Target? =
-            (this[key] as? JsonObject)?.let { json.decodeFromJsonElement<Target>(it) }
-
-        private fun JsonElement.field(key: String): String =
-            ((this as JsonObject)[key] as? JsonPrimitive)?.content.orEmpty()
     }
 }
 
@@ -466,3 +447,17 @@ data class Device(
     @SerialName("last_seen") val lastSeen: Long? = null,
     @SerialName("this_device") val thisDevice: Boolean = false,
 )
+
+// The bodies of the events that carry an object, as the engine writes them.
+@Serializable private class SecondFactorBody(val totp: Boolean = false, val problem: String? = null)
+@Serializable private class CodeBody(val code: String = "")
+@Serializable private class AddressBody(val address: String = "")
+@Serializable private class NotifyBody(val title: String = "", val body: String = "")
+@Serializable private class ProfileBody(@SerialName("display_name") val displayName: String = "")
+@Serializable private class WordsBody(val words: String = "")
+@Serializable private class LoginLinkBody(val link: String = "", val seconds: Int = 0)
+@Serializable private class TalkingBody(val on: Boolean = false, val to: Target? = null)
+@Serializable private class ItemBody(val conversation: Target, val item: HistoryItem, val live: Boolean = false)
+@Serializable private class HistoryBody(val conversation: Target, val items: List<HistoryItem> = emptyList())
+@Serializable private class ItemRemovedBody(val conversation: Target, val id: Long = 0)
+@Serializable private class TalkTargetsBody(val selected: Target? = null, @SerialName("last_heard") val lastHeard: Target? = null)

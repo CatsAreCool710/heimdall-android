@@ -3,47 +3,56 @@
 
 package fail.terrible.dev.heimdall.engine
 
-import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.JsonTransformingSerializer
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** One item of a conversation's history on this device (heimdall-core's `HistoryItem`). */
+@Serializable
 data class HistoryItem(
     /** This device's number for it. */
     val id: Long,
     /** When it was sent, in seconds since 1970. */
     val at: Long,
     /** Who sent it: their address. */
-    val from: String,
+    val from: String = "",
     /** Who sent it, as the user knows them ("You" for one's own). */
-    val name: String,
-    val own: Boolean,
-    val kind: Kind,
-    val reply: Reply? = null,
+    val name: String = "",
+    val own: Boolean = false,
+    @Serializable(with = KindSerializer::class) val kind: Kind,
+    @Serializable(with = ReplySerializer::class) val reply: Reply? = null,
     /** Reactions to it, in the order they came. */
     val reactions: List<Reaction> = emptyList(),
 ) {
     /** One reaction: who (their address, and as the user knows them, "You" for one's own) and what. */
-    data class Reaction(val from: String, val name: String, val own: Boolean, val emoji: String)
+    @Serializable
+    data class Reaction(val from: String = "", val name: String = "", val own: Boolean = false, val emoji: String)
 
     /** Whether this device's account reacted with [emoji]. */
     fun ownReaction(emoji: String) = reactions.any { it.own && it.emoji == emoji }
 
+    @Serializable
     sealed interface Kind {
-        data class Text(val text: String) : Kind
-        data class Voice(val millis: Int, val heard: Boolean, val downloaded: Boolean) : Kind
+        @Serializable @SerialName("Text")
+        data class Text(val text: String = "") : Kind
+        @Serializable @SerialName("Voice")
+        data class Voice(val millis: Int = 0, val heard: Boolean = false, val downloaded: Boolean = false) : Kind
     }
 
     /** What a reply answers, as far as this device knows it. */
+    @Serializable
     sealed interface Reply {
-        data class Known(val id: Long, val name: String, val own: Boolean, val excerpt: String) : Reply
+        @Serializable @SerialName("Known")
+        data class Known(val id: Long, val name: String = "", val own: Boolean = false, val excerpt: String = "") : Reply
+        @Serializable @SerialName("Deleted")
         data object Deleted : Reply
+        @Serializable @SerialName("Unknown")
         data object Unknown : Reply
     }
 
@@ -51,48 +60,38 @@ data class HistoryItem(
 
     companion object {
         /** From the engine's JSON for one item. */
-        fun parse(element: JsonElement): HistoryItem {
-            val o = element as JsonObject
-            return HistoryItem(
-                id = o.long("id"),
-                at = o.long("at"),
-                from = o.text("from"),
-                name = o.text("name"),
-                own = o.bool("own"),
-                kind = kind(o["kind"]),
-                reply = (o["reply"] as? JsonObject)?.let { reply(it["original"]) },
-                reactions = (o["reactions"] as? JsonArray).orEmpty().mapNotNull { r ->
-                    (r as? JsonObject)?.let { Reaction(it.text("from"), it.text("name"), it.bool("own"), it.text("emoji")) }
-                },
-            )
-        }
-
-        private fun kind(element: JsonElement?): Kind {
-            val (name, body) = (element as JsonObject).entries.single()
-            val b = body as JsonObject
-            return when (name) {
-                "Voice" -> Kind.Voice(
-                    millis = b["millis"]?.jsonPrimitive?.intOrNull ?: 0,
-                    heard = b.bool("heard"),
-                    downloaded = b.bool("downloaded"),
-                )
-                else -> Kind.Text(b.text("text"))
-            }
-        }
-
-        private fun reply(element: JsonElement?): Reply = when (element) {
-            is JsonPrimitive -> if (element.content == "Deleted") Reply.Deleted else Reply.Unknown
-            is JsonObject -> element["Known"]?.let { k ->
-                val o = k as JsonObject
-                Reply.Known(o.long("id"), o.text("name"), o.bool("own"), o.text("excerpt"))
-            } ?: Reply.Unknown
-            else -> Reply.Unknown
-        }
-
-        private fun JsonObject.long(key: String) = this[key]?.jsonPrimitive?.longOrNull ?: 0L
-        private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
-        private fun JsonObject.bool(key: String) = this[key]?.jsonPrimitive?.booleanOrNull ?: false
+        fun parse(element: JsonElement): HistoryItem = EngineEvent.json.decodeFromJsonElement(serializer(), element)
     }
+}
+
+/**
+ * A Rust enum as serde writes it, `{"Voice":{...}}` or `"Deleted"`, read as kotlinx's
+ * polymorphic form, with its variant in "type". A variant this app does not know is [unknown].
+ */
+private open class RustEnum<T : Any>(of: KSerializer<T>, private val known: Set<String>, private val unknown: String?) :
+    JsonTransformingSerializer<T>(of) {
+    override fun transformDeserialize(element: JsonElement): JsonElement {
+        val (variant, body) = when (element) {
+            is JsonPrimitive -> element.content to null
+            is JsonObject -> element.entries.single().let { (k, v) -> k to (v as? JsonObject) }
+            else -> return element
+        }
+        val name = if (variant in known) variant else unknown ?: variant
+        return buildJsonObject {
+            put("type", name)
+            if (name == variant) body?.forEach { (k, v) -> put(k, v) }
+        }
+    }
+}
+
+private object KindSerializer : RustEnum<HistoryItem.Kind>(HistoryItem.Kind.serializer(), setOf("Text", "Voice"), "Text")
+
+/** A reply as the engine sends it, `{"original": ...}`, with what it answers inside. */
+private object ReplySerializer : RustEnum<HistoryItem.Reply>(
+    HistoryItem.Reply.serializer(), setOf("Known", "Deleted"), "Unknown",
+) {
+    override fun transformDeserialize(element: JsonElement): JsonElement =
+        super.transformDeserialize((element as? JsonObject)?.get("original") ?: element)
 }
 
 /**
