@@ -77,6 +77,20 @@
     <string name="sort_recent" translatable="false">Most recent first</string>
     <string name="menu_background_ask" translatable="false">Let Heimdall run in the background</string>
     <string name="menu_background_ok" translatable="false">Runs in the background: allowed</string>
+    <string name="menu_dnd" translatable="false">Voice in Do Not Disturb</string>
+    <string name="dnd_title" translatable="false">Voice in Do Not Disturb</string>
+    <string name="dnd_intro" translatable="false">When Do Not Disturb would silence voice on the loudspeaker, play it as:</string>
+    <string name="dnd_call" translatable="false">A call</string>
+    <string name="dnd_call_about" translatable="false">Never silenced. On a headset if one is connected, at the call volume.</string>
+    <string name="dnd_alarm" translatable="false">An alarm</string>
+    <string name="dnd_alarm_about" translatable="false">At the alarm volume. Silenced only where Do Not Disturb silences alarms.</string>
+    <string name="dnd_accessibility" translatable="false">Accessibility</string>
+    <string name="dnd_accessibility_about" translatable="false">At the screen reader\'s volume. Never silenced.</string>
+    <string name="dnd_follow" translatable="false">Silence it</string>
+    <string name="dnd_follow_about" translatable="false">Do Not Disturb silences voice too, unless Android lets Heimdall through.</string>
+    <string name="dnd_android_allows" translatable="false">Android lets Heimdall through Do Not Disturb, so voice is heard even with Silence it.</string>
+    <string name="dnd_android_not" translatable="false">Android does not let Heimdall through Do Not Disturb. You can allow it in Android\'s settings for Heimdall.</string>
+    <string name="dnd_android_settings" translatable="false">Android\'s notification settings for Heimdall</string>
     <string name="pane_conversations" translatable="false">Conversations</string>
     <string name="pane_conversation" translatable="false">Conversation</string>
     <string name="choose_conversation" translatable="false">Choose a channel or contact to open it here.</string>

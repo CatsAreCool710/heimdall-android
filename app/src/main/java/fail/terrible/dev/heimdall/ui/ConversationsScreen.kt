@@ -120,6 +120,8 @@ private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Tar
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var sorting by rememberSaveable { mutableStateOf(false) }
     if (sorting) SortDialog(state) { sorting = false }
+    var dnd by rememberSaveable { mutableStateOf(false) }
+    if (dnd) ThroughDndDialog { dnd = false }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -134,6 +136,7 @@ private fun ListsPane(state: ConnectionState, onChecks: () -> Unit, onOpen: (Tar
                             text = { Text(stringResource(if (unrestricted) R.string.menu_background_ok else R.string.menu_background_ask)) },
                             onClick = { close(); requestUnrestricted(ctx) },
                         )
+                        DropdownMenuItem(text = { Text(stringResource(R.string.menu_dnd)) }, onClick = { close(); dnd = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.menu_checks)) }, onClick = { close(); onChecks() })
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_log_out)) },

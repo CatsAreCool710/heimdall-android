@@ -22,7 +22,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.heimdall.audio.VoiceOutput
+import fail.terrible.dev.heimdall.settings.Background
+import fail.terrible.dev.heimdall.settings.ThroughDnd
+import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
+import fail.terrible.dev.heimdall.ui.kit.Choice
+import fail.terrible.dev.heimdall.ui.kit.ChoiceDialog
+import fail.terrible.dev.heimdall.ui.kit.KitButton
+import fail.terrible.dev.heimdall.ui.kit.RadioGroup
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /** Whether Android lets Heimdall run in the background without stopping it to save battery. */
@@ -71,5 +82,47 @@ fun AskForNotifications() {
             asked = true
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+}
+
+/**
+ * How voice plays while Do Not Disturb would silence it on the loudspeaker ([ThroughDnd]), and
+ * whether Android itself lets Heimdall through, with a way to Android's notification settings for
+ * Heimdall, where it can be let through.
+ */
+@Composable
+fun ThroughDndDialog(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var choice by remember { mutableStateOf(Background.throughDnd(ctx)) }
+    val allowed = VoiceOutput.allowedThroughDnd(ctx)
+    ChoiceDialog(
+        title = stringResource(R.string.dnd_title),
+        onDismiss = onClose,
+        choices = emptyList(),
+        dismissLabel = stringResource(R.string.close),
+    ) {
+        Text(stringResource(R.string.dnd_intro))
+        RadioGroup(
+            listOf(
+                Choice(ThroughDnd.CALL, stringResource(R.string.dnd_call), stringResource(R.string.dnd_call_about)),
+                Choice(ThroughDnd.ALARM, stringResource(R.string.dnd_alarm), stringResource(R.string.dnd_alarm_about)),
+                Choice(ThroughDnd.ACCESSIBILITY, stringResource(R.string.dnd_accessibility), stringResource(R.string.dnd_accessibility_about)),
+                Choice(ThroughDnd.FOLLOW, stringResource(R.string.dnd_follow), stringResource(R.string.dnd_follow_about)),
+            ),
+            choice,
+            { choice = it; Background.setThroughDnd(ctx, it) },
+        )
+        Text(stringResource(if (allowed) R.string.dnd_android_allows else R.string.dnd_android_not))
+        KitButton(
+            label = stringResource(R.string.dnd_android_settings),
+            onClick = {
+                runCatching {
+                    ctx.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName),
+                    )
+                }
+            },
+            style = ButtonStyle.OUTLINED,
+        )
     }
 }

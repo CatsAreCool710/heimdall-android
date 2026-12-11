@@ -49,7 +49,7 @@ class PhoneAudio(context: Context) : AudioRouting {
     }
 
     override fun outputRoute(): OutputRoute = synchronized(lock) {
-        OutputRoute(call = (output ?: VoiceOutput.forNow(context)).call, deviceId = 0)
+        OutputRoute(usage = (output ?: VoiceOutput.forNow(context)).usage, deviceId = 0)
     }
 
     /** Holds focus while either plays or records, once. */

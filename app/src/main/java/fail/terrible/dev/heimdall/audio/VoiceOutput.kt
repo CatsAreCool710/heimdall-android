@@ -6,6 +6,8 @@ package fail.terrible.dev.heimdall.audio
 import android.app.NotificationManager
 import android.content.Context
 import fail.terrible.dev.heimdall.settings.Background
+import fail.terrible.dev.heimdall.settings.ThroughDnd
+import uniffi.heimdall_mobile.VoiceUsage
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -20,28 +22,37 @@ import android.util.Log
  * communication, communication mode, the built-in earpiece as the communication device), as
  * voice communication alone would route.
  *
- * [SPEAKER_AS_CALL] is never chosen: it is the loudspeaker while Do Not Disturb would silence
- * media and "Play through Do Not Disturb" is on. It plays as a call, which no mode silences, on
- * a headset if one is connected, else on the loudspeaker.
+ * The ones after those are never chosen: they are the loudspeaker while Do Not Disturb would
+ * silence media, as [ThroughDnd] says to play it: as a call (on a headset if one is connected,
+ * else the loudspeaker), an alarm, or accessibility.
  */
-enum class VoiceOutput {
-    SPEAKER,
-    EARPIECE,
-    SPEAKER_AS_CALL,
+enum class VoiceOutput(val usage: VoiceUsage) {
+    SPEAKER(VoiceUsage.MEDIA),
+    EARPIECE(VoiceUsage.CALL),
+    SPEAKER_AS_CALL(VoiceUsage.CALL),
+    SPEAKER_AS_ALARM(VoiceUsage.ALARM),
+    SPEAKER_AS_ACCESSIBILITY(VoiceUsage.ACCESSIBILITY),
     ;
 
-    /** Whether it plays as a call (voice communication), as the engine opens the stream. */
-    val call get() = this != SPEAKER
+    /** Whether it plays as a call, routed in communication mode. */
+    val call get() = usage == VoiceUsage.CALL
 
     /** The attributes for an AudioTrack and its focus request. */
     fun attributes(): AudioAttributes = AudioAttributes.Builder()
-        .setUsage(if (call) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA)
+        .setUsage(
+            when (usage) {
+                VoiceUsage.MEDIA -> AudioAttributes.USAGE_MEDIA
+                VoiceUsage.CALL -> AudioAttributes.USAGE_VOICE_COMMUNICATION
+                VoiceUsage.ALARM -> AudioAttributes.USAGE_ALARM
+                VoiceUsage.ACCESSIBILITY -> AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY
+            },
+        )
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
 
     /** Routes to this output before playing; [end] undoes it. Returns what it did, for the log. */
     fun begin(audio: AudioManager): String {
-        if (!call) return "loudspeaker (media)"
+        if (!call) return "loudspeaker (${usage.name.lowercase()})"
         audio.mode = AudioManager.MODE_IN_COMMUNICATION
         val devices = audio.availableCommunicationDevices
         val device = if (this == EARPIECE) {
@@ -70,13 +81,29 @@ enum class VoiceOutput {
         )
 
         /**
-         * The output for a turn now: the one chosen, or the loudspeaker as a call while Do Not
-         * Disturb would silence media and the setting lets voice through.
+         * The output for a turn now: the one chosen, or while Do Not Disturb would silence media
+         * on the loudspeaker, as [ThroughDnd] says. Android letting Heimdall through Do Not
+         * Disturb (a channel of its allowed, as One UI's app exceptions do) counts as wanting it
+         * heard: as a call, if the setting follows Do Not Disturb.
          */
         fun forNow(context: Context): VoiceOutput {
             val chosen = saved(context)
-            return if (chosen == SPEAKER && Background.playThroughDnd(context) && mediaSilenced(context)) SPEAKER_AS_CALL else chosen
+            if (chosen != SPEAKER || !mediaSilenced(context)) return chosen
+            val through = Background.throughDnd(context).let {
+                if (it == ThroughDnd.FOLLOW && allowedThroughDnd(context)) ThroughDnd.CALL else it
+            }
+            return when (through) {
+                ThroughDnd.FOLLOW -> SPEAKER
+                ThroughDnd.CALL -> SPEAKER_AS_CALL
+                ThroughDnd.ALARM -> SPEAKER_AS_ALARM
+                ThroughDnd.ACCESSIBILITY -> SPEAKER_AS_ACCESSIBILITY
+            }
         }
+
+        /** Whether the person let Heimdall through Do Not Disturb in Android's own settings, as Heidrun reads it. */
+        fun allowedThroughDnd(context: Context): Boolean = runCatching {
+            context.getSystemService(NotificationManager::class.java).notificationChannels.any { it.canBypassDnd() }
+        }.getOrDefault(false)
 
         /**
          * Whether Do Not Disturb silences media now: total silence and alarms only always do;
@@ -100,7 +127,7 @@ enum class VoiceOutput {
 
         fun saved(context: Context): VoiceOutput = runCatching {
             valueOf(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: SPEAKER.name)
-        }.getOrDefault(SPEAKER).let { if (it == SPEAKER_AS_CALL) SPEAKER else it }
+        }.getOrDefault(SPEAKER).let { if (it == EARPIECE) it else SPEAKER }
 
         fun save(context: Context, output: VoiceOutput) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, output.name).apply()
