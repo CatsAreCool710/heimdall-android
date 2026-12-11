@@ -3,6 +3,9 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.engine.Channel
+import fail.terrible.dev.heimdall.engine.contact
+import fail.terrible.dev.heimdall.engine.find
 import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Save
@@ -71,14 +74,8 @@ enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, INVITE, CHANNEL_A
 /** A conversation's own: what is shown about it in the lists. */
 private class About(val admin: Boolean, val readAloud: Boolean?, val voiceMuted: Boolean)
 
-private fun about(state: ConnectionState, target: Target): About? = when (target.kind) {
-    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.let {
-        About(it.admin, it.readAloud, it.voiceMuted)
-    }
-    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let {
-        About(false, it.readAloud, it.voiceMuted)
-    }
-}
+private fun about(state: ConnectionState, target: Target): About? =
+    state.find(target)?.let { About((it as? Channel)?.admin ?: false, it.readAloud, it.voiceMuted) }
 
 /**
  * The items of a conversation's menu beyond playing, muting, volume and pins: each acts at once,
@@ -195,7 +192,7 @@ private fun ReadAloudDialog(state: ConnectionState, target: Target, name: String
 @Composable
 private fun VerifyDialog(state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
     LaunchedEffect(target) { Connection.safetyWords(target.name) }
-    val verified = state.contacts.firstOrNull { it.name == target.name }?.verified ?: false
+    val verified = state.contact(target)?.verified ?: false
     InfoDialog(title = stringResource(R.string.verify_title, name), onDismiss = { Connection.forgetSafetyWords(); onDismiss() }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.verify_about))
@@ -262,23 +259,11 @@ private fun ChannelAdminDialog(channel: String, onDismiss: () -> Unit) {
                     question = stringResource(R.string.ask_remove_channel_admin, who.trim(), channel), onConfirm = { moderate("RemoveAdmin", who.trim()) })
             }
             Heading(stringResource(R.string.channel_admin_rules))
-            KitNumberField(
-                value = limit,
-                range = 0..600,
-                onCommit = { limit = it },
-                label = stringResource(R.string.new_channel_talk_limit),
-                hint = stringResource(R.string.new_channel_talk_limit_about),
-            )
+            TalkLimitField(limit) { limit = it }
             KitButton(icon = Icons.Filled.Timer, label = stringResource(R.string.channel_admin_set_limit), onClick = {
                 Connection.moderate(channel, buildJsonObject { put("TalkLimit", limit) })
             })
-            KitField(
-                value = welcome,
-                onValueChange = { welcome = it },
-                label = stringResource(R.string.new_channel_welcome),
-                singleLine = false,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            WelcomeField(welcome) { welcome = it }
             KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.channel_admin_set_welcome), onClick = { moderate("Welcome", welcome.trim()) })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KitButton(icon = Icons.Filled.Lock, label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })

@@ -166,21 +166,8 @@ private fun NewChannelDialog(onDismiss: () -> Unit) {
             onCheckedChange = { inviteOnly = it },
             description = stringResource(R.string.new_channel_invite_only_about),
         )
-        KitNumberField(
-            value = talkLimit,
-            range = 0..600,
-            onCommit = { talkLimit = it },
-            label = stringResource(R.string.new_channel_talk_limit),
-            hint = stringResource(R.string.new_channel_talk_limit_about),
-        )
-        KitField(
-            value = welcome,
-            onValueChange = { welcome = it },
-            label = stringResource(R.string.new_channel_welcome),
-            hint = stringResource(R.string.new_channel_welcome_about),
-            singleLine = false,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        TalkLimitField(talkLimit) { talkLimit = it }
+        WelcomeField(welcome) { welcome = it }
         KitField(
             value = invite,
             onValueChange = { invite = it },
@@ -283,6 +270,27 @@ private fun MotdDialog(state: ConnectionState, onDismiss: () -> Unit) {
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+/** A channel's longest turn in seconds, 0 for the server's: when making one or changing it. */
+@Composable
+internal fun TalkLimitField(seconds: Int, onCommit: (Int) -> Unit) = KitNumberField(
+    value = seconds,
+    range = 0..600,
+    onCommit = onCommit,
+    label = stringResource(R.string.new_channel_talk_limit),
+    hint = stringResource(R.string.new_channel_talk_limit_about),
+)
+
+/** A channel's welcome, said to each who joins: when making one or changing it. */
+@Composable
+internal fun WelcomeField(text: String, onChange: (String) -> Unit) = KitField(
+    value = text,
+    onValueChange = onChange,
+    label = stringResource(R.string.new_channel_welcome),
+    hint = stringResource(R.string.new_channel_welcome_about),
+    singleLine = false,
+    modifier = Modifier.fillMaxWidth(),
+)
 
 /** A list of [items], each with [buttons], or [none] when empty. */
 @OptIn(ExperimentalLayoutApi::class)

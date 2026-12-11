@@ -40,6 +40,15 @@ import uniffi.heimdall_mobile.LoginInfo
 import uniffi.heimdall_mobile.LoginSecret
 import uniffi.heimdall_mobile.Session
 
+/** The channel or contact [target] names, or null when it is not in the lists. */
+fun ConnectionState.find(target: Target): Conversation? = when (target.kind) {
+    Target.Kind.CHANNEL -> channels.firstOrNull { it.name == target.name }
+    Target.Kind.CONTACT -> contacts.firstOrNull { it.name == target.name }
+}
+
+/** The contact [target] names, if it is one in the list. */
+fun ConnectionState.contact(target: Target): Contact? = find(target) as? Contact
+
 /** Where the session stands, for the screens to follow. */
 data class ConnectionState(
     val phase: Phase = Phase.LOGGED_OUT,
@@ -697,10 +706,7 @@ object Connection {
      */
     private fun messageCame(s: ConnectionState, conversation: Target, item: HistoryItem) {
         val text = (item.kind as? HistoryItem.Kind.Text)?.text ?: return
-        val (muted, readAloud) = when (conversation.kind) {
-            Target.Kind.CHANNEL -> s.channels.firstOrNull { it.name == conversation.name }?.let { it.muted to it.readAloud }
-            Target.Kind.CONTACT -> s.contacts.firstOrNull { it.name == conversation.name }?.let { it.muted to it.readAloud }
-        } ?: (false to null)
+        val (muted, readAloud) = s.find(conversation)?.let { it.muted to it.readAloud } ?: (false to null)
         val p = Phone.settings.value
         if (muted || !(readAloud ?: p.readMessages)) return
         if (p.readFrom == ReadFrom.OPEN && conversation != s.open) return
@@ -729,7 +735,7 @@ object Connection {
     private fun announcement(s: ConnectionState, conversation: Target, item: HistoryItem, text: String): String {
         val where = when (conversation.kind) {
             Target.Kind.CHANNEL -> conversation.name
-            Target.Kind.CONTACT -> s.contacts.firstOrNull { it.name == conversation.name }?.let { it.displayName ?: it.name } ?: conversation.name
+            Target.Kind.CONTACT -> s.contact(conversation)?.let { it.displayName ?: it.name } ?: conversation.name
         }
         val lead = HistoryLines.leadIn(item.reply)
         return if (lead == null) "${item.name} in $where: $text" else "${item.name} in $where, $lead: $text"

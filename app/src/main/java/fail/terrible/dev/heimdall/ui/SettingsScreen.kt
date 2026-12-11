@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.PagedScreen
+import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
 import fail.terrible.dev.heimdall.settings.WhenTooSlow
 import fail.terrible.dev.heimdall.settings.VoxSensitivity
 import fail.terrible.dev.heimdall.settings.Duplex
@@ -66,7 +68,6 @@ import fail.terrible.dev.heimdall.audio.MicEffects
 import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.settings.Background
 import fail.terrible.dev.heimdall.settings.EngineAudio
 import fail.terrible.dev.heimdall.settings.EngineNoise
@@ -141,18 +142,9 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
         if (from != null) { cameFrom = from; page = from.parent } else onBack()
     }
     val open = { p: SettingsPage -> cameFrom = null; page = p }
-    BackHandler { back() }
     LaunchedEffect(Unit) { EngineAudio.load() }
-    Scaffold { padding ->
-        // A scroll of its own for each page, so one opens at its top.
-        key(page) {
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
-            val shown = page
-            Heading(stringResource(shown?.title ?: R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
+    val shown = page
+    PagedScreen(stringResource(shown?.title ?: R.string.settings_title), shown, back) {
             CompositionLocalProvider(LocalCameFrom provides cameFrom) {
             when (shown) {
                 null -> SettingsPage.entries.filter { it.parent == null }.forEach { p -> PageRow(p, open) }
@@ -171,8 +163,6 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.CONNECTION -> ConnectionPage()
             }
             }
-        }
-        }
     }
 }
 
@@ -535,18 +525,13 @@ private fun AccessibilityPage() {
 /** The history kept on this phone. */
 @Composable
 private fun HistoryPage() {
-    var clearing by remember { mutableStateOf(false) }
     Text(stringResource(R.string.history_about))
-    KitButton(icon = Icons.Filled.DeleteForever, label = stringResource(R.string.history_clear_all), destructive = true, onClick = { clearing = true })
-    if (clearing) {
-        ConfirmDialog(
-            title = stringResource(R.string.history_clear_all),
-            body = stringResource(R.string.history_clear_all_body),
-            confirmLabel = stringResource(R.string.clear_button),
-            onConfirm = { clearing = false; Connection.clearHistory(null) },
-            onDismiss = { clearing = false },
-        )
-    }
+    AskFirstButton(
+        icon = Icons.Filled.DeleteForever, label = stringResource(R.string.history_clear_all),
+        question = stringResource(R.string.history_clear_all_body),
+        confirmLabel = stringResource(R.string.clear_button),
+        onConfirm = { Connection.clearHistory(null) },
+    )
 }
 
 @Composable

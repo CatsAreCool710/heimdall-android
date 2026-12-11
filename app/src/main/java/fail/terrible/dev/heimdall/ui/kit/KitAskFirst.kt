@@ -23,17 +23,23 @@ fun AskFirstButton(
     description: String? = null,
     enabled: Boolean = true,
     destructive: Boolean = true,
+    /** The dialog's title, when not the button's [description] or [label]. */
+    title: String? = null,
+    /** The dialog's yes, when not the button's [label]. */
+    confirmLabel: String? = null,
+    style: ButtonStyle = ButtonStyle.OUTLINED,
+    compact: Boolean = false,
 ) {
     var asking by remember { mutableStateOf(false) }
     KitButton(
         icon = icon, label = label, description = description, enabled = enabled,
-        destructive = destructive, onClick = { asking = true },
+        destructive = destructive, style = style, compact = compact, onClick = { asking = true },
     )
     if (asking) {
         ConfirmDialog(
-            title = description ?: label,
+            title = title ?: description ?: label,
             body = question,
-            confirmLabel = label,
+            confirmLabel = confirmLabel ?: label,
             onConfirm = { asking = false; onConfirm() },
             onDismiss = { asking = false },
             destructive = destructive,

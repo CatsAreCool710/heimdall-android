@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.ui.kit.PagedScreen
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
@@ -59,7 +60,6 @@ import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.engine.SignupMode
 import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
 import fail.terrible.dev.heimdall.ui.kit.ChoicePicker
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.KitButton
 import fail.terrible.dev.heimdall.ui.kit.KitField
@@ -84,16 +84,8 @@ fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
     var page by rememberSaveable { mutableStateOf<AdminPage?>(null) }
     var cameFrom by remember { mutableStateOf<AdminPage?>(null) }
     val back = { val from = page; if (from != null) { cameFrom = from; page = null } else onBack() }
-    BackHandler { back() }
     LaunchedEffect(Unit) { Connection.adminState() }
-    Scaffold { padding ->
-        key(page) {
-            Column(
-                Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.back), style = ButtonStyle.TEXT, onClick = back)
-                Heading(stringResource(page?.title ?: R.string.admin_title), style = MaterialTheme.typography.headlineSmall)
+    PagedScreen(stringResource(page?.title ?: R.string.admin_title), page, back) {
                 val admin = state.adminState
                 when {
                     !state.admin -> Text(stringResource(R.string.admin_not))
@@ -108,8 +100,6 @@ fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
                         null -> Unit
                     }
                 }
-            }
-        }
     }
 }
 
@@ -176,7 +166,6 @@ private fun SignupsPage(admin: AdminState, owner: Boolean) {
 /** Every account: turning one off or on, and (owners) who the admins are. */
 @Composable
 private fun AccountsPage(admin: AdminState, owner: Boolean) {
-    var disabling by remember { mutableStateOf<AccountInfo?>(null) }
     ItemsWithButtons(admin.accounts, stringResource(R.string.admin_no_accounts), { a ->
         listOfNotNull(
             a.name,
@@ -193,11 +182,12 @@ private fun AccountsPage(admin: AdminState, owner: Boolean) {
                 onClick = { Connection.admin("enable") { put("name", a.name) } },
             )
         } else if (!a.owner) {
-            KitButton(
+            AskFirstButton(
                 icon = Icons.Filled.Block, label = stringResource(R.string.admin_disable),
                 description = stringResource(R.string.admin_disable_named, a.name),
-                destructive = true,
-                onClick = { disabling = a },
+                title = stringResource(R.string.admin_disable_title, a.name),
+                question = stringResource(R.string.admin_disable_body),
+                onConfirm = { Connection.admin("disable") { put("name", a.name) } },
             )
         }
         if (owner && !a.owner) {
@@ -209,15 +199,6 @@ private fun AccountsPage(admin: AdminState, owner: Boolean) {
                 onConfirm = { Connection.admin("set_admin") { put("name", a.name); put("admin", !a.admin) } },
             )
         }
-    }
-    disabling?.let { a ->
-        ConfirmDialog(
-            title = stringResource(R.string.admin_disable_title, a.name),
-            body = stringResource(R.string.admin_disable_body),
-            confirmLabel = stringResource(R.string.admin_disable),
-            onConfirm = { Connection.admin("disable") { put("name", a.name) }; disabling = null },
-            onDismiss = { disabling = null },
-        )
     }
 }
 

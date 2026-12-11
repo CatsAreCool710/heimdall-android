@@ -204,36 +204,49 @@ data class Target(val kind: Kind, val name: String) {
     }
 }
 
+/** What channels and contacts both have, so either is found and read the same way. */
+sealed interface Conversation {
+    val name: String
+    val muted: Boolean
+    val volume: Int?
+    /** This device's own volume for it, which counts instead of [volume] when set. */
+    val localVolume: Int?
+    val voiceMuted: Boolean
+    /** Pinned on every device (the account's). */
+    val pinned: Boolean
+    /** This device's own pin, which counts instead of [pinned] when set. */
+    val localPinned: Boolean?
+    /** Whether its messages are read aloud as they come; null follows the app's setting. */
+    val readAloud: Boolean?
+    val target: Target
+
+    /** How loud it plays here, in percent; null as it comes. */
+    val playVolume get() = localVolume ?: volume
+}
+
 /** A channel in the list (heimdall-proto's `ChannelInfo`). */
 @Serializable
 data class Channel(
-    val name: String,
+    override val name: String,
     val online: Int = 0,
     @SerialName("can_hear") val canHear: Int = 0,
     val admin: Boolean = false,
     val private: Boolean = false,
-    val muted: Boolean = false,
-    val volume: Int? = null,
-    /** This device's own volume for it, which counts instead of [volume] when set. */
-    @SerialName("local_volume") val localVolume: Int? = null,
-    @SerialName("voice_muted") val voiceMuted: Boolean = false,
-    /** Pinned on every device (the account's). */
-    val pinned: Boolean = false,
-    /** This device's own pin, which counts instead of [pinned] when set. */
-    @SerialName("local_pinned") val localPinned: Boolean? = null,
-    /** Whether its messages are read aloud as they come; null follows the app's setting. */
-    @SerialName("read_aloud") val readAloud: Boolean? = null,
-) {
-    /** How loud it plays here, in percent; null as it comes. */
-    val playVolume get() = localVolume ?: volume
-
-    val target get() = Target(Target.Kind.CHANNEL, name)
+    override val muted: Boolean = false,
+    override val volume: Int? = null,
+    @SerialName("local_volume") override val localVolume: Int? = null,
+    @SerialName("voice_muted") override val voiceMuted: Boolean = false,
+    override val pinned: Boolean = false,
+    @SerialName("local_pinned") override val localPinned: Boolean? = null,
+    @SerialName("read_aloud") override val readAloud: Boolean? = null,
+) : Conversation {
+    override val target get() = Target(Target.Kind.CHANNEL, name)
 }
 
 /** A contact in the list (heimdall-proto's `ContactInfo`). */
 @Serializable
 data class Contact(
-    val name: String,
+    override val name: String,
     val address: String = "",
     @SerialName("display_name") val displayName: String? = null,
     val online: Boolean = false,
@@ -242,24 +255,17 @@ data class Contact(
     val verified: Boolean = false,
     @SerialName("can_hear") val canHear: Boolean = false,
     val strangers: List<String> = emptyList(),
-    val muted: Boolean = false,
-    val volume: Int? = null,
-    /** This device's own volume for it, which counts instead of [volume] when set. */
-    @SerialName("local_volume") val localVolume: Int? = null,
-    @SerialName("voice_muted") val voiceMuted: Boolean = false,
-    /** Pinned on every device (the account's). */
-    val pinned: Boolean = false,
-    /** This device's own pin, which counts instead of [pinned] when set. */
-    @SerialName("local_pinned") val localPinned: Boolean? = null,
-    /** Whether its messages are read aloud as they come; null follows the app's setting. */
-    @SerialName("read_aloud") val readAloud: Boolean? = null,
+    override val muted: Boolean = false,
+    override val volume: Int? = null,
+    @SerialName("local_volume") override val localVolume: Int? = null,
+    @SerialName("voice_muted") override val voiceMuted: Boolean = false,
+    override val pinned: Boolean = false,
+    @SerialName("local_pinned") override val localPinned: Boolean? = null,
+    @SerialName("read_aloud") override val readAloud: Boolean? = null,
     /** A program, marked as a bot by the server's admins. */
     val bot: Boolean = false,
-) {
-    /** How loud it plays here, in percent; null as it comes. */
-    val playVolume get() = localVolume ?: volume
-
-    val target get() = Target(Target.Kind.CONTACT, name)
+) : Conversation {
+    override val target get() = Target(Target.Kind.CONTACT, name)
 
     /** The built-in contact that plays back what is said to it (heimdall-proto's `ECHO`). */
     val isEcho get() = name == "Echo"

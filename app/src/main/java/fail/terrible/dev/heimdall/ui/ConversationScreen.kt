@@ -3,6 +3,8 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import fail.terrible.dev.heimdall.engine.contact
+import fail.terrible.dev.heimdall.engine.find
 import androidx.compose.material.icons.filled.Close
 import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -241,22 +243,15 @@ private fun HistoryRow(
 /** How a conversation is named on screen: a contact by the name the user knows them by. */
 internal fun conversationName(state: ConnectionState, target: Target): String = when (target.kind) {
     Target.Kind.CHANNEL -> target.name
-    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let(ConversationRows::contactName) ?: target.name
+    Target.Kind.CONTACT -> state.contact(target)?.let(ConversationRows::contactName) ?: target.name
 }
 
-private fun isMuted(state: ConnectionState, target: Target): Boolean = when (target.kind) {
-    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.muted
-    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.muted
-} ?: false
+private fun isMuted(state: ConnectionState, target: Target): Boolean = state.find(target)?.muted ?: false
 
 /** A conversation's volumes (the account's, this phone's), or null when it is not in the lists. */
-internal fun volumes(state: ConnectionState, target: Target): Pair<Int?, Int?>? = when (target.kind) {
-    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.let { it.volume to it.localVolume }
-    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let { it.volume to it.localVolume }
-}
+internal fun volumes(state: ConnectionState, target: Target): Pair<Int?, Int?>? =
+    state.find(target)?.let { it.volume to it.localVolume }
 
 /** A conversation's pins (the account's, this phone's), or null when it is not in the lists. */
-internal fun pinFlags(state: ConnectionState, target: Target): Pair<Boolean, Boolean?>? = when (target.kind) {
-    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.name == target.name }?.let { it.pinned to it.localPinned }
-    Target.Kind.CONTACT -> state.contacts.firstOrNull { it.name == target.name }?.let { it.pinned to it.localPinned }
-}
+internal fun pinFlags(state: ConnectionState, target: Target): Pair<Boolean, Boolean?>? =
+    state.find(target)?.let { it.pinned to it.localPinned }

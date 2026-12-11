@@ -41,7 +41,6 @@ import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.engine.Device
 import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.InfoDialog
 import fail.terrible.dev.heimdall.ui.kit.KitButton
@@ -104,18 +103,13 @@ fun SecurityPage(state: ConnectionState) {
     )
 
     Heading(stringResource(R.string.account_recovery))
-    var confirmRecovery by remember { mutableStateOf(false) }
-    KitButton(icon = Icons.Filled.Key, label = stringResource(R.string.account_new_recovery), onClick = { confirmRecovery = true })
-    if (confirmRecovery) {
-        ConfirmDialog(
-            title = stringResource(R.string.account_new_recovery),
-            body = stringResource(R.string.account_new_recovery_about),
-            confirmLabel = stringResource(R.string.account_new_recovery_confirm),
-            onConfirm = { confirmRecovery = false; Connection.setUpRecovery() },
-            onDismiss = { confirmRecovery = false },
-            destructive = false,
-        )
-    }
+    AskFirstButton(
+        icon = Icons.Filled.Key, label = stringResource(R.string.account_new_recovery),
+        question = stringResource(R.string.account_new_recovery_about),
+        confirmLabel = stringResource(R.string.account_new_recovery_confirm),
+        destructive = false,
+        onConfirm = { Connection.setUpRecovery() },
+    )
     state.recoveryWords?.let { words ->
         // Shown once, to write down: never copied, never logged, gone when closed.
         KeepOffScreenshots()
@@ -193,7 +187,6 @@ fun InvitesPage(state: ConnectionState) {
 
 @Composable
 private fun DevicesList(devices: List<Device>?) {
-    var forgetting by remember { mutableStateOf<Device?>(null) }
     if (devices == null) {
         KitButton(icon = Icons.Filled.Devices, label = stringResource(R.string.account_show_devices), onClick = { Connection.listDevices() })
         return
@@ -204,23 +197,15 @@ private fun DevicesList(devices: List<Device>?) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(said, Modifier.weight(1f))
             if (!d.thisDevice) {
-                KitButton(
+                AskFirstButton(
                     icon = Icons.Filled.PersonRemove, label = stringResource(R.string.account_forget),
                     description = stringResource(R.string.account_forget_device, d.name),
-                    onClick = { forgetting = d },
+                    question = stringResource(R.string.account_forget_about),
+                    onConfirm = { Connection.forgetDevice(d.id) },
                     style = ButtonStyle.TEXT,
                     compact = true,
                 )
             }
         }
-    }
-    forgetting?.let { d ->
-        ConfirmDialog(
-            title = stringResource(R.string.account_forget_device, d.name),
-            body = stringResource(R.string.account_forget_about),
-            confirmLabel = stringResource(R.string.account_forget),
-            onConfirm = { forgetting = null; Connection.forgetDevice(d.id) },
-            onDismiss = { forgetting = null },
-        )
     }
 }
