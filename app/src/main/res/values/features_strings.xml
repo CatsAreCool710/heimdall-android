@@ -246,4 +246,8 @@
     <string name="a11y_vision" translatable="false">Vision</string>
     <string name="settings_accessibility" translatable="false">Accessibility</string>
     <string name="tts_lines_skipped" translatable="false">Lines skipped: %1$d.</string>
+    <string name="login_other" translatable="false">Log in on another device</string>
+    <string name="login_other_about" translatable="false">A one-time login link and QR code, for a phone or computer to log in to this account without its password.</string>
+    <string name="login_other_button" translatable="false">Make a login link</string>
+    <string name="login_other_warning" translatable="false">Scan this on the other device. It works once, for %1$d minutes. Anyone who has it can log in as you, so don\'t share it with anyone else.</string>
 </resources>

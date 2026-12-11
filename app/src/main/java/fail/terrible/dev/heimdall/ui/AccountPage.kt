@@ -115,6 +115,19 @@ fun DevicesPage(state: ConnectionState) {
     KitField(value = code, onValueChange = { code = it }, label = stringResource(R.string.account_link_code), hint = stringResource(R.string.account_link_code_about))
     KitButton(label = stringResource(R.string.qr_scan), onClick = scan)
     KitButton(label = stringResource(R.string.account_link), onClick = { Connection.linkDevice(code); code = "" }, enabled = code.isNotBlank())
+
+    Heading(stringResource(R.string.login_other))
+    Text(stringResource(R.string.login_other_about))
+    KitButton(label = stringResource(R.string.login_other_button), onClick = { Connection.askLoginLink() })
+    state.loginLink?.let { login ->
+        LinkDialog(
+            title = stringResource(R.string.login_other),
+            about = stringResource(R.string.login_other_warning, login.minutes),
+            link = login.link,
+            secret = true,
+            onDismiss = { Connection.forgetLoginLink() },
+        )
+    }
 }
 
 /**

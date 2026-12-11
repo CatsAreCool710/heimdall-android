@@ -88,6 +88,11 @@ sealed interface EngineEvent {
     /** The account's devices that stay logged in, newest first. */
     data class Devices(val devices: List<Device>) : EngineEvent
     /** A new recovery key's words, to show once. Never logged, never copied. */
+    /** A one-time login for another device, for [seconds]: a secret, never logged. */
+    class LoginLink(val link: String, val seconds: Int) : EngineEvent {
+        override fun toString() = "LoginLink"
+    }
+
     class RecoveryKey(val words: String) : EngineEvent {
         override fun toString() = "RecoveryKey"
     }
@@ -151,6 +156,7 @@ sealed interface EngineEvent {
                 "OwnProfile" -> OwnProfile(body.field("display_name"))
                 "Devices" -> Devices(json.decodeFromJsonElement<List<Device>>(body))
                 "RecoveryKey" -> RecoveryKey(body.field("words"))
+                "LoginLink" -> (body as JsonObject).let { LoginLink(it.field("link"), it["seconds"]?.jsonPrimitive?.intOrNull ?: 0) }
                 "PushKey" -> PushKey((body as? JsonPrimitive)?.contentOrNull)
                 "Talking" -> (body as JsonObject).let {
                     Talking(it["on"]?.jsonPrimitive?.booleanOrNull ?: false, it.target("to"))

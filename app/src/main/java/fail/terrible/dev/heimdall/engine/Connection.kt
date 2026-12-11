@@ -78,6 +78,8 @@ data class ConnectionState(
     val devices: List<Device>? = null,
     /** A new recovery key's words, until shown and closed. Never logged. */
     val recoveryWords: String? = null,
+    /** A one-time login link for another device, until shown and closed. Never logged. */
+    val loginLink: LoginLinkInfo? = null,
     /** A new device of the account asked to be linked. */
     val linkRequested: Boolean = false,
     /** The server's VAPID key for pushes, from its welcome, once the engine passes it on. */
@@ -118,6 +120,10 @@ data class ConnectionState(
         val uri = runCatching { java.net.URI(server) }.getOrNull() ?: return null
         val scheme = when (uri.scheme) { "wss" -> "https"; "ws" -> "http"; else -> return null }
         return runCatching { java.net.URI(scheme, null, uri.host ?: return null, uri.port, path, null, null).toString() }.getOrNull()
+    }
+
+    class LoginLinkInfo(val link: String, val minutes: Int) {
+        override fun toString() = "LoginLinkInfo"
     }
 
     data class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean)
@@ -480,6 +486,12 @@ object Connection {
     /** The new invitation was shown and closed: its code is not kept. */
     fun forgetNewInvite() = mutableState.update { it.copy(newInvite = null) }
 
+    /** Asks the server for a one-time login for another device; it comes as [ConnectionState.loginLink]. */
+    fun askLoginLink() = server("login_link") {}
+
+    /** The login link was shown and closed: gone from memory. */
+    fun forgetLoginLink() = mutableState.update { it.copy(loginLink = null) }
+
     /**
      * Ends the session and closes Heimdall: the service stops, and it stays logged in, to
      * connect again when opened.
@@ -580,6 +592,7 @@ object Connection {
                 is EngineEvent.OwnProfile -> s.copy(displayName = event.displayName)
                 is EngineEvent.Devices -> s.copy(devices = event.devices)
                 is EngineEvent.RecoveryKey -> s.copy(recoveryWords = event.words)
+                is EngineEvent.LoginLink -> s.copy(loginLink = ConnectionState.LoginLinkInfo(event.link, (event.seconds + 59) / 60))
                 is EngineEvent.LinkRequested -> s.copy(linkRequested = true)
                 is EngineEvent.PushKey -> s.copy(pushKey = event.key).also {
                     // Registered again when the server's key is new, so pushes are signed by it.
