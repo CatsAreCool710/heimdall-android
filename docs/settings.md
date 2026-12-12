@@ -89,10 +89,22 @@ page, for things only it has, such as passkeys and two-step verification.
 
 - **Sound volume**, which doesn't change voices, and **All sounds on** or
   **off**.
-- **Sound style**, the built-in sounds, and **Sound pack**, which replaces
-  any of them. **Add a sound pack** takes a zip of sound files named like
-  Heimdall's (granted.wav, incoming_start.ogg and so on), with a theme.txt
-  that has `Name:` and `Author:` lines.
+- **Sound style**: Heimdall's built-in sounds. A sound pack can replace any
+  of them.
+- **Sound pack**: **None** to start with, where the built-in sounds play,
+  or a pack you've added. Each pack is listed with its author, and says how
+  many of Heimdall's sounds it has, such as "Has 30 of 81 sounds; the rest
+  are built-in."
+- **Add a sound pack**: choose a pack's zip in the file picker. Heimdall
+  says "Added" with the pack's name and how many sounds it has, and
+  chooses it. A zip without a theme.txt naming the pack and its author, or
+  without any sound Heimdall knows, isn't added, and Heimdall says why.
+  [Making a sound pack](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/making-sound-packs.md)
+  covers the file names, formats, sizes and theme.txt, for every Heimdall
+  app.
+- **Remove this sound pack**, under the chosen pack: deletes its sounds,
+  including any you set with **Change**, and the built-in sounds play
+  again.
 - **Vibration**: **Vibrate for each sound** (on to start with), each with its own pattern;
   **Vibration type**: the phone's **Effects**, **Pulses** of different
   strength, or a **Simple buzz** for phones that can only buzz; **Vibration
