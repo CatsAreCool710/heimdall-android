@@ -1,36 +1,65 @@
 # Heimdall for Android
 
-The Android app for Heimdall, a privacy-first push-to-talk app: channels
-and contacts, live voice with talk tones, end-to-end encrypted, on a server
-you can host yourself that cannot hear what is said. Made to be used all
-day with TalkBack, with the screen off and the phone in a pocket, and to be
-as clear for sighted people.
+Heimdall is a privacy-first push-to-talk app: channels and contacts, live
+voice with talk tones, text messages and missed voice, all end-to-end
+encrypted, on a server you can host yourself that cannot hear or read what
+is said. This is its Android app, made to be used all day with a screen
+reader, with the screen off and the phone in a pocket, and to be as clear
+for sighted people.
+
+**[Read the user guide](docs/index.md)**, or go straight to
+[getting started](docs/getting-started.md).
 
 ## Very experimental
 
-Heimdall is very experimental, and this app most of all: it does not log
-in yet. Heimdall has not been released, its encryption and login code have
-not had an independent security audit, and its protocol, database and
-saved files still change in ways that break what came before. Don't rely
-on it yet to keep anything private or to reach anyone when it matters.
-It's written with AI help; see [How Heimdall is made](#how-heimdall-is-made).
+Heimdall is very experimental. It has not been released, its encryption
+and login code have not had an independent security audit, and its
+protocol, database and saved files still change in ways that break what
+came before: an update can mean logging in again, linking the phone again
+and losing history on it. Don't rely on it yet to keep anything private or
+to reach anyone when it matters. It's written with AI help; see
+[How Heimdall is made](#how-heimdall-is-made).
 
-What there is so far:
-- the engine built for Android and called from Kotlin;
-- logging in, with a password or a login link, staying logged in, and
-  linking the phone to the account;
-- the Channels and Contacts lists, with how many are online, pins (on
-  every device or this phone only) and a choice of order;
-- talking and hearing, with the app open: hold the talk button, or
-  double tap it to keep talking; the sound goes through AAudio for the
-  least delay, on the loudspeaker or the earpiece;
-- secrets kept with a key in the Android Keystore;
-- a screen of checks: the encrypted storage, certificates, and voice
-  playing after a restart.
+## What it does
 
-Conversations, with their history and messages, come next.
+- **Talk** in channels and to contacts: hold the talk button, press once to
+  start and again to stop, use a headset's button, or let voice activity
+  start talking when you speak. Talk tones say when the channel is yours.
+- **Hear people with the screen off**, through the speaker, earpiece or a
+  headset, with each conversation's own volume, and play the voice messages
+  you missed, faster if you like.
+- **Text messages, replies and reactions** in every conversation, read
+  aloud as they arrive if you want.
+- **End-to-end encryption**: the server passes on what is said but can't
+  hear or read it. Verify a contact by comparing words.
+- **Log in** with a password, a login link or QR code, or through your
+  server's web page with a passkey or password manager, and stay logged in.
+- **Stay connected** in the background, start after the phone restarts, and
+  be woken by push without the phone's built-in push service.
+- **Your own sounds and vibrations**, sound packs, a Do Not Disturb choice
+  for voice, and screen and camera flashes for messages.
+- **Server and channel staff tools**: moderators, admins and owners, with
+  reports, kicks, bans and the server's settings.
 
-## Layout
+## Installing
+
+Heimdall for Android needs Android 12 or later. It isn't in an app store:
+signed APKs are on this repository's releases page. Stable releases come
+from `main`, and a dev build from every change to `dev`, marked
+pre-release. Both are the same app, signed with the same key, so you can
+move between them without uninstalling. Each release lists its APK's
+SHA-256.
+
+**Keeping up to date with [Obtainium](https://github.com/ImranR98/Obtainium):**
+add this repository's address in Obtainium. For dev builds, turn on
+**Include prereleases** in Heimdall's settings in Obtainium.
+
+You need an account on a Heimdall server. Running a server is documented in
+the heimdall-server repository.
+
+## For developers
+
+The repository's layout:
 
 - `app/`: the app, in Kotlin with Jetpack Compose and Material 3, for
   Android 12 and later.
@@ -42,7 +71,7 @@ Conversations, with their history and messages, come next.
   `heimdall-mobile` crate is the engine every Heimdall app shares,
   wrapped for Kotlin with UniFFI; the build compiles it with cargo-ndk.
 
-## Building
+### Building
 
 Clone with `git clone --recursive`, then see
 [CONTRIBUTING.md](CONTRIBUTING.md#setting-up) for the tools. Then:
@@ -50,18 +79,6 @@ Clone with `git clone --recursive`, then see
 ```
 ./gradlew :app:assembleDebug
 ```
-
-## Installing
-
-There are no releases yet. Signed APKs will come on this repository's
-releases page, not in an app store at first: stable releases from `main`, and
-a dev build for every push to `dev`, marked pre-release. Both are the same
-app, signed with the same key, so you can move between them without
-uninstalling.
-
-**Keeping up to date with [Obtainium](https://github.com/ImranR98/Obtainium):**
-add this repository's address in Obtainium. For dev builds, turn on
-**Include prereleases** in Heimdall's settings in Obtainium.
 
 How releases are made is in [dev-docs/releasing.md](dev-docs/releasing.md).
 

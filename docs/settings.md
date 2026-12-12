@@ -1,0 +1,158 @@
+# Settings
+
+**Settings**, in the lists' **More options** menu, has a page for each
+subject. The search field at the top finds any setting by its words.
+
+## Account
+
+- **Log out**: this phone forgets the login, and you need your password or
+  another device to log in again.
+- **Name and status**: your **Display name**, shown to contacts and channel
+  members instead of your address; your **Status**; and a **Status
+  message**.
+- **Password and recovery key**: **Change password**, and **Create new
+  recovery key**. The old key stops working, and the new one is shown only
+  once, so write it down. It's never copied anywhere.
+- **Devices**: **Show logged-in devices**, each with when it was last seen,
+  and **Log out** for any of them. When a new device asks to be linked,
+  type the **Code from the new device** here and choose **Link device**.
+  **Log in on another device** gives a one-time login link and QR code,
+  which works once, for a few minutes. Anyone who has it can log in as
+  you, so give it to no one else.
+- **Server invites**: invite links that let people create an account on
+  your server, when it asks for one. **Create invite** sets the number of
+  uses and the days it lasts, and gives a link and QR code. **Your
+  invites** lists them, with **Revoke**.
+
+**Open account page in browser** opens your account on the server's web
+page, for things only it has, such as passkeys and two-step verification.
+
+## Push to talk
+
+- **Talk button**: **Hold to talk** (to start with), where a double tap locks talking on
+  until the next press; or **Press to start and stop**.
+- **Headset button**: **Off** (to start with), where the button keeps controlling media;
+  **Press to start and stop**, for most Bluetooth headsets; or **Hold to
+  talk**, for headsets that send both press and release, as wired ones do.
+
+## Input
+
+- **Microphone**: **Automatic**, which uses a connected headset's
+  microphone while you talk and otherwise the phone's, or a particular one.
+  A Bluetooth headset's microphone uses its call link while you talk, so
+  the headset sounds like a phone call then.
+- **Keep Bluetooth audio at high quality**: you talk through the phone's
+  microphone, or a wired one, so a Bluetooth headset never drops to call
+  quality. Off to start with.
+- **Microphone volume**.
+- **Your voice**:
+  - **Noise suppression**: **Heimdall**, the same on every phone, with a
+    **Strength** of Low, Medium or High (High also silences the gaps
+    between words); **Phone**, the phone's own, as used for calls; or
+    **Off**, to start with.
+  - **Echo cancellation** and **Automatic gain**: each by the phone,
+    by Heimdall, or off. Both are on to start with.
+  - **If the phone is too slow for these effects**: turn them off until you
+    stop talking and say so, keep them on and warn that your voice may lag,
+    or keep them on silently.
+- **Voice activity**: talks when the microphone hears you and stops when
+  you go quiet, instead of a button. The microphone stays on, listening
+  only on the phone; nothing is sent until you speak, and it doesn't start
+  while someone else is talking. **Sensitivity**, from Lowest, for a loud
+  room, to Very high, for a quiet room or a soft voice; and **Stop after
+  silence of**, from half a second up. Off to start with. It's also in
+  **More options**.
+- **Network**: **Voice quality**, from Ultra low (about 10 kbit/s) to High
+  (about 91 kbit/s). **Auto** uses Standard and lowers it on a poor
+  connection.
+
+## Output
+
+- **Output device**: **Automatic**, wherever the phone plays media, or a
+  particular one.
+- **Output volume**.
+- **Deafen**: hear no one in any conversation until you turn it off.
+- **Hearing others**:
+  - **Play voice through**: **Speaker**, or a headset when one is
+    connected; or **Earpiece**, holding the phone to your ear like a call.
+  - **Other conversations while you talk**: play as usual, quieter, or
+    muted.
+  - **Hear others while talking**: **Full duplex**, or **Half duplex**,
+    where everything but your own talk tones is silent while you talk, like
+    a radio.
+  - **Missed voice messages play at** normal speed or faster, at the same
+    pitch.
+  - **Hear yourself from other devices**: when off, the phone says that
+    you're talking from another device instead.
+
+## Sounds and vibration
+
+- **Sound volume**, which doesn't change voices, and **All sounds on** or
+  **off**.
+- **Sound style**, the built-in sounds, and **Sound pack**, which replaces
+  any of them. **Add a sound pack** takes a zip of sound files named like
+  Heimdall's (granted.wav, incoming_start.ogg and so on), with a theme.txt
+  that has `Name:` and `Author:` lines.
+- **Vibration**: **Vibrate for each sound** (on to start with), each with its own pattern;
+  **Vibration type**: the phone's **Effects**, **Pulses** of different
+  strength, or a **Simple buzz** for phones that can only buzz; **Vibration
+  strength**; and **Vibrate in silent mode**.
+- **Each sound**: in three groups, talking sounds, connection and contact
+  sounds, and message and invite sounds. Each sound has **Preview**,
+  **Change**, to an Android sound or an audio file, or back to the
+  built-in one, and a vibration switch.
+
+## Notifications
+
+- **Notifications for messages and requests**: on to start with.
+- **Voice in Do Not Disturb**: how voice plays when Do Not Disturb would
+  silence it on the speaker:
+  - **Call** (to start with): never silenced, on a headset if one is connected, at the call
+    volume;
+  - **Alarm**: at the alarm volume, silenced only where Do Not Disturb
+    silences alarms;
+  - **Accessibility audio**: at the screen reader's volume, never
+    silenced;
+  - **Follow Do Not Disturb**: silenced too, unless Android lets Heimdall
+    through. The page says whether it does, with a button to Android's
+    notification settings for Heimdall.
+
+## Connection
+
+- **In the background**: **Start when the phone restarts** (on to start with), and whether
+  Android may stop Heimdall to save battery, with **Let Heimdall run in the
+  background** until it may not.
+- **Push wake-up**: see
+  [keeping Heimdall running](getting-started.md#keeping-heimdall-running).
+- **Other devices**: **Sync volumes across your devices**.
+- **Away**: **Away when idle**, which shows you as Away to contacts when the
+  screen is off and you haven't talked for a while, and **Minutes before
+  away**. Off to start with. Busy and Invisible aren't changed.
+
+## History
+
+Text and voice messages are stored encrypted on this phone, for as long as
+each conversation's settings say. **Delete all history on this phone**
+deletes every conversation's history here. Other people keep their copies.
+
+## Accessibility
+
+- **Read aloud**:
+  - **Read messages aloud** (on to start with) as they arrive, such as "Kim in Lobby: on my
+    way". Each conversation can override it in its menu, and conversations
+    with notifications muted stay quiet.
+  - **Read aloud from**: **All conversations, with names** (to start
+    with), or **Only the open conversation**.
+  - **Speak with**: your **Screen reader** (to start with), or **Text-to-speech**, Android's
+    speech engine at the accessibility volume, which works even if the
+    screen reader stops reading announcements.
+- **Vision**: **Theme**, including high contrast dark and light; **Easier-
+  to-read font**, where letters like I, l and 1 look different; **Do not
+  dim text**; and **Thicker focus outline**, for a keyboard or switch.
+- **Hearing**: **Screen flash for messages** and **Camera flash for
+  messages**, while Heimdall is open.
+- **Interaction**: **Larger touch targets**, and **Keep the screen on**
+  while Heimdall is on screen.
+
+Everything under Vision, Hearing and Interaction is off to start with, and
+**Theme** starts at **System default**.

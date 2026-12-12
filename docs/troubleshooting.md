@@ -1,0 +1,53 @@
+# Troubleshooting
+
+## I don't hear anyone with the screen off
+
+- Check that the **Connection** notification is there and says
+  **Connected**. If it isn't, open Heimdall.
+- Let Heimdall run in the background: **Settings** > **Connection** says
+  whether Android may stop it. Some phones also have their own list of
+  sleeping apps; keep Heimdall off it.
+- After the phone restarts, Android may keep incoming voice silent until
+  you open Heimdall once. A notification asks you to.
+- Check that you aren't deafened (**More options**), that the
+  conversation's voice isn't muted and its volume isn't 0%, and that you
+  haven't chosen **Hear only this conversation** for another one.
+- With Do Not Disturb on, see **Voice in Do Not Disturb** in **Settings** >
+  **Notifications**.
+
+## Others can't hear me
+
+- Heimdall needs microphone access. If the talk button says so, allow it
+  in Android's settings for Heimdall.
+- Android doesn't let apps start using the microphone from the
+  background. If Heimdall says it couldn't, open it and try again.
+- Check **Microphone** and **Microphone volume** in **Settings** >
+  **Input**. Talking to the test contact, if your server has one, plays
+  back what you said.
+- If your voice lags, turn noise suppression to Phone or Off, or lower
+  **Voice quality**.
+
+## A Bluetooth headset sounds like a phone call
+
+While you talk through a Bluetooth headset's microphone, the headset uses
+its call link, which sounds like a phone call. Turn on **Keep Bluetooth
+audio at high quality** in **Settings** > **Input** to talk through the
+phone's microphone instead.
+
+## Logging in fails
+
+- The reason is shown on the login screen and read out.
+- If the server can't be found from your address, ask its admin what to
+  type in **Server**.
+- If your account uses a passkey or a password manager, use **Log in with
+  your browser**.
+- After logging in on a new phone, it needs linking to your account
+  before the lists appear: see
+  [linking this phone](getting-started.md#linking-this-phone-to-your-account).
+
+## Reporting a problem
+
+Report problems on this repository's issues page. Say which version you
+have (it's in the release you installed, or in Obtainium) and what
+happened. Never include passwords, login links, invite codes, recovery
+keys or what people said.
