@@ -67,7 +67,9 @@ later; for now grant it with
 ## License
 
 Contributions are under the GNU Affero General Public License, version 3
-only. Files copied from Heidrun keep their GPL-3.0-or-later notice and
+only, except contributions to the documentation in `docs/`, which are under
+the Creative Commons Attribution 4.0 International license (CC BY 4.0).
+Files copied from Heidrun keep their GPL-3.0-or-later notice and
 copyright lines, and say they were copied. See the README.
 
 ## Branches

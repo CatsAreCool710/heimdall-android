@@ -115,6 +115,10 @@ engine it links, heimdall-core and the protocol crates, is under the
 Apache License, version 2.0. The fonts are under the SIL Open Font
 License 1.1: see `app/src/main/assets/licenses`.
 
+The documentation in `docs/` is under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license (CC BY 4.0, [docs/LICENSE](docs/LICENSE)): anyone may
+share and adapt it, crediting the Heimdall project. Code examples in the
+documentation may also be used under the app's license.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, the `dev` and `main`
