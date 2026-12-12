@@ -24,8 +24,9 @@ At the top, **More options** has:
 - **Status…**: Available, Away, Busy (no notifications) or Invisible
   (shown as offline, but you still hear and can be heard), and a status
   message.
-- **New channel…**: a name, whether it's invite-only, a talk time limit, a
-  welcome message, and people to invite.
+- **New channel…**: a name, **Invite-only**, on by default, where only
+  people invited, or with the channel's link, can join; a talk time limit;
+  a welcome message; and people to invite.
 - **Join channel…**: a public channel on your server, by name.
 - **Add contact…**: by address. They get a contact request, and become a
   contact when they accept.

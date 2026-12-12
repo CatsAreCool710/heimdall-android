@@ -37,3 +37,7 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Managing a channel for its moderators, admins and owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
 - Server staff screens for the server's moderators, admins and owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
 - A user guide, in docs/.
+
+### Changed
+
+- New channels are invite-only by default: Invite-only starts on in New channel.

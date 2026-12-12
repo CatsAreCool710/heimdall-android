@@ -140,7 +140,7 @@ internal fun OneFieldDialog(
 @Composable
 private fun NewChannelDialog(onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
-    var inviteOnly by rememberSaveable { mutableStateOf(false) }
+    var inviteOnly by rememberSaveable { mutableStateOf(true) }
     var talkLimit by rememberSaveable { mutableIntStateOf(0) }
     var welcome by rememberSaveable { mutableStateOf("") }
     var invite by rememberSaveable { mutableStateOf("") }
