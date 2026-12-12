@@ -102,6 +102,8 @@ feelings.
 
 ## License
 
+Copyright 2026 Jeremiah Ticket and the Heimdall contributors.
+
 Heimdall for Android is free software under the GNU Affero General Public
 License, version 3 only ([LICENSE](LICENSE)). You may use, change and
 share it. If you share a changed version, or let people use a changed one
@@ -116,7 +118,8 @@ Apache License, version 2.0. The fonts are under the SIL Open Font
 License 1.1: see `app/src/main/assets/licenses`.
 
 The documentation in `docs/` is under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license (CC BY 4.0, [docs/LICENSE](docs/LICENSE)): anyone may
-share and adapt it, crediting the Heimdall project. Code examples in the
+share and adapt it, crediting Jeremiah Ticket and the Heimdall
+contributors. Code examples in the
 documentation may also be used under the app's license.
 
 ## Contributing

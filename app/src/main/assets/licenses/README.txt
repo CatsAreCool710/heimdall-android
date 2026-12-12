@@ -1,5 +1,6 @@
-Licenses of the work Heimdall for Android includes. Heimdall itself is under the
-GNU Affero General Public License 3.0 only (LICENSE at the top of the source).
+Licenses of the work Heimdall for Android includes. Heimdall itself is Copyright 2026
+Jeremiah Ticket and the Heimdall contributors, under the GNU Affero General Public License
+3.0 only (LICENSE at the top of the source).
 
 - GPL-3.0.txt: the accessible kit, theme and helpers copied from Heidrun (and HexDroid,
   which Heidrun is based on). Section 13 of both licenses lets them be combined with
