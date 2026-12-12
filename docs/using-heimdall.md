@@ -47,6 +47,7 @@ At the top, **More options** has:
 - **Server staff**, if you're on the server's staff: see
   [server and channel staff](staff.md).
 - **Settings**.
+- **About Heimdall**: see [About Heimdall](#about-heimdall).
 - **Exit**: disconnects and closes Heimdall. You stay logged in.
 
 Your server may give you a test contact, read as "test contact, plays back
@@ -56,6 +57,20 @@ On a wide screen, such as a tablet or an unfolded phone, the lists and the
 open conversation are side by side, as two panes named **Conversations**
 and the conversation's name. The divider between them can be made
 **Narrower** or **Wider**.
+
+## About Heimdall
+
+**About Heimdall**, in **More options** and at the bottom of the login
+screen, has:
+
+- the version and the commit it was built from;
+- **Very experimental**: what that means for you;
+- **License**: the copyright, Heimdall's license, and **Licenses**, which
+  lists the license of Heimdall and of each part it includes, with what each
+  covers. Choose one to read it;
+- **Help and source**: **User guide**, **Report a problem** and **Source
+  code**, each opened in your browser. If no browser can open it, the
+  address is shown instead.
 
 ## A conversation
 

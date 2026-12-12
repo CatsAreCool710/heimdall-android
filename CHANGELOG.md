@@ -37,6 +37,7 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Managing a channel for its moderators, admins and owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
 - Server staff screens for the server's moderators, admins and owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
 - A user guide, in docs/.
+- About Heimdall, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
 
 ### Changed
 

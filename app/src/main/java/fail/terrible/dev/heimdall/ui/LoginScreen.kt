@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -66,7 +67,7 @@ import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
  * and opens its page, where passkeys, password managers and two-step verification work.
  */
 @Composable
-fun LoginScreen(state: ConnectionState) {
+fun LoginScreen(state: ConnectionState, onAbout: () -> Unit) {
     val browserStep by Connection.browserLogin.step.collectAsState()
     Scaffold { padding ->
         Column(
@@ -81,6 +82,8 @@ fun LoginScreen(state: ConnectionState) {
                 } else {
                     var signingUp by rememberSaveable { mutableStateOf(false) }
                     if (signingUp) SignupForm(state) { signingUp = false } else LoginForm(state) { signingUp = true }
+                    // That Heimdall is very experimental, and its licenses, before logging in too.
+                    KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.menu_about), style = ButtonStyle.TEXT, onClick = onAbout)
                 }
             }
         }

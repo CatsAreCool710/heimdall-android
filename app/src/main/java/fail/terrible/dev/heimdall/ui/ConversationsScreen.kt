@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.HearingDisabled
@@ -176,6 +177,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                         item(stringResource(R.string.motd_title), Icons.Filled.Campaign) { action = ListAction.MOTD }
                         if (state.role != null) item(stringResource(R.string.admin_title), Icons.Filled.AdminPanelSettings) { menu.admin() }
                         item(stringResource(R.string.settings_title), Icons.Filled.Settings) { menu.settings() }
+                        item(stringResource(R.string.menu_about), Icons.Filled.Info) { menu.about() }
                         item(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) { menu.exit() }
                     }
                 },
@@ -223,7 +225,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
 }
 
 /** What the lists' menu opens beyond its own dialogs: the other screens, and leaving. */
-class MainMenu(val settings: () -> Unit, val admin: () -> Unit, val exit: () -> Unit)
+class MainMenu(val settings: () -> Unit, val admin: () -> Unit, val about: () -> Unit, val exit: () -> Unit)
 
 /** A row of either list, as shown and read. */
 private data class Row(

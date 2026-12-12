@@ -45,6 +45,8 @@ The login screen has, from top to bottom:
 - **Log in with a link**: a login link from another device, pasted into
   **Login link**, or **Scan a login QR code**.
 - **Create an account**: see below.
+- **About Heimdall**: the version, what "very experimental" means, and the
+  licenses.
 
 If logging in fails, the reason is shown above the fields, such as a wrong
 password or a server that can't be found.
