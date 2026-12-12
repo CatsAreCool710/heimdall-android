@@ -220,8 +220,10 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
                 onConfirm = { Connection.admin("disable") { put("name", a.name) } },
             )
         }
-        if (setsRoles) {
-            RolePicker(stringResource(R.string.admin_role_of, a.name), a.role) { changing = a to it }
+        // Owners make moderators and admins; owners themselves are made on the server, never from
+        // the apps, and no owner's role is changed here (the protocol's SetRole).
+        if (setsRoles && a.role != Role.OWNER) {
+            RolePicker(stringResource(R.string.admin_role_of, a.name), a.role, highest = Role.ADMIN) { changing = a to it }
         }
     }
     changing?.let { (a, role) ->

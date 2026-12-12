@@ -33,18 +33,21 @@ server's staff. Each page is there only for the levels that can use it:
 - **Channels** (moderators): every channel on the server, with its owners,
   members and how many are online. **Delete channel**, keep someone out of
   a channel, or let them back in.
-- **Sign-ups** (admins): who can sign up (anyone, anyone with admin
-  approval, or admins only, though invites still work), and the people
-  waiting for approval, each with their note. **Approve** or **Reject**.
+- **Sign-ups** (admins): the people waiting for approval, each with their
+  note. **Approve** or **Reject**.
 - **Accounts** (admins): every account. **Disable** logs someone out
   everywhere until an admin enables the account again. Owners also set
-  each account's role: Moderator, Admin, Owner or None.
+  each account's role: Moderator, Admin or None. Owners themselves are
+  made on the server, not in the app, and an owner's role can't be changed
+  here.
 - **Bot requests** (admins): accounts asking to be bots, to approve or
   reject, and the approved bots, with **Remove bot label**.
 - **Announcements** (admins): **Send to everyone**, and the **Message of
   the day**.
 - **Blocked channel names** (admins): names no one can give a new channel.
-- **Server settings** (owners): the server's name, the talk time limit, how
+- **Server settings** (owners): the server's name, **Who can sign up**
+  (anyone, anyone with admin approval, or admins only, though invites
+  still work), the talk time limit, how
   long the server keeps history for members who are offline, invites, and
   channels: who can create public and invite-only channels, the most
   channels per account and members per channel, and channels everyone

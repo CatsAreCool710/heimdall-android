@@ -93,8 +93,8 @@ page, for things only it has, such as passkeys and two-step verification.
   of them.
 - **Sound pack**: **None** to start with, where the built-in sounds play,
   or a pack you've added. Each pack is listed with its author, and says how
-  many of Heimdall's sounds it has, such as "Has 30 of 81 sounds; the rest
-  are built-in."
+  many of Heimdall's 24 sounds it has, such as "Has 10 of 24 sounds; the
+  rest are built-in."
 - **Add a sound pack**: choose a pack's zip in the file picker. Heimdall
   says "Added" with the pack's name and how many sounds it has, and
   chooses it. A zip without a theme.txt naming the pack and its author, or
