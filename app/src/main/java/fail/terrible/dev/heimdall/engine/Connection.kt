@@ -3,6 +3,7 @@
 
 package fail.terrible.dev.heimdall.engine
 
+import kotlin.concurrent.thread
 import fail.terrible.dev.heimdall.R
 import android.content.Context
 import android.os.Build
@@ -222,6 +223,30 @@ object Connection {
 
     fun logInWithPassword(context: Context, address: String, server: String, password: String, stayLoggedIn: Boolean) =
         start(context, address, server, LoginSecret.Password(password), stayLoggedIn, keepTrying = false)
+
+    /** The browser login's codes and steps; [LoginScreen] shows them. */
+    val browserLogin = BrowserLoginFlow(
+        begin = { server, address -> EngineCode(uniffi.heimdall_mobile.BrowserLogin.start(server, address, "Heimdall for Android")) },
+        logIn = { code, address, server, stay ->
+            appContext?.let { start(it, address, server, LoginSecret.Browser((code as EngineCode).login), stay, keepTrying = false) }
+        },
+        work = { thread(name = "browser-login", isDaemon = true) { it() } },
+    )
+
+    private class EngineCode(val login: uniffi.heimdall_mobile.BrowserLogin) : BrowserLoginFlow.Code {
+        override val userCode: String get() = login.userCode()
+        override val page: String get() = login.page()
+        override val expiresInSeconds: Long get() = login.expiresInSeconds().toLong()
+        override fun finish() = login.finish()
+        override fun cancel() = login.cancel()
+        override fun toString() = "EngineCode"
+    }
+
+    /** Starts a browser login for [address]: the screen shows its code and opens its page. */
+    fun logInWithBrowser(context: Context, address: String, server: String, stayLoggedIn: Boolean) {
+        appContext = context.applicationContext
+        browserLogin.start(address, server, stayLoggedIn)
+    }
 
     /**
      * Makes an account and logs in to it: with an invitation's code or link when the server asks

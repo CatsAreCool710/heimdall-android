@@ -3,6 +3,20 @@
 
 package fail.terrible.dev.heimdall.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import androidx.core.net.toUri
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import fail.terrible.dev.heimdall.engine.BrowserLoginFlow
+import fail.terrible.dev.heimdall.ui.kit.DialogAction
+import fail.terrible.dev.heimdall.ui.kit.KitDialog
 import fail.terrible.dev.heimdall.ui.kit.KeepOffScreenshots
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -48,10 +62,12 @@ import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
 /**
  * Logging in: with address and password, or a login link from the account page; then a second
  * factor's code when the engine asks; [LinkScreen] shows the code that links this phone. Why a login failed is
- * read out once it settles. Logging in through the server's web page comes later.
+ * read out once it settles. Or through the browser: [BrowserLoginPane] shows the server's code
+ * and opens its page, where passkeys, password managers and two-step verification work.
  */
 @Composable
 fun LoginScreen(state: ConnectionState) {
+    val browserStep by Connection.browserLogin.step.collectAsState()
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
@@ -60,7 +76,9 @@ fun LoginScreen(state: ConnectionState) {
             when (state.phase) {
                 Phase.CONNECTING -> Connecting(state)
                 Phase.SECOND_FACTOR -> SecondFactor(state)
-                else -> {
+                else -> if (browserStep != BrowserLoginFlow.Step.Idle) {
+                    BrowserLoginPane(browserStep)
+                } else {
                     var signingUp by rememberSaveable { mutableStateOf(false) }
                     if (signingUp) SignupForm(state) { signingUp = false } else LoginForm(state) { signingUp = true }
                 }
@@ -185,6 +203,15 @@ private fun LoginForm(state: ConnectionState, onSignUp: () -> Unit) {
     )
     KitButton(icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.login_button), style = ButtonStyle.FILLED, onClick = logIn)
 
+    Text(stringResource(R.string.login_browser_about))
+    KitButton(
+        icon = Icons.Filled.Language, label = stringResource(R.string.login_browser_button),
+        onClick = {
+            problem = if (address.isBlank()) needsAddress else null
+            if (problem == null) Connection.logInWithBrowser(context, address.trim(), server.trim(), stay)
+        },
+    )
+
     Heading(stringResource(R.string.login_link_heading))
     KitField(
         value = link,
@@ -249,4 +276,65 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
         }
     })
     KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.signup_back), style = ButtonStyle.TEXT, onClick = onBack)
+}
+
+/**
+ * A browser login under way: the code, large and read a character at a time, and the page,
+ * opened once in the browser and again on request; then, when Stay logged in was off, whether
+ * to stay logged in. Cancel stops waiting.
+ */
+@Composable
+private fun BrowserLoginPane(step: BrowserLoginFlow.Step) {
+    val context = LocalContext.current
+    Heading(stringResource(R.string.login_browser_button), style = MaterialTheme.typography.headlineSmall)
+    when (step) {
+        BrowserLoginFlow.Step.Idle -> Unit
+        BrowserLoginFlow.Step.Starting -> {
+            val text = stringResource(R.string.login_browser_starting)
+            Text(text, Modifier.announcedWhenSettled(text))
+        }
+        is BrowserLoginFlow.Step.Waiting -> {
+            var opened by remember(step.page) { mutableStateOf(true) }
+            LaunchedEffect(step.page) { opened = openPage(context, step.page) }
+            Text(stringResource(R.string.login_browser_code), style = MaterialTheme.typography.titleMedium)
+            // Spaced out, so a screen reader reads it a character at a time.
+            Text(
+                step.userCode,
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.announcedWhenSettled(spokenCode(step.userCode)).semantics {
+                    contentDescription = spokenCode(step.userCode)
+                },
+            )
+            Text(pluralStringResource(R.plurals.login_browser_explain, step.minutes.toInt(), step.minutes.toInt()))
+            if (!opened) {
+                val text = stringResource(R.string.login_browser_no_browser, step.page)
+                Text(text, color = MaterialTheme.colorScheme.error, modifier = Modifier.announcedWhenSettled(text))
+            }
+            Text(stringResource(R.string.login_browser_waiting))
+            KitButton(icon = Icons.AutoMirrored.Filled.OpenInNew, label = stringResource(R.string.login_browser_open), onClick = { opened = openPage(context, step.page) })
+        }
+        BrowserLoginFlow.Step.AskStay -> KitDialog(
+            title = stringResource(R.string.login_browser_stay_title),
+            onDismiss = { Connection.browserLogin.answerStay(false) },
+            confirm = DialogAction(stringResource(R.string.login_browser_stay_yes)) { Connection.browserLogin.answerStay(true) },
+            dismissLabel = stringResource(R.string.login_browser_stay_no),
+        ) { Text(stringResource(R.string.login_browser_stay_body)) }
+        is BrowserLoginFlow.Step.Failed -> Text(step.message, color = MaterialTheme.colorScheme.error, modifier = Modifier.announcedWhenSettled(step.message))
+    }
+    if (step is BrowserLoginFlow.Step.Failed) {
+        KitButton(icon = Icons.AutoMirrored.Filled.ArrowBack, label = stringResource(R.string.signup_back), onClick = { Connection.browserLogin.cancel() })
+    } else if (step != BrowserLoginFlow.Step.AskStay) {
+        KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel), onClick = { Connection.browserLogin.cancel() })
+    }
+}
+
+/** A code as a screen reader should say it: one character at a time, "B C D F - G H J K". */
+internal fun spokenCode(code: String): String = code.toList().joinToString(" ")
+
+/** Opens [page] in the browser; false when no browser could. */
+private fun openPage(context: Context, page: String): Boolean = try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, page.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
 }
