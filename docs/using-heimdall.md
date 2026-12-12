@@ -1,10 +1,23 @@
 # Using Heimdall
 
-## The lists
+## The tabs
 
-Once you're logged in, Heimdall opens on your conversations: the
-**Channels** and **Contacts** tabs. Each tab says how many are online, such
-as "3 with people online" or "nobody online".
+Once you're logged in, Heimdall opens on three tabs at the bottom of the
+screen:
+
+- **Contacts**: your contacts.
+- **Channels**: the channels you're in.
+- **Requests**: channel invitations and contact requests waiting for you.
+
+A tab with something new says how much in its name, such as "Requests, 2
+new". On **Contacts** and **Channels** that's how many conversations have
+unread messages or missed voice messages; on **Requests**, how many
+invitations and requests are waiting. Each tab keeps its place in its
+list when you switch to another.
+
+The first line of **Contacts** and **Channels** says how many are online,
+such as "3 with people online" or "nobody online", and how many voice
+messages you've missed there.
 
 Each row has the conversation's name, then its details:
 
@@ -19,41 +32,55 @@ device** or **Unpin on every device**, and **Pin on this phone**, **Unpin
 on this phone** or **Same pin as your account**. Pinned conversations come
 first.
 
-At the top, **More options** has:
+### Requests
 
+**Channel invitations** lists each invitation with the channel, whether
+it's invite-only, and who it's from: a contact, a verified contact, or
+someone you don't know. Choose **Join** or **Decline**.
+
+**Auto-join channels from contacts** joins channels your contacts invite
+you to without asking. It's off by default.
+
+**Contact requests** lists each person who asked to be your contact.
+Choose **Add contact** or **Decline**.
+
+## More options
+
+**More options**, at the top right, changes with the tab you're on. On
+every tab, in this order:
+
+- **Create channel…**: a name, **Invite-only**, on by default, where only
+  people invited, or with the channel's link, can join; a talk time limit;
+  a welcome message; and people to invite.
+- **Find a channel…**: join a public channel on your server, by name.
+- **Add contact…**: by address. They get a contact request, and become a
+  contact when they accept.
+- **Join with a link…**, on **Channels** and **Requests** only: a
+  channel's link, or an invitation to a server, pasted or scanned.
+- **Sort conversations…**, on **Contacts** and **Channels** only: in the
+  order added, by name, online first, or most recent first, on this phone
+  or on every device.
 - **Status…**: Available, Away, Busy (no notifications) or Invisible
   (shown as offline, but you still hear and can be heard), and a status
   message.
-- **New channel…**: a name, **Invite-only**, on by default, where only
-  people invited, or with the channel's link, can join; a talk time limit;
-  a welcome message; and people to invite.
-- **Join channel…**: a public channel on your server, by name.
-- **Add contact…**: by address. They get a contact request, and become a
-  contact when they accept.
-- **Invites and requests…**: channel invites and contact requests waiting
-  for you, with how many in its name. Each invite says who it's from and
-  whether they're a contact, verified, or someone you don't know.
-  **Auto-join channels from contacts** joins channels contacts invite you
-  to without asking. It's off to start with.
-- **Join with a link…**: a channel's link, or an invite to a server, pasted
-  or scanned.
 - **Deafen** or **Undeafen**: hear no one in any conversation until you
   turn it back on.
 - **Turn on voice activity** or **Turn off voice activity**: see
   [voice activity](settings.md#input).
-- **Sort conversations…**: in the order added, by name, online first, or
-  most recent first, on this phone or on every device.
-- **Message of the day**, when the server has one.
-- **Server staff**, if you're on the server's staff: see
+- **Message of the day**: the server's message, if it has one.
+- For server staff: **Reports** (moderators and above), **Server
+  settings** (owners) and **Server staff**, all its pages. See
   [server and channel staff](staff.md).
 - **Settings**.
+- **Help**: this guide, in your browser. If no browser can open it, its
+  address is shown instead.
 - **About Heimdall**: see [About Heimdall](#about-heimdall).
 - **Exit**: disconnects and closes Heimdall. You stay logged in.
 
 Your server may give you a test contact, read as "test contact, plays back
 what you say", for trying your microphone and sound.
 
-On a wide screen, such as a tablet or an unfolded phone, the lists and the
+On a wide screen, such as a tablet or an unfolded phone, the tabs and the
 open conversation are side by side, as two panes named **Conversations**
 and the conversation's name. The divider between them can be made
 **Narrower** or **Wider**.
@@ -98,7 +125,7 @@ talking stops and you're told why.
 
 The last conversation you opened stays the one you talk to from the
 notification, a headset button, or voice activity, even after you go back
-to the lists.
+to the tabs.
 
 ### The history
 
@@ -132,7 +159,7 @@ arrive, such as "Kim in Lobby: on my way"; see
   read-aloud messages from this conversation. Voice still plays.
 - **Volume**: this conversation's volume, on all your devices or on this
   phone only.
-- The pin actions, as in the lists.
+- The pin actions, as on the tabs.
 - **Nudge**: a short buzz and sound on their phone.
 - **Who can hear**: who's in the conversation, who's online, who's
   verified, and anyone who isn't your contact.

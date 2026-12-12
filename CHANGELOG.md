@@ -41,4 +41,8 @@ What changed in each release of Heimdall for Android. Each version starts with B
 
 ### Changed
 
-- New channels are invite-only by default: Invite-only starts on in New channel.
+- New channels are invite-only by default: Invite-only starts on in Create channel.
+- The main screen has bottom tabs: Contacts, Channels and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
+- More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; Channels and Requests add Join with a link; Contacts and Channels add Sort conversations. Server staff also get Reports and Server settings, opening straight to those pages.
+- Moved: channel invitations, contact requests and Auto-join channels from contacts, from the Invites and requests dialog to the Requests tab; how many are online, from under each tab's name to the first line of Contacts and Channels.
+- Renamed: New channel is now Create channel, and Join channel is now Find a channel.

@@ -24,8 +24,11 @@ asks before each one.
 
 ## Server staff
 
-**Server staff**, in the lists' **More options** menu, is there for the
-server's staff. Each page is there only for the levels that can use it:
+**Server staff**, in **More options** on every tab, is there for the
+server's staff. **Reports** and **Server settings** are also in **More
+options** on their own, opening straight to that page; **Back** from them
+returns to the tabs. Each page is there only for the levels that can use
+it:
 
 - **Reports** (moderators): reports people have sent, each with who sent
   it, who it's about, the reason and the reported message. **Dismiss** it,

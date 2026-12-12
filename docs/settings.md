@@ -1,6 +1,6 @@
 # Settings
 
-**Settings**, in the lists' **More options** menu, has a page for each
+**Settings**, in **More options** on every tab, has a page for each
 subject. The search field at the top finds any setting by its words.
 
 ## Account

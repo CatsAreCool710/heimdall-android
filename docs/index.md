@@ -19,7 +19,7 @@ before relying on it.
 - [Getting started](getting-started.md): installing, permissions, logging
   in, linking the phone to your account, and keeping Heimdall running in
   the background.
-- [Using Heimdall](using-heimdall.md): the lists, talking, a conversation
+- [Using Heimdall](using-heimdall.md): the tabs, More options, talking, a conversation
   and its history, messages, reactions, and every menu.
 - [Settings](settings.md): every settings page, from the talk button to
   sounds, Do Not Disturb and accessibility.

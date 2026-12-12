@@ -42,7 +42,7 @@ phone's microphone instead.
 - If your account uses a passkey or a password manager, use **Log in with
   your browser**.
 - After logging in on a new phone, it needs linking to your account
-  before the lists appear: see
+  before the tabs appear: see
   [linking this phone](getting-started.md#linking-this-phone-to-your-account).
 
 ## Reporting a problem

@@ -96,7 +96,7 @@ never has. The first time you log in on a new phone, it doesn't have them
 yet, and Heimdall shows **Link this phone** with a code, as text and as a
 QR code. On a device that's already logged in, choose to link a device and
 type the code there, or scan the QR code. The keys then come to this phone,
-encrypted, and the lists appear.
+encrypted, and the tabs appear.
 
 Linking needs a device that already has the keys. If you have none, the
 desktop app can restore them from the recovery key you wrote down when you
