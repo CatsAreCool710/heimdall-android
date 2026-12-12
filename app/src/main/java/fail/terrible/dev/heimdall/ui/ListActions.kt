@@ -47,7 +47,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs the lists' menu opens, as the desktop's Conversations and Status menus. */
-enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, INVITATIONS, JOIN_LINK, MOTD }
+enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, JOIN_LINK, MOTD }
 
 @Composable
 fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -> Unit) {
@@ -71,7 +71,6 @@ fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -
             kind = FieldKind.EMAIL,
             onDismiss = onDismiss,
         ) { Connection.addContact(it) }
-        ListAction.INVITATIONS -> InvitationsDialog(state, onDismiss)
         ListAction.JOIN_LINK -> JoinLinkDialog(onDismiss)
         ListAction.MOTD -> MotdDialog(state, onDismiss)
     }
@@ -182,54 +181,52 @@ private fun NewChannelDialog(onDismiss: () -> Unit) {
 /** Channel invitations and contact requests waiting, each with its answers. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun InvitationsDialog(state: ConnectionState, onDismiss: () -> Unit) {
-    InfoDialog(title = stringResource(R.string.invitations_title), onDismiss = onDismiss) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Heading(stringResource(R.string.invitations_channels))
-            if (state.invitations.isEmpty()) Text(stringResource(R.string.invitations_none))
-            for (i in state.invitations) {
-                val from = when {
-                    i.verified -> stringResource(R.string.invitation_from_verified, i.from)
-                    i.contact -> stringResource(R.string.invitation_from_contact, i.from)
-                    else -> stringResource(R.string.invitation_from_stranger, i.from)
-                }
-                Text(stringResource(if (i.private) R.string.invitation_private else R.string.invitation_public, i.channel, from))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KitButton(
-                        icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.invitation_join),
-                        description = stringResource(R.string.invitation_join_named, i.channel),
-                        onClick = { Connection.acceptInvitation(i.id) },
-                    )
-                    KitButton(
-                        icon = Icons.Filled.Close, label = stringResource(R.string.invitation_decline),
-                        description = stringResource(R.string.invitation_decline_named, i.channel),
-                        onClick = { Connection.declineInvitation(i.id) },
-                    )
-                }
+internal fun RequestsList(state: ConnectionState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Heading(stringResource(R.string.invitations_channels))
+        if (state.invitations.isEmpty()) Text(stringResource(R.string.invitations_none))
+        for (i in state.invitations) {
+            val from = when {
+                i.verified -> stringResource(R.string.invitation_from_verified, i.from)
+                i.contact -> stringResource(R.string.invitation_from_contact, i.from)
+                else -> stringResource(R.string.invitation_from_stranger, i.from)
             }
-            SwitchRow(
-                label = stringResource(R.string.invitations_auto_join),
-                checked = state.autoJoin,
-                onCheckedChange = { Connection.setAutoJoin(it) },
-                description = stringResource(R.string.invitations_auto_join_about),
-            )
-            Heading(stringResource(R.string.invitations_contacts))
-            if (state.contactRequests.isEmpty()) Text(stringResource(R.string.invitations_none))
-            for (r in state.contactRequests) {
-                val who = r.displayName?.let { "$it, ${r.address}" } ?: r.address.ifEmpty { r.name }
-                Text(who)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KitButton(
-                        icon = Icons.Filled.PersonAdd, label = stringResource(R.string.contact_request_add),
-                        description = stringResource(R.string.contact_request_add_named, who),
-                        onClick = { Connection.addContact(r.address.ifEmpty { r.name }) },
-                    )
-                    KitButton(
-                        icon = Icons.Filled.Close, label = stringResource(R.string.contact_request_decline),
-                        description = stringResource(R.string.contact_request_decline_named, who),
-                        onClick = { Connection.declineContact(r.name) },
-                    )
-                }
+            Text(stringResource(if (i.private) R.string.invitation_private else R.string.invitation_public, i.channel, from))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KitButton(
+                    icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.invitation_join),
+                    description = stringResource(R.string.invitation_join_named, i.channel),
+                    onClick = { Connection.acceptInvitation(i.id) },
+                )
+                KitButton(
+                    icon = Icons.Filled.Close, label = stringResource(R.string.invitation_decline),
+                    description = stringResource(R.string.invitation_decline_named, i.channel),
+                    onClick = { Connection.declineInvitation(i.id) },
+                )
+            }
+        }
+        SwitchRow(
+            label = stringResource(R.string.invitations_auto_join),
+            checked = state.autoJoin,
+            onCheckedChange = { Connection.setAutoJoin(it) },
+            description = stringResource(R.string.invitations_auto_join_about),
+        )
+        Heading(stringResource(R.string.invitations_contacts))
+        if (state.contactRequests.isEmpty()) Text(stringResource(R.string.invitations_none))
+        for (r in state.contactRequests) {
+            val who = r.displayName?.let { "$it, ${r.address}" } ?: r.address.ifEmpty { r.name }
+            Text(who)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KitButton(
+                    icon = Icons.Filled.PersonAdd, label = stringResource(R.string.contact_request_add),
+                    description = stringResource(R.string.contact_request_add_named, who),
+                    onClick = { Connection.addContact(r.address.ifEmpty { r.name }) },
+                )
+                KitButton(
+                    icon = Icons.Filled.Close, label = stringResource(R.string.contact_request_decline),
+                    description = stringResource(R.string.contact_request_decline_named, who),
+                    onClick = { Connection.declineContact(r.name) },
+                )
             }
         }
     }
@@ -238,23 +235,23 @@ private fun InvitationsDialog(state: ConnectionState, onDismiss: () -> Unit) {
 /** Joins by a channel link or server invitation, pasted or scanned from a QR code. */
 @Composable
 private fun JoinLinkDialog(onDismiss: () -> Unit) {
-    // Not saved with the screen: a link may be secret.
-    var link by remember { mutableStateOf("") }
-    val needed = stringResource(R.string.field_needed)
-    val scan = rememberQrScanner { link = it }
-    KitDialog(
-        title = stringResource(R.string.join_link_title),
-        onDismiss = onDismiss,
-        confirm = DialogAction(stringResource(R.string.join_link_button), blockedBy = needed.takeIf { link.isBlank() }) {
-            Connection.joinLink(link)
-            onDismiss()
-        },
-        contentTakesFocus = true,
-    ) {
-        Text(stringResource(R.string.join_link_about))
-        KitField(value = link, onValueChange = { link = it }, label = stringResource(R.string.join_link_field), kind = FieldKind.PLAIN, modifier = Modifier.fillMaxWidth())
-        KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
-    }
+// Not saved with the screen: a link may be secret.
+var link by remember { mutableStateOf("") }
+val needed = stringResource(R.string.field_needed)
+val scan = rememberQrScanner { link = it }
+KitDialog(
+    title = stringResource(R.string.join_link_title),
+    onDismiss = onDismiss,
+    confirm = DialogAction(stringResource(R.string.join_link_button), blockedBy = needed.takeIf { link.isBlank() }) {
+        Connection.joinLink(link)
+        onDismiss()
+    },
+    contentTakesFocus = true,
+) {
+    Text(stringResource(R.string.join_link_about))
+    KitField(value = link, onValueChange = { link = it }, label = stringResource(R.string.join_link_field), kind = FieldKind.PLAIN, modifier = Modifier.fillMaxWidth())
+    KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
+}
 }
 
 /** The server's message of the day, asked for as it opens. */

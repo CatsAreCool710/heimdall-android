@@ -37,6 +37,7 @@ import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.ui.AboutScreen
+import fail.terrible.dev.heimdall.ui.AdminPage
 import fail.terrible.dev.heimdall.ui.AdminScreen
 import fail.terrible.dev.heimdall.ui.ConversationsScreen
 import fail.terrible.dev.heimdall.ui.FeedbackHost
@@ -121,11 +122,12 @@ class MainActivity : ComponentActivity() {
         val state by Connection.state.collectAsStateWithLifecycle()
         var settings by rememberSaveable { mutableStateOf(false) }
         var admin by rememberSaveable { mutableStateOf(false) }
+        var adminStart by rememberSaveable { mutableStateOf<AdminPage?>(null) }
         var about by rememberSaveable { mutableStateOf(false) }
         val loggedIn = state.phase != ConnectionState.Phase.LOGGED_OUT
         val menu = MainMenu(
             settings = { settings = true },
-            admin = { admin = true },
+            admin = { adminStart = it; admin = true },
             about = { about = true },
             exit = { Connection.exit(this); finishAndRemoveTask() },
         )
@@ -147,7 +149,7 @@ class MainActivity : ComponentActivity() {
         when {
             about -> AboutScreen(onBack = { about = false })
             settings && loggedIn -> SettingsScreen(state, onBack = { settings = false })
-            admin && loggedIn -> AdminScreen(state, onBack = { admin = false })
+            admin && loggedIn -> AdminScreen(state, adminStart, onBack = { admin = false })
             state.linkCode != null -> LinkScreen(state.linkCode!!)
             state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
                 ConversationsScreen(state, menu)

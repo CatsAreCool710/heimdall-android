@@ -37,14 +37,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import fail.terrible.dev.heimdall.ui.kit.InfoDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -86,7 +95,7 @@ import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
 import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
 
 /**
- * The two lists, Channels and Contacts, as tabs, as on the desktop, and the open conversation.
+ * The lists, as bottom tabs (see [MainTab]), and the open conversation.
  * On a phone held upright a conversation opens over the lists, and Back returns to them; on a wide
  * screen (landscape, a tablet) it opens beside them. Android's list-and-detail layout chooses.
  */
@@ -136,52 +145,89 @@ fun ConversationsScreen(state: ConnectionState, menu: MainMenu) {
     )
 }
 
-/** The lists, with the account's menu. [onOpen] opens a conversation. */
+/**
+ * The lists as bottom tabs (Contacts, Channels, Requests), with More options for the tab shown.
+ * Each tab keeps its own place in its list. [onOpen] opens a conversation.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -> Unit) {
     val res = LocalContext.current.resources
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val input = TabsInput.of(state)
+    val shown = MainTabs.shown(input)
+    var chosen by rememberSaveable { mutableStateOf(MainTab.CONTACTS) }
+    val tab = chosen.takeIf { it in shown } ?: shown.first()
     var sorting by rememberSaveable { mutableStateOf(false) }
     if (sorting) SortDialog(state) { sorting = false }
     var action by rememberSaveable { mutableStateOf<ListAction?>(null) }
     action?.let { ListActionDialog(it, state, onDismiss = { action = null }) }
+    // The guide's address, when no browser could open it.
+    var unopened by rememberSaveable { mutableStateOf<String?>(null) }
+    unopened?.let { url ->
+        InfoDialog(title = stringResource(R.string.menu_help), onDismiss = { unopened = null }) {
+            Text(stringResource(R.string.about_no_browser, url))
+        }
+    }
+    // Each tab's own place in its list, kept while another is shown.
+    val places = MainTab.entries.associateWith { t ->
+        rememberSaveable(saver = LazyListState.Saver, key = "list-${t.name}") { LazyListState() }
+    }
+    val mayReports = state.role != null && AdminPage.REPORTS.open(state.role)
+    val maySettings = state.role != null && AdminPage.SETTINGS.open(state.role)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(state.address) },
                 actions = {
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
-                        // As the desktop's menus: status, conversations, talking, then the app.
-                        @Composable
-                        fun item(label: String, icon: ImageVector, act: () -> Unit) =
-                            IconMenuItem(label, icon) { close(); act() }
-                        val waiting = state.invitations.size + state.contactRequests.size
-                        item(stringResource(R.string.menu_status), Icons.Filled.Circle) { action = ListAction.STATUS }
-                        item(stringResource(R.string.menu_new_channel), Icons.Filled.AddCircle) { action = ListAction.NEW_CHANNEL }
-                        item(stringResource(R.string.menu_add_channel), Icons.Filled.Tag) { action = ListAction.ADD_CHANNEL }
-                        item(stringResource(R.string.menu_add_contact), Icons.Filled.PersonAdd) { action = ListAction.ADD_CONTACT }
-                        item(
-                            if (waiting > 0) stringResource(R.string.menu_invitations_waiting, waiting)
-                            else stringResource(R.string.menu_invitations),
-                            Icons.Filled.Mail,
-                        ) { action = ListAction.INVITATIONS }
-                        item(stringResource(R.string.menu_join_link), Icons.Filled.QrCodeScanner) { action = ListAction.JOIN_LINK }
-                        item(stringResource(if (state.deafened) R.string.menu_undeafen else R.string.menu_deafen), if (state.deafened) Icons.Filled.Hearing else Icons.Filled.HearingDisabled) {
-                            Connection.setDeafened(!state.deafened)
+                        for (item in MainTabs.menu(tab, state.role, mayReports, maySettings)) {
+                            val (label, icon) = menuLabel(item, state)
+                            IconMenuItem(label, icon) {
+                                close()
+                                when (item) {
+                                    MenuItem.CREATE_CHANNEL -> action = ListAction.NEW_CHANNEL
+                                    MenuItem.FIND_CHANNEL -> action = ListAction.ADD_CHANNEL
+                                    MenuItem.ADD_CONTACT -> action = ListAction.ADD_CONTACT
+                                    MenuItem.JOIN_LINK -> action = ListAction.JOIN_LINK
+                                    MenuItem.SORT -> sorting = true
+                                    MenuItem.STATUS -> action = ListAction.STATUS
+                                    MenuItem.DEAFEN -> Connection.setDeafened(!state.deafened)
+                                    MenuItem.VOICE_ACTIVITY -> Connection.setVox(!state.vox)
+                                    MenuItem.MESSAGE_OF_THE_DAY -> action = ListAction.MOTD
+                                    MenuItem.REPORTS -> menu.admin(AdminPage.REPORTS)
+                                    MenuItem.SERVER_SETTINGS -> menu.admin(AdminPage.SETTINGS)
+                                    MenuItem.SERVER_STAFF -> menu.admin(null)
+                                    MenuItem.SETTINGS -> menu.settings()
+                                    MenuItem.HELP -> if (!openInBrowser(context, GUIDE)) unopened = GUIDE
+                                    MenuItem.ABOUT -> menu.about()
+                                    MenuItem.EXIT -> menu.exit()
+                                }
+                            }
                         }
-                        item(stringResource(if (state.vox) R.string.menu_vox_off else R.string.menu_vox_on), if (state.vox) Icons.Filled.MicOff else Icons.Filled.Mic) {
-                            Connection.setVox(!state.vox)
-                        }
-                        item(stringResource(R.string.menu_sort), Icons.AutoMirrored.Filled.Sort) { sorting = true }
-                        item(stringResource(R.string.motd_title), Icons.Filled.Campaign) { action = ListAction.MOTD }
-                        if (state.role != null) item(stringResource(R.string.admin_title), Icons.Filled.AdminPanelSettings) { menu.admin() }
-                        item(stringResource(R.string.settings_title), Icons.Filled.Settings) { menu.settings() }
-                        item(stringResource(R.string.menu_about), Icons.Filled.Info) { menu.about() }
-                        item(stringResource(R.string.menu_exit), Icons.AutoMirrored.Filled.ExitToApp) { menu.exit() }
                     }
                 },
             )
+        },
+        bottomBar = {
+            NavigationBar {
+                for (t in shown) {
+                    val name = stringResource(tabName(t))
+                    val count = MainTabs.newCount(t, input)
+                    val spoken = if (count > 0) stringResource(R.string.tab_new, name, count) else name
+                    NavigationBarItem(
+                        selected = t == tab,
+                        onClick = { chosen = t },
+                        icon = {
+                            BadgedBox(badge = {
+                                // Said with the tab's name instead, as "Requests, 2 new".
+                                if (count > 0) Badge(Modifier.clearAndSetSemantics {}) { Text("$count") }
+                            }) { Icon(tabIcon(t), contentDescription = null) }
+                        },
+                        label = { Text(name, Modifier.clearAndSetSemantics { contentDescription = spoken }) },
+                    )
+                }
+            }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -191,13 +237,23 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             }
             // Read out when it came (Connection); kept here to be found again.
             state.warning?.let { Text(it, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.error) }
-            PrimaryTabRow(selectedTabIndex = tab) {
-                ListTab(tab == 0, { tab = 0 }, stringResource(R.string.lists_channels), ConversationRows.channelsTab(res, state.channels, state.missed))
-                ListTab(tab == 1, { tab = 1 }, stringResource(R.string.lists_contacts), ConversationRows.contactsTab(res, state.contacts, state.missed))
+            if (tab == MainTab.REQUESTS) {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = places.getValue(tab), contentPadding = PaddingValues(16.dp)) {
+                    item { RequestsList(state) }
+                }
+                return@Column
             }
+            val channels = MainTabs.channelsOn(tab, state.channels)
+            // How many are online, and turns missed, before the list.
+            Text(
+                if (tab == MainTab.CONTACTS) ConversationRows.contactsTab(res, state.contacts, state.missed)
+                else ConversationRows.channelsTab(res, channels, state.missed),
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
             // In the order the engine sends: pinned first, then as the lists are sorted.
-            val rows: List<Row> = if (tab == 0) {
-                state.channels.map {
+            val rows: List<Row> = if (tab.showsChannels) {
+                channels.map {
                     Row(it.target, it.name, ConversationRows.channel(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0), it.pinned, it.localPinned)
                 }
             } else {
@@ -211,11 +267,11 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             }
             if (rows.isEmpty()) {
                 Text(
-                    stringResource(if (tab == 0) R.string.lists_no_channels else R.string.lists_no_contacts),
+                    stringResource(if (tab.showsChannels) R.string.lists_no_channels else R.string.lists_no_contacts),
                     Modifier.padding(16.dp),
                 )
             }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = places.getValue(tab)) {
                 items(rows, key = { it.target.toJson() }) { row ->
                     ConversationRow(row, row.target == state.open, onOpen)
                 }
@@ -224,8 +280,46 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
     }
 }
 
+/** The user guide, which Help opens. */
+private const val GUIDE = "https://github.com/CatsAreCool710/heimdall-android/blob/dev/docs/index.md"
+
+private fun tabName(tab: MainTab) = when (tab) {
+    MainTab.CONTACTS -> R.string.lists_contacts
+    MainTab.CHANNELS -> R.string.lists_channels
+    MainTab.REQUESTS -> R.string.tab_requests
+}
+
+private fun tabIcon(tab: MainTab) = when (tab) {
+    MainTab.CONTACTS -> Icons.Filled.People
+    MainTab.CHANNELS -> Icons.Filled.Forum
+    MainTab.REQUESTS -> Icons.Filled.Mail
+}
+
+/** A menu item's words and icon; Deafen and voice activity say what choosing them does now. */
+@Composable
+private fun menuLabel(item: MenuItem, state: ConnectionState): Pair<String, ImageVector> = when (item) {
+    MenuItem.CREATE_CHANNEL -> stringResource(R.string.menu_new_channel) to Icons.Filled.AddCircle
+    MenuItem.FIND_CHANNEL -> stringResource(R.string.menu_add_channel) to Icons.Filled.Tag
+    MenuItem.ADD_CONTACT -> stringResource(R.string.menu_add_contact) to Icons.Filled.PersonAdd
+    MenuItem.JOIN_LINK -> stringResource(R.string.menu_join_link) to Icons.Filled.QrCodeScanner
+    MenuItem.SORT -> stringResource(R.string.menu_sort) to Icons.AutoMirrored.Filled.Sort
+    MenuItem.STATUS -> stringResource(R.string.menu_status) to Icons.Filled.Circle
+    MenuItem.DEAFEN -> if (state.deafened) stringResource(R.string.menu_undeafen) to Icons.Filled.Hearing
+        else stringResource(R.string.menu_deafen) to Icons.Filled.HearingDisabled
+    MenuItem.VOICE_ACTIVITY -> if (state.vox) stringResource(R.string.menu_vox_off) to Icons.Filled.MicOff
+        else stringResource(R.string.menu_vox_on) to Icons.Filled.Mic
+    MenuItem.MESSAGE_OF_THE_DAY -> stringResource(R.string.motd_title) to Icons.Filled.Campaign
+    MenuItem.REPORTS -> stringResource(R.string.admin_reports) to Icons.Filled.Flag
+    MenuItem.SERVER_SETTINGS -> stringResource(R.string.server_settings) to Icons.Filled.Tune
+    MenuItem.SERVER_STAFF -> stringResource(R.string.admin_title) to Icons.Filled.AdminPanelSettings
+    MenuItem.SETTINGS -> stringResource(R.string.settings_title) to Icons.Filled.Settings
+    MenuItem.HELP -> stringResource(R.string.menu_help) to Icons.AutoMirrored.Filled.HelpOutline
+    MenuItem.ABOUT -> stringResource(R.string.menu_about) to Icons.Filled.Info
+    MenuItem.EXIT -> stringResource(R.string.menu_exit) to Icons.AutoMirrored.Filled.ExitToApp
+}
+
 /** What the lists' menu opens beyond its own dialogs: the other screens, and leaving. */
-class MainMenu(val settings: () -> Unit, val admin: () -> Unit, val about: () -> Unit, val exit: () -> Unit)
+class MainMenu(val settings: () -> Unit, val admin: (AdminPage?) -> Unit, val about: () -> Unit, val exit: () -> Unit)
 
 /** A row of either list, as shown and read. */
 private data class Row(
@@ -325,19 +419,4 @@ private fun SortDialog(state: ConnectionState, onClose: () -> Unit) {
         Heading(stringResource(R.string.sort_everywhere))
         RadioGroup(orders.map { Choice(it.first, it.second) }, state.sortAccount, { Connection.setSort(it) })
     }
-}
-
-/** A list's tab: its name, and under it how many are online, read together. */
-@Composable
-private fun ListTab(selected: Boolean, onClick: () -> Unit, name: String, details: String) {
-    Tab(
-        selected = selected,
-        onClick = onClick,
-        text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(name)
-                Text(details, style = MaterialTheme.typography.labelSmall)
-            }
-        },
-    )
 }

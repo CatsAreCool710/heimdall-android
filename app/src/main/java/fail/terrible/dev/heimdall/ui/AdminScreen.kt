@@ -112,10 +112,11 @@ enum class AdminPage(val title: Int, val icon: ImageVector, val action: String, 
 }
 
 @Composable
-fun AdminScreen(state: ConnectionState, onBack: () -> Unit) {
-    var page by rememberSaveable { mutableStateOf<AdminPage?>(null) }
+fun AdminScreen(state: ConnectionState, start: AdminPage? = null, onBack: () -> Unit) {
+    var page by rememberSaveable { mutableStateOf(start) }
     var cameFrom by remember { mutableStateOf<AdminPage?>(null) }
-    val back = { val from = page; if (from != null) { cameFrom = from; page = null } else onBack() }
+    // Back from the page More options opened returns there; from another, to the list of pages.
+    val back = { val from = page; if (from != null && from != start) { cameFrom = from; page = null } else onBack() }
     LaunchedEffect(Unit) { Connection.adminState() }
     PagedScreen(stringResource(page?.title ?: R.string.admin_title), page, back) {
                 val admin = state.adminState

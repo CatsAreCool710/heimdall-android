@@ -106,7 +106,7 @@ private fun AboutPage(openLicenses: () -> Unit) {
     Heading(stringResource(R.string.about_help_heading))
     // The address that no browser could open, shown to open elsewhere.
     var unopened by remember { mutableStateOf<String?>(null) }
-    val go = { url: String -> unopened = if (open(context, url)) null else url }
+    val go = { url: String -> unopened = if (openInBrowser(context, url)) null else url }
     KitButton(label = stringResource(R.string.about_guide), icon = Icons.AutoMirrored.Filled.HelpOutline, onClick = { go("$SOURCE/blob/dev/docs/index.md") })
     KitButton(label = stringResource(R.string.about_report), icon = Icons.Filled.BugReport, onClick = { go("$SOURCE/issues") })
     KitButton(label = stringResource(R.string.about_source), icon = Icons.Filled.Code, onClick = { go(SOURCE) })
@@ -134,7 +134,7 @@ internal fun paragraphs(text: String): List<String> =
         .filter { it.isNotEmpty() }
 
 /** Opens [url] in the browser; false when no browser could. */
-private fun open(context: Context, url: String): Boolean = try {
+internal fun openInBrowser(context: Context, url: String): Boolean = try {
     context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     true
 } catch (_: ActivityNotFoundException) {
