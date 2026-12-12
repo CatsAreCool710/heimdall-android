@@ -44,8 +44,9 @@ jobs:
           elif gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > /dev/null 2>&1; then
             echo "v$VERSION is already released, so there's nothing to publish."
             echo "release=false" >> "$GITHUB_OUTPUT"
-          elif ! grep -q "^## \[$VERSION\]" CHANGELOG.md; then
-            echo "CHANGELOG.md has no section for $VERSION, \"## [$VERSION] <date>\"." >&2
+          elif ! grep -q "^## \[$VERSION\] [0-9]" CHANGELOG.md; then
+            # tools/release.py dates the section; one still marked Unreleased isn't ready.
+            echo "CHANGELOG.md has no released section for $VERSION, \"## [$VERSION] <date>\": run tools/release.py $VERSION on dev." >&2
             exit 1
           else
             echo "Releasing v$VERSION."

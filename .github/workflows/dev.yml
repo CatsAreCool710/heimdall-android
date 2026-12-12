@@ -53,23 +53,50 @@ jobs:
         with:
           name: apk
 
-      # Each commit since the dev build before, newest first.
+      # As Heidrun's: each commit since the dev build before, then the changelog's notes not
+      # released yet, and a link to every commit since the latest stable release.
       - name: Write the notes
         run: |
+          stable=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
           prev=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,isPrerelease \
-            --jq '[.[] | select(.isPrerelease and (.tagName | test("-dev[.]")))][0].tagName // empty' || true)
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-dev[.]")))][0].tagName // empty' 2>/dev/null || true)
+          from=""
+          if [ -n "$prev" ] && git rev-parse -q --verify "refs/tags/$prev^{commit}" > /dev/null \
+            && git merge-base --is-ancestor "$prev" HEAD; then
+            from="$prev"
+          elif [ -n "$stable" ] && git rev-parse -q --verify "refs/tags/$stable^{commit}" > /dev/null; then
+            from="$stable"
+          fi
+          awk '/^## \[[0-9.]+\] Unreleased/ { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md \
+            > unreleased.md
           {
-            echo "A dev build of Heimdall for Android, from the dev branch: very experimental."
+            echo "A dev build of Heimdall for Android, from the dev branch: very experimental. Stable releases are the ones not marked pre-release. It updates, and is updated by, the stable app."
             echo
             echo "SHA-256: \`$(cut -d' ' -f1 "heimdall-android-v$VERSION.apk.sha256")\`"
             echo
-            echo "## Changes"
-            if [ -n "$prev" ] && git rev-parse -q --verify "refs/tags/$prev^{commit}" > /dev/null; then
-              git log --format='- %s' "$prev..HEAD"
+            echo "## In this build"
+            echo
+            if [ -n "$from" ]; then
+              count=$(git rev-list --no-merges --count "$from..HEAD")
+              if [ "$count" -eq 1 ]; then echo "1 commit since $from:"; else echo "$count commits since $from, newest first:"; fi
+              echo
+              git log --no-merges -n 100 --format="- %s ([%h]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/%H))" "$from..HEAD"
+              if [ "$count" -gt 100 ]; then echo "- and $((count - 100)) more, in the link below"; fi
             else
-              git log -20 --format='- %s'
+              git log --no-merges -n 20 --format="- %s ([%h]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/%H))"
+            fi
+            echo
+            if grep -q '[^[:space:]]' unreleased.md; then
+              echo "## Changes since ${stable:-the last release}"
+              echo
+              cat unreleased.md
+              echo
+            fi
+            if [ -n "$stable" ]; then
+              echo "[Every commit since $stable]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$stable...$GITHUB_SHA)"
             fi
           } > notes.md
+          cat notes.md
 
       - name: Publish
         run: |

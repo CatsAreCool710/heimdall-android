@@ -24,12 +24,16 @@ Both are the same app, signed with the same key, so people can move between them
 - every release has exactly one APK, `heimdall-android-v<version>.apk`. The `.sha256` and the gzipped R8 map beside it aren't APKs, so Obtainium doesn't offer them;
 - stable releases are marked latest, and dev builds pre-release, so Obtainium's Include prereleases chooses between them.
 
+## The changelog
+
+`CHANGELOG.md` on `dev` keeps the next version's notes under `## [<version>] Unreleased`, grouped as Added, Changed, Removed, Fixed and Security, one line for each change a user would notice, in the words the app uses. Add the line in the same commit as the change. Dev builds' notes show this section, after the commits since the dev build before.
+
 ## A stable release
 
-1. On `dev`, set `baseVersionName` in `app/build.gradle.kts`, and turn `## [<version>] Unreleased` in `CHANGELOG.md` into `## [<version>] <date>`, in one commit.
+1. On `dev`, run `python tools/release.py <version>`. In one commit, it sets `baseVersionName` in `app/build.gradle.kts` and turns `## [<version>] Unreleased` into `## [<version>] <date>`.
 2. Bring `main` up to `dev` and push it: `git push origin dev:main`, a fast-forward.
-3. `release.yml` sees a version with no tag, runs the checks and the signed build, and publishes tag `v<version>` with the APK and the changelog's section as notes.
-4. Start the next version's notes on `dev` under `## [<next version>] Unreleased`.
+3. `release.yml` sees a version with no tag and a dated changelog section, runs the checks and the signed build, and publishes tag `v<version>` with the APK and that section as its notes.
+4. Once it's published, start the next version's notes on `dev`: `python tools/release.py --next`, then push `dev`.
 
 ## Signing
 
