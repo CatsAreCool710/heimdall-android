@@ -26,7 +26,9 @@ Both are the same app, signed with the same key, so people can move between them
 
 ## The changelog
 
-`CHANGELOG.md` on `dev` keeps the next version's notes under `## [<version>] Unreleased`, grouped as Added, Changed, Removed, Fixed and Security, one line for each change a user would notice, in the words the app uses. Add the line in the same commit as the change. Dev builds' notes show this section, after the commits since the dev build before.
+`CHANGELOG.md` on `dev` keeps the next version's notes under `## [<version>] Unreleased`, grouped as Added, Changed, Removed, Fixed and Security, one line for each change a user would notice, in the words the app uses. Add the line in the same commit as the change.
+
+Put what stops working with older apps, servers or protocol users under `### Breaking changes`, and what someone has to do on moving to the version under `### Upgrading`. Both come first in the version's section, before Added, and only when the version has any. Dev builds' notes show this section, after the commits since the dev build before.
 
 ## A stable release
 
