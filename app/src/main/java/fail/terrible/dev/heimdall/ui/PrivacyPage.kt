@@ -28,6 +28,7 @@ import fail.terrible.dev.heimdall.ui.kit.FieldKind
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.KitButton
 import fail.terrible.dev.heimdall.ui.kit.KitField
+import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 
 /** Who is blocked from typed text: `@example.net` or `example.net` alone is a server, else a person. */
 internal fun blockedOf(typed: String): Pair<String?, String?> {
@@ -45,6 +46,15 @@ internal fun blockedOf(typed: String): Pair<String?, String?> {
  */
 @Composable
 internal fun PrivacyPage(state: ConnectionState) {
+    // Turning it on with channels other servers reach: the engine asks first, naming them.
+    SwitchRow(
+        label = stringResource(R.string.privacy_local),
+        checked = state.localAccount,
+        onCheckedChange = { Connection.setLocalAccount(it) },
+        description = stringResource(R.string.privacy_local_about),
+        enabled = !state.localLocked,
+        disabledReason = stringResource(R.string.privacy_local_locked),
+    )
     ChoiceSetting(
         stringResource(R.string.privacy_invites_from),
         listOf(

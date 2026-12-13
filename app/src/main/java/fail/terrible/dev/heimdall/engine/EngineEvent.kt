@@ -74,6 +74,10 @@ sealed interface EngineEvent {
     data class PublicChannels(val domain: String?, val channels: List<ListedChannel>, val lines: List<String>) : EngineEvent
     /** Who asks to join a channel this account helps run; [asked] when it answers a request for them. */
     data class JoinRequests(val channel: String, val waiting: List<JoinRequest>, val lines: List<String>, val asked: Boolean) : EngineEvent
+    /** A new pairing ticket for the server, once. Never logged. */
+    class PairTicket(val ticket: String, val about: String) : EngineEvent {
+        override fun toString() = "PairTicket"
+    }
     /** A new contact link, once. Never logged. */
     class ContactLink(val link: String, val about: String) : EngineEvent {
         override fun toString() = "ContactLink"
@@ -191,6 +195,7 @@ sealed interface EngineEvent {
                 "PublicChannels" -> json.decodeFromJsonElement<PublicChannelsBody>(body).let { PublicChannels(it.domain, it.channels, it.lines) }
                 "JoinRequests" -> json.decodeFromJsonElement<JoinRequestsBody>(body).let { JoinRequests(it.channel, it.waiting, it.lines, it.asked) }
                 "ContactLink" -> json.decodeFromJsonElement<ContactLinkBody>(body).let { ContactLink(it.link, it.about) }
+                "PairTicket" -> json.decodeFromJsonElement<PairTicketBody>(body).let { PairTicket(it.ticket, it.about) }
                 "ContactLinks" -> json.decodeFromJsonElement<ContactLinksBody>(body).let { ContactLinks(it.links, it.lines) }
                 "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words) }
                 "Motd" -> Motd((body as? JsonPrimitive)?.contentOrNull)
@@ -425,6 +430,8 @@ data class ServerChannel(
     val removed: List<String> = emptyList(),
     /** The server's staff suspended it: nobody opens it. */
     val suspended: Boolean = false,
+    /** Its own member limit, where the admins gave it one; 0 for none. */
+    @SerialName("members_most") val membersMost: Int? = null,
 )
 
 /** What a report is about (heimdall-proto's `ReportAbout`): a person, or a channel. */
@@ -500,12 +507,16 @@ data class ServerSettings(
 /** Who may make channels, and how many (heimdall-proto's `ChannelRules`). */
 @Serializable
 data class ChannelRules(
-    val public: ChannelMakers = ChannelMakers.EVERYONE,
+    /** Who may make public channels: the server's staff to start. */
+    val public: ChannelMakers = ChannelMakers.STAFF,
     val private: ChannelMakers = ChannelMakers.EVERYONE,
-    /** Most channels one account may have made; 0 for no limit. */
+    /** Most public channels one account may have made and still have; 0 for no limit. */
     @SerialName("per_account") val perAccount: Int = 0,
-    /** Most members of one channel; 0 for no limit. */
-    val members: Int = 0,
+    /** Most invite-only channels one account may have made and still have; 0 for no limit. */
+    @SerialName("private_per_account") val privatePerAccount: Int = 25,
+    /** Most members of one invite-only channel, and of one public channel; 0 for no limit. */
+    @SerialName("private_members") val privateMembers: Int = 100,
+    @SerialName("public_members") val publicMembers: Int = 1000,
     /** Public channels everyone joins once. */
     @SerialName("auto_join") val autoJoin: List<String> = emptyList(),
 )
@@ -515,6 +526,7 @@ data class ChannelRules(
 enum class ChannelMakers {
     @SerialName("everyone") EVERYONE,
     @SerialName("staff") STAFF,
+    @SerialName("admins") ADMINS,
     @SerialName("nobody") NOBODY,
 }
 
@@ -548,6 +560,12 @@ data class AccountInfo(
     val role: Role? = null,
     val disabled: Boolean = false,
     val bot: Boolean = false,
+    @SerialName("suspended_until") val suspendedUntil: Long? = null,
+    /** Kept out of public channels. */
+    val restricted: Boolean = false,
+    /** Local to this server; [localLocked] when the staff set it, so the person can't change it. */
+    val local: Boolean = false,
+    @SerialName("local_locked") val localLocked: Boolean = false,
 )
 
 /** An invitation to a channel, waiting for an answer. */
@@ -653,6 +671,9 @@ private data class JoinRequestsBody(
     val lines: List<String> = emptyList(),
     val asked: Boolean = false,
 )
+
+@Serializable
+private class PairTicketBody(val ticket: String, val about: String = "")
 
 @Serializable
 private data class ContactLinkBody(val link: String, val about: String = "")

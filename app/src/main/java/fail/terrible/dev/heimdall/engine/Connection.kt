@@ -162,6 +162,8 @@ data class ConnectionState(
     /** A new contact link, shown once, and the open ones once asked for. */
     val contactLink: ContactLinkInfo? = null,
     val contactLinks: EngineEvent.ContactLinks? = null,
+    /** A new pairing ticket, shown once. Never logged. */
+    val pairTicket: ContactLinkInfo? = null,
     /** How many channels of each kind the account may still create, once told. */
     val channelLimits: ChannelLimitsInfo? = null,
 ) {
@@ -673,6 +675,21 @@ object Connection {
 
     fun revokeContactLinks() = command("ContactLink", JsonPrimitive("RevokeAll"))
 
+    /** As an owner: a ticket that pairs one other server with this one, lasting [minutes] (1 to 1440). */
+    fun pairTicket(minutes: Int) {
+        mutableState.update { it.copy(pairTicket = null) }
+        command("PairTicket", buildJsonObject { put("minutes", minutes) })
+    }
+
+    fun forgetPairTicket() = mutableState.update { it.copy(pairTicket = null) }
+
+    /**
+     * Makes this account local to its server, or lets it reach other servers again. If it's in
+     * channels other servers reach, the engine asks first, naming them; [leave] leaves them.
+     */
+    fun setLocalAccount(on: Boolean, leave: Boolean = false) =
+        command("SetLocalAccount", buildJsonObject { put("on", on); put("leave", leave) })
+
     /** Asks how many channels of each kind the account may create; the answer is [ConnectionState.channelLimits]. */
     fun channelLimits() = send("\"ChannelLimits\"")
 
@@ -913,6 +930,7 @@ object Connection {
                 is EngineEvent.JoinRequests -> s.copy(joinRequests = s.joinRequests + (event.channel to event))
                 is EngineEvent.ContactLink -> s.copy(contactLink = ConnectionState.ContactLinkInfo(event.link, event.about))
                 is EngineEvent.ContactLinks -> s.copy(contactLinks = event)
+                is EngineEvent.PairTicket -> s.copy(pairTicket = ConnectionState.ContactLinkInfo(event.ticket, event.about))
                 is EngineEvent.SafetyWords -> s.copy(safetyWords = ConnectionState.SafetyWordsInfo(event.contact, event.rows))
                 is EngineEvent.Motd -> s.copy(motd = event.text.orEmpty())
                 is EngineEvent.Invites -> s.copy(invites = event.invites)

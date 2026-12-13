@@ -81,17 +81,23 @@ class EngineEventTest {
         val lists = EngineEvent.parse("""{"Lists":{"channels":[{"name":"Lobby","level":"admin"},{"name":"Team"}],"contacts":[]}}""") as EngineEvent.Lists
         assertEquals(listOf(Role.ADMIN, null), lists.channels.map { it.level })
         val admin = (EngineEvent.parse(
-            """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false}],"bots":[],""" +
+            """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false,"local":true,"local_locked":true,"suspended_until":9}],"bots":[],""" +
                 """"settings":{"signups":"closed","talk_seconds":60,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
                 """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,""" +
-                """"channels":{"public":"staff","private":"nobody","per_account":3,"members":0,"auto_join":["Lobby"]}},""" +
+                """"channels":{"public":"admins","private":"nobody","per_account":3,"private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
                 """"reports":[{"id":"019b-4","from":"kim@example.org","about":{"kind":"person","address":"lee@example.org"},""" +
                 """"category":"spam","note":"Every day.","items":[{"item":12}],"channel":"Lobby","at":5,"forwarded_by":"example.net"}],""" +
                 """"report_numbers":[4],"more_reports":2,""" +
                 """"blocked_names":["admins"]}}""",
         ) as EngineEvent.Admin).state
         assertEquals(Role.OWNER, admin.accounts.single().role)
-        assertEquals(ChannelRules(ChannelMakers.STAFF, ChannelMakers.NOBODY, 3, 0, listOf("Lobby")), admin.settings.channels)
+        assertEquals(true, admin.accounts.single().localLocked)
+        assertEquals(9L, admin.accounts.single().suspendedUntil)
+        // Public members not said: 1,000, as a server starts.
+        assertEquals(
+            ChannelRules(ChannelMakers.ADMINS, ChannelMakers.NOBODY, 3, privatePerAccount = 5, privateMembers = 0, publicMembers = 1000, autoJoin = listOf("Lobby")),
+            admin.settings.channels,
+        )
         val report = admin.reports.single()
         assertEquals("lee@example.org", report.about.name)
         assertEquals("spam", report.category)

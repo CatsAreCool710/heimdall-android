@@ -9,6 +9,11 @@ import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Forward
@@ -81,6 +86,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.heimdall.ui.kit.FieldKind
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonElement
 import fail.terrible.dev.heimdall.ui.kit.DialogAction
@@ -143,7 +149,7 @@ fun AdminScreen(state: ConnectionState, start: AdminPage? = null, onBack: () -> 
                         AdminPage.BOTS -> BotsPage(admin)
                         AdminPage.MESSAGES -> MessagesPage()
                         AdminPage.SETTINGS -> ServerSettingsPage(admin.settings)
-                        AdminPage.SERVER -> ServerPage()
+                        AdminPage.SERVER -> ServerPage(state)
                         null -> Unit
                     }
                 }
@@ -207,6 +213,20 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
     val setsRoles = Staff.may(mine, "set_role") { put("name", "") }
     var actingOn by remember { mutableStateOf<String?>(null) }
     actingOn?.let { StaffAccountDialog(it, it) { actingOn = null } }
+    var pooling by remember { mutableStateOf<String?>(null) }
+    pooling?.let { name ->
+        OneFieldDialog(
+            title = stringResource(R.string.admin_account_pool_named, name),
+            label = stringResource(R.string.admin_account_pool_field),
+            hint = stringResource(R.string.admin_account_pool_about),
+            confirm = stringResource(R.string.save),
+            kind = FieldKind.NUMBER,
+            allowEmpty = true,
+            onDismiss = { pooling = null },
+        ) { typed ->
+            Connection.admin("set_private_channels") { put("name", name); typed.toIntOrNull()?.let { put("most", it) } }
+        }
+    }
     var changing by remember { mutableStateOf<Pair<AccountInfo, Role?>?>(null) }
     ItemsWithButtons(admin.accounts, stringResource(R.string.admin_no_accounts), { a ->
         listOfNotNull(
@@ -214,10 +234,34 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
             a.role?.let { roleWord(it) },
             stringResource(R.string.admin_is_bot).takeIf { a.bot },
             stringResource(R.string.admin_is_disabled).takeIf { a.disabled },
+            a.suspendedUntil?.let { stringResource(R.string.admin_is_suspended, ChannelWords.time(it, System.currentTimeMillis() / 1000)) },
+            stringResource(R.string.admin_is_restricted).takeIf { a.restricted },
+            stringResource(if (a.localLocked) R.string.admin_is_local_locked else R.string.admin_is_local).takeIf { a.local },
         ).joinToString(", ")
     }) { a ->
         // Nobody acts on someone above their own place; equals may.
         val notAbove = a.role == null || reaches(mine, a.role)
+        if (notAbove && Staff.may(mine, "set_local_account") { put("name", a.name); put("local", true) }) {
+            if (a.local) {
+                KitButton(
+                    icon = Icons.Filled.Public, label = stringResource(R.string.admin_account_federate),
+                    description = stringResource(R.string.admin_account_federate_named, a.name),
+                    onClick = { Connection.admin("set_local_account") { put("name", a.name); put("local", false) } },
+                )
+            } else {
+                AskFirstButton(
+                    icon = Icons.Filled.Home, label = stringResource(R.string.admin_account_local),
+                    description = stringResource(R.string.admin_account_local_named, a.name),
+                    question = stringResource(R.string.admin_account_local_ask, a.name),
+                    onConfirm = { Connection.admin("set_local_account") { put("name", a.name); put("local", true) } },
+                )
+            }
+            KitButton(
+                icon = Icons.Filled.Lock, label = stringResource(R.string.admin_account_pool),
+                description = stringResource(R.string.admin_account_pool_named, a.name),
+                onClick = { pooling = a.name },
+            )
+        }
         if (notAbove) {
             KitButton(
                 icon = Icons.Filled.Gavel, label = stringResource(R.string.staff_account_act),
@@ -355,6 +399,21 @@ private fun ChannelsPage(channels: List<ServerChannel>?) {
     LaunchedEffect(Unit) { Connection.serverChannels() }
     var keepOutOf by remember { mutableStateOf<ServerChannel?>(null) }
     var suspending by remember { mutableStateOf<ServerChannel?>(null) }
+    var capping by remember { mutableStateOf<ServerChannel?>(null) }
+    capping?.let { c ->
+        OneFieldDialog(
+            title = stringResource(R.string.admin_channel_members_most_named, c.name ?: stringResource(R.string.admin_channel_invite_only)),
+            label = stringResource(R.string.admin_channel_members_most_field),
+            hint = stringResource(R.string.admin_channel_members_most_about),
+            confirm = stringResource(R.string.save),
+            kind = FieldKind.NUMBER,
+            allowEmpty = true,
+            onDismiss = { capping = null },
+        ) { typed ->
+            Connection.admin("set_channel_members") { put("room", c.room); typed.toIntOrNull()?.let { put("most", it) } }
+            Connection.serverChannels()
+        }
+    }
     suspending?.let { c ->
         val name = c.name ?: stringResource(R.string.admin_channel_invite_only)
         OneFieldDialog(
@@ -379,6 +438,7 @@ private fun ChannelsPage(channels: List<ServerChannel>?) {
             c.owners.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_owners, it.joinToString()) },
             c.removed.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_kept_out, it.joinToString()) },
             stringResource(R.string.admin_channel_suspended).takeIf { c.suspended },
+            c.membersMost?.let { if (it == 0) stringResource(R.string.admin_channel_no_limit) else stringResource(R.string.admin_channel_limit, it) },
         ).joinToString(", ")
     }) { c ->
         val name = c.name ?: inviteOnly
@@ -392,6 +452,11 @@ private fun ChannelsPage(channels: List<ServerChannel>?) {
             icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
             description = stringResource(R.string.admin_keep_out_of, name),
             onClick = { keepOutOf = c },
+        )
+        KitButton(
+            icon = Icons.Filled.Groups, label = stringResource(R.string.admin_channel_members_most),
+            description = stringResource(R.string.admin_channel_members_most_named, name),
+            onClick = { capping = c },
         )
         if (c.suspended) {
             KitButton(
@@ -517,7 +582,9 @@ private fun ServerSettingsPage(now: ServerSettings) {
     var publicMakers by rememberSaveable(now) { mutableStateOf(now.channels.public) }
     var privateMakers by rememberSaveable(now) { mutableStateOf(now.channels.private) }
     var perAccount by rememberSaveable(now) { mutableIntStateOf(now.channels.perAccount) }
-    var channelMembers by rememberSaveable(now) { mutableIntStateOf(now.channels.members) }
+    var privatePerAccount by rememberSaveable(now) { mutableIntStateOf(now.channels.privatePerAccount) }
+    var privateMembers by rememberSaveable(now) { mutableIntStateOf(now.channels.privateMembers) }
+    var publicMembers by rememberSaveable(now) { mutableIntStateOf(now.channels.publicMembers) }
     var autoJoin by rememberSaveable(now) { mutableStateOf(now.channels.autoJoin.joinToString(", ")) }
     var lessHistory by remember { mutableStateOf<JsonObject?>(null) }
 
@@ -549,14 +616,19 @@ private fun ServerSettingsPage(now: ServerSettings) {
     val makers = listOf(
         Choice(ChannelMakers.EVERYONE, stringResource(R.string.makers_everyone)),
         Choice(ChannelMakers.STAFF, stringResource(R.string.makers_staff)),
+        Choice(ChannelMakers.ADMINS, stringResource(R.string.makers_admins)),
         Choice(ChannelMakers.NOBODY, stringResource(R.string.makers_nobody)),
     )
     ChoiceSetting(stringResource(R.string.server_settings_public_makers), makers, publicMakers, { publicMakers = it })
     ChoiceSetting(stringResource(R.string.server_settings_private_makers), makers, privateMakers, { privateMakers = it })
     KitNumberField(value = perAccount, range = 0..100_000, onCommit = { perAccount = it }, label = stringResource(R.string.server_settings_per_account),
         hint = stringResource(R.string.server_settings_zero_no_limit))
-    KitNumberField(value = channelMembers, range = 0..100_000, onCommit = { channelMembers = it }, label = stringResource(R.string.server_settings_channel_members),
-        hint = stringResource(R.string.server_settings_zero_no_limit))
+    KitNumberField(value = privatePerAccount, range = 0..100_000, onCommit = { privatePerAccount = it }, label = stringResource(R.string.server_settings_private_per_account),
+        hint = stringResource(R.string.server_settings_private_per_account_about))
+    KitNumberField(value = privateMembers, range = 0..100_000, onCommit = { privateMembers = it }, label = stringResource(R.string.server_settings_private_members),
+        hint = stringResource(R.string.server_settings_private_members_about))
+    KitNumberField(value = publicMembers, range = 0..100_000, onCommit = { publicMembers = it }, label = stringResource(R.string.server_settings_public_members),
+        hint = stringResource(R.string.server_settings_public_members_about))
     KitField(value = autoJoin, onValueChange = { autoJoin = it }, label = stringResource(R.string.server_settings_auto_join),
         hint = stringResource(R.string.server_settings_auto_join_about), modifier = Modifier.fillMaxWidth())
 
@@ -579,7 +651,9 @@ private fun ServerSettingsPage(now: ServerSettings) {
             if (publicMakers != now.channels.public) put("public_channels", makersJson(publicMakers))
             if (privateMakers != now.channels.private) put("private_channels", makersJson(privateMakers))
             if (perAccount != now.channels.perAccount) put("channels_per_account", perAccount)
-            if (channelMembers != now.channels.members) put("members_per_channel", channelMembers)
+            if (privatePerAccount != now.channels.privatePerAccount) put("private_channels_per_account", privatePerAccount)
+            if (privateMembers != now.channels.privateMembers) put("private_members_per_channel", privateMembers)
+            if (publicMembers != now.channels.publicMembers) put("public_members_per_channel", publicMembers)
             val joins = autoJoin.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             if (joins != now.channels.autoJoin) put("auto_join", buildJsonArray { joins.forEach { add(it) } })
         }
@@ -604,7 +678,28 @@ private fun ServerSettingsPage(now: ServerSettings) {
 
 /** The owners' own: restarting the server. */
 @Composable
-private fun ServerPage() {
+private fun ServerPage(state: ConnectionState) {
+    // Owners pair other servers with this one: a ticket, shown once, for that server's operator.
+    if (state.role == Role.OWNER) {
+        var minutes by rememberSaveable { mutableIntStateOf(30) }
+        var shown by remember { mutableStateOf(false) }
+        Heading(stringResource(R.string.pair_heading))
+        Text(stringResource(R.string.pair_about))
+        KitNumberField(value = minutes, range = 1..1440, onCommit = { minutes = it }, label = stringResource(R.string.pair_minutes),
+            hint = stringResource(R.string.pair_minutes_about))
+        KitButton(icon = Icons.Filled.Link, label = stringResource(R.string.pair_make), onClick = { Connection.pairTicket(minutes); shown = true })
+        val ticket = state.pairTicket
+        if (shown && ticket != null) {
+            LinkDialog(
+                title = stringResource(R.string.pair_heading),
+                about = ticket.about,
+                link = ticket.link,
+                secret = true,
+                shareable = true,
+                onDismiss = { Connection.forgetPairTicket(); shown = false },
+            )
+        }
+    }
     var restartIn by rememberSaveable { mutableIntStateOf(5) }
     var reason by rememberSaveable { mutableStateOf("") }
     Heading(stringResource(R.string.admin_restart))
