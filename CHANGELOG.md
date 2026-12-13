@@ -56,6 +56,7 @@ What changed in each release of Heimdall for Android. Each version starts with B
 
 ### Changed
 
+- Heimdall for Android is now under the GNU General Public License, version 3 or any later version, in place of the GNU Affero General Public License, version 3 only. It comes with no warranty. The engine it links, heimdall-core, is under the same license, and the protocol crates under MIT or Apache 2.0.
 - New channels are private by default: Create channel starts on Private.
 - The main screen has bottom tabs: Contacts, Private, Public, Local and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
 - Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's Admins and blocking, all off by default but recordings, and Review before Send.

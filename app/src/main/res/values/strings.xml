@@ -13,7 +13,7 @@
     <string name="about_ai">Much of Heimdall is written with AI coding tools, directed and reviewed by its maintainer, a programmer who uses a screen reader every day. If something looks wrong, reads oddly or does not work with your screen reader, please report it.</string>
     <string name="about_license_heading">License</string>
     <string name="about_copyright">Copyright 2026 Jeremiah Ticket and the Heimdall contributors.</string>
-    <string name="about_license">Heimdall for Android is free software under the GNU Affero General Public License, version 3 only. You may use, change and share it. If you share a changed version, or let people use a changed one over a network, you must offer them its source code under the same license.</string>
+    <string name="about_license">Heimdall for Android is free software under the GNU General Public License, version 3 or any later version. You may use, change and share it. If you share it or a changed version, you must offer its source code under the same license. It comes with no warranty.</string>
     <string name="about_help_heading">Help and source</string>
     <string name="about_guide">User guide</string>
     <string name="about_report">Report a problem</string>
@@ -21,12 +21,10 @@
     <string name="about_no_browser">No browser could open the page. Open %1$s in a browser on any device.</string>
     <string name="licenses_title">Licenses</string>
     <string name="licenses_about">Heimdall for Android and the work it includes, each with its license. Choose one to read it.</string>
-    <string name="license_agpl">GNU Affero General Public License 3.0</string>
-    <string name="license_agpl_covers">Heimdall for Android.</string>
     <string name="license_apache">Apache License 2.0</string>
-    <string name="license_apache_covers">The Heimdall engine and protocol, and the libraries the app is built with.</string>
+    <string name="license_apache_covers">The Heimdall protocol, under MIT or Apache 2.0, and the libraries the app is built with. The Heimdall engine is under the GNU General Public License.</string>
     <string name="license_gpl">GNU General Public License 3.0</string>
-    <string name="license_gpl_covers">The accessible controls and other parts copied from Heidrun, another accessible Android app.</string>
+    <string name="license_gpl_covers">Heimdall for Android and the Heimdall engine, version 3 or any later version, and the accessible controls and other parts copied from Heidrun, another accessible Android app.</string>
     <string name="license_unicode">Unicode License 3.0</string>
     <string name="license_unicode_covers">The emoji, their names and their keywords.</string>
     <string name="license_ofl_atkinson">SIL Open Font License 1.1, Atkinson Hyperlegible</string>

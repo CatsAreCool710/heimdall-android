@@ -248,7 +248,7 @@ PAGE = """<!doctype html>
 {notice}{body}
 </main>
 <footer>
-<p>{site} is free software under the GNU Affero General Public License, version 3. <a href="https://github.com/CatsAreCool710/heimdall-android">Heimdall for Android on GitHub</a>. {other}</p>
+<p>{site} is free software under the GNU General Public License, version 3 or any later version, with no warranty. <a href="https://github.com/CatsAreCool710/heimdall-android">Heimdall for Android on GitHub</a>. {other}</p>
 </footer>
 </body>
 </html>
