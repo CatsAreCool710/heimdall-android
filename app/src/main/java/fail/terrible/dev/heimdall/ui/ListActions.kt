@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.heimdall.engine.ChannelKind
 import fail.terrible.dev.heimdall.engine.Availability
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
@@ -50,12 +51,12 @@ import kotlinx.serialization.json.put
 enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, JOIN_LINK, MOTD }
 
 @Composable
-fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -> Unit) {
+fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -> Unit, tab: MainTab? = null) {
     when (action) {
         ListAction.STATUS -> InfoDialog(title = stringResource(R.string.account_status), onDismiss = onDismiss) {
             Column { StatusChoices(state) }
         }
-        ListAction.NEW_CHANNEL -> NewChannelDialog(onDismiss)
+        ListAction.NEW_CHANNEL -> NewChannelDialog(state, tab?.kind, onDismiss)
         ListAction.ADD_CHANNEL -> OneFieldDialog(
             title = stringResource(R.string.add_channel_title),
             label = stringResource(R.string.add_channel_name),
@@ -109,6 +110,8 @@ internal fun OneFieldDialog(
     kind: FieldKind = FieldKind.TEXT,
     initial: String = "",
     singleLine: Boolean = true,
+    /** An empty field is an answer too, such as no nickname. */
+    allowEmpty: Boolean = false,
     onSend: (String) -> Unit,
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
@@ -116,7 +119,7 @@ internal fun OneFieldDialog(
     KitDialog(
         title = title,
         onDismiss = onDismiss,
-        confirm = DialogAction(confirm, blockedBy = needed.takeIf { text.isBlank() }) { onSend(text.trim()); onDismiss() },
+        confirm = DialogAction(confirm, blockedBy = needed.takeIf { text.isBlank() && !allowEmpty }) { onSend(text.trim()); onDismiss() },
         contentTakesFocus = true,
     ) {
         KitField(
@@ -137,9 +140,15 @@ internal fun OneFieldDialog(
  * and welcome message as its first rules, and who to invite.
  */
 @Composable
-private fun NewChannelDialog(onDismiss: () -> Unit) {
+private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDismiss: () -> Unit) {
+    LaunchedEffect(Unit) { Connection.channelLimits() }
+    val limits = state.channelLimits
     var name by rememberSaveable { mutableStateOf("") }
-    var inviteOnly by rememberSaveable { mutableStateOf(true) }
+    var kind by rememberSaveable {
+        mutableStateOf(NewChannelKinds.first(tabKind, limits?.public?.allowed ?: true, state.localAccount))
+    }
+    // A private channel takes people from this server only, unless chosen otherwise.
+    var fromOtherServers by rememberSaveable { mutableStateOf(false) }
     var talkLimit by rememberSaveable { mutableIntStateOf(0) }
     var welcome by rememberSaveable { mutableStateOf("") }
     var invite by rememberSaveable { mutableStateOf("") }
@@ -153,18 +162,34 @@ private fun NewChannelDialog(onDismiss: () -> Unit) {
                 if (welcome.isNotBlank()) add(buildJsonObject { put("Welcome", welcome.trim()) })
             }
             val people = invite.split(',', ' ', '\n').map { it.trim() }.filter { it.isNotEmpty() }
-            Connection.newChannel(name, inviteOnly, rules, people)
+            val (inviteOnly, open) = NewChannelKinds.sent(kind, fromOtherServers && !state.localAccount)
+            Connection.newChannel(name, inviteOnly, open, rules, people)
             onDismiss()
         },
         contentTakesFocus = true,
     ) {
         KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.new_channel_name), modifier = Modifier.fillMaxWidth())
-        SwitchRow(
-            label = stringResource(R.string.new_channel_invite_only),
-            checked = inviteOnly,
-            onCheckedChange = { inviteOnly = it },
-            description = stringResource(R.string.new_channel_invite_only_about),
+        Heading(stringResource(R.string.new_channel_kind))
+        RadioGroup(
+            NewChannelKinds.offered(state.localAccount).map { k ->
+                Choice(k, stringResource(kindLabel(k)), stringResource(kindAbout(k)))
+            },
+            kind,
+            { kind = it },
         )
+        // How many of that kind the account has, and the most: "Private channels: 2 of 25 used."
+        limits?.line(NewChannelKinds.pool(kind))?.let { Text(it) }
+        if (kind == ChannelKind.PRIVATE && !state.localAccount) {
+            Heading(stringResource(R.string.new_channel_reach))
+            RadioGroup(
+                listOf(
+                    Choice(false, stringResource(R.string.new_channel_this_server)),
+                    Choice(true, stringResource(R.string.new_channel_other_servers)),
+                ),
+                fromOtherServers,
+                { fromOtherServers = it },
+            )
+        }
         TalkLimitField(talkLimit) { talkLimit = it }
         WelcomeField(welcome) { welcome = it }
         KitField(
@@ -300,4 +325,16 @@ internal fun <T> ItemsWithButtons(items: List<T>, none: String, line: @Composabl
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons(item) }
         }
     }
+}
+
+private fun kindLabel(kind: ChannelKind) = when (kind) {
+    ChannelKind.PRIVATE -> R.string.new_channel_private
+    ChannelKind.PUBLIC -> R.string.new_channel_public
+    ChannelKind.LOCAL -> R.string.new_channel_local
+}
+
+private fun kindAbout(kind: ChannelKind) = when (kind) {
+    ChannelKind.PRIVATE -> R.string.new_channel_private_about
+    ChannelKind.PUBLIC -> R.string.new_channel_public_about
+    ChannelKind.LOCAL -> R.string.new_channel_local_about
 }

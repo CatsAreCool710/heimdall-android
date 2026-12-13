@@ -163,7 +163,9 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
     var sorting by rememberSaveable { mutableStateOf(false) }
     if (sorting) SortDialog(state) { sorting = false }
     var action by rememberSaveable { mutableStateOf<ListAction?>(null) }
-    action?.let { ListActionDialog(it, state, onDismiss = { action = null }) }
+    // Created channels start as the tab's kind; the tab is chosen further down.
+    var dialogTab by remember { mutableStateOf<MainTab?>(null) }
+    action?.let { ListActionDialog(it, state, onDismiss = { action = null }, tab = dialogTab) }
     // The guide's address, when no browser could open it.
     var unopened by rememberSaveable { mutableStateOf<String?>(null) }
     unopened?.let { url ->
@@ -188,7 +190,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                             IconMenuItem(label, icon) {
                                 close()
                                 when (item) {
-                                    MenuItem.CREATE_CHANNEL -> action = ListAction.NEW_CHANNEL
+                                    MenuItem.CREATE_CHANNEL -> { dialogTab = tab; action = ListAction.NEW_CHANNEL }
                                     MenuItem.FIND_CHANNEL -> action = ListAction.ADD_CHANNEL
                                     MenuItem.ADD_CONTACT -> action = ListAction.ADD_CONTACT
                                     MenuItem.JOIN_LINK -> action = ListAction.JOIN_LINK

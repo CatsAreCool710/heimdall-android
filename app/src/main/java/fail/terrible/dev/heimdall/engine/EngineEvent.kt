@@ -117,6 +117,8 @@ sealed interface EngineEvent {
         // The command may hold a link: never logged.
         override fun toString() = "Confirm"
     }
+    /** How many channels of each kind the account may create, and the lines that say so. */
+    data class ChannelLimits(val limits: ChannelLimitsInfo) : EngineEvent
     data class Other(val name: String) : EngineEvent
 
     companion object {
@@ -182,6 +184,7 @@ sealed interface EngineEvent {
                 "ServerLists" -> ServerLists(json.decodeFromJsonElement<ServerListsBody>(body).local)
                 "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
                 "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }
+                "ChannelLimits" -> ChannelLimits(json.decodeFromJsonElement<ChannelLimitsInfo>(body))
                 "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard) }
                 else -> Other(name)
             }
@@ -636,3 +639,18 @@ private data class LocalAccountBody(val on: Boolean = false, val locked: Boolean
 
 @Serializable
 private data class ConfirmBody(val question: String, val command: kotlinx.serialization.json.JsonElement)
+
+/** One pool of channels an account creates: whether it may, how many it has, and the most (0 for none). */
+@Serializable
+data class ChannelPool(val allowed: Boolean = true, val used: Int = 0, val most: Int = 0)
+
+/** The account's channel pools (heimdall-core's `Event::ChannelLimits`); [lines] say them. */
+@Serializable
+data class ChannelLimitsInfo(
+    val public: ChannelPool = ChannelPool(),
+    val private: ChannelPool = ChannelPool(),
+    val lines: List<String> = emptyList(),
+) {
+    /** The line about one pool: "Private channels: 2 of 25 used." */
+    fun line(pool: String): String? = lines.firstOrNull { it.startsWith(if (pool == "private") "Private" else "Public") }
+}

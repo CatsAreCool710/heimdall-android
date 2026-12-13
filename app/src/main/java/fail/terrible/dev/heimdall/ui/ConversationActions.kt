@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.PersonAdd
@@ -78,7 +79,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs a conversation's menu opens, as the desktop's Conversations and Admin menus. */
-enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, INVITE, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
+enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, INVITE, NICKNAME, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
 
 /** A conversation's own: what is shown about it in the lists. */
 private class About(val admin: Boolean, val readAloud: Boolean?, val voiceMuted: Boolean)
@@ -111,6 +112,7 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
         Target.Kind.CHANNEL -> {
             MenuItem(stringResource(R.string.conversation_link), Icons.Filled.Share, close) { open(ConversationAction.LINK) }
             MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
+            MenuItem(stringResource(R.string.conversation_nickname), Icons.Filled.Edit, close) { open(ConversationAction.NICKNAME) }
             if (a.admin) MenuItem(stringResource(R.string.conversation_channel_admin), Icons.Filled.AdminPanelSettings, close) { open(ConversationAction.CHANNEL_ADMIN) }
         }
     }
@@ -138,6 +140,18 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             kind = FieldKind.EMAIL,
             onDismiss = onDismiss,
         ) { Connection.inviteToChannel(target.name, it) }
+        ConversationAction.NICKNAME -> {
+            val channel = state.find(target) as? Channel
+            OneFieldDialog(
+                title = stringResource(R.string.nickname_title),
+                label = stringResource(R.string.nickname_label, channel?.listed ?: target.name.removePrefix("#").substringBefore('@')),
+                hint = stringResource(R.string.nickname_about),
+                confirm = stringResource(R.string.nickname_save),
+                initial = channel?.nickname.orEmpty(),
+                allowEmpty = true,
+                onDismiss = onDismiss,
+            ) { Connection.setNickname(target.name, it) }
+        }
         ConversationAction.CHANNEL_ADMIN -> ChannelAdminDialog(state, target.name, onDismiss)
         ConversationAction.REPORT -> ReportDialog(who = target.name, name = name, conversation = target, quoted = null, onDismiss = onDismiss)
         ConversationAction.CLEAR -> ConfirmDialog(

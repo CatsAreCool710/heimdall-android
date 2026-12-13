@@ -136,6 +136,8 @@ data class ConnectionState(
     /** This account is local to its server, and whether its admins set that. */
     val localAccount: Boolean = false,
     val localLocked: Boolean = false,
+    /** How many channels of each kind the account may still create, once told. */
+    val channelLimits: ChannelLimitsInfo? = null,
 ) {
     /** The web page at [path] on the server, such as /account; null without web pages. */
     fun webPage(path: String): String? {
@@ -572,10 +574,21 @@ object Connection {
      * Makes a channel: [inviteOnly] for one only those invited can join, with its first [rules]
      * (the engine's `Moderate`, as JSON) and the people to [invite].
      */
-    fun newChannel(name: String, inviteOnly: Boolean, rules: List<JsonElement>, invite: List<String>) =
+    /** Asks how many channels of each kind the account may create; the answer is [ConnectionState.channelLimits]. */
+    fun channelLimits() = send("\"ChannelLimits\"")
+
+    /** This account's own name for a channel, said before its real one; null takes it away. */
+    fun setNickname(channel: String, nickname: String?) = command("SetNickname", buildJsonObject {
+        put("channel", channel)
+        put("nickname", nickname?.trim()?.ifEmpty { null }?.let(::JsonPrimitive) ?: JsonNull)
+    })
+
+    /** Creates a channel: [open] reaches other servers too (`#Name@domain`), else it's on this one only. */
+    fun newChannel(name: String, inviteOnly: Boolean, open: Boolean, rules: List<JsonElement>, invite: List<String>) =
         command("NewChannel", buildJsonObject {
             put("name", name.trim())
             put("invite_only", inviteOnly)
+            put("open", open)
             if (rules.isNotEmpty()) put("rules", JsonArray(rules))
             if (invite.isNotEmpty()) put("invite", buildJsonArray { invite.forEach { add(it) } })
         })
@@ -743,6 +756,7 @@ object Connection {
                 is EngineEvent.ChannelStaff -> s.copy(channelStaff = s.channelStaff + (event.channel to event))
                 is EngineEvent.Admin -> s.copy(adminState = event.state)
                 is EngineEvent.ServerLists -> s.copy(serverLocal = event.local)
+                is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
                 is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
                 is EngineEvent.Confirm -> s.also { mutableQuestion.value = Question(event.question, event.command) }
                 is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin)
