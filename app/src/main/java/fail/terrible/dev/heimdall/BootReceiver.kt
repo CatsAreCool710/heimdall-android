@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Heimdall contributors
 //
 // The pattern of Heidrun's BootReceiver: start the foreground service inside the window

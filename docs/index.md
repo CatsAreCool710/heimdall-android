@@ -46,5 +46,5 @@ Copyright 2026 Jeremiah Ticket and the Heimdall contributors.
 This documentation is under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license
 (CC BY 4.0, [LICENSE](LICENSE)): anyone may share and adapt it, crediting
 Jeremiah Ticket and the Heimdall contributors. Code examples in it may also be used under the app's
-license. Heimdall for Android itself is free software under the GNU Affero
-General Public License, version 3 only.
+license. Heimdall for Android itself is free software under the GNU General
+Public License, version 3 or any later version, and comes with no warranty.

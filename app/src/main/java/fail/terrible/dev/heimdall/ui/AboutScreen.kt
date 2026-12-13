@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Heimdall contributors
 
 package fail.terrible.dev.heimdall.ui
@@ -36,9 +36,8 @@ private const val SOURCE = "https://github.com/CatsAreCool710/heimdall-android"
 
 /** A license the app includes: its file in assets/licenses, its name, and what it covers. */
 internal enum class IncludedLicense(val file: String, @StringRes val title: Int, @StringRes val covers: Int) {
-    AGPL("AGPL-3.0.txt", R.string.license_agpl, R.string.license_agpl_covers),
-    APACHE("Apache-2.0.txt", R.string.license_apache, R.string.license_apache_covers),
     GPL("GPL-3.0.txt", R.string.license_gpl, R.string.license_gpl_covers),
+    APACHE("Apache-2.0.txt", R.string.license_apache, R.string.license_apache_covers),
     UNICODE("Unicode-3.0.txt", R.string.license_unicode, R.string.license_unicode_covers),
     OFL_ATKINSON("OFL-atkinson-hyperlegible.txt", R.string.license_ofl_atkinson, R.string.license_ofl_covers_atkinson),
     OFL_OPEN_SANS("OFL-open-sans.txt", R.string.license_ofl_open_sans, R.string.license_ofl_covers_open_sans),
