@@ -29,6 +29,16 @@ class JoinRulesTest {
     }
 
     @Test
+    fun aLabelIsCheckedAsTheProtocolChecksIt() {
+        assertTrue(LinkTerms(label = null).labelOk)
+        assertTrue(LinkTerms(label = "  " + "x".repeat(64) + " ").labelOk)
+        assertFalse(LinkTerms(label = "x".repeat(65)).labelOk)
+        assertFalse(LinkTerms(label = "two\nlines").labelOk)
+        // Characters, not UTF-16 units: 64 emoji fit.
+        assertTrue(LinkTerms(label = "\uD83D\uDE00".repeat(64)).labelOk)
+    }
+
+    @Test
     fun guestPassesLastOneToThirtyDays() {
         assertEquals(LinkTerms.DAY, LinkTerms.guestDays(0))
         assertEquals(30 * LinkTerms.DAY, LinkTerms.guestDays(90))

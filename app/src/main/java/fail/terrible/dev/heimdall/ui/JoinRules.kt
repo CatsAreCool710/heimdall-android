@@ -21,6 +21,14 @@ data class LinkTerms(
     val guest: Int? = null,
     val listener: Boolean = false,
 ) {
+    /**
+     * Whether the label passes heimdall-proto's `TicketTerms::checked`: at most
+     * [MOST_LABEL] characters, trimmed, with no control characters.
+     */
+    val labelOk: Boolean get() = label?.trim().orEmpty().let { l ->
+        l.codePointCount(0, l.length) <= MOST_LABEL && l.none { Character.isISOControl(it) }
+    }
+
     fun toJson(): JsonObject = buildJsonObject {
         put("expires_in", expiresIn?.let(::JsonPrimitive) ?: JsonNull)
         put("uses", uses?.let(::JsonPrimitive) ?: JsonNull)
@@ -37,6 +45,9 @@ data class LinkTerms(
         val LASTS: List<Int?> = listOf(HOUR, DAY, DAY * 7, null)
         val USES: List<Int?> = listOf(1, 5, 25, null)
         val GUEST: List<Int?> = listOf(null, HOUR, DAY, DAY * 7)
+
+        /** The longest label, in characters (`MAX_TICKET_LABEL`). */
+        const val MOST_LABEL = 64
 
         /** A guest pass lasts at most this many days (`MOST_GUEST_SECONDS`). */
         const val MOST_GUEST_DAYS = 30

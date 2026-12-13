@@ -169,7 +169,8 @@
     <string name="link_listen_only">Whoever joins only listens</string>
     <string name="link_listen_only_about">They hear and read, and can\'t talk, write or react.</string>
     <string name="link_label">Label (optional)</string>
-    <string name="link_label_about">Shown in the list of invite links. The server can read it.</string>
+    <string name="link_label_about">At most 64 characters. Shown in the list of links. The server can read it.</string>
+    <string name="link_label_too_long">The label is too long: at most 64 characters, on one line.</string>
     <string name="link_make">Make link</string>
     <string name="links_title">Invite links to %1$s</string>
     <string name="links_revoke">Revoke</string>

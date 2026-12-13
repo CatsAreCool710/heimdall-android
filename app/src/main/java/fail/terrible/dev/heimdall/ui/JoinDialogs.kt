@@ -99,10 +99,11 @@ internal fun InviteLinkDialog(state: ConnectionState, channel: String, name: Str
     var days by rememberSaveable { mutableIntStateOf(3) }
     var listener by rememberSaveable { mutableStateOf(false) }
     var label by rememberSaveable { mutableStateOf("") }
+    val labelTooLong = stringResource(R.string.link_label_too_long)
     KitDialog(
         title = stringResource(R.string.link_title, name),
         onDismiss = onDismiss,
-        confirm = DialogAction(stringResource(R.string.link_make)) {
+        confirm = DialogAction(stringResource(R.string.link_make), blockedBy = labelTooLong.takeIf { !LinkTerms(label = label).labelOk }) {
             val terms = LinkTerms(
                 expiresIn = lasts,
                 uses = uses,
@@ -291,10 +292,11 @@ internal fun ContactLinkDialog(state: ConnectionState, onDismiss: () -> Unit) {
     var lasts by rememberSaveable { mutableStateOf<Int?>(LinkTerms.CONTACT.expiresIn) }
     var uses by rememberSaveable { mutableStateOf<Int?>(LinkTerms.CONTACT.uses) }
     var label by rememberSaveable { mutableStateOf("") }
+    val labelTooLong = stringResource(R.string.link_label_too_long)
     KitDialog(
         title = stringResource(R.string.contact_link_title),
         onDismiss = onDismiss,
-        confirm = DialogAction(stringResource(R.string.link_make)) {
+        confirm = DialogAction(stringResource(R.string.link_make), blockedBy = labelTooLong.takeIf { !LinkTerms(label = label).labelOk }) {
             Connection.createContactLink(LinkTerms(expiresIn = lasts, uses = uses, label = label).toJson())
             asked = true
         },
