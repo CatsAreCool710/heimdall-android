@@ -39,7 +39,7 @@ phone's microphone instead.
 ## Logging in fails
 
 - The reason is shown on the login screen and read out.
-- If the server can't be found from your address, ask its admin what to
+- If the server can't be found from your address, ask its Admin what to
   type in **Server**.
 - If your account uses a passkey or a password manager, use **Log in with
   your browser**.

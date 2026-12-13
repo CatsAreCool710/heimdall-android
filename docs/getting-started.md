@@ -35,7 +35,7 @@ The login screen has, from top to bottom:
 - **Address**: your whole address, such as kim@example.org.
 - **Password**.
 - **Server**: leave it empty. Heimdall finds the server from your
-  address. Fill it in only if your server's admin says to.
+  address. Fill it in only if your server's Admin says to.
 - **Stay logged in**: on to start with. Heimdall then logs in by itself
   whenever it starts. Your password is never saved; the engine keeps a
   login for this phone instead, which you can log out from any of your
@@ -79,8 +79,8 @@ page asks for it instead.
 
 **Create an account** asks for the address you want, a password, an invite
 code or link if the server needs one (or **Scan a QR code** for the
-invite's QR code), and a note for the server's admins, for servers where
-admins approve new accounts. **Back to log in** returns to the login form.
+invite's QR code), and a note for the server's Admins, for servers where
+Admins approve new accounts. **Back to log in** returns to the login form.
 
 ### Login links from elsewhere
 

@@ -33,15 +33,15 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Reading messages aloud as they arrive, on by default, from every conversation or only the open one, through your screen reader or text-to-speech.
 - A high contrast dark and light theme, an easier-to-read font, Do not dim text, a thicker focus outline, larger touch targets, keeping the screen on, and screen and camera flashes for messages, all off by default.
 - Staying connected in the background, starting when the phone restarts, on by default, and Push wake-up through a push app of your choice, off by default; the phone's built-in push service is never used.
-- Report someone, from a contact's options or their message, or a channel, to the server's admins.
-- Managing a channel for its moderators, admins and owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
-- Server staff screens for the server's moderators, admins and owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
+- Report someone, from a contact's options or their message, or a channel, to the server's Admins.
+- Managing a channel for its Moderators, Admins and Owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
+- Server staff screens for the server's Moderators, Admins and Owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
 - A user guide, in docs/.
 - Channels of three kinds, Private, Public and Local, each on its own tab, with Local shown only when there is one; addresses as #Name@example.org and &Name; rows that say the kind, the server and who made a private channel; and people on other servers named with their server.
 - Create channel asks the kind first, starting with the tab's, says how many of that kind you have and may have, and for a private channel whether it takes people from other servers too.
 - Nicknames for channels, known to your own devices only.
 - Invite links with how long they last, how many they let in, guest passes of 1 hour to 30 days, listen-only links and a label; Invite links to list and revoke them, one or all.
-- Public channels, your server's list or another server's, with Join and Ask to join; requests to join on the Requests tab for a channel's admins and owners, with Let in and Decline.
+- Public channels, your server's list or another server's, with Join and Ask to join; requests to join on the Requests tab for a channel's Admins and Owners, with Let in and Decline.
 - Contact links, 7 days and 1 person to start, and Contact links to list and revoke them.
 - Channel, local channel and contact links opened from other apps, pasted or scanned are asked about first, naming the channel's kind and maker.
 - Disconnect and Connect again for channels, staying a member; Solo for contacts only.
@@ -51,15 +51,15 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Block for contacts, the person or everyone on their server.
 - Listeners, who hear and read only, and guests, whose time ends.
 - Channel staff: listeners, keeping guests, reports to the staff, who may invite, the public list and requests to join, the channel's list of servers, and opening a local channel to other servers.
-- Server staff: warning, suspending and keeping accounts out of public channels; making accounts local; each account's own number of invite-only channels; suspending channels and each channel's own member limit; marking reports acted on and passing them on; and pairing tickets for owners.
+- Server staff: warning, suspending and keeping accounts out of public channels; making accounts local; each account's own number of invite-only channels; suspending channels and each channel's own member limit; marking reports acted on and passing them on; and pairing tickets for Owners.
 - About Heimdall, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
 
 ### Changed
 
 - New channels are private by default: Create channel starts on Private.
 - The main screen has bottom tabs: Contacts, Private, Public, Local and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
-- Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's admins and blocking, all off by default but recordings, and Review before Send.
-- Server settings: who may make channels can be the server's admins and owners; invite-only channels per account and members of invite-only and public channels replace the single member limit.
+- Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's Admins and blocking, all off by default but recordings, and Review before Send.
+- Server settings: who may make channels can be the server's Admins and Owners; invite-only channels per account and members of invite-only and public channels replace the single member limit.
 - Share link is now Invite link, and Hear only this conversation is now Solo, for contacts.
 - More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; the channel tabs add Public channels and Listening; the channel tabs and Requests add Join with a link; Contacts adds Share a contact link and Contact links; Contacts and the channel tabs add Sort conversations. Server staff also get Reports and Server settings, opening straight to those pages.
 - Moved: channel invitations, contact requests and Auto-join channels from contacts, from the Invites and requests dialog to the Requests tab; how many are online, from under each tab's name to the first line of Contacts and Channels.

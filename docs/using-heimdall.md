@@ -76,7 +76,7 @@ you to without asking. It's off by default.
 **Contact requests** lists each person who asked to be your contact.
 Choose **Add contact** or **Decline**.
 
-**Requests to join your channels**, for a channel's admins and owners,
+**Requests to join your channels**, for a channel's Admins and Owners,
 lists each channel people ask to join, with how many. **Answer…** lists
 who asks, each with **Let in** or **Decline**. Heimdall asks before
 declining; they're told only that it was declined.
@@ -101,7 +101,9 @@ every tab, in this order:
 - **Public channels…**, on the channel tabs: your server's public list,
   with **Join**, or **Ask to join** for an invite-only channel that takes
   requests; Heimdall asks first. **Another server…** shows another
-  server's list, by its domain.
+  server's list, by its domain. A list holds up to 500 channels; a server
+  with more says so in the last line, and you find the rest by name with
+  **Find a channel…**.
 - **Listening…**, on the channel tabs: see [listening](#listening).
 - **Join with a link…**, on the channel tabs and **Requests**: a
   channel's invite link, a contact link, or an invitation to a server,
@@ -122,8 +124,8 @@ every tab, in this order:
 - **Turn on voice activity** or **Turn off voice activity**: see
   [voice activity](settings.md#input).
 - **Message of the day**: the server's message, if it has one.
-- For server staff: **Reports** (moderators and above), **Server
-  settings** (owners) and **Server staff**, all its pages. See
+- For server staff: **Reports** (Moderators and above), **Server
+  settings** (Owners) and **Server staff**, all its pages. See
   [server and channel staff](staff.md).
 - **Settings**.
 - **Help**: this guide, in your browser. If no browser can open it, its
@@ -143,6 +145,10 @@ otherwise; the request still waits for your answer.
 
 **Contact links…** lists the open ones, each with **Revoke**, and
 **Revoke all**. Heimdall asks first. Your contacts stay.
+
+You can make 20 links at once and 60 an hour after that, contact links
+and invite links together. A label is at most 64 characters, on one
+line.
 
 Your server may give you a test contact, read as "test contact, plays back
 what you say", for trying your microphone and sound.
@@ -259,7 +265,7 @@ arrive, such as "Kim in Lobby: on my way"; see
 - **Whoever joins is**: **A member**, the default, **A guest for 1
   hour**, **A guest for 1 day**, **A guest for 1 week**, or **A guest for
   a number of days**, 1 to 30. A guest leaves the channel when the time
-  ends, unless an admin keeps them as a member.
+  ends, unless an Admin keeps them as a member.
 - **Whoever joins only listens**, off by default: they hear and read, and
   can't talk, write or react.
 - **Label (optional)**: shown in the list of invite links. The server can
@@ -269,7 +275,7 @@ arrive, such as "Kim in Lobby: on my way"; see
 does. A public channel's link is shown at once, with no questions.
 
 **Invite links…** lists the channel's open links, each with **Revoke**;
-its admins and owners see everyone's, and have **Revoke all**. Heimdall
+its Admins and Owners see everyone's, and have **Revoke all**. Heimdall
 asks first. Those who joined with a link stay.
 
 ### Nicknames
@@ -310,7 +316,7 @@ channel, opens **Report** and the name **to** your server's **admins**:
 - **Include the recordings of voice messages you tick**, on by default;
 - **Note for the admins (optional)**, at most 1,000 characters;
 - for someone on another server: **Let** your server **pass this on to**
-  their server's admins, off by default, with **Include my name if it is
+  their server's Admins, off by default, with **Include my name if it is
   passed on** and **Pass my note on too**;
 - in a channel: **Also send to** the channel's **admins**, off by
   default, with **Include my name** for them;

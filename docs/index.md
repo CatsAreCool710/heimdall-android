@@ -24,7 +24,7 @@ before relying on it.
 - [Settings](settings.md): every settings page, from the talk button to
   sounds, Do Not Disturb and accessibility.
 - [Server and channel staff](staff.md): managing a channel, and the Server
-  staff screens for moderators, admins and owners.
+  staff screens for Moderators, Admins and Owners.
 - [Troubleshooting](troubleshooting.md): when voice is silent, the phone
   stops Heimdall, or logging in fails.
 

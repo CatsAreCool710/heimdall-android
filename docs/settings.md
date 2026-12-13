@@ -131,7 +131,7 @@ page, for things only it has, such as passkeys and two-step verification.
   Others are dropped, and their senders aren't told.
 - **Reports**:
   - **Your reports…**: the reports you sent, newest first, each with
-    **Take back** while the admins haven't resolved it. Heimdall asks
+    **Take back** while the Admins haven't resolved it. Heimdall asks
     first.
   - **Report drafts…**: reports that weren't sent, oldest first, kept on
     this phone only. **Review and send…** shows one exactly as it goes,
