@@ -118,6 +118,7 @@ class MainTabsTest {
             assertTrue(MenuItem.JOIN_LINK in menu(tab))
             assertTrue(MenuItem.SORT in menu(tab))
             assertTrue(MenuItem.PUBLIC_LIST in menu(tab))
+            assertTrue(MenuItem.LISTENING in menu(tab))
             assertFalse(MenuItem.SHARE_CONTACT_LINK in menu(tab))
         }
         assertFalse(MenuItem.PUBLIC_LIST in menu(MainTab.CONTACTS))

@@ -394,6 +394,12 @@ private fun OutputPage() {
         description = stringResource(R.string.settings_deafen_about),
     )
     Heading(stringResource(R.string.settings_group_hearing))
+    SwitchRow(
+        label = stringResource(R.string.settings_play_missed),
+        checked = Connection.state.collectAsState().value.playMissed,
+        onCheckedChange = { Connection.setPlayMissed(it) },
+        description = stringResource(R.string.settings_play_missed_about),
+    )
 
     ChoiceSetting(
         stringResource(R.string.settings_voice_plays),

@@ -49,7 +49,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs the lists' menu opens, as the desktop's Conversations and Status menus. */
-enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, JOIN_LINK, MOTD, PUBLIC_LIST, CONTACT_LINK, CONTACT_LINKS }
+enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, JOIN_LINK, MOTD, PUBLIC_LIST, CONTACT_LINK, CONTACT_LINKS, LISTENING }
 
 @Composable
 fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -> Unit, tab: MainTab? = null) {
@@ -78,6 +78,7 @@ fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -
         ListAction.PUBLIC_LIST -> PublicChannelsDialog(state, onDismiss)
         ListAction.CONTACT_LINK -> ContactLinkDialog(state, onDismiss)
         ListAction.CONTACT_LINKS -> ContactLinksDialog(state, onDismiss)
+        ListAction.LISTENING -> ListeningDialog(state, onDismiss)
     }
 }
 

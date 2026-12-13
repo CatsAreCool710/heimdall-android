@@ -71,6 +71,12 @@ data class ConnectionState(
     val warning: String? = null,
     /** The conversation chosen to talk to. */
     val selected: Target? = null,
+    /** Where the push-to-talk key talks now in place of [selected], while scanning or talking back. */
+    val held: Target? = null,
+    /** How the account listens to its channels, once told. */
+    val listening: ListeningInfo? = null,
+    /** Missed voice from contacts plays by itself on coming back: off to start. */
+    val playMissed: Boolean = false,
     /** Whether a turn of ours is on, and where. */
     val talking: Boolean = false,
     val talkingTo: Target? = null,
@@ -553,7 +559,19 @@ object Connection {
     fun adminState() = admin("state")
 
     fun nudge(t: Target) = command("Nudge", target(t))
+    /** Only [t] is heard, a contact; null hears everyone again. Channels are disconnected instead. */
     fun solo(t: Target?) = command("Solo", t?.let(::target) ?: JsonNull)
+
+    /** Stay a member of a channel and hear nothing from it, or connect it again. */
+    fun setConnected(t: Target, connected: Boolean) =
+        command("SetConnected", buildJsonArray { add(target(t)); add(JsonPrimitive(connected)) })
+
+    fun setAllConnected(connected: Boolean) = command("SetAllConnected", JsonPrimitive(connected))
+
+    /** A change to how the account listens: a [fail.terrible.dev.heimdall.ui.ListenRules] act. */
+    fun listen(act: JsonElement) = command("Listen", act)
+
+    fun setPlayMissed(on: Boolean) = command("SetPlayMissed", JsonPrimitive(on))
     fun setDeafened(on: Boolean) = command("SetDeafened", JsonPrimitive(on))
     fun setVox(on: Boolean) = command("SetVox", JsonPrimitive(on))
     fun setVoiceMuted(t: Target, muted: Boolean) = command("SetVoiceMuted", pair(t, JsonPrimitive(muted)))
@@ -892,7 +910,9 @@ object Connection {
                     // Registered again when the server's key is new, so pushes are signed by it.
                     later { appContext?.let { c -> fail.terrible.dev.heimdall.push.Push.keyCame(c, event.key) } }
                 }
-                is EngineEvent.TalkTargets -> s.copy(selected = event.selected)
+                is EngineEvent.TalkTargets -> s.copy(selected = event.selected, held = event.held)
+                is EngineEvent.Listening -> s.copy(listening = event.listening)
+                is EngineEvent.PlayMissed -> s.copy(playMissed = event.on)
                 is EngineEvent.Closed -> {
                     later { session = null }
                     ConnectionState(address = s.address, ended = event.reason)

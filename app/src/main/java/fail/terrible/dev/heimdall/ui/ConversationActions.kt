@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.PersonAdd
@@ -106,8 +107,16 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
     val a = about(state, target) ?: return
     MenuItem(stringResource(R.string.conversation_nudge), Icons.Filled.Vibration, close) { Connection.nudge(target) }
     MenuItem(stringResource(R.string.conversation_who), Icons.Filled.Groups, close) { open(ConversationAction.WHO) }
-    MenuItem(stringResource(R.string.conversation_solo), Icons.Filled.Headphones, close) { Connection.solo(target) }
-    MenuItem(stringResource(R.string.conversation_unsolo), Icons.Filled.HeadsetOff, close) { Connection.solo(null) }
+    // Solo is for contacts; a channel is disconnected instead, staying a member.
+    if (target.kind == Target.Kind.CONTACT) {
+        MenuItem(stringResource(R.string.conversation_solo), Icons.Filled.Headphones, close) { Connection.solo(target) }
+        MenuItem(stringResource(R.string.conversation_unsolo), Icons.Filled.HeadsetOff, close) { Connection.solo(null) }
+    } else {
+        val off = (state.find(target) as? Channel)?.disconnected == true
+        MenuItem(stringResource(if (off) R.string.conversation_connect else R.string.conversation_disconnect), if (off) Icons.Filled.Link else Icons.Filled.LinkOff, close) {
+            Connection.setConnected(target, off)
+        }
+    }
     MenuItem(stringResource(if (a.voiceMuted) R.string.conversation_voice_on else R.string.conversation_voice_off), if (a.voiceMuted) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, close) {
         Connection.setVoiceMuted(target, !a.voiceMuted)
     }
@@ -194,6 +203,8 @@ private fun WhoDialog(state: ConnectionState, target: Target, name: String, onDi
                 Text(stringResource(R.string.loading))
             } else {
                 Text(stringResource(R.string.who_online, a.online))
+                if (a.disconnected.isNotEmpty()) Text(stringResource(R.string.who_disconnected, a.disconnected.joinToString(", ")))
+                if (a.elsewhere.isNotEmpty()) Text(stringResource(R.string.who_elsewhere, a.elsewhere.joinToString(", ")))
                 for (h in a.hearers) {
                     val parts = buildList {
                         add(h.displayName?.let { "$it, ${h.address}" } ?: h.address)

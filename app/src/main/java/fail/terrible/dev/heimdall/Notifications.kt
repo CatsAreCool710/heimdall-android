@@ -76,7 +76,8 @@ object Notifications {
      * Quit ends the session, keeping the login.
      */
     fun connection(context: Context, s: ConnectionState, name: (Target) -> String): Notification {
-        val target = if (s.talking) s.talkingTo ?: s.selected else s.selected
+        val chosen = s.held ?: s.selected
+        val target = if (s.talking) s.talkingTo ?: chosen else chosen
         val text = when (s.phase) {
             ConnectionState.Phase.CONNECTING -> context.getString(R.string.notification_connecting)
             ConnectionState.Phase.RECONNECTING -> context.getString(R.string.notification_reconnecting)

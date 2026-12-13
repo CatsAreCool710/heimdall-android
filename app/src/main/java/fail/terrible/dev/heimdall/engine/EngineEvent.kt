@@ -6,6 +6,7 @@ package fail.terrible.dev.heimdall.engine
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -104,7 +105,12 @@ sealed interface EngineEvent {
     /** How the lists are ordered: the account's order, and this device's own, which counts when set. */
     data class Sort(val account: SortOrder, val here: SortOrder?) : EngineEvent
     /** The conversation chosen to talk to, as the engine keeps it. */
-    data class TalkTargets(val selected: Target?, val lastHeard: Target?) : EngineEvent
+    /** [held]: the channel the push-to-talk key talks to now, in place of [selected], while scanning or talking back. */
+    data class TalkTargets(val selected: Target?, val lastHeard: Target?, val held: Target? = null) : EngineEvent
+    /** How the account listens to its channels; channels as the lists name them. */
+    data class Listening(val listening: ListeningInfo) : EngineEvent
+    /** Whether missed voice from contacts plays by itself on coming back. */
+    data class PlayMissed(val on: Boolean) : EngineEvent
     /** Our own status and display name, as set here or on another of our devices. */
     data class OwnStatus(val status: Status) : EngineEvent
     data class OwnProfile(val displayName: String) : EngineEvent
@@ -205,7 +211,9 @@ sealed interface EngineEvent {
                 "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
                 "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }
                 "ChannelLimits" -> ChannelLimits(json.decodeFromJsonElement<ChannelLimitsInfo>(body))
-                "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard) }
+                "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard, it.held) }
+                "Listening" -> Listening(json.decodeFromJsonElement<ListeningInfo>(body))
+                "PlayMissed" -> PlayMissed(body.jsonPrimitive.boolean)
                 else -> Other(name)
             }
         }
@@ -563,6 +571,10 @@ data class AudienceInfo(
     val hearers: List<Hearer> = emptyList(),
     val online: Int = 0,
     val strangers: List<String> = emptyList(),
+    /** Channel members who disconnected it: they hear nothing said there. */
+    val disconnected: List<String> = emptyList(),
+    /** Channel members playing another channel on every device: it's kept for them as missed voice. */
+    val elsewhere: List<String> = emptyList(),
 )
 
 @Serializable
@@ -705,7 +717,22 @@ data class Device(
 @Serializable private class ItemBody(val conversation: Target, val item: JsonElement, val live: Boolean = false)
 @Serializable private class HistoryBody(val conversation: Target, val items: List<JsonElement> = emptyList())
 @Serializable private class ItemRemovedBody(val conversation: Target, val id: Long = 0)
-@Serializable private class TalkTargetsBody(val selected: Target? = null, @SerialName("last_heard") val lastHeard: Target? = null)
+@Serializable private class TalkTargetsBody(
+    val selected: Target? = null,
+    @SerialName("last_heard") val lastHeard: Target? = null,
+    val held: Target? = null,
+)
+
+/** heimdall-core's `Event::Listening`; [mode] and [announce] as their words. */
+@Serializable
+data class ListeningInfo(
+    val mode: String = "all",
+    val scan: List<String> = emptyList(),
+    val priority: String? = null,
+    val hold: Int = 4,
+    @SerialName("talk_back") val talkBack: Boolean = false,
+    val announce: String = "speech",
+)
 
 @Serializable
 private data class ServerListsBody(val local: Boolean = false)

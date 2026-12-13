@@ -113,7 +113,7 @@ class KeepAliveService : Service() {
         }
         scope.launch {
             Connection.state
-                .map { Shown(it.phase, it.address, it.selected, it.talking, it.talkingTo, it.vox) }
+                .map { Shown(it.phase, it.address, it.held ?: it.selected, it.talking, it.talkingTo, it.vox) }
                 .distinctUntilChanged()
                 .collect { shown ->
                     val s = Connection.state.value
@@ -155,7 +155,8 @@ class KeepAliveService : Service() {
             Connection.talkStop()
             return
         }
-        val target = s.selected ?: return
+        // A held channel comes before the one chosen, as the push-to-talk key does.
+        val target = s.held ?: s.selected ?: return
         // The tap is the person's own action, so the microphone type is allowed now. If Android
         // refuses it all the same, the turn would send silence: say so instead of starting it.
         if (!microphone && !setMicrophone(true)) {
