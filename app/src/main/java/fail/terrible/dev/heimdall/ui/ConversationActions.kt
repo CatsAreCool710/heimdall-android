@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.material.icons.filled.AddCircle
@@ -80,6 +81,8 @@ import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.ui.kit.FieldKind
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.InfoDialog
+import fail.terrible.dev.heimdall.ui.kit.DialogAction
+import fail.terrible.dev.heimdall.ui.kit.KitDialog
 import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 import fail.terrible.dev.heimdall.ui.kit.KitButton
 import fail.terrible.dev.heimdall.ui.kit.KitField
@@ -90,7 +93,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs a conversation's menu opens, as the desktop's Conversations and Admin menus. */
-enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, LINKS, INVITE, NICKNAME, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
+enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, LINKS, INVITE, BLOCK, STAFF_REPORTS, NICKNAME, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
 
 /** A conversation's own: what is shown about it in the lists. */
 private class About(val admin: Boolean, val readAloud: Boolean?, val voiceMuted: Boolean)
@@ -126,11 +129,13 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
             MenuItem(stringResource(R.string.conversation_verify), Icons.Filled.VerifiedUser, close) { open(ConversationAction.VERIFY) }
             if (state.contact(target)?.isEcho != true) {
                 MenuItem(stringResource(R.string.report_menu), Icons.Filled.Flag, close) { open(ConversationAction.REPORT) }
+                MenuItem(stringResource(R.string.block_menu), Icons.Filled.Block, close) { open(ConversationAction.BLOCK) }
             }
         }
         Target.Kind.CHANNEL -> {
             MenuItem(stringResource(R.string.conversation_link), Icons.Filled.Share, close) { open(ConversationAction.LINK) }
             MenuItem(stringResource(R.string.conversation_links), Icons.Filled.Link, close) { open(ConversationAction.LINKS) }
+            if (a.admin) MenuItem(stringResource(R.string.staff_reports_menu), Icons.Filled.Flag, close) { open(ConversationAction.STAFF_REPORTS) }
             MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
             MenuItem(stringResource(R.string.conversation_nickname), Icons.Filled.Edit, close) { open(ConversationAction.NICKNAME) }
             if (a.admin) MenuItem(stringResource(R.string.conversation_channel_admin), Icons.Filled.AdminPanelSettings, close) { open(ConversationAction.CHANNEL_ADMIN) }
@@ -161,6 +166,8 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             kind = FieldKind.EMAIL,
             onDismiss = onDismiss,
         ) { Connection.inviteToChannel(target.name, it) }
+        ConversationAction.BLOCK -> BlockDialog(state.contact(target)?.address ?: target.name, name, onDismiss)
+        ConversationAction.STAFF_REPORTS -> ChannelReportsDialog(state, target.name, name, onDismiss)
         ConversationAction.NICKNAME -> {
             val channel = state.find(target) as? Channel
             OneFieldDialog(
@@ -174,7 +181,7 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             ) { Connection.setNickname(target.name, it) }
         }
         ConversationAction.CHANNEL_ADMIN -> ChannelAdminDialog(state, target.name, onDismiss)
-        ConversationAction.REPORT -> ReportDialog(who = target.name, name = name, conversation = target, quoted = null, onDismiss = onDismiss)
+        ConversationAction.REPORT -> ReportDialog(state, person = target.kind == Target.Kind.CONTACT, who = target.name, name = name, conversation = target, item = null, onDismiss = onDismiss)
         ConversationAction.CLEAR -> ConfirmDialog(
             title = stringResource(R.string.clear_title, name),
             body = stringResource(R.string.clear_body),
@@ -439,26 +446,6 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
     }
 }
 
-/**
- * Tells the server's moderators about someone ([who], shown as [name]), in [conversation], with
- * why; [quoted] is what was said, as plain text, when a message is reported.
- */
-@Composable
-internal fun ReportDialog(who: String, name: String, conversation: Target?, quoted: String?, onDismiss: () -> Unit) {
-    val tell = LocalFeedback.current
-    val sent = stringResource(R.string.report_sent, name)
-    OneFieldDialog(
-        title = stringResource(R.string.report_title, name),
-        label = stringResource(R.string.report_reason),
-        hint = quoted?.let { stringResource(R.string.report_quoting, it) } ?: stringResource(R.string.report_about),
-        confirm = stringResource(R.string.report_send),
-        singleLine = false,
-        onDismiss = onDismiss,
-    ) { reason ->
-        Connection.report(who, conversation, reason, quoted)
-        tell(sent)
-    }
-}
 
 /**
  * Whether someone at [mine] on a channel's staff may change the level of someone at [theirs]
@@ -468,4 +455,61 @@ internal fun mayChangeLevel(mine: Role?, theirs: Role?): Boolean = when (mine) {
     Role.OWNER -> true
     Role.ADMIN -> theirs == null || theirs == Role.MODERATOR
     else -> false
+}
+
+/**
+ * Block a contact, or everyone on their server: their contact requests and channel invites stop
+ * reaching you, and what a blocked server's people say or write in channels isn't played, shown
+ * or kept. They aren't told.
+ */
+@Composable
+private fun BlockDialog(address: String, name: String, onDismiss: () -> Unit) {
+    val domain = address.substringAfter('@', "")
+    var server by remember { mutableStateOf(false) }
+    KitDialog(
+        title = stringResource(R.string.block_title, name),
+        onDismiss = onDismiss,
+        confirm = DialogAction(stringResource(R.string.privacy_block), destructive = true) {
+            if (server) Connection.block(null, domain) else Connection.block(address, null)
+            onDismiss()
+        },
+    ) {
+        Text(stringResource(R.string.block_about, name))
+        if (domain.isNotEmpty()) {
+            RadioGroup(
+                listOf(
+                    Choice(false, stringResource(R.string.block_person, name)),
+                    Choice(true, stringResource(R.string.privacy_everyone_on, domain), stringResource(R.string.block_server_about)),
+                ),
+                server,
+                { server = it },
+            )
+        }
+    }
+}
+
+/** The reports members sent to a channel's staff, kept on this device: read one, or delete one. */
+@Composable
+private fun ChannelReportsDialog(state: ConnectionState, channel: String, name: String, onDismiss: () -> Unit) {
+    LaunchedEffect(channel) { Connection.channelReports(channel, JsonPrimitive("list")) }
+    var reading by remember { mutableStateOf<fail.terrible.dev.heimdall.engine.ChannelReport?>(null) }
+    InfoDialog(title = stringResource(R.string.staff_reports_title, name), onDismiss = onDismiss) {
+        val reports = state.channelReports[channel]
+        when {
+            reports == null -> Text(stringResource(R.string.loading))
+            reports.isEmpty() -> Text(stringResource(R.string.staff_reports_none))
+        }
+        for (r in reports.orEmpty()) {
+            Text(r.line)
+            KitButton(icon = Icons.Filled.Description, label = stringResource(R.string.staff_reports_read),
+                description = stringResource(R.string.staff_reports_read_named, r.line), onClick = { reading = r })
+            AskFirstButton(icon = Icons.Filled.Delete, label = stringResource(R.string.delete),
+                description = stringResource(R.string.staff_reports_delete_named, r.line),
+                question = stringResource(R.string.staff_reports_delete_ask, r.line),
+                onConfirm = { Connection.channelReports(channel, buildJsonObject { put("delete", r.number) }) })
+        }
+    }
+    reading?.let { r ->
+        InfoDialog(title = r.line, onDismiss = { reading = null }) { Text(r.text) }
+    }
 }

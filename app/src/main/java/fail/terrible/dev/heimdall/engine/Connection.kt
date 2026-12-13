@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -116,6 +117,16 @@ data class ConnectionState(
     /** Channel invitations waiting, and whether contacts' are taken at once. */
     val invitations: List<Invitation> = emptyList(),
     val autoJoin: Boolean = false,
+    /** Whose contact requests and channel invites reach the account: anyone, server or contacts. */
+    val invitesFrom: String = "anyone",
+    /** Whom the account blocks: people by address, and servers by domain. */
+    val blockedPeople: List<String> = emptyList(),
+    val blockedDomains: List<String> = emptyList(),
+    /** A report to read before sending it, while asked for. */
+    val reportReview: EngineEvent.ReportReview? = null,
+    val reportDrafts: List<ReportDraft>? = null,
+    val sentReports: EngineEvent.SentReports? = null,
+    val channelReports: Map<String, List<ChannelReport>> = emptyMap(),
     /** People asking to add this account as a contact. */
     val contactRequests: List<ContactRequest> = emptyList(),
     /** Nobody's voice plays. */
@@ -701,12 +712,49 @@ object Connection {
      * Tells the server's moderators about [who], in [conversation] if it happened in one, with
      * what was said copied as plain text in [quoted]: an item's line, never the signed message.
      */
-    fun report(who: String, conversation: Target?, reason: String, quoted: String?) = command("Report", buildJsonObject {
-        put("who", who)
-        put("conversation", conversation?.let(::target) ?: JsonNull)
-        put("reason", reason.trim())
-        put("quoted", quoted?.let(::JsonPrimitive) ?: JsonNull)
+    /** Asks for a report as it would be sent ([ConnectionState.reportReview]); nothing is sent. */
+    fun reviewReport(request: JsonObject) {
+        mutableState.update { it.copy(reportReview = null) }
+        command("ReportReview", request)
+    }
+
+    /** Sends a report read in review: to this server's staff, and where it says. */
+    fun sendReport(request: JsonObject) {
+        mutableState.update { it.copy(reportReview = null) }
+        command("Report", request)
+    }
+
+    fun forgetReportReview() = mutableState.update { it.copy(reportReview = null) }
+
+    /** Lists the report drafts, reviews one again, or deletes one: `"list"`, `{"review":n}`, `{"delete":n}`. */
+    fun reportDrafts(act: JsonElement) = command("ReportDrafts", act)
+
+    fun sentReports() = unit("SentReports")
+
+    /** Takes back sent report [number] (1 for the first listed) while the staff haven't resolved it. */
+    fun withdrawReport(number: Int) = command("WithdrawReport", JsonPrimitive(number))
+
+    /** Blocks or unblocks a person by address, or everyone on a server by its domain. They aren't told. */
+    fun block(person: String?, domain: String?, on: Boolean = true) = command(if (on) "Block" else "Unblock", buildJsonObject {
+        if (person != null) put("person", person.trim()) else put("domain", domain.orEmpty().trim().removePrefix("@"))
     })
+
+    /** Whose contact requests and channel invites reach the account: anyone, server or contacts. */
+    fun setInvitesFrom(from: String) = command("SetInvitesFrom", JsonPrimitive(from))
+
+    /** As server staff: warn, suspend, keep out of public channels, or undo that. [act] as heimdall-core's `AccountAct`. */
+    fun staffAccount(who: String, act: JsonElement) =
+        command("StaffAccount", buildJsonObject { put("who", who.trim()); put("act", act) })
+
+    /** As server staff, suspends a channel (nobody opens it), or with null lifts it. */
+    fun suspendServerChannel(channel: String, reason: String?) = command(
+        "ServerChannel",
+        buildJsonArray { add(reason?.let { buildJsonObject { put("Suspend", it.trim()) } } ?: JsonPrimitive("Unsuspend")); add(channel) },
+    )
+
+    /** As a channel's staff: the reports members sent it, kept here. `"list"`, `{"show":n}`, `{"delete":n}`. */
+    fun channelReports(channel: String, act: JsonElement) =
+        command("ChannelReports", buildJsonObject { put("channel", channel); put("act", act) })
 
     /** A staff action on report [number] (this device's number for it): show, delete, forward or resolve. */
     fun staffReport(number: Int, act: JsonElement) = command("StaffReport", buildJsonObject {
@@ -848,7 +896,12 @@ object Connection {
                 is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
                 is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
                 is EngineEvent.Confirm -> s.also { mutableQuestion.value = Question(event.question, event.command) }
-                is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin)
+                is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin, invitesFrom = event.from)
+                is EngineEvent.Blocked -> s.copy(blockedPeople = event.people, blockedDomains = event.domains)
+                is EngineEvent.ReportReview -> s.copy(reportReview = event)
+                is EngineEvent.ReportDrafts -> s.copy(reportDrafts = event.drafts)
+                is EngineEvent.SentReports -> s.copy(sentReports = event)
+                is EngineEvent.ChannelReports -> s.copy(channelReports = s.channelReports + (event.channel to event.reports))
                 is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)
                 is EngineEvent.Deafened -> s.copy(deafened = event.on)
                 is EngineEvent.Vox -> s.copy(vox = event.on)

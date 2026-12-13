@@ -9,6 +9,10 @@ import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Forward
+import androidx.compose.material.icons.filled.Gavel
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -67,6 +71,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -76,6 +81,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonElement
+import fail.terrible.dev.heimdall.ui.kit.DialogAction
+import fail.terrible.dev.heimdall.ui.kit.KitDialog
+import fail.terrible.dev.heimdall.ui.kit.RadioGroup
 import fail.terrible.dev.heimdall.engine.AccountInfo
 import fail.terrible.dev.heimdall.engine.AdminState
 import fail.terrible.dev.heimdall.engine.Connection
@@ -195,6 +205,8 @@ private fun SignupsPage(admin: AdminState) {
 @Composable
 private fun AccountsPage(admin: AdminState, mine: Role?) {
     val setsRoles = Staff.may(mine, "set_role") { put("name", "") }
+    var actingOn by remember { mutableStateOf<String?>(null) }
+    actingOn?.let { StaffAccountDialog(it, it) { actingOn = null } }
     var changing by remember { mutableStateOf<Pair<AccountInfo, Role?>?>(null) }
     ItemsWithButtons(admin.accounts, stringResource(R.string.admin_no_accounts), { a ->
         listOfNotNull(
@@ -206,6 +218,13 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
     }) { a ->
         // Nobody acts on someone above their own place; equals may.
         val notAbove = a.role == null || reaches(mine, a.role)
+        if (notAbove) {
+            KitButton(
+                icon = Icons.Filled.Gavel, label = stringResource(R.string.staff_account_act),
+                description = stringResource(R.string.staff_account_act_named, a.name),
+                onClick = { actingOn = a.name },
+            )
+        }
         if (a.disabled) {
             KitButton(
                 icon = Icons.Filled.CheckCircle, label = stringResource(R.string.admin_enable),
@@ -259,6 +278,7 @@ internal fun RolePicker(label: String, current: Role?, highest: Role = Role.OWNE
 /** Reports about people, newest first, each to dismiss once handled. */
 @Composable
 private fun ReportsPage(admin: AdminState) {
+    var actingOn by remember { mutableStateOf<Pair<String, String>?>(null) }
     // Each report with this device's number for it, which the staff's commands take.
     val numbered = admin.reports.zip(admin.reportNumbers).sortedByDescending { it.first.at }
     ItemsWithButtons(numbered, stringResource(R.string.admin_no_reports), { (r, number) ->
@@ -277,6 +297,28 @@ private fun ReportsPage(admin: AdminState) {
             description = stringResource(R.string.admin_report_dismiss_named, r.about.name),
             onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "no_action") }) },
         )
+        KitButton(
+            icon = Icons.Filled.Gavel, label = stringResource(R.string.admin_report_acted),
+            description = stringResource(R.string.admin_report_acted_named, r.about.name),
+            onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "acted") }) },
+        )
+        if (r.about.kind == "person") {
+            KitButton(
+                icon = Icons.Filled.ManageAccounts, label = stringResource(R.string.staff_account_act),
+                description = stringResource(R.string.staff_account_act_named, r.about.name),
+                onClick = { actingOn = "#$number" to r.about.name },
+            )
+        }
+        // The reporter let this server pass it on to the server the person is on.
+        if (r.forward && r.forwardedBy == null && r.passedTo == null) {
+            AskFirstButton(
+                icon = Icons.Filled.Forward, label = stringResource(R.string.admin_report_pass_on),
+                description = stringResource(R.string.admin_report_pass_on_named, r.about.name),
+                question = stringResource(R.string.admin_report_pass_on_ask, r.about.name),
+                destructive = false,
+                onConfirm = { Connection.staffReport(number, JsonPrimitive("forward")) },
+            )
+        }
         r.channel?.takeIf { r.about.kind == "person" }?.let { channel ->
             AskFirstButton(
                 icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
@@ -287,6 +329,7 @@ private fun ReportsPage(admin: AdminState) {
         }
     }
     if (admin.moreReports > 0) Text(pluralStringResource(R.plurals.admin_more_reports, admin.moreReports, admin.moreReports))
+    actingOn?.let { (who, said) -> StaffAccountDialog(who, said) { actingOn = null } }
 }
 
 /** A report's category, as the apps word it. */
@@ -311,6 +354,18 @@ private fun reportCategory(category: String): String = stringResource(
 private fun ChannelsPage(channels: List<ServerChannel>?) {
     LaunchedEffect(Unit) { Connection.serverChannels() }
     var keepOutOf by remember { mutableStateOf<ServerChannel?>(null) }
+    var suspending by remember { mutableStateOf<ServerChannel?>(null) }
+    suspending?.let { c ->
+        val name = c.name ?: stringResource(R.string.admin_channel_invite_only)
+        OneFieldDialog(
+            title = stringResource(R.string.admin_channel_suspend_named, name),
+            label = stringResource(R.string.admin_channel_suspend_reason),
+            hint = stringResource(R.string.admin_channel_suspend_about),
+            confirm = stringResource(R.string.admin_channel_suspend),
+            allowEmpty = true,
+            onDismiss = { suspending = null },
+        ) { reason -> Connection.suspendServerChannel(c.room, reason); Connection.serverChannels() }
+    }
     if (channels == null) {
         Text(stringResource(R.string.loading))
         return
@@ -323,6 +378,7 @@ private fun ChannelsPage(channels: List<ServerChannel>?) {
             stringResource(R.string.who_online, c.online),
             c.owners.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_owners, it.joinToString()) },
             c.removed.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_kept_out, it.joinToString()) },
+            stringResource(R.string.admin_channel_suspended).takeIf { c.suspended },
         ).joinToString(", ")
     }) { c ->
         val name = c.name ?: inviteOnly
@@ -337,6 +393,19 @@ private fun ChannelsPage(channels: List<ServerChannel>?) {
             description = stringResource(R.string.admin_keep_out_of, name),
             onClick = { keepOutOf = c },
         )
+        if (c.suspended) {
+            KitButton(
+                icon = Icons.Filled.PlayArrow, label = stringResource(R.string.admin_channel_unsuspend),
+                description = stringResource(R.string.admin_channel_unsuspend_named, name),
+                onClick = { Connection.suspendServerChannel(c.room, null); Connection.serverChannels() },
+            )
+        } else {
+            KitButton(
+                icon = Icons.Filled.Pause, label = stringResource(R.string.admin_channel_suspend),
+                description = stringResource(R.string.admin_channel_suspend_named, name),
+                onClick = { suspending = c },
+            )
+        }
         for (who in c.removed) {
             KitButton(
                 icon = Icons.Filled.PersonAdd, label = stringResource(R.string.admin_let_back),
@@ -549,4 +618,80 @@ private fun ServerPage() {
         }
     })
     KitButton(icon = Icons.Filled.Cancel, label = stringResource(R.string.admin_restart_cancel), onClick = { Connection.admin("cancel_restart") })
+}
+
+/** Suspension lengths offered, in seconds, as the desktop's. */
+private val SUSPEND_FOR = listOf(3600L, 86_400L, 3 * 86_400L, 7 * 86_400L, 30 * 86_400L)
+
+/**
+ * What the server's staff do to an account ([who], a name, an address or `#N` for whoever report
+ * N is about; [said] names them): warn, suspend, keep out of public channels, or undo either.
+ */
+@Composable
+private fun StaffAccountDialog(who: String, said: String, onDismiss: () -> Unit) {
+    var act by remember { mutableStateOf("warn") }
+    var text by remember { mutableStateOf("") }
+    var length by remember { mutableLongStateOf(SUSPEND_FOR[1]) }
+    val needed = stringResource(R.string.field_needed)
+    KitDialog(
+        title = stringResource(R.string.staff_account_title, said),
+        onDismiss = onDismiss,
+        confirm = DialogAction(
+            stringResource(R.string.staff_account_do),
+            destructive = act == "suspend" || act == "restrict",
+            blockedBy = needed.takeIf { act == "warn" && text.isBlank() },
+        ) {
+            val sent: JsonElement = when (act) {
+                "warn" -> buildJsonObject { put("warn", buildJsonObject { put("text", text.trim()) }) }
+                "suspend" -> buildJsonObject { put("suspend", buildJsonObject { put("seconds", length); put("reason", text.trim()) }) }
+                "restrict" -> buildJsonObject { put("restrict", buildJsonObject { put("reason", text.trim()) }) }
+                else -> JsonPrimitive(act)
+            }
+            Connection.staffAccount(who, sent)
+            onDismiss()
+        },
+    ) {
+        RadioGroup(
+            listOf(
+                Choice("warn", stringResource(R.string.staff_account_warn), stringResource(R.string.staff_account_warn_about)),
+                Choice("suspend", stringResource(R.string.staff_account_suspend), stringResource(R.string.staff_account_suspend_about)),
+                Choice("unsuspend", stringResource(R.string.staff_account_unsuspend)),
+                Choice("restrict", stringResource(R.string.staff_account_restrict), stringResource(R.string.staff_account_restrict_about)),
+                Choice("unrestrict", stringResource(R.string.staff_account_unrestrict)),
+            ),
+            act,
+            { act = it },
+        )
+        if (act == "suspend") {
+            ChoiceSetting(
+                stringResource(R.string.staff_account_how_long, said),
+                SUSPEND_FOR.map { s ->
+                    Choice(s, when (s) {
+                        3600L -> stringResource(R.string.link_lasts_hour)
+                        86_400L -> stringResource(R.string.link_lasts_day)
+                        3 * 86_400L -> stringResource(R.string.staff_account_three_days)
+                        7 * 86_400L -> stringResource(R.string.link_lasts_week)
+                        else -> stringResource(R.string.staff_account_thirty_days)
+                    })
+                },
+                length,
+                { length = it },
+            )
+        }
+        if (act == "warn" || act == "suspend" || act == "restrict") {
+            KitField(
+                value = text,
+                onValueChange = { text = it },
+                label = stringResource(
+                    when (act) {
+                        "warn" -> R.string.staff_account_warning
+                        "suspend" -> R.string.staff_account_reason_told
+                        else -> R.string.staff_account_reason_record
+                    },
+                ),
+                singleLine = false,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }

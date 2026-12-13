@@ -99,7 +99,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     }
     item(reportFor)?.let { it ->
         // What was said goes as its line, copied as plain text: never the signed message.
-        ReportDialog(who = it.from, name = it.name, conversation = target, quoted = it.lineNow()) { reportFor = null }
+        ReportDialog(state, person = true, who = it.from, name = it.name, conversation = target, item = it.id) { reportFor = null }
     }
     customFor?.let { id ->
         CustomReactionDialog(

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.History
@@ -111,6 +112,7 @@ enum class SettingsPage(
     INPUT(R.string.settings_input, summary = R.string.settings_input_summary, icon = Icons.Filled.Mic),
     OUTPUT(R.string.settings_output, summary = R.string.settings_output_summary, icon = Icons.Filled.Headphones),
     SOUNDS(R.string.settings_sounds, summary = R.string.settings_sounds_summary, icon = Icons.AutoMirrored.Filled.VolumeUp),
+    PRIVACY(R.string.settings_privacy, summary = R.string.settings_privacy_summary, icon = Icons.Filled.PrivacyTip),
     NOTIFICATIONS(R.string.settings_notifications, summary = R.string.settings_notifications_summary, icon = Icons.Filled.Notifications),
     CONNECTION(R.string.settings_connection, summary = R.string.settings_connection_summary, icon = Icons.Filled.Wifi),
     HISTORY(R.string.settings_history, summary = R.string.settings_history_summary, icon = Icons.Filled.History),
@@ -171,6 +173,7 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.ACCESSIBILITY -> AccessibilityPage()
                 SettingsPage.SOUNDS -> SoundsPage(open)
                 SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
+                SettingsPage.PRIVACY -> PrivacyPage(state)
                 SettingsPage.NOTIFICATIONS -> NotificationsPage()
                 SettingsPage.CONNECTION -> ConnectionPage()
             }

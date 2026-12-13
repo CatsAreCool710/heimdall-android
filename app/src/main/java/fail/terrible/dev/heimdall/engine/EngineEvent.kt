@@ -42,7 +42,18 @@ sealed interface EngineEvent {
     /** The server's administration, for its admins. */
     data class Admin(val state: AdminState) : EngineEvent
     /** Channel invitations waiting for an answer, and whether contacts' invitations are taken at once. */
-    data class Invitations(val waiting: List<Invitation>, val autoJoin: Boolean) : EngineEvent
+    /** [from]: whose contact requests and channel invites reach the account (anyone, server, contacts). */
+    data class Invitations(val waiting: List<Invitation>, val autoJoin: Boolean, val from: String = "anyone") : EngineEvent
+    /** The people and servers the account takes no requests or invites from. */
+    data class Blocked(val people: List<String>, val domains: List<String>) : EngineEvent
+    /** A report as it would be sent, in words, to read before sending. */
+    data class ReportReview(val request: JsonObject, val text: String) : EngineEvent
+    /** The reports not sent, which this device keeps as drafts. */
+    data class ReportDrafts(val drafts: List<ReportDraft>, val asked: Boolean) : EngineEvent
+    /** The reports this account sent, newest first, with a line for each. */
+    data class SentReports(val count: Int, val lines: List<String>) : EngineEvent
+    /** The reports this device keeps for a channel's staff. */
+    data class ChannelReports(val channel: String, val reports: List<ChannelReport>) : EngineEvent
     /** People asking to add this account as a contact. */
     data class ContactRequests(val waiting: List<ContactRequest>) : EngineEvent
     data class Deafened(val on: Boolean) : EngineEvent
@@ -164,7 +175,12 @@ sealed interface EngineEvent {
                 "ServerChannels" -> ServerChannels(json.decodeFromJsonElement<List<ServerChannel>>(body))
                 "ChannelStaff" -> json.decodeFromJsonElement<ChannelStaffBody>(body).let { ChannelStaff(it.channel, it.staff, it.summary) }
                 "Admin" -> Admin(json.decodeFromJsonElement<AdminState>(body))
-                "Invitations" -> json.decodeFromJsonElement<InvitationsBody>(body).let { Invitations(it.waiting, it.autoJoin) }
+                "Invitations" -> json.decodeFromJsonElement<InvitationsBody>(body).let { Invitations(it.waiting, it.autoJoin, it.from) }
+                "Blocked" -> json.decodeFromJsonElement<BlockedBody>(body).let { Blocked(it.people, it.domains) }
+                "ReportReview" -> json.decodeFromJsonElement<ReportReviewBody>(body).let { ReportReview(it.request, it.text) }
+                "ReportDrafts" -> json.decodeFromJsonElement<ReportDraftsBody>(body).let { ReportDrafts(it.drafts, it.asked) }
+                "SentReports" -> json.decodeFromJsonElement<SentReportsBody>(body).let { SentReports(it.reports.size, it.lines) }
+                "ChannelReports" -> json.decodeFromJsonElement<ChannelReportsBody>(body).let { ChannelReports(it.channel, it.reports) }
                 "ContactRequests" -> ContactRequests(json.decodeFromJsonElement<ContactRequestsBody>(body).waiting)
                 "Deafened" -> Deafened(body.jsonPrimitive.booleanOrNull ?: false)
                 "Vox" -> Vox(body.jsonPrimitive.booleanOrNull ?: false)
@@ -407,6 +423,8 @@ data class ServerChannel(
     val online: Int = 0,
     /** Accounts the server keeps out of it. */
     val removed: List<String> = emptyList(),
+    /** The server's staff suspended it: nobody opens it. */
+    val suspended: Boolean = false,
 )
 
 /** What a report is about (heimdall-proto's `ReportAbout`): a person, or a channel. */
@@ -550,7 +568,34 @@ data class Invitation(
 )
 
 @Serializable
-private data class InvitationsBody(val waiting: List<Invitation> = emptyList(), @SerialName("auto_join") val autoJoin: Boolean = false)
+private data class InvitationsBody(
+    val waiting: List<Invitation> = emptyList(),
+    @SerialName("auto_join") val autoJoin: Boolean = false,
+    val from: String = "anyone",
+)
+
+@Serializable
+private data class BlockedBody(val people: List<String> = emptyList(), val domains: List<String> = emptyList())
+
+@Serializable
+private data class ReportReviewBody(val request: JsonObject, val text: String = "")
+
+@Serializable
+private data class ReportDraftsBody(val drafts: List<ReportDraft> = emptyList(), val asked: Boolean = false)
+
+@Serializable
+private data class SentReportsBody(val reports: List<JsonElement> = emptyList(), val lines: List<String> = emptyList())
+
+@Serializable
+private data class ChannelReportsBody(val channel: String, val reports: List<ChannelReport> = emptyList())
+
+/** A report not sent (heimdall-core's `ReportDraftShown`): [request] sends it again. */
+@Serializable
+data class ReportDraft(val number: Long, val at: Long = 0, val line: String = "", val reason: String = "", val request: JsonObject)
+
+/** A report kept for a channel's staff (`ChannelReportShown`): [line] for a list, [text] whole. */
+@Serializable
+data class ChannelReport(val number: Long, val line: String = "", val text: String = "")
 
 /** Someone asking to add this account as a contact. */
 @Serializable
