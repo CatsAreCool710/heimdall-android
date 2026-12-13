@@ -248,8 +248,10 @@ private fun HistoryRow(
 
 /** How a conversation is named on screen: a contact by the name the user knows them by. */
 internal fun conversationName(res: android.content.res.Resources, state: ConnectionState, target: Target): String = when (target.kind) {
-    Target.Kind.CHANNEL -> target.name
-    Target.Kind.CONTACT -> state.contact(target)?.let { ConversationRows.contactName(res, it) } ?: target.name
+    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.target == target }?.let(ChannelWords::spoken) ?: target.name
+    Target.Kind.CONTACT -> state.contact(target)?.let {
+        ConversationRows.contactName(res, it, state.address.substringAfter('@', "").ifEmpty { null })
+    } ?: target.name
 }
 
 private fun isMuted(state: ConnectionState, target: Target): Boolean = state.find(target)?.muted ?: false

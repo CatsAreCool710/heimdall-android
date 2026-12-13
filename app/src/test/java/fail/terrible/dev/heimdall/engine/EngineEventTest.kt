@@ -85,12 +85,22 @@ class EngineEventTest {
                 """"settings":{"signups":"closed","talk_seconds":60,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
                 """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,""" +
                 """"channels":{"public":"staff","private":"nobody","per_account":3,"members":0,"auto_join":["Lobby"]}},""" +
-                """"reports":[{"id":4,"from":"kim@example.org","about":"lee@example.org","channel":"Lobby","reason":"spam","quoted":"Lee, 14:02: buy","at":5}],""" +
+                """"reports":[{"id":"019b-4","from":"kim@example.org","about":{"kind":"person","address":"lee@example.org"},""" +
+                """"category":"spam","note":"Every day.","items":[{"item":12}],"channel":"Lobby","at":5,"forwarded_by":"example.net"}],""" +
+                """"report_numbers":[4],"more_reports":2,""" +
                 """"blocked_names":["admins"]}}""",
         ) as EngineEvent.Admin).state
         assertEquals(Role.OWNER, admin.accounts.single().role)
         assertEquals(ChannelRules(ChannelMakers.STAFF, ChannelMakers.NOBODY, 3, 0, listOf("Lobby")), admin.settings.channels)
-        assertEquals("Lee, 14:02: buy", admin.reports.single().quoted)
+        val report = admin.reports.single()
+        assertEquals("lee@example.org", report.about.name)
+        assertEquals("spam", report.category)
+        assertEquals("example.net", report.forwardedBy)
+        assertEquals(1, report.items.size)
+        assertEquals(listOf(4), admin.reportNumbers)
+        assertEquals(2, admin.moreReports)
+        // A report about an invite-only channel names its room.
+        assertEquals("r9", ReportAbout("private_channel", room = "r9").name)
         assertEquals(listOf("admins"), admin.blockedNames)
         val channels = EngineEvent.parse(
             """{"ServerChannels":[{"room":"r1","name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1},""" +
@@ -103,5 +113,43 @@ class EngineEventTest {
         ) as EngineEvent.ChannelStaff
         assertEquals(StaffMember("sam@example.org", "Sam", Role.OWNER), staff.staff.single())
         assertTrue(Role.ADMIN.reaches(Role.MODERATOR) && !Role.MODERATOR.reaches(Role.ADMIN))
+    }
+
+    @Test
+    fun readsChannelKindsAndWhatFederationAdds() {
+        val lists = EngineEvent.parse(
+            """{"Lists":{"channels":[""" +
+                """{"name":"General","online":0,"local":true,"on":"example.org"},""" +
+                """{"name":"#Den@example.net","online":1,"private":true,"on":"example.net","maker":"sam@example.net",""" +
+                """"maker_name":"Sam","nickname":"Choir","asking":2,"guest_until":1700000000,"listener":true},""" +
+                """{"name":"Lobby","online":0,"disconnected":true,"unreachable":true,"listed":"Lobby","no_join_requests":true}],""" +
+                """"contacts":[{"name":"kim@example.net","online":false,"mutual":true,"local_account":true,"unreachable":true}]}}""",
+        ) as EngineEvent.Lists
+        val (general, den, lobby) = lists.channels
+        assertEquals(ChannelKind.LOCAL, general.kind)
+        assertEquals(ChannelKind.PRIVATE, den.kind)
+        assertEquals(ChannelKind.PUBLIC, lobby.kind)
+        assertEquals("Sam", den.makerName)
+        assertEquals("Choir", den.nickname)
+        assertEquals(2, den.asking)
+        assertEquals(1_700_000_000L, den.guestUntil)
+        assertTrue(den.listener && lobby.disconnected && lobby.unreachable && lobby.noJoinRequests)
+        assertTrue(lists.contacts.single().localAccount && lists.contacts.single().unreachable)
+    }
+
+    @Test
+    fun readsTheServersListsTheAccountsReachAndQuestions() {
+        assertEquals(EngineEvent.ServerLists(true), EngineEvent.parse("""{"ServerLists":{"local":true}}"""))
+        assertEquals(
+            EngineEvent.LocalAccount(on = true, locked = true, domain = "example.org"),
+            EngineEvent.parse("""{"LocalAccount":{"on":true,"locked":true,"domain":"example.org"}}"""),
+        )
+        val confirm = EngineEvent.parse(
+            """{"Confirm":{"question":"Join test? One of example.org's public channels.","command":{"JoinLink":"heimdall://channel/x"}}}""",
+        ) as EngineEvent.Confirm
+        assertEquals("Join test? One of example.org's public channels.", confirm.question)
+        // The command goes back unchanged, and is never written out.
+        assertEquals("""{"JoinLink":"heimdall://channel/x"}""", confirm.command)
+        assertEquals("Confirm", confirm.toString())
     }
 }

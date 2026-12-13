@@ -28,9 +28,44 @@ class ConversationRowsTest {
             ConversationRows.channel(res, Channel(name = "Lobby", online = 1, canHear = 3), missed = 0),
         )
         assertEquals(
-            "invite-only channel, nobody else can hear, nobody online, notifications muted, volume 150%, 2 missed",
+            "channel, nobody else can hear, nobody online, notifications muted, volume 150%, 2 missed",
             ConversationRows.channel(res, Channel(name = "Team", private = true, muted = true, volume = 150), missed = 2),
         )
+    }
+
+    @Test
+    fun howThisAccountStandsComesBeforeWhoCanHear() {
+        assertEquals(
+            "channel, you are an owner, 2 requests to join, nobody else can hear, nobody online",
+            ConversationRows.channel(res, Channel(name = "Den", private = true, level = fail.terrible.dev.heimdall.engine.Role.OWNER, asking = 2), 0),
+        )
+        assertEquals(
+            "channel, you are a listener, 1 can hear, nobody online",
+            ConversationRows.channel(res, Channel(name = "Den", listener = true, canHear = 1), 0),
+        )
+        val guest = ConversationRows.channel(res, Channel(name = "Den", guestUntil = 1_000_000L), 0, now = 1_000_000L)
+        assertEquals(true, guest.startsWith("channel, guest until "))
+    }
+
+    @Test
+    fun aDisconnectedOrUnreachableChannelHasNoCounts() {
+        assertEquals(
+            "channel, disconnected, 1 missed",
+            ConversationRows.channel(res, Channel(name = "Lobby", online = 4, canHear = 9, disconnected = true), missed = 1),
+        )
+        assertEquals("channel, cannot be reached", ConversationRows.channel(res, Channel(name = "#Lobby@example.net", unreachable = true), 0))
+    }
+
+    @Test
+    fun aContactOnAnotherServerAndOneOutOfReach() {
+        val kim = Contact(name = "kim@example.net", address = "kim@example.net", displayName = "Kim", mutual = true, online = true)
+        assertEquals("Kim (example.net)", ConversationRows.contactName(res, kim, ownDomain = "example.org"))
+        assertEquals("Kim", ConversationRows.contactName(res, kim, ownDomain = "example.net"))
+        assertEquals(
+            "kim@example.net, not reachable: your account is local to this server",
+            ConversationRows.contact(res, kim.copy(localAccount = true), 0),
+        )
+        assertEquals("kim@example.net, cannot be reached", ConversationRows.contact(res, kim.copy(unreachable = true), 0))
     }
 
     @Test

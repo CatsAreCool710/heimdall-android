@@ -131,6 +131,11 @@ data class ConnectionState(
     val newInvite: NewInvite? = null,
     /** History kept, by conversation, as asked for. */
     val retention: Map<Target, Retention> = emptyMap(),
+    /** The server's public list has channels of this server only (Local channels is shown). */
+    val serverLocal: Boolean = false,
+    /** This account is local to its server, and whether its admins set that. */
+    val localAccount: Boolean = false,
+    val localLocked: Boolean = false,
 ) {
     /** The web page at [path] on the server, such as /account; null without web pages. */
     fun webPage(path: String): String? {
@@ -268,6 +273,21 @@ object Connection {
      */
     class OfferedLogin(val link: String, val address: String, val server: String) {
         override fun toString() = "OfferedLogin"
+    }
+
+    /** A question from the engine; on yes its command goes back unchanged. Never logged: it may hold a link. */
+    class Question(val text: String, val command: String) {
+        override fun toString() = "Question"
+    }
+
+    private val mutableQuestion = MutableStateFlow<Question?>(null)
+    val question: StateFlow<Question?> = mutableQuestion.asStateFlow()
+
+    /** Answers the engine's question: yes sends its command back. */
+    fun answer(yes: Boolean) {
+        val q = mutableQuestion.value ?: return
+        mutableQuestion.value = null
+        if (yes) send(q.command)
     }
 
     private val mutableOffered = MutableStateFlow<OfferedLogin?>(null)
@@ -587,6 +607,12 @@ object Connection {
         put("quoted", quoted?.let(::JsonPrimitive) ?: JsonNull)
     })
 
+    /** A staff action on report [number] (this device's number for it): show, delete, forward or resolve. */
+    fun staffReport(number: Int, act: JsonElement) = command("StaffReport", buildJsonObject {
+        put("number", number)
+        put("act", act)
+    })
+
     /** Asks for the server's channels, for its staff; they come as [ConnectionState.serverChannels]. */
     fun serverChannels() = admin("channels")
 
@@ -716,6 +742,9 @@ object Connection {
                 is EngineEvent.ServerChannels -> s.copy(serverChannels = event.channels)
                 is EngineEvent.ChannelStaff -> s.copy(channelStaff = s.channelStaff + (event.channel to event))
                 is EngineEvent.Admin -> s.copy(adminState = event.state)
+                is EngineEvent.ServerLists -> s.copy(serverLocal = event.local)
+                is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
+                is EngineEvent.Confirm -> s.also { mutableQuestion.value = Question(event.question, event.command) }
                 is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin)
                 is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)
                 is EngineEvent.Deafened -> s.copy(deafened = event.on)

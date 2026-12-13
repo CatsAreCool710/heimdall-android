@@ -259,29 +259,49 @@ internal fun RolePicker(label: String, current: Role?, highest: Role = Role.OWNE
 /** Reports about people, newest first, each to dismiss once handled. */
 @Composable
 private fun ReportsPage(admin: AdminState) {
-    ItemsWithButtons(admin.reports.sortedByDescending { it.at }, stringResource(R.string.admin_no_reports), { r ->
+    // Each report with this device's number for it, which the staff's commands take.
+    val numbered = admin.reports.zip(admin.reportNumbers).sortedByDescending { it.first.at }
+    ItemsWithButtons(numbered, stringResource(R.string.admin_no_reports), { (r, number) ->
         buildString {
-            append(stringResource(R.string.admin_report_line, r.about, r.from))
+            append(stringResource(R.string.admin_report_numbered, number, r.about.name, r.from))
             r.channel?.let { append(", ").append(stringResource(R.string.admin_report_in, it)) }
-            if (r.reason.isNotBlank()) append(": ").append(r.reason)
-            r.quoted?.let { append(". ").append(stringResource(R.string.admin_report_quoted, it)) }
+            append(": ").append(reportCategory(r.category))
+            if (r.note.isNotBlank()) append(". ").append(r.note)
+            if (r.items.isNotEmpty()) append(". ").append(pluralStringResource(R.plurals.admin_report_items, r.items.size, r.items.size))
+            r.forwardedBy?.let { append(". ").append(stringResource(R.string.admin_report_from_server, it)) }
+            r.passedTo?.let { append(". ").append(stringResource(R.string.admin_report_passed_to, it)) }
         }
-    }) { r ->
+    }) { (r, number) ->
         KitButton(
             icon = Icons.Filled.Check, label = stringResource(R.string.admin_report_dismiss),
-            description = stringResource(R.string.admin_report_dismiss_named, r.about),
-            onClick = { Connection.admin("dismiss_report") { put("id", r.id) } },
+            description = stringResource(R.string.admin_report_dismiss_named, r.about.name),
+            onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "no_action") }) },
         )
-        r.channel?.let { channel ->
+        r.channel?.takeIf { r.about.kind == "person" }?.let { channel ->
             AskFirstButton(
                 icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
-                description = stringResource(R.string.admin_keep_out_named, r.about, channel),
-                question = stringResource(R.string.ask_keep_out, r.about, channel),
-                onConfirm = { Connection.keepOut(r.room ?: channel, r.about) },
+                description = stringResource(R.string.admin_keep_out_named, r.about.name, channel),
+                question = stringResource(R.string.ask_keep_out, r.about.name, channel),
+                onConfirm = { Connection.keepOut(r.room ?: channel, r.about.name) },
             )
         }
     }
+    if (admin.moreReports > 0) Text(pluralStringResource(R.plurals.admin_more_reports, admin.moreReports, admin.moreReports))
 }
+
+/** A report's category, as the apps word it. */
+@Composable
+private fun reportCategory(category: String): String = stringResource(
+    when (category) {
+        "spam" -> R.string.report_category_spam
+        "hate" -> R.string.report_category_hate
+        "sexual" -> R.string.report_category_sexual
+        "impersonation" -> R.string.report_category_impersonation
+        "illegal" -> R.string.report_category_illegal
+        "other" -> R.string.report_category_other
+        else -> R.string.report_category_harassment
+    },
+)
 
 /**
  * The server's channels: deleting one for everyone, keeping someone out of one, and letting them

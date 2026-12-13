@@ -383,9 +383,25 @@
     <string name="ask_no_role">Remove %1$s from the server\'s staff?</string>
     <string name="admin_reports">Reports</string>
     <string name="admin_no_reports">No reports.</string>
-    <string name="admin_report_line">About %1$s, from %2$s</string>
     <string name="admin_report_in">in %1$s</string>
-    <string name="admin_report_quoted">Quoted: %1$s</string>
+    <string name="admin_report_numbered">Report %1$d, about %2$s, from %3$s</string>
+    <plurals name="admin_report_items">
+        <item quantity="one">%1$d item from the conversation</item>
+        <item quantity="other">%1$d items from the conversation</item>
+    </plurals>
+    <string name="admin_report_from_server">Passed on by %1$s</string>
+    <string name="admin_report_passed_to">Passed on to %1$s</string>
+    <plurals name="admin_more_reports">
+        <item quantity="one">%1$d more open report did not fit. Close some to see it.</item>
+        <item quantity="other">%1$d more open reports did not fit. Close some to see them.</item>
+    </plurals>
+    <string name="report_category_spam">spam</string>
+    <string name="report_category_harassment">harassment</string>
+    <string name="report_category_hate">hate</string>
+    <string name="report_category_sexual">sexual content</string>
+    <string name="report_category_impersonation">impersonation</string>
+    <string name="report_category_illegal">illegal content</string>
+    <string name="report_category_other">other</string>
     <string name="admin_report_dismiss">Dismiss</string>
     <string name="admin_report_dismiss_named">Dismiss the report about %1$s</string>
     <string name="admin_keep_out">Keep out</string>

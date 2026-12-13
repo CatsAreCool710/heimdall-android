@@ -93,7 +93,6 @@
     <string name="link_heading">Link this phone</string>
     <string name="link_explain">This phone does not have your account\'s keys yet. On a device that is already logged in, choose Link a device and type this code there:</string>
     <!-- The two lists -->
-    <string name="lists_channels">Channels</string>
     <string name="lists_contacts">Contacts</string>
     <string name="row_pinned">pinned</string>
     <string name="row_pinned_here">pinned on this phone</string>
@@ -156,14 +155,35 @@
     <string name="tab_channels_active">%1$d with people online</string>
     <string name="tab_contacts_online">%1$d online</string>
     <string name="tab_nobody_online">nobody online</string>
-    <string name="lists_no_channels">No channels yet.</string>
     <string name="lists_no_contacts">No contacts yet.</string>
     <string name="reconnecting">Connection lost. Reconnecting…</string>
     <string name="more_options">More options</string>
     <string name="menu_log_out">Log out</string>
     <string name="back">Back</string>
     <string name="row_channel">channel</string>
-    <string name="row_private_channel">invite-only channel</string>
+    <string name="row_you_are_moderator">you are a moderator</string>
+    <string name="row_you_are_admin">you are an admin</string>
+    <string name="row_you_are_owner">you are an owner</string>
+    <string name="row_listener">you are a listener</string>
+    <string name="row_guest_until">guest until %1$s</string>
+    <plurals name="row_asking">
+        <item quantity="one">%1$d request to join</item>
+        <item quantity="other">%1$d requests to join</item>
+    </plurals>
+    <string name="row_disconnected">disconnected</string>
+    <string name="row_unreachable">cannot be reached</string>
+    <string name="row_local_account">not reachable: your account is local to this server</string>
+    <string name="question_title">Are you sure?</string>
+    <string name="yes">Yes</string>
+    <string name="tab_private">Private</string>
+    <string name="tab_public">Public</string>
+    <string name="tab_local">Local</string>
+    <string name="tab_private_full">Private channels</string>
+    <string name="tab_public_full">Public channels</string>
+    <string name="tab_local_full">Local channels</string>
+    <string name="lists_no_private">No private channels yet.</string>
+    <string name="lists_no_public">No public channels yet.</string>
+    <string name="lists_no_local">No local channels yet.</string>
     <string name="row_can_hear">%1$d can hear</string>
     <string name="row_nobody_hears">nobody else can hear</string>
     <string name="row_online_count">%1$d online</string>

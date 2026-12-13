@@ -7,6 +7,7 @@ import android.content.res.Resources
 import fail.terrible.dev.heimdall.R
 import fail.terrible.dev.heimdall.engine.Availability
 import fail.terrible.dev.heimdall.engine.Channel
+import fail.terrible.dev.heimdall.engine.Role
 import fail.terrible.dev.heimdall.engine.Contact
 import fail.terrible.dev.heimdall.engine.Target
 
@@ -16,11 +17,36 @@ import fail.terrible.dev.heimdall.engine.Target
  * rest.
  */
 object ConversationRows {
-    fun channel(res: Resources, c: Channel, missed: Int, unread: Int = 0): String = buildList {
-        add(res.getString(if (c.private) R.string.row_private_channel else R.string.row_channel))
+    /**
+     * A channel's details, after its name (which says its kind, [ChannelWords]): how this account
+     * stands there, then who can hear and who is online, or that it's disconnected or can't be
+     * reached, as heimdall-core's `Item::label` says them. [now] is Unix seconds, for a guest pass.
+     */
+    fun channel(res: Resources, c: Channel, missed: Int, unread: Int = 0, now: Long = System.currentTimeMillis() / 1000): String = buildList {
+        add(res.getString(R.string.row_channel))
         pin(res, c.pinned, c.localPinned)?.let(::add)
-        add(if (c.canHear == 0) res.getString(R.string.row_nobody_hears) else res.getString(R.string.row_can_hear, c.canHear))
-        add(if (c.online == 0) res.getString(R.string.row_nobody_online) else res.getString(R.string.row_online_count, c.online))
+        c.level?.let {
+            add(
+                res.getString(
+                    when (it) {
+                        Role.MODERATOR -> R.string.row_you_are_moderator
+                        Role.ADMIN -> R.string.row_you_are_admin
+                        Role.OWNER -> R.string.row_you_are_owner
+                    },
+                ),
+            )
+        }
+        if (c.listener) add(res.getString(R.string.row_listener))
+        c.guestUntil?.let { add(res.getString(R.string.row_guest_until, ChannelWords.time(it, now))) }
+        if (c.asking > 0) add(res.getQuantityString(R.plurals.row_asking, c.asking, c.asking))
+        when {
+            c.disconnected -> add(res.getString(R.string.row_disconnected))
+            c.unreachable -> add(res.getString(R.string.row_unreachable))
+            else -> {
+                add(if (c.canHear == 0) res.getString(R.string.row_nobody_hears) else res.getString(R.string.row_can_hear, c.canHear))
+                add(if (c.online == 0) res.getString(R.string.row_nobody_online) else res.getString(R.string.row_online_count, c.online))
+            }
+        }
         if (c.muted) add(res.getString(R.string.row_muted))
         if (c.voiceMuted) add(res.getString(R.string.row_voices_muted))
         volume(res, played(c.volume, c.localVolume))?.let(::add)
@@ -36,12 +62,14 @@ object ConversationRows {
             if (c.displayName != null && c.address.isNotEmpty()) add(c.address)
             add(
                 when {
+                    c.localAccount -> res.getString(R.string.row_local_account)
+                    c.unreachable -> res.getString(R.string.row_unreachable)
                     !c.mutual -> res.getString(R.string.row_not_mutual)
                     !c.online -> res.getString(R.string.row_offline)
                     else -> res.getString(R.string.row_online)
                 },
             )
-            if (c.mutual && c.online) {
+            if (c.mutual && c.online && !c.localAccount && !c.unreachable) {
                 when (c.status.availability) {
                     Availability.AWAY -> add(res.getString(R.string.row_away))
                     Availability.BUSY -> add(res.getString(R.string.row_busy))
@@ -87,8 +115,9 @@ object ConversationRows {
     }.joinToString(", ")
 
     /** The name a contact is shown by: their display name, else their name. */
-    fun contactName(res: Resources, c: Contact): String =
-        (c.displayName ?: c.name).let { if (c.bot) res.getString(R.string.row_bot, it) else it }
+    fun contactName(res: Resources, c: Contact, ownDomain: String? = null): String =
+        ChannelWords.person(c.displayName, c.address.ifEmpty { c.name }, ownDomain)
+            .let { if (c.bot) res.getString(R.string.row_bot, it) else it }
 
     /** How loud it plays here: this phone's own volume, or the account's while volumes are synced. */
     private fun played(account: Int?, here: Int?): Int? =

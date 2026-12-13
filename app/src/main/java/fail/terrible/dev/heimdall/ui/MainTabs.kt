@@ -4,25 +4,24 @@
 package fail.terrible.dev.heimdall.ui
 
 import fail.terrible.dev.heimdall.engine.Channel
+import fail.terrible.dev.heimdall.engine.ChannelKind
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.engine.Role
 import fail.terrible.dev.heimdall.engine.Target
 
 /**
- * The main screen's tabs, in order. A channel tab shows the channels its [channels] takes, so
- * Channels can later become several tabs (private, public, local) by giving each its own test;
- * a tab that [hiddenWhenEmpty] is left out while it has nothing.
+ * The main screen's tabs, in order, as heimdall-core's sections: Contacts, then the channels by
+ * kind ([kind]), then Requests. Reports, the sixth section on the desktop, is in More options.
  */
-enum class MainTab(
-    val channels: ((Channel) -> Boolean)? = null,
-    val hiddenWhenEmpty: Boolean = false,
-) {
+enum class MainTab(val kind: ChannelKind? = null) {
     CONTACTS,
-    CHANNELS(channels = { true }),
+    PRIVATE(ChannelKind.PRIVATE),
+    PUBLIC(ChannelKind.PUBLIC),
+    LOCAL(ChannelKind.LOCAL),
     REQUESTS,
     ;
 
-    val showsChannels get() = channels != null
+    val showsChannels get() = kind != null
 }
 
 /** What the tabs are built from, so the rules can be tested without the engine. */
@@ -32,6 +31,10 @@ data class TabsInput(
     val missed: Map<Target, Int>,
     val unread: Map<Target, Int>,
     val waitingRequests: Int,
+    /** The server's public list has channels of this server only. */
+    val serverLocal: Boolean = false,
+    /** The account is local to its server. */
+    val localAccount: Boolean = false,
 ) {
     companion object {
         fun of(state: ConnectionState) = TabsInput(
@@ -39,19 +42,31 @@ data class TabsInput(
             contactTargets = state.contacts.map { it.target },
             missed = state.missed,
             unread = state.unread,
-            waitingRequests = state.invitations.size + state.contactRequests.size,
+            // One for each request and invitation, and each channel's requests to join.
+            waitingRequests = state.invitations.size + state.contactRequests.size + state.channels.sumOf { it.asking },
+            serverLocal = state.serverLocal,
+            localAccount = state.localAccount,
         )
     }
 }
 
 object MainTabs {
-    /** The tabs shown, in order. */
-    fun shown(input: TabsInput): List<MainTab> =
-        MainTab.entries.filter { !it.hiddenWhenEmpty || has(it, input) }
+    /**
+     * The tabs shown, in order (heimdall-core's `Shown::shows`): Local only while the account is in
+     * a local channel or the server lists one; Public, for an account local to its server, only
+     * while it still has one. The others always.
+     */
+    fun shown(input: TabsInput): List<MainTab> = MainTab.entries.filter { tab ->
+        when (tab) {
+            MainTab.LOCAL -> has(tab, input) || input.serverLocal
+            MainTab.PUBLIC -> has(tab, input) || !input.localAccount
+            else -> true
+        }
+    }
 
     /** The channels on [tab], in the engine's order; none on a tab that isn't a channel tab. */
     fun channelsOn(tab: MainTab, channels: List<Channel>): List<Channel> =
-        tab.channels?.let { take -> channels.filter(take) } ?: emptyList()
+        tab.kind?.let { kind -> channels.filter { it.kind == kind } } ?: emptyList()
 
     /**
      * The tab's badge: on a conversation tab, how many of its conversations have missed voice or

@@ -15,6 +15,8 @@ import org.junit.Test
 class MainTabsTest {
     private val lobby = Channel("lobby")
     private val crew = Channel("crew", private = true)
+    private val here = Channel("here", local = true)
+    private val theirs = Channel("#den@example.net", private = true, local = true, on = "example.net")
     private val sam = Target(Target.Kind.CONTACT, "sam")
     private val ana = Target(Target.Kind.CONTACT, "ana")
 
@@ -27,17 +29,36 @@ class MainTabsTest {
     ) = TabsInput(channels, contacts, missed, unread, requests)
 
     @Test
-    fun theTabsAreContactsChannelsAndRequestsInThatOrder() {
-        assertEquals(listOf(MainTab.CONTACTS, MainTab.CHANNELS, MainTab.REQUESTS), MainTabs.shown(input()))
-        // None is hidden for being empty.
-        assertEquals(3, MainTabs.shown(input(channels = emptyList(), contacts = emptyList())).size)
+    fun mostPeopleSeeFourTabsAndLocalOnlyWhenItHasSomething() {
+        assertEquals(
+            listOf(MainTab.CONTACTS, MainTab.PRIVATE, MainTab.PUBLIC, MainTab.REQUESTS),
+            MainTabs.shown(input()),
+        )
+        // In a local channel, or the server lists one: Local too, before Requests.
+        assertEquals(
+            listOf(MainTab.CONTACTS, MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL, MainTab.REQUESTS),
+            MainTabs.shown(input(channels = listOf(lobby, here))),
+        )
+        assertTrue(MainTab.LOCAL in MainTabs.shown(input().copy(serverLocal = true)))
+        // Empty tabs stay, but for Local.
+        assertEquals(4, MainTabs.shown(input(channels = emptyList(), contacts = emptyList())).size)
     }
 
     @Test
-    fun everyChannelIsOnChannelsInTheEnginesOrder() {
-        assertEquals(listOf(lobby, crew), MainTabs.channelsOn(MainTab.CHANNELS, listOf(lobby, crew)))
-        assertEquals(emptyList<Channel>(), MainTabs.channelsOn(MainTab.CONTACTS, listOf(lobby, crew)))
-        assertEquals(emptyList<Channel>(), MainTabs.channelsOn(MainTab.REQUESTS, listOf(lobby, crew)))
+    fun anAccountLocalToItsServerLosesPublicOnceItHasNone() {
+        assertFalse(MainTab.PUBLIC in MainTabs.shown(input(channels = listOf(crew)).copy(localAccount = true)))
+        assertTrue(MainTab.PUBLIC in MainTabs.shown(input().copy(localAccount = true)))
+    }
+
+    @Test
+    fun eachChannelIsOnTheTabOfItsKindInTheEnginesOrder() {
+        val all = listOf(lobby, crew, here, theirs)
+        // Private first, whatever its reach; then local; else public.
+        assertEquals(listOf(crew, theirs), MainTabs.channelsOn(MainTab.PRIVATE, all))
+        assertEquals(listOf(lobby), MainTabs.channelsOn(MainTab.PUBLIC, all))
+        assertEquals(listOf(here), MainTabs.channelsOn(MainTab.LOCAL, all))
+        assertEquals(emptyList<Channel>(), MainTabs.channelsOn(MainTab.CONTACTS, all))
+        assertEquals(emptyList<Channel>(), MainTabs.channelsOn(MainTab.REQUESTS, all))
     }
 
     @Test
@@ -45,7 +66,8 @@ class MainTabsTest {
         val i = input()
         val shown = MainTabs.shown(i)
         assertEquals(MainTab.CONTACTS, MainTabs.tabOf(sam, i, shown))
-        assertEquals(MainTab.CHANNELS, MainTabs.tabOf(crew.target, i, shown))
+        assertEquals(MainTab.PRIVATE, MainTabs.tabOf(crew.target, i, shown))
+        assertEquals(MainTab.PUBLIC, MainTabs.tabOf(lobby.target, i, shown))
         assertNull(MainTabs.tabOf(Target(Target.Kind.CHANNEL, "gone"), i, shown))
     }
 
@@ -57,14 +79,23 @@ class MainTabsTest {
         )
         // Sam's missed voice and messages count once.
         assertEquals(2, MainTabs.newCount(MainTab.CONTACTS, i))
-        assertEquals(1, MainTabs.newCount(MainTab.CHANNELS, i))
-        assertEquals(0, MainTabs.newCount(MainTab.CHANNELS, input()))
+        assertEquals(1, MainTabs.newCount(MainTab.PUBLIC, i))
+        assertEquals(0, MainTabs.newCount(MainTab.PRIVATE, i))
+        assertEquals(0, MainTabs.newCount(MainTab.PUBLIC, input()))
     }
 
     @Test
     fun requestsCountsWhatIsWaiting() {
         assertEquals(2, MainTabs.newCount(MainTab.REQUESTS, input(requests = 2)))
         assertEquals(0, MainTabs.newCount(MainTab.REQUESTS, input()))
+    }
+
+    @Test
+    fun requestsToJoinCountForTheChannelsStaff() {
+        val state = fail.terrible.dev.heimdall.engine.ConnectionState(
+            channels = listOf(crew.copy(asking = 2), lobby),
+        )
+        assertEquals(2, MainTabs.newCount(MainTab.REQUESTS, TabsInput.of(state)))
     }
 
     @Test
@@ -83,11 +114,14 @@ class MainTabsTest {
     @Test
     fun eachTabAddsItsOwnActions() {
         fun menu(tab: MainTab) = MainTabs.menu(tab, null, mayReports = false, maySettings = false)
-        assertTrue(MenuItem.JOIN_LINK in menu(MainTab.CHANNELS))
+        for (tab in listOf(MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL)) {
+            assertTrue(MenuItem.JOIN_LINK in menu(tab))
+            assertTrue(MenuItem.SORT in menu(tab))
+        }
         assertTrue(MenuItem.JOIN_LINK in menu(MainTab.REQUESTS))
         assertFalse(MenuItem.JOIN_LINK in menu(MainTab.CONTACTS))
         assertTrue(MenuItem.SORT in menu(MainTab.CONTACTS))
-        assertTrue(MenuItem.SORT in menu(MainTab.CHANNELS))
+        assertTrue(MenuItem.SORT in menu(MainTab.PUBLIC))
         assertFalse(MenuItem.SORT in menu(MainTab.REQUESTS))
     }
 
@@ -95,22 +129,15 @@ class MainTabsTest {
     fun staffItemsFollowTheRole() {
         val staff = listOf(MenuItem.REPORTS, MenuItem.SERVER_SETTINGS, MenuItem.SERVER_STAFF)
         // Not staff: none, whatever is passed.
-        assertTrue(MainTabs.menu(MainTab.CHANNELS, null, mayReports = true, maySettings = true).none { it in staff })
+        assertTrue(MainTabs.menu(MainTab.PUBLIC, null, mayReports = true, maySettings = true).none { it in staff })
         // A moderator: reports and the staff screen.
         assertEquals(
             listOf(MenuItem.REPORTS, MenuItem.SERVER_STAFF),
-            MainTabs.menu(MainTab.CHANNELS, Role.MODERATOR, mayReports = true, maySettings = false).filter { it in staff },
+            MainTabs.menu(MainTab.PUBLIC, Role.MODERATOR, mayReports = true, maySettings = false).filter { it in staff },
         )
         // An owner: all three, before Settings.
         val owner = MainTabs.menu(MainTab.CONTACTS, Role.OWNER, mayReports = true, maySettings = true)
         assertEquals(staff, owner.filter { it in staff })
         assertTrue(owner.indexOf(MenuItem.SERVER_STAFF) < owner.indexOf(MenuItem.SETTINGS))
-    }
-
-    @Test
-    fun aTabHiddenWhenEmptyAppearsOnceItHasSomething() {
-        // How Local will behave: shown only with channels of its own.
-        val input = input(channels = emptyList())
-        assertTrue(MainTabs.shown(input).all { !it.hiddenWhenEmpty })
     }
 }

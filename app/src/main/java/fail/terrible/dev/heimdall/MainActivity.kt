@@ -131,6 +131,18 @@ class MainActivity : ComponentActivity() {
             about = { about = true },
             exit = { Connection.exit(this); finishAndRemoveTask() },
         )
+        // The engine asks before joining from a link, creating a channel of a name taken, and the like.
+        val question by Connection.question.collectAsStateWithLifecycle()
+        question?.let { q ->
+            ConfirmDialog(
+                title = stringResource(R.string.question_title),
+                body = q.text,
+                confirmLabel = stringResource(R.string.yes),
+                onConfirm = { Connection.answer(true) },
+                onDismiss = { Connection.answer(false) },
+                destructive = false,
+            )
+        }
         val offered by Connection.offeredLogin.collectAsStateWithLifecycle()
         offered?.let { o ->
             ConfirmDialog(

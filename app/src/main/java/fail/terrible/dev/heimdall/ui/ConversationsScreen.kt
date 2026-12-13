@@ -42,7 +42,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Badge
@@ -213,8 +215,9 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             NavigationBar {
                 for (t in shown) {
                     val name = stringResource(tabName(t))
+                    val full = stringResource(tabFullName(t))
                     val count = MainTabs.newCount(t, input)
-                    val spoken = if (count > 0) stringResource(R.string.tab_new, name, count) else name
+                    val spoken = if (count > 0) stringResource(R.string.tab_new, full, count) else full
                     NavigationBarItem(
                         selected = t == tab,
                         onClick = { chosen = t },
@@ -254,12 +257,12 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             // In the order the engine sends: pinned first, then as the lists are sorted.
             val rows: List<Row> = if (tab.showsChannels) {
                 channels.map {
-                    Row(it.target, it.name, ConversationRows.channel(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0), it.pinned, it.localPinned)
+                    Row(it.target, ChannelWords.spoken(it), ConversationRows.channel(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0), it.pinned, it.localPinned)
                 }
             } else {
                 state.contacts.map {
                     Row(
-                        it.target, ConversationRows.contactName(res, it),
+                        it.target, ConversationRows.contactName(res, it, state.address.substringAfter('@', "").ifEmpty { null }),
                         ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0),
                         it.pinned, it.localPinned,
                     )
@@ -267,7 +270,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             }
             if (rows.isEmpty()) {
                 Text(
-                    stringResource(if (tab.showsChannels) R.string.lists_no_channels else R.string.lists_no_contacts),
+                    stringResource(tabEmpty(tab)),
                     Modifier.padding(16.dp),
                 )
             }
@@ -283,15 +286,35 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
 /** The user guide, which Help opens. */
 private const val GUIDE = "https://github.com/CatsAreCool710/heimdall-android/blob/dev/docs/index.md"
 
+/** A tab's short name, shown under its icon. */
 private fun tabName(tab: MainTab) = when (tab) {
     MainTab.CONTACTS -> R.string.lists_contacts
-    MainTab.CHANNELS -> R.string.lists_channels
+    MainTab.PRIVATE -> R.string.tab_private
+    MainTab.PUBLIC -> R.string.tab_public
+    MainTab.LOCAL -> R.string.tab_local
     MainTab.REQUESTS -> R.string.tab_requests
+}
+
+/** A tab's whole name, as it's said: "Private channels". */
+private fun tabFullName(tab: MainTab) = when (tab) {
+    MainTab.PRIVATE -> R.string.tab_private_full
+    MainTab.PUBLIC -> R.string.tab_public_full
+    MainTab.LOCAL -> R.string.tab_local_full
+    else -> tabName(tab)
+}
+
+private fun tabEmpty(tab: MainTab) = when (tab) {
+    MainTab.PRIVATE -> R.string.lists_no_private
+    MainTab.PUBLIC -> R.string.lists_no_public
+    MainTab.LOCAL -> R.string.lists_no_local
+    else -> R.string.lists_no_contacts
 }
 
 private fun tabIcon(tab: MainTab) = when (tab) {
     MainTab.CONTACTS -> Icons.Filled.People
-    MainTab.CHANNELS -> Icons.Filled.Forum
+    MainTab.PRIVATE -> Icons.Filled.Lock
+    MainTab.PUBLIC -> Icons.Filled.Public
+    MainTab.LOCAL -> Icons.Filled.Home
     MainTab.REQUESTS -> Icons.Filled.Mail
 }
 

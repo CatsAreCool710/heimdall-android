@@ -108,6 +108,15 @@ sealed interface EngineEvent {
     data object LinkRequested : EngineEvent
     /** The server's VAPID key for pushes, after each welcome; null when it sends none. */
     data class PushKey(val key: String?) : EngineEvent
+    /** Whether the server's public list has channels of this server only. */
+    data class ServerLists(val local: Boolean) : EngineEvent
+    /** Whether the account is local to its server, and whether the admins set it. */
+    data class LocalAccount(val on: Boolean, val locked: Boolean, val domain: String) : EngineEvent
+    /** A question to answer before the engine goes on: on yes, [command] goes back unchanged. */
+    class Confirm(val question: String, val command: String) : EngineEvent {
+        // The command may hold a link: never logged.
+        override fun toString() = "Confirm"
+    }
     data class Other(val name: String) : EngineEvent
 
     companion object {
@@ -170,6 +179,9 @@ sealed interface EngineEvent {
                 "History" -> json.decodeFromJsonElement<HistoryBody>(body).let { History(it.conversation, it.items.map(HistoryItem::parse)) }
                 "ItemRemoved" -> json.decodeFromJsonElement<ItemRemovedBody>(body).let { ItemRemoved(it.conversation, it.id) }
                 "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here) }
+                "ServerLists" -> ServerLists(json.decodeFromJsonElement<ServerListsBody>(body).local)
+                "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
+                "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }
                 "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard) }
                 else -> Other(name)
             }
@@ -230,9 +242,44 @@ data class Channel(
     override val pinned: Boolean = false,
     @SerialName("local_pinned") override val localPinned: Boolean? = null,
     @SerialName("read_aloud") override val readAloud: Boolean? = null,
+    /** This account cannot reach it: it is local to its server, or the channel's server is away. */
+    val unreachable: Boolean = false,
+    /** Reports to the channel's admins are off. */
+    @SerialName("no_reports") val noReports: Boolean = false,
+    /** The name it has on its server's public list, when listed. */
+    val listed: String? = null,
+    /** Requests to join that wait, told only to its admins and owners. */
+    val asking: Int = 0,
+    @SerialName("no_join_requests") val noJoinRequests: Boolean = false,
+    /** On its own server only (`&Name`), not reachable from other servers. */
+    val local: Boolean = false,
+    /** The domain of the server it is on, own or other. */
+    val on: String? = null,
+    /** The address of the owner who made it, once it has opened. */
+    val maker: String? = null,
+    /** How the maker is called: "you", or the name the app calls them by. */
+    @SerialName("maker_name") val makerName: String? = null,
+    /** This account's own name for it, said before its real name. */
+    val nickname: String? = null,
+    /** Disconnected by this account: still a member, with nothing coming from it. */
+    val disconnected: Boolean = false,
+    /** When this account's guest pass ends, in Unix seconds; null for a member. */
+    @SerialName("guest_until") val guestUntil: Long? = null,
+    /** This account only listens there: it cannot talk, write, react or nudge. */
+    val listener: Boolean = false,
 ) : Conversation {
     override val target get() = Target(Target.Kind.CHANNEL, name)
+
+    /** Its tab: private first, then local, else public (heimdall-core's `Section::of_channel`). */
+    val kind get() = when {
+        private -> ChannelKind.PRIVATE
+        local -> ChannelKind.LOCAL
+        else -> ChannelKind.PUBLIC
+    }
 }
+
+/** Which tab a channel is on. */
+enum class ChannelKind { PRIVATE, PUBLIC, LOCAL }
 
 /** A contact in the list (heimdall-proto's `ContactInfo`). */
 @Serializable
@@ -255,6 +302,10 @@ data class Contact(
     @SerialName("read_aloud") override val readAloud: Boolean? = null,
     /** A program, marked as a bot by the server's admins. */
     val bot: Boolean = false,
+    /** Their server can't be reached now. */
+    val unreachable: Boolean = false,
+    /** On another server, which this account can't reach: it is local to its own server. */
+    @SerialName("local_account") val localAccount: Boolean = false,
 ) : Conversation {
     override val target get() = Target(Target.Kind.CONTACT, name)
 
@@ -327,19 +378,44 @@ data class ServerChannel(
     val removed: List<String> = emptyList(),
 )
 
-/** Someone reported to the server's moderators (heimdall-proto's `Report`). */
+/** What a report is about (heimdall-proto's `ReportAbout`): a person, or a channel. */
+@Serializable
+data class ReportAbout(
+    /** "person", "channel" or "private_channel". */
+    val kind: String = "person",
+    /** A person's address, or a public channel's `#Name@domain`. */
+    val address: String? = null,
+    /** An invite-only channel's room id, all a server knows of it. */
+    val room: String? = null,
+) {
+    /** What it names: an address, or a room id. */
+    val name get() = address ?: room ?: ""
+}
+
+/** An open report, for the server's staff (heimdall-proto's `Report`). */
 @Serializable
 data class Report(
-    val id: Long,
+    val id: String,
     val from: String,
-    val about: String,
+    val about: ReportAbout = ReportAbout(),
+    /** spam, harassment, hate, sexual, impersonation, illegal or other. */
+    val category: String = "harassment",
+    val note: String = "",
+    /** What was said, chosen by the reporter: not proof of anything. */
+    val items: List<kotlinx.serialization.json.JsonElement> = emptyList(),
     val room: String? = null,
     /** The channel's name, if it is a public one. */
     val channel: String? = null,
-    val reason: String = "",
-    /** What was said, as the reporter copied it: not proof of anything. */
-    val quoted: String? = null,
     val at: Long = 0,
+    /** The reporter lets this server pass it on to another, and with their name. */
+    val forward: Boolean = false,
+    @SerialName("forward_with_name") val forwardWithName: Boolean = false,
+    /** The server of the channel it's about, when another. */
+    val hub: String? = null,
+    /** The server that passed it on to this one. */
+    @SerialName("forwarded_by") val forwardedBy: String? = null,
+    /** The server this one passed it on to. */
+    @SerialName("passed_to") val passedTo: String? = null,
 )
 
 /** The server as its admins see it (the engine's `Event::Admin`). */
@@ -350,6 +426,10 @@ data class AdminState(
     val bots: List<PendingBot> = emptyList(),
     val settings: ServerSettings = ServerSettings(),
     val reports: List<Report> = emptyList(),
+    /** This device's number for each report, which [Connection.staffReport] takes. */
+    @SerialName("report_numbers") val reportNumbers: List<Int> = emptyList(),
+    /** Open reports the server didn't send, as they didn't fit. */
+    @SerialName("more_reports") val moreReports: Int = 0,
     @SerialName("blocked_names") val blockedNames: List<String> = emptyList(),
 )
 
@@ -547,3 +627,12 @@ data class Device(
 @Serializable private class HistoryBody(val conversation: Target, val items: List<JsonElement> = emptyList())
 @Serializable private class ItemRemovedBody(val conversation: Target, val id: Long = 0)
 @Serializable private class TalkTargetsBody(val selected: Target? = null, @SerialName("last_heard") val lastHeard: Target? = null)
+
+@Serializable
+private data class ServerListsBody(val local: Boolean = false)
+
+@Serializable
+private data class LocalAccountBody(val on: Boolean = false, val locked: Boolean = false, val domain: String = "")
+
+@Serializable
+private data class ConfirmBody(val question: String, val command: kotlinx.serialization.json.JsonElement)
