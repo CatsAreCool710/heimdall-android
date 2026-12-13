@@ -34,6 +34,14 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.PublicOff
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.AdminPanelSettings
@@ -71,6 +79,7 @@ import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.ui.kit.FieldKind
 import fail.terrible.dev.heimdall.ui.kit.Heading
 import fail.terrible.dev.heimdall.ui.kit.InfoDialog
+import fail.terrible.dev.heimdall.ui.kit.SwitchRow
 import fail.terrible.dev.heimdall.ui.kit.KitButton
 import fail.terrible.dev.heimdall.ui.kit.KitField
 import fail.terrible.dev.heimdall.ui.kit.KitNumberField
@@ -253,7 +262,10 @@ private fun VerifyDialog(state: ConnectionState, target: Target, name: String, o
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismiss: () -> Unit) {
-    val level = (state.find(Target(Target.Kind.CHANNEL, channel)) as? Channel)?.level
+    val about = state.find(Target(Target.Kind.CHANNEL, channel)) as? Channel
+    val level = about?.level
+    var listing by remember { mutableStateOf(false) }
+    var server by rememberSaveable { mutableStateOf("") }
     val staff = state.channelStaff[channel]
     LaunchedEffect(channel) { Connection.channelStaff(channel) }
     var who by rememberSaveable { mutableStateOf("") }
@@ -287,6 +299,16 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                         KitButton(icon = Icons.Filled.CheckCircle, label = stringResource(R.string.channel_admin_unban), enabled = typed.isNotEmpty(),
                             onClick = { moderate("Unban", typed) })
                     }
+                    if (may(buildJsonObject { put("Listener", buildJsonArray { add("x"); add(true) }) })) {
+                        // A listener hears and reads, and can't talk, write or react.
+                        KitButton(icon = Icons.Filled.Hearing, label = stringResource(R.string.channel_admin_listener), enabled = enabled,
+                            onClick = { Connection.moderate(channel, buildJsonObject { put("Listener", buildJsonArray { add(typed); add(true) }) }) })
+                        KitButton(icon = Icons.Filled.RecordVoiceOver, label = stringResource(R.string.channel_admin_full_member), enabled = enabled,
+                            onClick = { Connection.moderate(channel, buildJsonObject { put("Listener", buildJsonArray { add(typed); add(false) }) }) })
+                        // A guest's pass no longer ends.
+                        KitButton(icon = Icons.Filled.HowToReg, label = stringResource(R.string.channel_admin_keep_guest), enabled = enabled,
+                            onClick = { moderate("KeepGuest", typed) })
+                    }
                 }
                 val choosesStaff = may(buildJsonObject { put("Staff", buildJsonArray { add("x"); add(JsonNull) }) })
                 if (choosesStaff && typed.isNotEmpty() && mayChangeLevel(level, theirs)) {
@@ -305,6 +327,68 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                 WelcomeField(welcome) { welcome = it }
                 KitButton(icon = Icons.Filled.Save, label = stringResource(R.string.channel_admin_set_welcome), onClick = { moderate("Welcome", welcome.trim()) })
             }
+            if (about != null && may(buildJsonObject { put("Reports", true) })) {
+                SwitchRow(
+                    label = stringResource(R.string.channel_admin_take_reports),
+                    checked = !about.noReports,
+                    onCheckedChange = { Connection.moderate(channel, buildJsonObject { put("Reports", it) }) },
+                    description = stringResource(R.string.channel_admin_take_reports_about),
+                )
+            }
+            if (about?.private == true && may(buildJsonObject { put("MemberInvites", true) })) {
+                // The engine doesn't say which it is now: both are offered.
+                Text(stringResource(R.string.channel_admin_member_invites_about))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KitButton(icon = Icons.Filled.GroupAdd, label = stringResource(R.string.channel_admin_member_invites_on),
+                        onClick = { Connection.moderate(channel, buildJsonObject { put("MemberInvites", true) }) })
+                    KitButton(icon = Icons.Filled.AdminPanelSettings, label = stringResource(R.string.channel_admin_member_invites_off),
+                        onClick = { Connection.moderate(channel, buildJsonObject { put("MemberInvites", false) }) })
+                }
+            }
+            if (about?.private == true && may(buildJsonObject { put("List", buildJsonObject { put("description", JsonNull) }) })) {
+                Heading(stringResource(R.string.channel_admin_public_list))
+                Text(about.listed?.let { stringResource(R.string.channel_admin_listed, it.ifEmpty { stringResource(R.string.channel_admin_no_description) }) }
+                    ?: stringResource(R.string.channel_admin_not_listed))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KitButton(icon = Icons.Filled.Public, label = stringResource(if (about.listed == null) R.string.channel_admin_list else R.string.channel_admin_describe),
+                        onClick = { listing = true })
+                    if (about.listed != null) {
+                        AskFirstButton(icon = Icons.Filled.PublicOff, label = stringResource(R.string.channel_admin_unlist),
+                            question = stringResource(R.string.ask_unlist, channel),
+                            onConfirm = { Connection.moderate(channel, JsonPrimitive("Unlist")) })
+                    }
+                }
+                if (about.listed != null && may(buildJsonObject { put("JoinRequests", true) })) {
+                    SwitchRow(
+                        label = stringResource(R.string.channel_admin_join_requests),
+                        checked = !about.noJoinRequests,
+                        onCheckedChange = { Connection.moderate(channel, buildJsonObject { put("JoinRequests", it) }) },
+                        description = stringResource(R.string.channel_admin_join_requests_about),
+                    )
+                }
+            }
+            if (about != null && may(buildJsonObject { put("AllowServer", "x") })) {
+                Heading(stringResource(R.string.channel_admin_servers))
+                Text(stringResource(R.string.channel_admin_servers_about))
+                KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.channel_admin_server), kind = FieldKind.PLAIN, modifier = Modifier.fillMaxWidth())
+                val domain = server.trim()
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KitButton(icon = Icons.Filled.AddCircle, label = stringResource(R.string.channel_admin_allow_server), enabled = domain.isNotEmpty(),
+                        onClick = { moderate("AllowServer", domain) })
+                    AskFirstButton(icon = Icons.Filled.RemoveCircle, label = stringResource(R.string.channel_admin_remove_server), enabled = domain.isNotEmpty(),
+                        question = stringResource(R.string.ask_remove_server, domain, channel),
+                        onConfirm = { moderate("RemoveServer", domain) })
+                    AskFirstButton(icon = Icons.Filled.Dns, label = stringResource(R.string.channel_admin_any_server),
+                        question = stringResource(R.string.ask_any_server, channel),
+                        onConfirm = { Connection.moderate(channel, JsonPrimitive("AnyServer")) })
+                }
+            }
+            if (about?.local == true && about.on != null && may(JsonPrimitive("OpenToServers"))) {
+                AskFirstButton(icon = Icons.Filled.Public, label = stringResource(R.string.channel_admin_open),
+                    description = stringResource(R.string.channel_admin_open_about),
+                    question = stringResource(R.string.ask_open, about.name, "#${about.name}@${about.on}"),
+                    onConfirm = { Connection.moderate(channel, JsonPrimitive("OpenToServers")) })
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (may(JsonPrimitive("MakePrivate"))) {
                     KitButton(icon = Icons.Filled.Lock, label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })
@@ -320,6 +404,17 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                 }
             }
         }
+    }
+    if (listing) {
+        OneFieldDialog(
+            title = stringResource(R.string.channel_admin_list),
+            label = stringResource(R.string.channel_admin_description),
+            hint = stringResource(R.string.channel_admin_description_about),
+            confirm = stringResource(R.string.channel_admin_list_button),
+            initial = about?.listed.orEmpty(),
+            allowEmpty = true,
+            onDismiss = { listing = false },
+        ) { d -> Connection.moderate(channel, buildJsonObject { put("List", buildJsonObject { put("description", d.ifEmpty { null }?.let(::JsonPrimitive) ?: JsonNull) }) }) }
     }
     changing?.let { (name, role) ->
         ConfirmDialog(

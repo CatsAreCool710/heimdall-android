@@ -188,6 +188,11 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                     KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel_reply), onClick = { replyTo = null }, style = ButtonStyle.TEXT)
                 }
             }
+            // A listener hears and reads only; the engine refuses their talking with its own words.
+            if ((state.find(target) as? fail.terrible.dev.heimdall.engine.Channel)?.listener == true) {
+                Text(stringResource(R.string.listener_only, name), Modifier.fillMaxWidth().padding(16.dp))
+                return@Column
+            }
             MessageComposer(
                 key = target.toJson(),
                 label = stringResource(R.string.message_to, name),
