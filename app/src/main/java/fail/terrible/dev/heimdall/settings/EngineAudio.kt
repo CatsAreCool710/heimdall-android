@@ -21,7 +21,7 @@ enum class EngineNoise { @SerialName("off") OFF, @SerialName("low") LOW, @Serial
 @Serializable
 /** Voice quality: Auto, which steps down when the connection cannot keep up, or one kept to. */
 enum class QualityChoice {
-    @SerialName("auto") AUTO, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
+    @SerialName("auto") AUTO, @SerialName("minimal") MINIMAL, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
     @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
 }
 
@@ -54,6 +54,8 @@ data class EngineAudioSettings(
     @SerialName("away_minutes") val awayMinutes: Int = 10,
     @SerialName("sync_volumes") val syncVolumes: Boolean = true,
     @SerialName("quality") val quality: QualityChoice = QualityChoice.AUTO,
+    /** How long each voice packet is, in ms: 0 for automatic, or 10, 20 or 40. */
+    @SerialName("packet_ms") val packetMs: Int = 0,
     @SerialName("duplex") val duplex: Duplex = Duplex.FULL,
     /** Missed turns play this much faster, in percent, keeping their pitch. */
     @SerialName("replay_speed") val replaySpeed: Int = 100,
@@ -83,7 +85,7 @@ object EngineAudio {
     fun load() {
         runCatching { json.decodeFromString<EngineAudioSettings>(uniffi.heimdall_mobile.audioSettings()) }
             .onSuccess { mutable.value = it }
-            .onFailure { Log.w(TAG, "audio settings would not read: $it") }
+            .onFailure { Log.w(TAG, "audio settings would not read: ${it.javaClass.simpleName}") }
     }
 
     /** Changes them as [change] says, and keeps the keys that changed. */

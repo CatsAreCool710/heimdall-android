@@ -312,6 +312,11 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     val enabled = typed.isNotEmpty() && notAbove
                     AskFirstButton(icon = Icons.AutoMirrored.Filled.Logout, label = stringResource(R.string.channel_admin_kick), enabled = enabled,
                         question = stringResource(R.string.ask_kick, typed, channel), onConfirm = { moderate("Kick", typed) })
+                    // Only for invite-only channels: a public one is joined by its name, so a new key keeps nobody out.
+                    if (about?.private == true && may(buildJsonObject { put("KickRekey", sample) })) {
+                        AskFirstButton(icon = Icons.Filled.Key, label = stringResource(R.string.channel_admin_kick_rekey), enabled = enabled,
+                            question = stringResource(R.string.ask_kick_rekey, typed, channel), onConfirm = { moderate("KickRekey", typed) })
+                    }
                     if (may(buildJsonObject { put("Ban", sample) })) {
                         AskFirstButton(icon = Icons.Filled.Block, label = stringResource(R.string.channel_admin_ban), enabled = enabled,
                             question = stringResource(R.string.ask_ban, typed, channel), onConfirm = { moderate("Ban", typed) })

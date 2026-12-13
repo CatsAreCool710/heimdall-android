@@ -35,7 +35,9 @@ class EngineEventTest {
         assertEquals(mapOf(Target(Target.Kind.CHANNEL, "Lobby") to 2), missed.counts)
         assertEquals(EngineEvent.LoginRefused("Invalid"), EngineEvent.parse("""{"LoginRefused":"Invalid"}"""))
         assertEquals(EngineEvent.Closed("Logged out."), EngineEvent.parse("""{"Closed":"Logged out."}"""))
-        assertEquals(EngineEvent.NeedsLink("ABCD-1234"), EngineEvent.parse("""{"NeedsLink":{"code":"ABCD-1234"}}"""))
+        val link = EngineEvent.parse("""{"NeedsLink":{"code":"ABCD-1234"}}""") as EngineEvent.NeedsLink
+        assertEquals("ABCD-1234", link.code)
+        assertEquals("NeedsLink", link.toString())
         assertEquals(
             EngineEvent.SecondFactorNeeded(totp = true, problem = null),
             EngineEvent.parse("""{"SecondFactorNeeded":{"totp":true,"problem":null}}"""),
@@ -82,7 +84,7 @@ class EngineEventTest {
         assertEquals(listOf(Role.ADMIN, null), lists.channels.map { it.level })
         val admin = (EngineEvent.parse(
             """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false,"local":true,"local_locked":true,"suspended_until":9}],"bots":[],""" +
-                """"settings":{"signups":"closed","talk_seconds":60,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
+                """"settings":{"signups":"closed","talk_seconds":60,"voice_quality":"high","voice_packet_ms":10,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
                 """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,""" +
                 """"channels":{"public":"admins","private":"nobody","per_account":3,"private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
                 """"reports":[{"id":"019b-4","from":"kim@example.org","about":{"kind":"person","address":"lee@example.org"},""" +

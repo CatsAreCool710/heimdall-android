@@ -36,7 +36,7 @@ class ConversationRowsTest {
     @Test
     fun howThisAccountStandsComesBeforeWhoCanHear() {
         assertEquals(
-            "channel, you are an owner, 2 requests to join, nobody else can hear, nobody online",
+            "channel, you are an Owner, 2 requests to join, nobody else can hear, nobody online",
             ConversationRows.channel(res, Channel(name = "Den", private = true, level = fail.terrible.dev.heimdall.engine.Role.OWNER, asking = 2), 0),
         )
         assertEquals(

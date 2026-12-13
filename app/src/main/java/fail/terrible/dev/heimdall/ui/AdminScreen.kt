@@ -35,6 +35,7 @@ import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
 import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
 import fail.terrible.dev.heimdall.engine.EngineEvent
 import fail.terrible.dev.heimdall.engine.ServerSettings
+import fail.terrible.dev.heimdall.engine.VoiceQuality
 import fail.terrible.dev.heimdall.ui.kit.PagedScreen
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -579,6 +580,8 @@ private fun ServerSettingsPage(now: ServerSettings) {
     var inviteDays by rememberSaveable(now) { mutableIntStateOf(now.invites.days) }
     var perMember by rememberSaveable(now) { mutableIntStateOf(now.invites.perMember) }
     var announceDays by rememberSaveable(now) { mutableIntStateOf(now.announcementDays) }
+    var voiceQuality by rememberSaveable(now) { mutableStateOf(now.voiceQuality) }
+    var voicePacketMs by rememberSaveable(now) { mutableIntStateOf(now.voicePacketMs) }
     var publicMakers by rememberSaveable(now) { mutableStateOf(now.channels.public) }
     var privateMakers by rememberSaveable(now) { mutableStateOf(now.channels.private) }
     var perAccount by rememberSaveable(now) { mutableIntStateOf(now.channels.perAccount) }
@@ -602,6 +605,32 @@ private fun ServerSettingsPage(now: ServerSettings) {
     )
     KitNumberField(value = talk, range = 1..600, onCommit = { talk = it }, label = stringResource(R.string.admin_talk_seconds),
         hint = stringResource(R.string.server_settings_talk_about))
+    ChoiceSetting(
+        label = stringResource(R.string.server_settings_voice_quality),
+        choices = listOf(
+            Choice(VoiceQuality.MINIMAL, stringResource(R.string.settings_quality_minimal), stringResource(R.string.settings_quality_minimal_about)),
+            Choice(VoiceQuality.ULTRA_LOW, stringResource(R.string.settings_quality_ultra_low), stringResource(R.string.settings_quality_ultra_low_about)),
+            Choice(VoiceQuality.VERY_LOW, stringResource(R.string.settings_quality_very_low), stringResource(R.string.settings_quality_very_low_about)),
+            Choice(VoiceQuality.LOW, stringResource(R.string.settings_quality_low), stringResource(R.string.settings_quality_low_about)),
+            Choice(VoiceQuality.MEDIUM, stringResource(R.string.settings_quality_medium), stringResource(R.string.settings_quality_medium_about)),
+            Choice(VoiceQuality.STANDARD, stringResource(R.string.settings_quality_standard), stringResource(R.string.settings_quality_standard_about)),
+            Choice(VoiceQuality.HIGH, stringResource(R.string.settings_quality_high), stringResource(R.string.settings_quality_high_about)),
+        ),
+        selected = voiceQuality,
+        onSelect = { voiceQuality = it },
+    )
+    Text(stringResource(R.string.server_settings_voice_quality_about))
+    ChoiceSetting(
+        label = stringResource(R.string.server_settings_voice_packets),
+        choices = listOf(
+            Choice(10, stringResource(R.string.settings_packets_10), stringResource(R.string.settings_packets_10_about)),
+            Choice(20, stringResource(R.string.settings_packets_20), stringResource(R.string.settings_packets_20_about)),
+            Choice(40, stringResource(R.string.settings_packets_40), stringResource(R.string.settings_packets_40_about)),
+        ),
+        selected = voicePacketMs,
+        onSelect = { voicePacketMs = it },
+    )
+    Text(stringResource(R.string.server_settings_voice_packets_about))
     Heading(stringResource(R.string.server_settings_history))
     KitNumberField(value = textDays, range = 0..3650, onCommit = { textDays = it }, label = stringResource(R.string.server_settings_text_days))
     KitNumberField(value = textCount, range = 0..1_000_000, onCommit = { textCount = it }, label = stringResource(R.string.server_settings_text_count))
@@ -639,6 +668,8 @@ private fun ServerSettingsPage(now: ServerSettings) {
             if (typed != now.name.orEmpty()) put("name", typed)
             if (signups != now.signups) put("signups", EngineEvent.json.encodeToJsonElement(SignupMode.serializer(), signups))
             if (talk != now.talkSeconds) put("talk_seconds", talk)
+            if (voiceQuality != now.voiceQuality) put("voice_quality", EngineEvent.json.encodeToJsonElement(VoiceQuality.serializer(), voiceQuality))
+            if (voicePacketMs != now.voicePacketMs) put("voice_packet_ms", voicePacketMs)
             if (textDays != now.history.textDays) put("text_days", textDays)
             if (textCount != now.history.textCount) put("text_count", textCount)
             if (voiceHours != now.history.voiceHours) put("voice_hours", voiceHours)

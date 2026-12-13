@@ -159,9 +159,9 @@
     <string name="menu_log_out">Log out</string>
     <string name="back">Back</string>
     <string name="row_channel">channel</string>
-    <string name="row_you_are_moderator">you are a moderator</string>
-    <string name="row_you_are_admin">you are an admin</string>
-    <string name="row_you_are_owner">you are an owner</string>
+    <string name="row_you_are_moderator">you are a Moderator</string>
+    <string name="row_you_are_admin">you are an Admin</string>
+    <string name="row_you_are_owner">you are an Owner</string>
     <string name="row_listener">you are a listener</string>
     <string name="row_guest_until">guest until %1$s</string>
     <plurals name="row_asking">

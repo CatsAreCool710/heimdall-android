@@ -102,7 +102,10 @@ sealed interface EngineEvent {
     data class Missed(val counts: Map<Target, Int>) : EngineEvent
     data class LoginRefused(val refusal: String) : EngineEvent
     data class SecondFactorNeeded(val totp: Boolean, val problem: String?) : EngineEvent
-    data class NeedsLink(val code: String) : EngineEvent
+    /** The code to link this device with. Never logged. */
+    class NeedsLink(val code: String) : EngineEvent {
+        override fun toString() = "NeedsLink"
+    }
     data object Linked : EngineEvent
     data class SignupPending(val address: String) : EngineEvent
     data class Say(val text: String) : EngineEvent
@@ -480,7 +483,7 @@ data class AdminState(
     val pending: List<PendingSignup> = emptyList(),
     val accounts: List<AccountInfo> = emptyList(),
     val bots: List<PendingBot> = emptyList(),
-    val settings: ServerSettings = ServerSettings(),
+    val settings: ServerSettings,
     val reports: List<Report> = emptyList(),
     /** This device's number for each report, which [Connection.staffReport] takes. */
     @SerialName("report_numbers") val reportNumbers: List<Int> = emptyList(),
@@ -496,6 +499,10 @@ data class ServerSettings(
     val signups: SignupMode = SignupMode.CLOSED,
     /** The talk time limit anywhere, in seconds. */
     @SerialName("talk_seconds") val talkSeconds: Int = 60,
+    /** The highest voice quality anyone talks at on this server. */
+    @SerialName("voice_quality") val voiceQuality: VoiceQuality,
+    /** The shortest voice packets anyone sends, in ms: 10, 20 or 40. */
+    @SerialName("voice_packet_ms") val voicePacketMs: Int,
     /** The most history kept for those who were away. */
     val history: Retention = Retention(0, 0, 0, 0),
     val invites: InviteRules = InviteRules(),
@@ -503,6 +510,13 @@ data class ServerSettings(
     @SerialName("announcement_days") val announcementDays: Int = 7,
     val channels: ChannelRules = ChannelRules(),
 )
+
+/** A voice quality, lowest first (heimdall-proto's `VoiceQuality`). */
+@Serializable
+enum class VoiceQuality {
+    @SerialName("minimal") MINIMAL, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
+    @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
+}
 
 /** Who may make channels, and how many (heimdall-proto's `ChannelRules`). */
 @Serializable

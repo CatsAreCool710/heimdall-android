@@ -109,8 +109,9 @@ internal fun forgetThemes() {
 
 /** The themes added, by name, read from their folders. */
 internal fun installedThemes(context: Context): List<SoundTheme> = themeCache ?: run {
-    val dirs = themesDir(context).listFiles { f -> f.isDirectory }.orEmpty()
-    dirs.mapNotNull { dir ->
+    // The engine's list of packs, so the app shows the packs the engine can play.
+    val root = themesDir(context)
+    uniffi.heimdall_mobile.soundPacks().map { File(root, it) }.map { dir ->
         // A pack with no theme.txt, as one made by changing a sound, is named by its folder.
         val info = runCatching { parseThemeInfo(File(dir, THEME_INFO).readText()) }.getOrNull() ?: ThemeInfo(dir.name, "")
         SoundTheme(dir.name, info, themeSoundMatches(dir.list().orEmpty().sorted()))

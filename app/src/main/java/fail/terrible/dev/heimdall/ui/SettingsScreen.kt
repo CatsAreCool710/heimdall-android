@@ -357,6 +357,7 @@ private fun InputPage() {
         stringResource(R.string.settings_quality),
         listOf(
             Choice(QualityChoice.AUTO, stringResource(R.string.settings_quality_auto), stringResource(R.string.settings_quality_auto_about)),
+            Choice(QualityChoice.MINIMAL, stringResource(R.string.settings_quality_minimal), stringResource(R.string.settings_quality_minimal_about)),
             Choice(QualityChoice.ULTRA_LOW, stringResource(R.string.settings_quality_ultra_low), stringResource(R.string.settings_quality_ultra_low_about)),
             Choice(QualityChoice.VERY_LOW, stringResource(R.string.settings_quality_very_low), stringResource(R.string.settings_quality_very_low_about)),
             Choice(QualityChoice.LOW, stringResource(R.string.settings_quality_low), stringResource(R.string.settings_quality_low_about)),
@@ -366,6 +367,17 @@ private fun InputPage() {
         ),
         e.quality,
         { v -> EngineAudio.update { it.copy(quality = v) } },
+    )
+    ChoiceSetting(
+        stringResource(R.string.settings_packets),
+        listOf(
+            Choice(0, stringResource(R.string.settings_packets_auto), stringResource(R.string.settings_packets_auto_about)),
+            Choice(10, stringResource(R.string.settings_packets_10), stringResource(R.string.settings_packets_10_about)),
+            Choice(20, stringResource(R.string.settings_packets_20), stringResource(R.string.settings_packets_20_about)),
+            Choice(40, stringResource(R.string.settings_packets_40), stringResource(R.string.settings_packets_40_about)),
+        ),
+        e.packetMs,
+        { v -> EngineAudio.update { it.copy(packetMs = v) } },
     )
 }
 
