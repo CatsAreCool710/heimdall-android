@@ -10,8 +10,10 @@
 - After the phone restarts, Android may keep incoming voice silent until
   you open Heimdall once. A notification asks you to.
 - Check that you aren't deafened (**More options**), that the
-  conversation's voice isn't muted and its volume isn't 0%, and that you
-  haven't chosen **Hear only this conversation** for another one.
+  conversation's voice isn't muted and its volume isn't 0%, that you
+  haven't chosen **Solo** for a contact, that a channel isn't
+  disconnected, and, in **Listening…**, that you aren't listening to one
+  channel at a time or scanning without it.
 - With Do Not Disturb on, see **Voice in Do Not Disturb** in **Settings** >
   **Notifications**.
 

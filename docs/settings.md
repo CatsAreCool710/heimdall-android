@@ -84,6 +84,9 @@ page, for things only it has, such as passkeys and two-step verification.
     pitch.
   - **Hear yourself from other devices**: when off, the phone says that
     you're talking from another device instead.
+  - **Play missed voice from contacts on coming back**: off by default.
+    When Heimdall connects again, voice messages from contacts that you
+    missed play by themselves.
 
 ## Sounds and vibration
 
@@ -113,6 +116,36 @@ page, for things only it has, such as passkeys and two-step verification.
   sounds, and message and invite sounds. Each sound has **Preview**,
   **Change**, to an Android sound or an audio file, or back to the
   built-in one, and a vibration switch.
+
+## Privacy
+
+- **Local to this server**: off by default, unless your server starts new
+  accounts local. People on other servers can't find you, add you, invite
+  you or reach you, and you can't add contacts on other servers or be in
+  channels other servers reach. If you're in such channels, Heimdall names
+  them and asks first, and **Yes** leaves them. When your server's staff
+  set it, the switch can't be changed, and says so.
+- **Contact requests and channel invites reach you from**: **Anyone**, the
+  default; **People on my server**; or **My contacts**, where channel
+  invites come only from your contacts and contact requests from nobody.
+  Others are dropped, and their senders aren't told.
+- **Reports**:
+  - **Your reports…**: the reports you sent, newest first, each with
+    **Take back** while the admins haven't resolved it. Heimdall asks
+    first.
+  - **Report drafts…**: reports that weren't sent, oldest first, kept on
+    this phone only. **Review and send…** shows one exactly as it goes,
+    and nothing is sent until **Send**. **Delete** asks first.
+- **Blocked people and servers**: contact requests and channel invites
+  from these don't reach you, and what people on a blocked server say or
+  write in channels isn't played, shown or kept. They aren't told.
+  - **Block whom**: an address, such as kim@example.net, or @ and a
+    server's domain, such as @example.net, for everyone on that server.
+    **Block** asks first.
+  - Each blocked person or server, with **Unblock**.
+
+**Block…** in a contact's **Conversation options** blocks them, or
+everyone on their server.
 
 ## Notifications
 

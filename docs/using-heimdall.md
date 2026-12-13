@@ -2,28 +2,58 @@
 
 ## The tabs
 
-Once you're logged in, Heimdall opens on three tabs at the bottom of the
+Once you're logged in, Heimdall opens on tabs at the bottom of the
 screen:
 
 - **Contacts**: your contacts.
-- **Channels**: the channels you're in.
-- **Requests**: channel invitations and contact requests waiting for you.
+- **Private**: your private channels.
+- **Public**: your public channels.
+- **Local**: channels on your own server only. This tab is there only
+  when you're in one, or when your server has any.
+- **Requests**: channel invitations, contact requests, and requests to
+  join channels you help run.
 
-A tab with something new says how much in its name, such as "Requests, 2
-new". On **Contacts** and **Channels** that's how many conversations have
-unread messages or missed voice messages; on **Requests**, how many
-invitations and requests are waiting. Each tab keeps its place in its
-list when you switch to another.
+An account local to its server has no **Public** tab unless it's in a
+public channel; see [Local to this server](settings.md#privacy).
 
-The first line of **Contacts** and **Channels** says how many are online,
-such as "3 with people online" or "nobody online", and how many voice
-messages you've missed there.
+A tab with something new says how much in its name, such as "Private
+channels, 2 new". On **Contacts** and the channel tabs that's how many
+conversations have unread messages or missed voice messages; on
+**Requests**, how many invitations and requests are waiting. Each tab
+keeps its place in its list when you switch to another.
+
+The first line of **Contacts** and the channel tabs says how many are
+online, such as "3 with people online" or "nobody online", and how many
+voice messages you've missed there.
+
+### Kinds of channel
+
+- **Private**: invite-only. People join with an invitation or an invite
+  link. Up to 100 members on a server as it starts. A private channel
+  takes people from your server only, unless its maker chose **Other
+  servers too**.
+- **Public**: anyone can find it and join, on your server and others. Up
+  to 1,000 members on a server as it starts.
+- **Local**: anyone on your server can find it and join. Other servers
+  can't reach it. Up to 1,000 members on a server as it starts.
+
+A public channel's address is `#Name@example.org`; a local channel's is
+`&Name`. A row says the channel's name, the server it's on when that's
+another server, its kind, and who made a private channel, such as "test,
+private, made by Kim, this server only". A nickname you gave it comes
+first. Someone on another server is named with their server, such as
+"Kim (example.net)".
 
 Each row has the conversation's name, then its details:
 
-- for a channel: invite-only or not, how many are online, how many can
-  hear, and how many messages are unread or voice messages missed;
-- for a contact: online, away, busy or offline, verified, whether your
+- for a channel: "channel", pinned or not, your level on its staff ("you
+  are an owner"), "you are a listener" when you only listen, "guest
+  until" and a time when your guest pass ends, how many ask to join, then
+  "disconnected" or "cannot be reached" in place of the counts, or how
+  many are online, how many can hear, and how many messages are unread or
+  voice messages missed;
+- for a contact: online, away, busy or offline, verified, "local to this
+  server", "cannot be reached" when their server can't be, whether your
   contact request is still pending, and the same counts;
 - notifications muted, voice muted, or a volume other than 100%.
 
@@ -35,8 +65,10 @@ first.
 ### Requests
 
 **Channel invitations** lists each invitation with the channel, whether
-it's invite-only, and who it's from: a contact, a verified contact, or
-someone you don't know. Choose **Join** or **Decline**.
+it's invite-only, who it's from (a contact, a verified contact, or
+someone you don't know), and what the channel is and who made it, as the
+sender says, such as "A private channel made by kim@example.org. It is
+not one of example.org's own channels." Choose **Join** or **Decline**.
 
 **Auto-join channels from contacts** joins channels your contacts invite
 you to without asking. It's off by default.
@@ -44,20 +76,42 @@ you to without asking. It's off by default.
 **Contact requests** lists each person who asked to be your contact.
 Choose **Add contact** or **Decline**.
 
+**Requests to join your channels**, for a channel's admins and owners,
+lists each channel people ask to join, with how many. **Answer…** lists
+who asks, each with **Let in** or **Decline**. Heimdall asks before
+declining; they're told only that it was declined.
+
 ## More options
 
 **More options**, at the top right, changes with the tab you're on. On
 every tab, in this order:
 
-- **Create channel…**: a name, **Invite-only**, on by default, where only
-  people invited, or with the channel's link, can join; a talk time limit;
-  a welcome message; and people to invite.
+- **Create channel…**: a name; **Kind of channel**: **Private**,
+  **Public** or **Local**, starting with the tab's kind, or **Private** on
+  other tabs and where you can't create public channels; for a private
+  channel, **A private channel takes people from**: **This server only**,
+  the default, or **Other servers too**; a talk time limit; a welcome
+  message; and people to invite. Under the kinds, how many of that kind
+  you have and may have, such as "Private channels: 2 of 25 used." A name
+  that is, or looks like, a public channel's on your server's list is
+  asked about first.
 - **Find a channel…**: join a public channel on your server, by name.
 - **Add contact…**: by address. They get a contact request, and become a
   contact when they accept.
-- **Join with a link…**, on **Channels** and **Requests** only: a
-  channel's link, or an invitation to a server, pasted or scanned.
-- **Sort conversations…**, on **Contacts** and **Channels** only: in the
+- **Public channels…**, on the channel tabs: your server's public list,
+  with **Join**, or **Ask to join** for an invite-only channel that takes
+  requests; Heimdall asks first. **Another server…** shows another
+  server's list, by its domain.
+- **Listening…**, on the channel tabs: see [listening](#listening).
+- **Join with a link…**, on the channel tabs and **Requests**: a
+  channel's invite link, a contact link, or an invitation to a server,
+  pasted or scanned. For a channel or contact link Heimdall first says
+  what it is, such as "Join test? A private channel made by
+  kim@example.org.", and acts only on **Yes**. Links opened from another
+  app are asked about the same way, once you're logged in.
+- **Share a contact link…** and **Contact links…**, on **Contacts**: see
+  [contact links](#contact-links).
+- **Sort conversations…**, on **Contacts** and the channel tabs: in the
   order added, by name, online first, or most recent first, on this phone
   or on every device.
 - **Status…**: Available, Away, Busy (no notifications) or Invisible
@@ -76,6 +130,19 @@ every tab, in this order:
   address is shown instead.
 - **About Heimdall**: see [About Heimdall](#about-heimdall).
 - **Exit**: disconnects and closes Heimdall. You stay logged in.
+
+### Contact links
+
+**Share a contact link…** asks how long it lasts (**1 hour**, **1 day**,
+**7 days**, the default, or **Does not end**), how many people it works
+for (**1 person**, the default, **5 people**, **25 people** or **Any
+number of people**), and an optional **Label**, which your server can
+read. **Make link** shows it once, as a link and a QR code, to share.
+Whoever has it can send you a contact request whatever requests you take
+otherwise; the request still waits for your answer.
+
+**Contact links…** lists the open ones, each with **Revoke**, and
+**Revoke all**. Heimdall asks first. Your contacts stay.
 
 Your server may give you a test contact, read as "test contact, plays back
 what you say", for trying your microphone and sound.
@@ -163,18 +230,59 @@ arrive, such as "Kim in Lobby: on my way"; see
 - **Nudge**: a short buzz and sound on their phone.
 - **Who can hear**: who's in the conversation, who's online, who's
   verified, and anyone who isn't your contact.
-- **Hear only this conversation**, and **Hear all conversations** to undo
-  it.
 - **Mute voice** or **Unmute voice**: hear nothing from this conversation;
   messages and notifications still come.
 - **Read messages aloud…**: always, never, or as the app setting says, for
   this conversation.
-- For a contact: **Verify…** and **Report…**.
-- For a channel: **Share link…**, **Invite someone…**, and **Manage
-  channel…** if you're on its staff.
+- For a contact: **Verify…**, **Report…** and **Block…**: see
+  [blocking](settings.md#privacy). **Solo** hears only this contact, and
+  **End solo** hears everyone again. Solo is for contacts; a channel is
+  disconnected instead.
+- For a channel: **Disconnect** or **Connect again**: you stay a member,
+  and hear nothing from it while it's disconnected. Its messages still
+  arrive.
+- For a channel: **Invite link…**, **Invite links…**, **Invite
+  someone…**, **Nickname…**, **Report…**, and for its staff **Reports to
+  the staff…** and **Manage channel…**.
 - **Delete history…**: deletes this conversation's history from this phone
   only. Other people keep their copies.
 - **Remove contact…** or **Leave channel…**.
+
+### Invite links
+
+**Invite link…** on a private channel asks:
+
+- **The link lasts**: **1 hour**, **1 day**, **7 days**, the default, or
+  **Does not end**.
+- **The link lets in**: **1 person**, **5 people**, **25 people**, the
+  default, or **Any number of people**.
+- **Whoever joins is**: **A member**, the default, **A guest for 1
+  hour**, **A guest for 1 day**, **A guest for 1 week**, or **A guest for
+  a number of days**, 1 to 30. A guest leaves the channel when the time
+  ends, unless an admin keeps them as a member.
+- **Whoever joins only listens**, off by default: they hear and read, and
+  can't talk, write or react.
+- **Label (optional)**: shown in the list of invite links. The server can
+  read it.
+
+**Make link** shows the link once, as a link and a QR code, with what it
+does. A public channel's link is shown at once, with no questions.
+
+**Invite links…** lists the channel's open links, each with **Revoke**;
+its admins and owners see everyone's, and have **Revoke all**. Heimdall
+asks first. Those who joined with a link stay.
+
+### Nicknames
+
+**Nickname…** gives a channel your own name for it, said and shown
+before its real name. Only your own devices know it. Leave it empty for
+none.
+
+### Listeners
+
+In a channel where you only listen, the conversation says "You are a
+listener in" and the channel's name, in place of **Message to** and the
+talk button.
 
 ### Verifying a contact
 
@@ -186,10 +294,59 @@ keys** once you've checked the words again.
 
 ### Reporting someone
 
-**Report…** on a contact, or **Report** on someone's message, sends a
-report to the server's moderators, with your reason. A reported message
-goes with it as its text. The moderators see the report, who it's about,
-and the conversation's name.
+**Report…** on a contact, **Report** on someone's message, or reporting a
+channel, opens **Report** and the name **to** your server's **admins**:
+
+- what it sends: only what you tick, with your note. The person isn't
+  told who reported. In a conversation with a contact, they may be able
+  to tell it was you. What is sent is a copy in plain words and plain
+  recordings, not proof of what was said;
+- **What happened**: spam, harassment, hate, sexual content,
+  impersonation, illegal content, or other. Spam to start for someone who isn't
+  your contact, harassment otherwise;
+- **What will be sent**: their latest messages here, each to tick, with
+  the one you reported ticked. A voice message has **Play the
+  recording**, and **Stop playing** stops it;
+- **Include the recordings of voice messages you tick**, on by default;
+- **Note for the admins (optional)**, at most 1,000 characters;
+- for someone on another server: **Let** your server **pass this on to**
+  their server's admins, off by default, with **Include my name if it is
+  passed on** and **Pass my note on too**;
+- in a channel: **Also send to** the channel's **admins**, off by
+  default, with **Include my name** for them;
+- **Block** them **too**, off by default.
+
+**Review…** shows the report exactly as it goes. Nothing is sent until
+**Send**; **Back** returns to the form. A report that couldn't be sent is
+kept as a draft: see [your reports](settings.md#privacy).
+
+## Listening
+
+**Listening…**, in **More options** on the channel tabs, sets how you hear
+your channels. Changes to **Listen to** and **Talk back** take effect at
+once; the rest takes effect on **Save**.
+
+- **Listen to**:
+  - **All channels**, the default: every connected channel is heard.
+  - **One channel at a time**: only the selected channel is heard live.
+    The others stay connected, their messages arrive, and their voice is
+    kept as missed voice messages.
+  - **Scan**: the channels on the scan list are heard, one voice at a
+    time.
+- With all channels: **Talk back to the last channel heard**, off by
+  default: the push-to-talk key talks to the channel you last heard, for
+  the hold time. **Connect all** and **Disconnect all**, which asks
+  first.
+- With scan: **Scan list**, a switch for each channel, and **Priority
+  channel**, whose voice cuts in on another's, **None** by default.
+- With scan, or with talk back on: **Hold time in seconds, 0 to 30**, 4 by
+  default: how long the push-to-talk key stays on a channel after a voice
+  ends there; and **When the push-to-talk key talks somewhere else**:
+  **Say the channel's name**, the default, **Play a sound**, or
+  **Nothing**.
+
+While the key is held on a channel, the notification's **Talk to** names
+that channel.
 
 ## Headsets
 

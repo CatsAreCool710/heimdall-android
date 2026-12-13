@@ -20,7 +20,38 @@ its staff. It shows the channel's staff and its settings, then:
   least one owner.
 
 Type the person's **Address or name**, then choose what to do. Heimdall
-asks before each one.
+asks before each one. For the same person, its admins also have:
+
+- **Make a listener**: they hear and read, and can't talk, write or
+  react. **Make a full member** undoes it.
+- **Keep as a member**: a guest whose pass would end stays a member.
+
+Then, where your level allows:
+
+- **Members may send reports to the staff**, on by default: members can
+  report what is said in the channel to its staff, as well as to the
+  server's.
+- For an invite-only channel, **Members may invite**, the default, or
+  **Only staff invite**.
+- **Public list**, for an invite-only channel's owners: whether it's on
+  your server's public list. **Put on the public list…** asks for a
+  **Description**, which the server and everyone who sees the list learn
+  with the channel's name; **Change the description…**; and **Take off
+  the public list**, which asks first. Once listed, **People may ask to
+  join**, on by default: those who see it on the list can ask, and you let
+  them in or decline on the **Requests** tab.
+- **Servers**: with no list of servers, the channel takes people from any
+  server. **Allow server** starts or adds to the list, after which only
+  people on the servers on it can be in the channel. **Take off the
+  list** removes that server's people, and **Allow any server** deletes
+  the list; both ask first.
+- **Open to other servers**, for a local channel's owners: it moves to its
+  new address, such as `#General@example.org`, and old links stop
+  working. It can't be made local again. Heimdall asks first.
+
+**Reports to the staff…**, in a channel's **Conversation options**, lists
+the reports members sent to its staff, which your phone keeps, each with
+**Read** and **Delete**.
 
 ## Server staff
 
@@ -30,16 +61,40 @@ options** on their own, opening straight to that page; **Back** from them
 returns to the tabs. Each page is there only for the levels that can use
 it:
 
-- **Reports** (moderators): reports people have sent, each with who sent
-  it, who it's about, the reason and the reported message. **Dismiss** it,
-  or keep the person out of the channel it was about.
+- **Reports** (moderators): reports people have sent, numbered, each with
+  who it's about, who sent it, the channel, what happened, the note, how
+  many items, and any server it came from or was passed on to.
+  **Dismiss** it, mark it **Acted on**, **Act on…** the person, **Pass
+  on** a report the sender let your server pass on to the person's own
+  server (asked first), or keep the person out of the channel it was
+  about.
 - **Channels** (moderators): every channel on the server, with its owners,
-  members and how many are online. **Delete channel**, keep someone out of
-  a channel, or let them back in.
+  members, how many are online, whether it's suspended, and its own member
+  limit. **Delete channel**; keep someone out of a channel, or let them
+  back in; **Suspend**, with an optional reason for the server's record,
+  where nobody opens it, and **Lift the suspension**; and **Member
+  limit…**, the channel's own number, 0 for no limit, or empty for the
+  server's number for its kind.
 - **Sign-ups** (admins): the people waiting for approval, each with their
   note. **Approve** or **Reject**.
-- **Accounts** (admins): every account. **Disable** logs someone out
-  everywhere until an admin enables the account again. Owners also set
+- **Accounts** (admins): every account, with whether it's suspended, kept
+  out of public channels, or local to this server. **Disable** logs
+  someone out everywhere until an admin enables the account again. **Act
+  on…** chooses:
+  - **Warn**: their apps show it once, as from the server's admins;
+  - **Suspend**, for **1 hour**, **1 day**, the default, **3 days**, **7
+    days** or **30 days**, with a reason they're told: they're logged out
+    everywhere and can't log in until it ends; **End the suspension**
+    undoes it;
+  - **Keep out of public channels**, with a reason for the server's
+    record, which they aren't told; **Let back into public channels**
+    undoes it.
+
+  **Make local** makes an account local to this server, which they can't
+  change back themselves, and asks first; **Let reach other servers**
+  undoes it. **Invite-only channels…** gives one account its own number
+  of invite-only channels, 0 for no limit, or empty for the server's
+  number. Owners also set
   each account's role: Moderator, Admin or None. Owners themselves are
   made on the server, not in the app, and an owner's role can't be changed
   here.
@@ -52,11 +107,22 @@ it:
   (anyone, anyone with admin approval, or admins only, though invites
   still work), the talk time limit, how
   long the server keeps history for members who are offline, invites, and
-  channels: who can create public and invite-only channels, the most
-  channels per account and members per channel, and channels everyone
-  joins. Keeping less history deletes what is older from the server, for
+  channels: who can create public channels (**Server staff only**, the
+  default, **Everyone**, **The server's admins and owners** or **Nobody**)
+  and invite-only channels (**Everyone**, the default, or the same
+  choices), the most public channels per account (0, no limit, by
+  default), **Invite-only channels per account** (25 by default), the
+  most **Members of an invite-only channel** (100) and **Members of a
+  public channel** (1,000), 0 each for no limit, and channels everyone
+  joins. The server's staff aren't limited. Keeping less history deletes what is older from the server, for
   everyone, so Heimdall asks first.
-- **Server** (owners): **Schedule restart**, in some minutes and with a
+- **Server** (owners): **Pairing ticket**: **Lasts, in minutes**, 30 by
+  default, 1 to 1,440, and **Make a pairing ticket**, shown once to give
+  to another server's operator in a way you trust. It pairs that server
+  with yours, once. Then **Schedule restart**, in some minutes and with a
   reason shown to everyone, and **Cancel restart**.
+
+Whether new accounts start local to the server is set in the server's own
+settings, not in the app.
 
 **Open admin page in browser** opens the server's own admin page.

@@ -210,8 +210,8 @@
     <string name="conversation_read_aloud">Read messages aloud…</string>
     <string name="conversation_remove">Remove contact…</string>
     <string name="conversation_leave">Leave channel…</string>
-    <string name="conversation_solo">Hear only this conversation</string>
-    <string name="conversation_unsolo">Hear all conversations</string>
+    <string name="conversation_solo">Solo</string>
+    <string name="conversation_unsolo">End solo</string>
     <string name="conversation_verify">Verify…</string>
     <string name="conversation_voice_off">Mute voice</string>
     <string name="conversation_voice_on">Unmute voice</string>

@@ -135,6 +135,7 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
         Target.Kind.CHANNEL -> {
             MenuItem(stringResource(R.string.conversation_link), Icons.Filled.Share, close) { open(ConversationAction.LINK) }
             MenuItem(stringResource(R.string.conversation_links), Icons.Filled.Link, close) { open(ConversationAction.LINKS) }
+            MenuItem(stringResource(R.string.report_menu), Icons.Filled.Flag, close) { open(ConversationAction.REPORT) }
             if (a.admin) MenuItem(stringResource(R.string.staff_reports_menu), Icons.Filled.Flag, close) { open(ConversationAction.STAFF_REPORTS) }
             MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
             MenuItem(stringResource(R.string.conversation_nickname), Icons.Filled.Edit, close) { open(ConversationAction.NICKNAME) }
