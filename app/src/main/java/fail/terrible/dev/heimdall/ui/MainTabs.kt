@@ -101,7 +101,13 @@ object MainTabs {
         add(MenuItem.CREATE_CHANNEL)
         add(MenuItem.FIND_CHANNEL)
         add(MenuItem.ADD_CONTACT)
+        // The server's public list: its public and local channels, and invite-only ones it lists.
+        if (tab.showsChannels) add(MenuItem.PUBLIC_LIST)
         if (tab.showsChannels || tab == MainTab.REQUESTS) add(MenuItem.JOIN_LINK)
+        if (tab == MainTab.CONTACTS) {
+            add(MenuItem.SHARE_CONTACT_LINK)
+            add(MenuItem.CONTACT_LINKS)
+        }
         if (tab.showsChannels || tab == MainTab.CONTACTS) add(MenuItem.SORT)
         add(MenuItem.STATUS)
         add(MenuItem.DEAFEN)
@@ -121,6 +127,6 @@ object MainTabs {
 
 /** An item of More options. */
 enum class MenuItem {
-    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, JOIN_LINK, SORT, STATUS, DEAFEN, VOICE_ACTIVITY,
+    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS, SORT, STATUS, DEAFEN, VOICE_ACTIVITY,
     MESSAGE_OF_THE_DAY, REPORTS, SERVER_SETTINGS, SERVER_STAFF, SETTINGS, HELP, ABOUT, EXIT,
 }

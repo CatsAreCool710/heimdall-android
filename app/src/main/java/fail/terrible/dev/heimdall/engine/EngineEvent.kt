@@ -52,7 +52,22 @@ sealed interface EngineEvent {
     /** Who can hear a conversation, as asked for. */
     data class Audience(val audience: AudienceInfo) : EngineEvent
     /** A channel's link, to share. */
-    data class ChannelLink(val channel: String, val link: String, val private: Boolean) : EngineEvent
+    /** A new invite link to a channel, once: it can't be shown again. Never logged. */
+    class ChannelLink(val channel: String, val link: String, val private: Boolean, val about: String = "") : EngineEvent {
+        override fun toString() = "ChannelLink($channel)"
+    }
+    /** A channel's open invite links, and the lines that say them. */
+    data class ChannelLinks(val channel: String, val links: List<TicketInfo>, val lines: List<String>) : EngineEvent
+    /** A server's public list ([domain] null for the account's own). */
+    data class PublicChannels(val domain: String?, val channels: List<ListedChannel>, val lines: List<String>) : EngineEvent
+    /** Who asks to join a channel this account helps run; [asked] when it answers a request for them. */
+    data class JoinRequests(val channel: String, val waiting: List<JoinRequest>, val lines: List<String>, val asked: Boolean) : EngineEvent
+    /** A new contact link, once. Never logged. */
+    class ContactLink(val link: String, val about: String) : EngineEvent {
+        override fun toString() = "ContactLink"
+    }
+    /** The account's open contact links, and the lines that say them. */
+    data class ContactLinks(val links: List<TicketInfo>, val lines: List<String>) : EngineEvent
     /** A contact's safety words, to compare. */
     data class SafetyWords(val contact: String, val rows: List<SafetyRow>) : EngineEvent
     /** The server's message of the day, or none. */
@@ -149,7 +164,12 @@ sealed interface EngineEvent {
                 "Vox" -> Vox(body.jsonPrimitive.booleanOrNull ?: false)
                 "ServerName" -> ServerName((body as? JsonPrimitive)?.contentOrNull)
                 "Audience" -> Audience(json.decodeFromJsonElement<AudienceInfo>(body))
-                "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private) }
+                "ChannelLink" -> json.decodeFromJsonElement<ChannelLinkBody>(body).let { ChannelLink(it.channel, it.link, it.private, it.about) }
+                "ChannelLinks" -> json.decodeFromJsonElement<ChannelLinksBody>(body).let { ChannelLinks(it.channel, it.links, it.lines) }
+                "PublicChannels" -> json.decodeFromJsonElement<PublicChannelsBody>(body).let { PublicChannels(it.domain, it.channels, it.lines) }
+                "JoinRequests" -> json.decodeFromJsonElement<JoinRequestsBody>(body).let { JoinRequests(it.channel, it.waiting, it.lines, it.asked) }
+                "ContactLink" -> json.decodeFromJsonElement<ContactLinkBody>(body).let { ContactLink(it.link, it.about) }
+                "ContactLinks" -> json.decodeFromJsonElement<ContactLinksBody>(body).let { ContactLinks(it.links, it.lines) }
                 "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words) }
                 "Motd" -> Motd((body as? JsonPrimitive)?.contentOrNull)
                 "Invites" -> Invites(json.decodeFromJsonElement<List<InviteInfo>>(body))
@@ -515,6 +535,10 @@ data class Invitation(
     val contact: Boolean = false,
     /** From a contact whose safety words were compared. */
     val verified: Boolean = false,
+    /** Who made the channel, as the sender says: a claim until it opens. */
+    val maker: String? = null,
+    /** The domain of the server the channel is on. */
+    val on: String = "",
 )
 
 @Serializable
@@ -552,7 +576,59 @@ data class Hearer(
 )
 
 @Serializable
-private data class ChannelLinkBody(val channel: String, val link: String, val private: Boolean = false)
+private data class ChannelLinkBody(val channel: String, val link: String, val private: Boolean = false, val about: String = "")
+
+@Serializable
+private data class ChannelLinksBody(val channel: String, val links: List<TicketInfo> = emptyList(), val lines: List<String> = emptyList())
+
+@Serializable
+private data class PublicChannelsBody(
+    val domain: String? = null,
+    val channels: List<ListedChannel> = emptyList(),
+    val more: Boolean = false,
+    val lines: List<String> = emptyList(),
+)
+
+@Serializable
+private data class JoinRequestsBody(
+    val channel: String,
+    val waiting: List<JoinRequest> = emptyList(),
+    val lines: List<String> = emptyList(),
+    val asked: Boolean = false,
+)
+
+@Serializable
+private data class ContactLinkBody(val link: String, val about: String = "")
+
+@Serializable
+private data class ContactLinksBody(val links: List<TicketInfo> = emptyList(), val lines: List<String> = emptyList())
+
+/** An open invite link or contact link (heimdall-core's `TicketInfo`), never with its secret. */
+@Serializable
+data class TicketInfo(
+    val id: Long,
+    val by: String? = null,
+    val label: String? = null,
+    @SerialName("expires_at") val expiresAt: Long? = null,
+    @SerialName("uses_left") val usesLeft: Int? = null,
+    val used: Int = 0,
+    val guest: Long? = null,
+    val listener: Boolean = false,
+)
+
+/** An entry of a server's public list (heimdall-core's `ListedChannel`). */
+@Serializable
+data class ListedChannel(
+    val name: String,
+    val description: String? = null,
+    @SerialName("invite_only") val inviteOnly: Boolean = false,
+    /** An invite-only channel that takes requests to join. */
+    val requests: Boolean = false,
+)
+
+/** Someone who asks to join a channel (heimdall-core's join request). */
+@Serializable
+data class JoinRequest(val address: String, val name: String? = null, val at: Long = 0)
 
 /** One side's safety words, for a contact. */
 @Serializable

@@ -136,6 +136,15 @@ data class ConnectionState(
     /** This account is local to its server, and whether its admins set that. */
     val localAccount: Boolean = false,
     val localLocked: Boolean = false,
+    /** Each channel's open invite links, once asked for. */
+    val channelLinks: Map<String, EngineEvent.ChannelLinks> = emptyMap(),
+    /** The public list last asked for. */
+    val publicList: EngineEvent.PublicChannels? = null,
+    /** Who asks to join each channel this account helps run, once told. */
+    val joinRequests: Map<String, EngineEvent.JoinRequests> = emptyMap(),
+    /** A new contact link, shown once, and the open ones once asked for. */
+    val contactLink: ContactLinkInfo? = null,
+    val contactLinks: EngineEvent.ContactLinks? = null,
     /** How many channels of each kind the account may still create, once told. */
     val channelLimits: ChannelLimitsInfo? = null,
 ) {
@@ -151,7 +160,14 @@ data class ConnectionState(
         override fun toString() = "LoginLinkInfo"
     }
 
-    data class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean)
+    class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean, val about: String = "") {
+        override fun toString() = "ChannelLinkInfo($channel)"
+    }
+
+    /** A new contact link and what it does, shown once. Never logged. */
+    class ContactLinkInfo(val link: String, val about: String) {
+        override fun toString() = "ContactLinkInfo"
+    }
     data class SafetyWordsInfo(val contact: String, val rows: List<SafetyRow>)
     class NewInvite(val code: String, val link: String) {
         override fun toString() = "NewInvite"
@@ -574,6 +590,60 @@ object Connection {
      * Makes a channel: [inviteOnly] for one only those invited can join, with its first [rules]
      * (the engine's `Moderate`, as JSON) and the people to [invite].
      */
+    /** A new invite link to [channel] on [terms] (a [fail.terrible.dev.heimdall.ui.LinkTerms]'s JSON). */
+    fun createChannelLink(channel: String, terms: JsonElement) {
+        mutableState.update { it.copy(channelLink = null) }
+        command("CreateChannelLink", buildJsonObject { put("channel", channel); put("terms", terms) })
+    }
+
+    /** Asks for a channel's open invite links; admins and owners get everyone's. */
+    fun channelLinks(channel: String) = command("ChannelLinks", JsonPrimitive(channel))
+
+    fun revokeChannelLink(channel: String, link: Long) =
+        command("RevokeChannelLink", buildJsonObject { put("channel", channel); put("link", link) })
+
+    /** Revokes every invite link to [channel]: admins and owners. */
+    fun revokeChannelLinks(channel: String) = command("RevokeChannelLinks", JsonPrimitive(channel))
+
+    /** Asks for a server's public list: [domain] null for this account's own. */
+    fun publicChannels(domain: String?) = command("PublicChannels", domain?.trim()?.let(::JsonPrimitive) ?: JsonNull)
+
+    /** Asks to join an invite-only channel on a public list. */
+    fun askToJoin(channel: String) = command("AskToJoin", JsonPrimitive(channel))
+
+    /** Asks who waits to join [channel]: its admins and owners. */
+    fun joinRequests(channel: String) = command("JoinRequests", JsonPrimitive(channel))
+
+    fun answerJoinRequest(channel: String, who: String, letIn: Boolean) = command("AnswerJoinRequest", buildJsonObject {
+        put("channel", channel)
+        put("who", who)
+        put("let_in", letIn)
+    })
+
+    /** A link opened, pasted or typed: the engine asks before using it, or says why it can't. Never logged. */
+    fun askJoinLink(link: String) = command("AskJoinLink", JsonPrimitive(link.trim()))
+
+    /** A link opened from elsewhere: asked about now if logged in, else once logged in. Kept in memory only. */
+    @Volatile private var heldLink: String? = null
+
+    fun askJoinLinkWhenIn(link: String) {
+        if (state.value.phase == ConnectionState.Phase.CONNECTED) askJoinLink(link) else heldLink = link
+    }
+
+    /** A new contact link on [terms]; it comes once as [ConnectionState.contactLink]. */
+    fun createContactLink(terms: JsonElement) {
+        mutableState.update { it.copy(contactLink = null) }
+        command("ContactLink", buildJsonObject { put("Create", terms) })
+    }
+
+    fun forgetContactLink() = mutableState.update { it.copy(contactLink = null) }
+
+    fun contactLinks() = command("ContactLink", JsonPrimitive("List"))
+
+    fun revokeContactLink(id: Long) = command("ContactLink", buildJsonObject { put("Revoke", id) })
+
+    fun revokeContactLinks() = command("ContactLink", JsonPrimitive("RevokeAll"))
+
     /** Asks how many channels of each kind the account may create; the answer is [ConnectionState.channelLimits]. */
     fun channelLimits() = send("\"ChannelLimits\"")
 
@@ -741,6 +811,7 @@ object Connection {
             effects = mutableListOf()
             when (event) {
                 is EngineEvent.Connected -> s.also {
+                    heldLink?.let { link -> heldLink = null; later { askJoinLink(link) } }
                     // Logged in, staying logged in: the saved login is made.
                     later { stayingFor?.let { a -> appContext?.let { c -> if (lastLogin(c).first == a) noteStays(c, true) } } }
                 }.copy(
@@ -765,7 +836,12 @@ object Connection {
                 is EngineEvent.Vox -> s.copy(vox = event.on)
                 is EngineEvent.ServerName -> s.copy(serverName = event.name)
                 is EngineEvent.Audience -> s.copy(audience = event.audience)
-                is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private))
+                is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private, event.about))
+                is EngineEvent.ChannelLinks -> s.copy(channelLinks = s.channelLinks + (event.channel to event))
+                is EngineEvent.PublicChannels -> s.copy(publicList = event)
+                is EngineEvent.JoinRequests -> s.copy(joinRequests = s.joinRequests + (event.channel to event))
+                is EngineEvent.ContactLink -> s.copy(contactLink = ConnectionState.ContactLinkInfo(event.link, event.about))
+                is EngineEvent.ContactLinks -> s.copy(contactLinks = event)
                 is EngineEvent.SafetyWords -> s.copy(safetyWords = ConnectionState.SafetyWordsInfo(event.contact, event.rows))
                 is EngineEvent.Motd -> s.copy(motd = event.text.orEmpty())
                 is EngineEvent.Invites -> s.copy(invites = event.invites)

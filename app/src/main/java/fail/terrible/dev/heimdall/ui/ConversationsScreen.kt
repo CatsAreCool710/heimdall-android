@@ -44,7 +44,9 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Badge
@@ -194,6 +196,9 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                                     MenuItem.FIND_CHANNEL -> action = ListAction.ADD_CHANNEL
                                     MenuItem.ADD_CONTACT -> action = ListAction.ADD_CONTACT
                                     MenuItem.JOIN_LINK -> action = ListAction.JOIN_LINK
+                                    MenuItem.PUBLIC_LIST -> action = ListAction.PUBLIC_LIST
+                                    MenuItem.SHARE_CONTACT_LINK -> action = ListAction.CONTACT_LINK
+                                    MenuItem.CONTACT_LINKS -> action = ListAction.CONTACT_LINKS
                                     MenuItem.SORT -> sorting = true
                                     MenuItem.STATUS -> action = ListAction.STATUS
                                     MenuItem.DEAFEN -> Connection.setDeafened(!state.deafened)
@@ -327,6 +332,9 @@ private fun menuLabel(item: MenuItem, state: ConnectionState): Pair<String, Imag
     MenuItem.FIND_CHANNEL -> stringResource(R.string.menu_add_channel) to Icons.Filled.Tag
     MenuItem.ADD_CONTACT -> stringResource(R.string.menu_add_contact) to Icons.Filled.PersonAdd
     MenuItem.JOIN_LINK -> stringResource(R.string.menu_join_link) to Icons.Filled.QrCodeScanner
+    MenuItem.PUBLIC_LIST -> stringResource(R.string.menu_public_list) to Icons.Filled.Public
+    MenuItem.SHARE_CONTACT_LINK -> stringResource(R.string.menu_contact_link) to Icons.Filled.Share
+    MenuItem.CONTACT_LINKS -> stringResource(R.string.menu_contact_links) to Icons.Filled.Link
     MenuItem.SORT -> stringResource(R.string.menu_sort) to Icons.AutoMirrored.Filled.Sort
     MenuItem.STATUS -> stringResource(R.string.menu_status) to Icons.Filled.Circle
     MenuItem.DEAFEN -> if (state.deafened) stringResource(R.string.menu_undeafen) to Icons.Filled.Hearing

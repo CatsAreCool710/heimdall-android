@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.PersonAdd
@@ -79,7 +80,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs a conversation's menu opens, as the desktop's Conversations and Admin menus. */
-enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, INVITE, NICKNAME, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
+enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, LINKS, INVITE, NICKNAME, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
 
 /** A conversation's own: what is shown about it in the lists. */
 private class About(val admin: Boolean, val readAloud: Boolean?, val voiceMuted: Boolean)
@@ -111,6 +112,7 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
         }
         Target.Kind.CHANNEL -> {
             MenuItem(stringResource(R.string.conversation_link), Icons.Filled.Share, close) { open(ConversationAction.LINK) }
+            MenuItem(stringResource(R.string.conversation_links), Icons.Filled.Link, close) { open(ConversationAction.LINKS) }
             MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
             MenuItem(stringResource(R.string.conversation_nickname), Icons.Filled.Edit, close) { open(ConversationAction.NICKNAME) }
             if (a.admin) MenuItem(stringResource(R.string.conversation_channel_admin), Icons.Filled.AdminPanelSettings, close) { open(ConversationAction.CHANNEL_ADMIN) }
@@ -131,7 +133,8 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
         ConversationAction.WHO -> WhoDialog(state, target, name, onDismiss)
         ConversationAction.READ_ALOUD -> ReadAloudDialog(state, target, name, onDismiss)
         ConversationAction.VERIFY -> VerifyDialog(state, target, name, onDismiss)
-        ConversationAction.LINK -> ChannelLinkDialog(state, target.name, onDismiss)
+        ConversationAction.LINK -> InviteLinkDialog(state, target.name, name, (state.find(target) as? Channel)?.private ?: false, onDismiss)
+        ConversationAction.LINKS -> ChannelLinksDialog(state, target.name, name, (state.find(target) as? Channel)?.level, onDismiss)
         ConversationAction.INVITE -> OneFieldDialog(
             title = stringResource(R.string.invite_title, name),
             label = stringResource(R.string.add_contact_address),
@@ -238,26 +241,6 @@ private fun VerifyDialog(state: ConnectionState, target: Target, name: String, o
                 KitButton(icon = Icons.Filled.Key, label = stringResource(R.string.verify_accept_keys), onClick = { Connection.acceptKeys(target.name) })
             }
         }
-    }
-}
-
-/** A channel's link, asked for as it opens, to share as text or a QR code. */
-@Composable
-private fun ChannelLinkDialog(state: ConnectionState, channel: String, onDismiss: () -> Unit) {
-    LaunchedEffect(channel) { Connection.channelLink(channel) }
-    val link = state.channelLink?.takeIf { it.channel == channel }
-    val close = { Connection.forgetChannelLink(); onDismiss() }
-    if (link == null) {
-        InfoDialog(title = stringResource(R.string.link_title, channel), onDismiss = close) { Text(stringResource(R.string.loading)) }
-    } else {
-        LinkDialog(
-            title = stringResource(R.string.link_title, channel),
-            about = stringResource(if (link.private) R.string.link_private_about else R.string.link_public_about),
-            link = link.link,
-            secret = link.private,
-            shareable = true,
-            onDismiss = close,
-        )
     }
 }
 

@@ -37,6 +37,7 @@ import fail.terrible.dev.heimdall.audio.VoiceOutput
 import fail.terrible.dev.heimdall.engine.Connection
 import fail.terrible.dev.heimdall.engine.ConnectionState
 import fail.terrible.dev.heimdall.ui.AboutScreen
+import fail.terrible.dev.heimdall.ui.JoinRules
 import fail.terrible.dev.heimdall.ui.AdminPage
 import fail.terrible.dev.heimdall.ui.AdminScreen
 import fail.terrible.dev.heimdall.ui.ConversationsScreen
@@ -87,8 +88,13 @@ class MainActivity : ComponentActivity() {
 
     /** A login link from another app or a web page: offered, and used only once the person says yes. */
     private fun offerLoginLink(intent: Intent) {
-        val link = intent.data?.takeIf { it.scheme == "heimdall" && it.host == "login" } ?: return
-        Connection.offerLoginLink(link.toString())
+        val data = intent.data?.takeIf { it.scheme == "heimdall" } ?: return
+        when (data.host) {
+            "login" -> Connection.offerLoginLink(data.toString())
+            // A channel or contact link: the engine asks first, once logged in.
+            in JoinRules.JOIN_HOSTS -> Connection.askJoinLinkWhenIn(data.toString())
+            else -> return
+        }
         // Not kept in the activity's intent, where a restart would use it again.
         intent.data = null
     }

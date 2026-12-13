@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.heimdall.R
@@ -48,7 +49,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /** The dialogs the lists' menu opens, as the desktop's Conversations and Status menus. */
-enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, JOIN_LINK, MOTD }
+enum class ListAction { STATUS, NEW_CHANNEL, ADD_CHANNEL, ADD_CONTACT, JOIN_LINK, MOTD, PUBLIC_LIST, CONTACT_LINK, CONTACT_LINKS }
 
 @Composable
 fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -> Unit, tab: MainTab? = null) {
@@ -74,6 +75,9 @@ fun ListActionDialog(action: ListAction, state: ConnectionState, onDismiss: () -
         ) { Connection.addContact(it) }
         ListAction.JOIN_LINK -> JoinLinkDialog(onDismiss)
         ListAction.MOTD -> MotdDialog(state, onDismiss)
+        ListAction.PUBLIC_LIST -> PublicChannelsDialog(state, onDismiss)
+        ListAction.CONTACT_LINK -> ContactLinkDialog(state, onDismiss)
+        ListAction.CONTACT_LINKS -> ContactLinksDialog(state, onDismiss)
     }
 }
 
@@ -207,6 +211,7 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RequestsList(state: ConnectionState) {
+    var answering by rememberSaveable { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Heading(stringResource(R.string.invitations_channels))
         if (state.invitations.isEmpty()) Text(stringResource(R.string.invitations_none))
@@ -217,6 +222,10 @@ internal fun RequestsList(state: ConnectionState) {
                 else -> stringResource(R.string.invitation_from_stranger, i.from)
             }
             Text(stringResource(if (i.private) R.string.invitation_private else R.string.invitation_public, i.channel, from))
+            // What the channel is and who made it, as the engine says it.
+            if (i.on.isNotEmpty()) {
+                runCatching { uniffi.heimdall_mobile.channelAbout(i.private, i.maker, i.on) }.getOrNull()?.let { Text(it) }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KitButton(
                     icon = Icons.AutoMirrored.Filled.Login, label = stringResource(R.string.invitation_join),
@@ -254,6 +263,24 @@ internal fun RequestsList(state: ConnectionState) {
                 )
             }
         }
+        // For a channel's admins and owners: who asks to join it.
+        val asking = state.channels.filter { it.asking > 0 }
+        if (asking.isNotEmpty()) {
+            Heading(stringResource(R.string.join_requests_heading))
+            for (c in asking) {
+                val spoken = ChannelWords.spoken(c)
+                Text(stringResource(R.string.join_requests_row, spoken, pluralStringResource(R.plurals.row_asking, c.asking, c.asking)))
+                KitButton(
+                    icon = Icons.Filled.PersonAdd, label = stringResource(R.string.join_requests_answer),
+                    description = stringResource(R.string.join_requests_answer_named, spoken),
+                    onClick = { answering = c.name },
+                )
+            }
+        }
+    }
+    answering?.let { channel ->
+        val name = state.channels.firstOrNull { it.name == channel }?.let(ChannelWords::spoken) ?: channel
+        JoinRequestsDialog(state, channel, name) { answering = null }
     }
 }
 
@@ -268,7 +295,8 @@ KitDialog(
     title = stringResource(R.string.join_link_title),
     onDismiss = onDismiss,
     confirm = DialogAction(stringResource(R.string.join_link_button), blockedBy = needed.takeIf { link.isBlank() }) {
-        Connection.joinLink(link)
+        // Channel and contact links: the engine asks first, naming the channel's kind and maker.
+        if (JoinRules.asksFirst(link)) Connection.askJoinLink(link) else Connection.joinLink(link)
         onDismiss()
     },
     contentTakesFocus = true,

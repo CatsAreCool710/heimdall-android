@@ -52,6 +52,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="heimdall" android:host="login" />
             </intent-filter>
+            <!-- Channel and contact links: Heimdall asks before it joins or sends a request. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="heimdall" />
+                <data android:host="channel" />
+                <data android:host="local-channel" />
+                <data android:host="contact" />
+            </intent-filter>
         </activity>
 
         <!-- Pushes from the UnifiedPush distributor the person installed; never the platform's own push. -->

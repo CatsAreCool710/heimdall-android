@@ -117,7 +117,12 @@ class MainTabsTest {
         for (tab in listOf(MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL)) {
             assertTrue(MenuItem.JOIN_LINK in menu(tab))
             assertTrue(MenuItem.SORT in menu(tab))
+            assertTrue(MenuItem.PUBLIC_LIST in menu(tab))
+            assertFalse(MenuItem.SHARE_CONTACT_LINK in menu(tab))
         }
+        assertFalse(MenuItem.PUBLIC_LIST in menu(MainTab.CONTACTS))
+        assertTrue(MenuItem.SHARE_CONTACT_LINK in menu(MainTab.CONTACTS))
+        assertTrue(MenuItem.CONTACT_LINKS in menu(MainTab.CONTACTS))
         assertTrue(MenuItem.JOIN_LINK in menu(MainTab.REQUESTS))
         assertFalse(MenuItem.JOIN_LINK in menu(MainTab.CONTACTS))
         assertTrue(MenuItem.SORT in menu(MainTab.CONTACTS))
