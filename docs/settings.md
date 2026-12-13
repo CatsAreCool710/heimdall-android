@@ -62,9 +62,18 @@ page, for things only it has, such as passkeys and two-step verification.
   room, to Very high, for a quiet room or a soft voice; and **Stop after
   silence of**, from half a second up. Off to start with. It's also in
   **More options**.
-- **Network**: **Voice quality**, from Ultra low (about 10 kbit/s) to High
-  (about 91 kbit/s). **Auto** uses Standard and lowers it on a poor
-  connection.
+- **Network**: **Voice quality**, from Minimal (about 6 kbit/s, robotic and
+  a quarter of a second later) to High (about 134 kbit/s in 10 ms packets).
+  **Auto**, the default, uses Standard, lowers it a step at a time on a
+  poor connection down to Minimal, and raises it again once the
+  connection recovers; it never chooses Medium or High. A server or
+  channel may allow less than you choose.
+- **Voice packets**: **Automatic**, the default, sends 10 ms packets while
+  your connection keeps up and 20 or 40 ms ones while it does not.
+  **10 ms** has the least delay; **20 ms** uses about 43 kbit/s less;
+  **40 ms** about 64 kbit/s less at Standard, and High goes in 20 ms.
+  Only Standard and High use these lengths. A server may not allow the
+  shortest.
 
 ## Output
 
@@ -120,11 +129,11 @@ page, for things only it has, such as passkeys and two-step verification.
 ## Privacy
 
 - **Local to this server**: off by default, unless your server starts new
-  accounts local. People on other servers can't find you, add you, invite
-  you or reach you, and you can't add contacts on other servers or be in
+  accounts local. People on other servers cannot find you, add you, invite
+  you or reach you, and you cannot add contacts on other servers or be in
   channels other servers reach. If you're in such channels, Heimdall names
   them and asks first, and **Yes** leaves them. When your server's staff
-  set it, the switch can't be changed, and says so.
+  set it, the switch cannot be changed, and says so.
 - **Contact requests and channel invites reach you from**: **Anyone**, the
   default; **People on my server**; or **My contacts**, where channel
   invites come only from your contacts and contact requests from nobody.

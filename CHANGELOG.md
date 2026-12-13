@@ -11,9 +11,15 @@ What changed in each release of Heimdall for Android. Each version starts with B
 ### Upgrading
 
 - Update the server first, then the app.
+- Data from development builds is not supported. Moving from one, clear the app's data, or uninstall it and install this one, then log in again.
 - Each release, and each dev build, installs over the app you have, signed with the same key, so you can move between dev builds and stable releases without uninstalling. Settings and sound packs are kept. Before version 1.0, an update may still mean logging in again, linking the phone again, or losing the history kept on it.
 
 ### Added
+
+- Voice packets, in Settings > Input: Automatic, the default, or 10, 20 or 40 ms. Automatic sends 10 ms packets and longer ones while the connection does not keep up.
+- A seventh voice quality, Minimal, about 6 kbit/s, for the worst connections.
+- Server settings: Highest voice quality and Shortest voice packets (people choose this or longer), for a server's Owners.
+- Kick and change key, for a channel's Admins and Owners in an invite-only channel: the person cannot come back with the link they joined with.
 
 - Push-to-talk in channels and with contacts, end-to-end encrypted: hold the talk button, or double tap it to keep talking, with talk tones that say when the channel is yours.
 - Press to start and stop, in Settings > Push to talk, for the talk button and for a headset's button.

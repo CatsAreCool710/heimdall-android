@@ -17,7 +17,7 @@
 - With Do Not Disturb on, see **Voice in Do Not Disturb** in **Settings** >
   **Notifications**.
 
-## Others can't hear me
+## Others cannot hear me
 
 - Heimdall needs microphone access. If the talk button says so, allow it
   in Android's settings for Heimdall.
@@ -39,13 +39,20 @@ phone's microphone instead.
 ## Logging in fails
 
 - The reason is shown on the login screen and read out.
-- If the server can't be found from your address, ask its Admin what to
+- If the server cannot be found from your address, ask its Admin what to
   type in **Server**.
 - If your account uses a passkey or a password manager, use **Log in with
   your browser**.
 - After logging in on a new phone, it needs linking to your account
   before the tabs appear: see
   [linking this phone](getting-started.md#linking-this-phone-to-your-account).
+
+## "This device's history does not open with its key"
+
+The history on the phone was made by a development build of Heimdall, or
+its key was lost. Data from development builds is not supported: clear
+Heimdall's data in the phone's app settings, or uninstall it and install
+it again, then log in again.
 
 ## Reporting a problem
 

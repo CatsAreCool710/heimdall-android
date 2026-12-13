@@ -49,7 +49,7 @@ The login screen has, from top to bottom:
   licenses.
 
 If logging in fails, the reason is shown above the fields, such as a wrong
-password or a server that can't be found.
+password or a server that cannot be found.
 
 ### Logging in with your browser
 

@@ -11,18 +11,24 @@ on each other. Heimdall shows each person only what their level allows.
 its staff. It shows the channel's staff and its settings, then:
 
 - **Moderators**: **Kick** someone, who can rejoin.
-- **Admins**: also **Ban** and **Unban**; the channel's settings, such as
+- **Admins**: also **Kick and change key**, in an invite-only channel:
+  it puts someone out and moves the channel to a new key, so they cannot
+  come back with the link they joined with, only with a new invite link.
+  Heimdall asks first: "Kick Kim from Den and change its key? They cannot
+  come back with the link they joined with, only with a new invite
+  link." Someone on the channel's staff must be taken off it first. Also
+  **Ban** and **Unban**; the channel's settings, such as
   its talk time limit and welcome message; and choosing Moderators. An
   Admin can only add, change or remove Moderators.
 - **Owners**: also choosing Admins and Owners, **Make invite-only** or
   **Make public**, and **Delete channel**, which deletes it, its history and
-  its settings for everyone, and can't be undone. A channel always keeps at
+  its settings for everyone, and cannot be undone. A channel always keeps at
   least one Owner.
 
 Type the person's **Address or name**, then choose what to do. Heimdall
 asks before each one. For the same person, its Admins also have:
 
-- **Make a listener**: they hear and read, and can't talk, write or
+- **Make a listener**: they hear and read, and cannot talk, write or
   react. **Make a full member** undoes it.
 - **Keep as a member**: a guest whose pass would end stays a member.
 
@@ -47,7 +53,7 @@ Then, where your level allows:
   the list; both ask first.
 - **Open to other servers**, for a local channel's Owners: it moves to its
   new address, such as `#General@example.org`, and old links stop
-  working. It can't be made local again. Heimdall asks first.
+  working. It cannot be made local again. Heimdall asks first.
 
 **Reports to the staff…**, in a channel's **Conversation options**, lists
 the reports members sent to its staff, which your phone keeps, each with
@@ -84,19 +90,19 @@ it:
   - **Warn**: their apps show it once, as from the server's Admins;
   - **Suspend**, for **1 hour**, **1 day**, the default, **3 days**, **7
     days** or **30 days**, with a reason they're told: they're logged out
-    everywhere and can't log in until it ends; **End the suspension**
+    everywhere and cannot log in until it ends; **End the suspension**
     undoes it;
   - **Keep out of public channels**, with a reason for the server's
     record, which they aren't told; **Let back into public channels**
     undoes it.
 
-  **Make local** makes an account local to this server, which they can't
+  **Make local** makes an account local to this server, which they cannot
   change back themselves, and asks first; **Let reach other servers**
   undoes it. **Invite-only channels…** gives one account its own number
   of invite-only channels, 0 for no limit, or empty for the server's
   number. Owners also set
   each account's role: Moderator, Admin or None. Owners themselves are
-  made on the server, not in the app, and an Owner's role can't be changed
+  made on the server, not in the app, and an Owner's role cannot be changed
   here.
 - **Bot requests** (Admins): accounts asking to be bots, to approve or
   reject, and the approved bots, with **Remove bot label**.
@@ -105,10 +111,12 @@ it:
 - **Blocked channel names** (Admins): names no one can give a new channel.
 - **Server settings** (Owners): the server's name, **Who can sign up**
   (anyone, anyone with Admin approval, or Admins only, though invites
-  still work), the talk time limit, how
+  still work), the talk time limit, **Highest voice quality** (from
+  Minimal to High; no one talks higher on the server), **Shortest voice
+  packets (people choose this or longer)** (10, 20 or 40 ms), how
   long the server keeps history for members who are offline, invites, and
   channels: who can create public channels (**Server staff only**, the
-  default, **Everyone**, **The server's admins and owners** or **Nobody**)
+  default, **Everyone**, **The server's Admins and Owners** or **Nobody**)
   and invite-only channels (**Everyone**, the default, or the same
   choices), the most public channels per account (0, no limit, by
   default), **Invite-only channels per account** (25 by default), the

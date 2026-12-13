@@ -35,7 +35,7 @@ voice messages you've missed there.
 - **Public**: anyone can find it and join, on your server and others. Up
   to 1,000 members on a server as it starts.
 - **Local**: anyone on your server can find it and join. Other servers
-  can't reach it. Up to 1,000 members on a server as it starts.
+  cannot reach it. Up to 1,000 members on a server as it starts.
 
 A public channel's address is `#Name@example.org`; a local channel's is
 `&Name`. A row says the channel's name, the server it's on when that's
@@ -47,13 +47,13 @@ first. Someone on another server is named with their server, such as
 Each row has the conversation's name, then its details:
 
 - for a channel: "channel", pinned or not, your level on its staff ("you
-  are an owner"), "you are a listener" when you only listen, "guest
+  are an Owner"), "you are a listener" when you only listen, "guest
   until" and a time when your guest pass ends, how many ask to join, then
   "disconnected" or "cannot be reached" in place of the counts, or how
   many are online, how many can hear, and how many messages are unread or
   voice messages missed;
 - for a contact: online, away, busy or offline, verified, "local to this
-  server", "cannot be reached" when their server can't be, whether your
+  server", "cannot be reached" when their server cannot be, whether your
   contact request is still pending, and the same counts;
 - notifications muted, voice muted, or a volume other than 100%.
 
@@ -88,7 +88,7 @@ every tab, in this order:
 
 - **Create channel…**: a name; **Kind of channel**: **Private**,
   **Public** or **Local**, starting with the tab's kind, or **Private** on
-  other tabs and where you can't create public channels; for a private
+  other tabs and where you cannot create public channels; for a private
   channel, **A private channel takes people from**: **This server only**,
   the default, or **Other servers too**; a talk time limit; a welcome
   message; and people to invite. Under the kinds, how many of that kind
@@ -192,7 +192,7 @@ stop instead. If the button has no conversation, it says **Choose a
 channel or contact**.
 
 Talk tones say when the channel is yours, when someone else starts and
-stops, and when you can't talk, such as when someone else is talking. A
+stops, and when you cannot talk, such as when someone else is talking. A
 channel or the server can set a talk time limit; when it's reached, your
 talking stops and you're told why.
 
@@ -267,7 +267,7 @@ arrive, such as "Kim in Lobby: on my way"; see
   a number of days**, 1 to 30. A guest leaves the channel when the time
   ends, unless an Admin keeps them as a member.
 - **Whoever joins only listens**, off by default: they hear and read, and
-  can't talk, write or react.
+  cannot talk, write or react.
 - **Label (optional)**: shown in the list of invite links. The server can
   read it.
 
