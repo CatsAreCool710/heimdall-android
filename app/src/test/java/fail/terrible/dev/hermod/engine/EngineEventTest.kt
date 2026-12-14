@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.engine
+package fail.terrible.dev.hermod.engine
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The engine's events, as heimdall-core writes them for the control socket. */
+/** The engine's events, as hermod-core writes them for the control socket. */
 class EngineEventTest {
     @Test
     fun readsEventsWithoutFields() {
@@ -153,11 +153,11 @@ class EngineEventTest {
             EngineEvent.parse("""{"LocalAccount":{"on":true,"locked":true,"domain":"example.org"}}"""),
         )
         val confirm = EngineEvent.parse(
-            """{"Confirm":{"question":"Join test? One of example.org's public channels.","command":{"JoinLink":"heimdall://channel/x"}}}""",
+            """{"Confirm":{"question":"Join test? One of example.org's public channels.","command":{"JoinLink":"hermod://channel/x"}}}""",
         ) as EngineEvent.Confirm
         assertEquals("Join test? One of example.org's public channels.", confirm.question)
         // The command goes back unchanged, and is never written out.
-        assertEquals("""{"JoinLink":"heimdall://channel/x"}""", confirm.command)
+        assertEquals("""{"JoinLink":"hermod://channel/x"}""", confirm.command)
         assertEquals("Confirm", confirm.toString())
     }
 }

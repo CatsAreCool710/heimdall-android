@@ -101,7 +101,7 @@
     <string name="listening_announce_sound">Play a sound</string>
     <string name="listening_announce_off">Nothing</string>
     <string name="settings_play_missed">Play missed voice from contacts on coming back</string>
-    <string name="settings_play_missed_about">When Heimdall connects again, voice messages from contacts that you missed play by themselves. Off to start.</string>
+    <string name="settings_play_missed_about">When Hermod connects again, voice messages from contacts that you missed play by themselves. Off to start.</string>
     <string name="listener_only">You are a listener in %1$s: you hear and read, and cannot talk, write or react.</string>
     <string name="channel_admin_full_member">Make a full member</string>
     <string name="channel_admin_keep_guest">Keep as a member</string>
@@ -296,6 +296,12 @@
     <string name="new_channel_this_server">This server only</string>
     <string name="new_channel_other_servers">Other servers too</string>
     <string name="new_channel_needs_name">Give it a name first.</string>
+    <string name="name_reserved">The name %1$s is reserved. Choose another name.</string>
+    <string name="channel_name_dash">Invalid channel name: name cannot start with -.</string>
+    <string name="account_name_dash">A name cannot start with -. Choose another name.</string>
+    <string name="keep_history">Keep my history for</string>
+    <string name="keep_history_about">How long the server keeps your text and voice messages, in every conversation, within what it keeps at most. The default is as long as the server allows. A conversation may keep less.</string>
+    <string name="keep_history_logged_out">Log in to choose how long the server keeps your history.</string>
     <string name="new_channel_talk_limit">Talk time limit, in seconds</string>
     <string name="new_channel_talk_limit_about">0 uses the server\'s limit.</string>
     <string name="new_channel_title">New channel</string>
@@ -344,15 +350,15 @@
     <string name="who_verified">verified</string>
     <string name="a11y_aloud">Read aloud</string>
     <string name="a11y_camera_light">Camera flash for messages</string>
-    <string name="a11y_camera_light_about">The camera flash blinks twice when a message or voice message arrives while Heimdall is open.</string>
+    <string name="a11y_camera_light_about">The camera flash blinks twice when a message or voice message arrives while Hermod is open.</string>
     <string name="a11y_flash">Screen flash for messages</string>
-    <string name="a11y_flash_about">A colored frame flashes around the screen when a message or voice message arrives while Heimdall is open, for when you cannot hear the sounds.</string>
+    <string name="a11y_flash_about">A colored frame flashes around the screen when a message or voice message arrives while Hermod is open, for when you cannot hear the sounds.</string>
     <string name="a11y_full_strength">Do not dim text</string>
     <string name="a11y_full_strength_about">Descriptions and times show in the main text color instead of a fainter one.</string>
     <string name="a11y_hearing">Hearing</string>
     <string name="a11y_interaction">Interaction</string>
     <string name="a11y_keep_screen_on">Keep the screen on</string>
-    <string name="a11y_keep_screen_on_about">While Heimdall is on screen. Uses more battery.</string>
+    <string name="a11y_keep_screen_on_about">While Hermod is on screen. Uses more battery.</string>
     <string name="a11y_larger_targets">Larger touch targets</string>
     <string name="a11y_larger_targets_about">Buttons, switches and other controls get bigger touch areas.</string>
     <string name="a11y_read_every">All conversations, with names</string>
@@ -395,10 +401,10 @@
     <string name="settings_group_hearing">Hearing others</string>
     <string name="dnd_choice">While Do Not Disturb is on</string>
     <string name="push_distributor">Push app</string>
-    <string name="settings_echo_heimdall_about">Heimdall\'s own, the same on every phone: stops the speaker being heard through your microphone.</string>
-    <string name="settings_gain_heimdall_about">Heimdall\'s own, the same on every phone: evens out your voice level, loud or quiet.</string>
+    <string name="settings_echo_hermod_about">Hermod\'s own, the same on every phone: stops the speaker being heard through your microphone.</string>
+    <string name="settings_gain_hermod_about">Hermod\'s own, the same on every phone: evens out your voice level, loud or quiet.</string>
     <string name="settings_effect_phone">Phone</string>
-    <string name="settings_effect_heimdall">Heimdall</string>
+    <string name="settings_effect_hermod">Hermod</string>
     <string name="settings_effect_none">Off</string>
     <string name="settings_quality">Voice quality</string>
     <string name="settings_quality_auto">Auto</string>
@@ -463,7 +469,7 @@
     <string name="login_offer_body">A link asks to log this phone in as %1$s on %2$s. Only continue if you created this link yourself.</string>
     <string name="login_offer_replaces">A link asks to log this phone in as %1$s on %2$s. This ends your login as %3$s. Only continue if you created this link yourself.</string>
     <string name="login_offer_yes">Log in</string>
-    <string name="microphone_refused">Android would not let Heimdall use the microphone from the background. Open Heimdall and try again.</string>
+    <string name="microphone_refused">Android would not let Hermod use the microphone from the background. Open Hermod and try again.</string>
     <!-- Asked before acting on others, or what can't be taken back. -->
     <string name="ask_kick">Kick %1$s from %2$s? They can rejoin.</string>
     <string name="ask_ban">Ban %1$s from %2$s? They cannot join again until unbanned.</string>
@@ -523,7 +529,7 @@
     <string name="device_bluetooth">Bluetooth</string>
     <string name="device_named">%1$s: %2$s</string>
     <string name="settings_bluetooth_media">Keep Bluetooth audio at high quality</string>
-    <string name="settings_bluetooth_media_about">Talk through the phone\'s microphone, or a wired one, so a Bluetooth headset never drops to call quality. The phone\'s own echo and noise filters are off then; Heimdall\'s still work.</string>
+    <string name="settings_bluetooth_media_about">Talk through the phone\'s microphone, or a wired one, so a Bluetooth headset never drops to call quality. The phone\'s own echo and noise filters are off then; Hermod\'s still work.</string>
     <!-- Staff roles, of the server and of channels. -->
     <string name="role_moderator">Moderator</string>
     <string name="role_admin">Admin</string>

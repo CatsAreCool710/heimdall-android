@@ -7,10 +7,10 @@
 -dontwarn java.awt.**
 -keep class com.sun.jna.** { *; }
 -keep class * implements com.sun.jna.** { *; }
--keep class uniffi.heimdall_mobile.** { *; }
+-keep class uniffi.hermod_mobile.** { *; }
 
 # rustls-platform-verifier's Kotlin part is called from Rust through JNI, which R8 cannot see.
 -keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
 
 # Called from Rust through JNI by name.
--keep class fail.terrible.dev.heimdall.engine.HeimdallNative { *; }
+-keep class fail.terrible.dev.hermod.engine.HermodNative { *; }

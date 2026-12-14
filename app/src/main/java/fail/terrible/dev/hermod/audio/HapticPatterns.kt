@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 // Each sound's vibration comes from the engine with the sound, made with it by the same score, so
 // what you feel follows what you hear: a note is a thud, a note higher or lower than the one
@@ -42,14 +42,14 @@ internal enum class Felt { THUD, RISE, FALL, SLOW_RISE, SPIN }
 private var feels: Map<String, List<Pair<Int, Felt>>>? = null
 
 private fun feels(): Map<String, List<Pair<Int, Felt>>> = feels ?: runCatching {
-    uniffi.heimdall_mobile.sounds().associate { s ->
+    uniffi.hermod_mobile.sounds().associate { s ->
         s.name to s.feel.map { pulse ->
             pulse.atMs.toInt() to when (pulse.feel) {
-                uniffi.heimdall_mobile.SoundFeel.THUD -> Felt.THUD
-                uniffi.heimdall_mobile.SoundFeel.RISE -> Felt.RISE
-                uniffi.heimdall_mobile.SoundFeel.FALL -> Felt.FALL
-                uniffi.heimdall_mobile.SoundFeel.SLOW_RISE -> Felt.SLOW_RISE
-                uniffi.heimdall_mobile.SoundFeel.SPIN -> Felt.SPIN
+                uniffi.hermod_mobile.SoundFeel.THUD -> Felt.THUD
+                uniffi.hermod_mobile.SoundFeel.RISE -> Felt.RISE
+                uniffi.hermod_mobile.SoundFeel.FALL -> Felt.FALL
+                uniffi.hermod_mobile.SoundFeel.SLOW_RISE -> Felt.SLOW_RISE
+                uniffi.hermod_mobile.SoundFeel.SPIN -> Felt.SPIN
             }
         }
     }

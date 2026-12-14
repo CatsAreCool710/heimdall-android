@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,12 +47,12 @@ class JoinRulesTest {
 
     @Test
     fun channelAndContactLinksAreAskedAboutFirst() {
-        assertTrue(JoinRules.asksFirst(" heimdall://channel/example.org/Den#k.t"))
-        assertTrue(JoinRules.asksFirst("heimdall://local-channel/example.org/Den#k.t"))
-        assertTrue(JoinRules.asksFirst("heimdall://contact/example.org/kim#t"))
+        assertTrue(JoinRules.asksFirst(" hermod://channel/example.org/Den#k.t"))
+        assertTrue(JoinRules.asksFirst("hermod://local-channel/example.org/Den#k.t"))
+        assertTrue(JoinRules.asksFirst("hermod://contact/example.org/kim#t"))
         // An invitation to a server, or text that is no link, joins as before.
-        assertFalse(JoinRules.asksFirst("heimdall://invite/example.org/abc"))
-        assertFalse(JoinRules.asksFirst("heimdall://channelx/a"))
+        assertFalse(JoinRules.asksFirst("hermod://invite/example.org/abc"))
+        assertFalse(JoinRules.asksFirst("hermod://channelx/a"))
         assertFalse(JoinRules.asksFirst("Den"))
     }
 

@@ -1,9 +1,9 @@
 /*
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: package renamed, and foldForSearch brought in from its settings search; see the commit history for other changes.
+* Copied from Heidrun for Hermod: package renamed, and foldForSearch brought in from its settings search; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -19,13 +19,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.content.Context
 import android.graphics.Paint
 import android.os.Build
-import fail.terrible.dev.heimdall.BuildConfig
-import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.hermod.BuildConfig
+import fail.terrible.dev.hermod.R
 import java.io.File
 import java.text.Normalizer
 import java.util.Locale
@@ -188,7 +188,7 @@ internal object EmojiAssets {
         fun lines(name: String): List<String>? =
             runCatching { ctx.assets.open("emoji/$name").bufferedReader().use { it.readLines() } }.getOrNull()
         val emoji = lines("emoji.tsv").orEmpty()
-        // Names and keywords in English, the one language Heimdall has.
+        // Names and keywords in English, the one language Hermod has.
         val words = listOfNotNull(lines("en.tsv")?.let { EmojiData.wordsFrom(it.asSequence()) })
         fun build(d: (String) -> Boolean) =
             EmojiData(EmojiData.pagesFrom(emoji.asSequence(), d), words, EmojiData.tonesFrom(emoji.asSequence(), d))

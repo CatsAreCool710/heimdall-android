@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.settings
+package fail.terrible.dev.hermod.settings
 
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +59,7 @@ data class EngineAudioSettings(
     @SerialName("duplex") val duplex: Duplex = Duplex.FULL,
     /** Missed turns play this much faster, in percent, keeping their pitch. */
     @SerialName("replay_speed") val replaySpeed: Int = 100,
-    /** Heimdall's own echo canceller and automatic gain, in the engine. */
+    /** Hermod's own echo canceller and automatic gain, in the engine. */
     @SerialName("echo_cancellation") val echoCancellation: Boolean = false,
     @SerialName("auto_gain") val autoGain: Boolean = false,
     @SerialName("when_too_slow") val whenTooSlow: WhenTooSlow = WhenTooSlow.TURN_OFF,
@@ -73,17 +73,17 @@ data class EngineAudioSettings(
 )
 
 /**
- * The engine's audio settings, read through heimdall-mobile and changed a key at a time, so
+ * The engine's audio settings, read through hermod-mobile and changed a key at a time, so
  * what this phone doesn't show (volumes per conversation) stays as it is.
  */
 object EngineAudio {
-    private const val TAG = "HeimdallSettings"
+    private const val TAG = "HermodSettings"
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val mutable = MutableStateFlow(EngineAudioSettings())
     val settings: StateFlow<EngineAudioSettings> = mutable.asStateFlow()
 
     fun load() {
-        runCatching { json.decodeFromString<EngineAudioSettings>(uniffi.heimdall_mobile.audioSettings()) }
+        runCatching { json.decodeFromString<EngineAudioSettings>(uniffi.hermod_mobile.audioSettings()) }
             .onSuccess { mutable.value = it }
             .onFailure { Log.w(TAG, "audio settings would not read: ${it.javaClass.simpleName}") }
     }
@@ -95,7 +95,7 @@ object EngineAudio {
         val after = json.encodeToJsonElement(EngineAudioSettings.serializer(), next) as JsonObject
         val patch = JsonObject(after.filter { (k, v): Map.Entry<String, JsonElement> -> before[k] != v })
         if (patch.isEmpty()) return
-        val problem = uniffi.heimdall_mobile.updateAudioSettings(patch.toString())
+        val problem = uniffi.hermod_mobile.updateAudioSettings(patch.toString())
         if (problem != null) {
             Log.w(TAG, "audio settings not changed: $problem")
             return

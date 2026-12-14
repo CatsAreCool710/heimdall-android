@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -10,7 +10,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * An invite link's terms (heimdall-core's `LinkTerms`): how long it lasts and how many it lets in
+ * An invite link's terms (hermod-core's `LinkTerms`): how long it lasts and how many it lets in
  * (null for no end, any number), an optional label the server can read, and whoever joins with
  * it being a guest for [guest] seconds or only listening.
  */
@@ -22,7 +22,7 @@ data class LinkTerms(
     val listener: Boolean = false,
 ) {
     /**
-     * Whether the label passes heimdall-proto's `TicketTerms::checked`: at most
+     * Whether the label passes hermod-proto's `TicketTerms::checked`: at most
      * [MOST_LABEL] characters, trimmed, with no control characters.
      */
     val labelOk: Boolean get() = label?.trim().orEmpty().let { l ->
@@ -41,7 +41,7 @@ data class LinkTerms(
         const val HOUR = 3600
         const val DAY = 86_400
 
-        /** The choices the apps offer (heimdall-core's `LINK_LASTS`, `LINK_USES`, `LINK_GUEST`). */
+        /** The choices the apps offer (hermod-core's `LINK_LASTS`, `LINK_USES`, `LINK_GUEST`). */
         val LASTS: List<Int?> = listOf(HOUR, DAY, DAY * 7, null)
         val USES: List<Int?> = listOf(1, 5, 25, null)
         val GUEST: List<Int?> = listOf(null, HOUR, DAY, DAY * 7)
@@ -60,7 +60,7 @@ data class LinkTerms(
     }
 }
 
-/** An entry of a server's public list (heimdall-core's `ListedChannel`). */
+/** An entry of a server's public list (hermod-core's `ListedChannel`). */
 data class Listed(val name: String, val inviteOnly: Boolean, val requests: Boolean)
 
 /** What choosing Join or Ask to join on a public list's entry does, as the desktop's dialog. */
@@ -83,7 +83,7 @@ object JoinRules {
         else -> ListChoice.Why.ASK_INSTEAD
     }
 
-    /** The `heimdall:` link hosts the app takes from elsewhere and asks about before joining. */
+    /** The `hermod:` link hosts the app takes from elsewhere and asks about before joining. */
     val JOIN_HOSTS = setOf("channel", "local-channel", "contact")
 
     /**
@@ -92,6 +92,6 @@ object JoinRules {
      */
     fun asksFirst(link: String): Boolean {
         val l = link.trim()
-        return JOIN_HOSTS.any { l.startsWith("heimdall://$it/", ignoreCase = true) }
+        return JOIN_HOSTS.any { l.startsWith("hermod://$it/", ignoreCase = true) }
     }
 }

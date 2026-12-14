@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.ui.platform.LocalContext
-import fail.terrible.dev.heimdall.engine.contact
-import fail.terrible.dev.heimdall.engine.find
+import fail.terrible.dev.hermod.engine.contact
+import fail.terrible.dev.hermod.engine.find
 import androidx.compose.material.icons.filled.Close
-import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
+import fail.terrible.dev.hermod.ui.kit.IconMenuItem
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.NotificationsOff
@@ -51,14 +51,14 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.HistoryItem
-import fail.terrible.dev.heimdall.engine.Target
-import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
-import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
-import fail.terrible.dev.heimdall.ui.kit.KitButton
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.HistoryItem
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.ui.kit.ActionsMenuButton
+import fail.terrible.dev.hermod.ui.kit.ButtonStyle
+import fail.terrible.dev.hermod.ui.kit.KitButton
 
 /**
  * One conversation: its history (messages and turns, newest at the bottom), a field to write a
@@ -189,7 +189,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                 }
             }
             // A listener hears and reads only; the engine refuses their talking with its own words.
-            if ((state.find(target) as? fail.terrible.dev.heimdall.engine.Channel)?.listener == true) {
+            if ((state.find(target) as? fail.terrible.dev.hermod.engine.Channel)?.listener == true) {
                 Text(stringResource(R.string.listener_only, name), Modifier.fillMaxWidth().padding(16.dp))
                 return@Column
             }

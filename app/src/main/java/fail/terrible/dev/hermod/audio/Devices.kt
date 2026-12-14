@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.hermod.R
 import kotlinx.serialization.Serializable
 
 /**

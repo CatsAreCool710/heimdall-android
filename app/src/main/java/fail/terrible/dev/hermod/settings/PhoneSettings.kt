@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.settings
+package fail.terrible.dev.hermod.settings
 
 import android.content.Context
-import fail.terrible.dev.heimdall.audio.HeadsetMode
+import fail.terrible.dev.hermod.audio.HeadsetMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Noise taken out of your voice: Heimdall's own (in the engine), the phone's, or none. */
+/** Noise taken out of your voice: Hermod's own (in the engine), the phone's, or none. */
 enum class NoiseChoice { HEIMDALL, PHONE, NONE }
 
 /** How vibrations are made, as Heidrun offers: the phone's effects, pulses, or on and off. */
@@ -26,22 +26,22 @@ enum class HapticStrength { LOW, MEDIUM, HIGH }
 @Serializable
 data class PhoneSettings(
     /** The microphone a turn uses; null for the one Android picks. */
-    val inputDevice: fail.terrible.dev.heimdall.audio.SavedDevice? = null,
+    val inputDevice: fail.terrible.dev.hermod.audio.SavedDevice? = null,
     /** Where voice plays when it plays as media; null for where Android sends it. */
-    val outputDevice: fail.terrible.dev.heimdall.audio.SavedDevice? = null,
+    val outputDevice: fail.terrible.dev.hermod.audio.SavedDevice? = null,
     /**
      * Keeps a Bluetooth headset in music quality: turns use the phone's own (or a wired)
      * microphone, opened as for speech recognition, and never the call link.
      */
     val bluetoothMedia: Boolean = false,
-    /** Connects again after the phone restarts or Heimdall is updated, if a login is saved. */
+    /** Connects again after the phone restarts or Hermod is updated, if a login is saved. */
     val startAfterRestart: Boolean = true,
     /** How incoming voice plays while Do Not Disturb would silence it on the loudspeaker. */
     val throughDnd: ThroughDnd = ThroughDnd.CALL,
-    /** Notifications for messages, reactions, nudges and requests while Heimdall isn't in front. */
+    /** Notifications for messages, reactions, nudges and requests while Hermod isn't in front. */
     val messageNotifications: Boolean = true,
     /** Where incoming voice plays: the loudspeaker (or a headset), or the earpiece. */
-    val voiceOutput: fail.terrible.dev.heimdall.audio.VoiceOutput = fail.terrible.dev.heimdall.audio.VoiceOutput.SPEAKER,
+    val voiceOutput: fail.terrible.dev.hermod.audio.VoiceOutput = fail.terrible.dev.hermod.audio.VoiceOutput.SPEAKER,
     /** The talk button on screen: hold to talk, or press to start and press again to stop. */
     val pressToStart: Boolean = false,
     val headset: HeadsetMode = HeadsetMode.OFF,
@@ -71,7 +71,7 @@ data class PhoneSettings(
     /** Controls take touches over 56 dp instead of 48. */
     val largerTargets: Boolean = false,
     val keepScreenOn: Boolean = false,
-    /** A colored frame around the screen for a new message or voice message, while Heimdall is open. */
+    /** A colored frame around the screen for a new message or voice message, while Hermod is open. */
     val flashScreen: Boolean = false,
     /** The camera light blinks twice for one. */
     val cameraLight: Boolean = false,
@@ -125,7 +125,7 @@ object Phone {
                 throughDnd = background.getString("through_dnd", null)
                     ?.let { n -> ThroughDnd.entries.firstOrNull { d -> d.name == n } } ?: old.throughDnd,
                 voiceOutput = audio.getString("voice_output", null)
-                    ?.let { n -> fail.terrible.dev.heimdall.audio.VoiceOutput.entries.firstOrNull { o -> o.name == n } }
+                    ?.let { n -> fail.terrible.dev.hermod.audio.VoiceOutput.entries.firstOrNull { o -> o.name == n } }
                     ?: old.voiceOutput,
             )
         }

@@ -17,13 +17,13 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.access
+package fail.terrible.dev.hermod.access
 
 import android.content.Context
 import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.hermod.R
 import java.util.concurrent.atomic.AtomicInteger
 
 /**

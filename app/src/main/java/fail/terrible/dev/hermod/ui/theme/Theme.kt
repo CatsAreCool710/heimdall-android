@@ -2,9 +2,9 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: package renamed; see the commit history for other changes.
+* Copied from Heidrun for Hermod: package renamed; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui.theme
+package fail.terrible.dev.hermod.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +28,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import fail.terrible.dev.heimdall.settings.ThemeMode
+import fail.terrible.dev.hermod.settings.ThemeMode
 
 private val DarkColorScheme = darkColorScheme(
     // Single blue accent
@@ -157,7 +157,7 @@ private val HighContrastLightScheme = lightColorScheme(
 )
 
 @Composable
-fun HeimdallTheme(
+fun HermodTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Atkinson Hyperlegible instead of Open Sans. */
     readableFont: Boolean = false,

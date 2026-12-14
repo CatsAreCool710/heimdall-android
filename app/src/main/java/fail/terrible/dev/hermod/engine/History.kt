@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.engine
+package fail.terrible.dev.hermod.engine
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonTransformingSerializer
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** One item of a conversation's history on this device (heimdall-core's `HistoryItem`). */
+/** One item of a conversation's history on this device (hermod-core's `HistoryItem`). */
 @Serializable
 data class HistoryItem(
     /** This device's number for it. */
@@ -44,7 +44,7 @@ data class HistoryItem(
      */
     fun lineNow(): String {
         if (json.isEmpty()) return line
-        return runCatching { uniffi.heimdall_mobile.historyLine(json) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: line
+        return runCatching { uniffi.hermod_mobile.historyLine(json) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: line
     }
 
     /** One reaction: who (their address, and as the user knows them, "You" for one's own) and what. */
@@ -113,7 +113,7 @@ private object ReplySerializer : RustEnum<HistoryItem.Reply>(
 }
 
 /**
- * Puts [item] in [shown], as heimdall-core's `history::place`: in its place when it is there, at
+ * Puts [item] in [shown], as hermod-core's `history::place`: in its place when it is there, at
  * the end when it is new, and not at all when it is older than everything shown.
  */
 fun place(shown: List<HistoryItem>, item: HistoryItem): List<HistoryItem> {

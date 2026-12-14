@@ -2,9 +2,9 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: package renamed; the skin tone is kept here on the phone, not in settings; see the commit history for other changes.
+* Copied from Heidrun for Hermod: package renamed; the skin tone is kept here on the phone, not in settings; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -72,13 +72,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.ui.kit.AnnotatedChoicePicker
-import fail.terrible.dev.heimdall.ui.kit.FieldKind
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
-import fail.terrible.dev.heimdall.ui.kit.focusHighlight
-import fail.terrible.dev.heimdall.ui.kit.rememberTellAdded
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.ui.kit.AnnotatedChoicePicker
+import fail.terrible.dev.hermod.ui.kit.FieldKind
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.ui.kit.rememberTellAdded
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

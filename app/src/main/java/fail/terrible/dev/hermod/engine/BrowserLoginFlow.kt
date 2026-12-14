@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.engine
+package fail.terrible.dev.hermod.engine
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Logging in through the browser, as the desktop does: the server gives a code, the person opens
  * its page, logs in there (a passkey, a password manager, two-step verification) and approves the
- * same code, and Heimdall logs in with what the engine got. The token never reaches the app.
+ * same code, and Hermod logs in with what the engine got. The token never reaches the app.
  *
  * The engine's calls block, so [work] runs them off the main thread; tests run them at once.
  * When Stay logged in was off, the person is asked once the code is approved, since the browser's
@@ -21,7 +21,7 @@ class BrowserLoginFlow(
     private val logIn: (code: Code, address: String, server: String, stay: Boolean) -> Unit,
     private val work: (() -> Unit) -> Unit,
 ) {
-    /** One code from the server, as [uniffi.heimdall_mobile.BrowserLogin] gives it. */
+    /** One code from the server, as [uniffi.hermod_mobile.BrowserLogin] gives it. */
     interface Code {
         val userCode: String
         val page: String

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.engine
+package fail.terrible.dev.hermod.engine
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -17,14 +17,14 @@ object Staff {
     fun may(role: Role?, action: String, fields: JsonObjectBuilder.() -> Unit = {}): Boolean {
         role ?: return false
         val request = buildJsonObject { put("action", action); fields() }
-        return needed(runCatching { uniffi.heimdall_mobile.adminRequestNeeds(request.toString()) }.getOrNull())
+        return needed(runCatching { uniffi.hermod_mobile.adminRequestNeeds(request.toString()) }.getOrNull())
             ?.let(role::reaches) ?: false
     }
 
     /** Whether [level] on a channel's staff may do [what], the engine's `Moderate`. */
     fun mayModerate(level: Role?, what: JsonElement): Boolean {
         level ?: return false
-        return needed(runCatching { uniffi.heimdall_mobile.moderateNeeds(what.toString()) }.getOrNull())
+        return needed(runCatching { uniffi.hermod_mobile.moderateNeeds(what.toString()) }.getOrNull())
             ?.let(level::reaches) ?: false
     }
 

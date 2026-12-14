@@ -1,9 +1,9 @@
 /*
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: package renamed; IRC formatting and the background color left out; the keyboard no longer comes up as focus lands in the field; see the commit history for other changes.
+* Copied from Heidrun for Hermod: package renamed; IRC formatting and the background color left out; the keyboard no longer comes up as focus lands in the field; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.content.Context
 import android.content.ContextWrapper
@@ -79,7 +79,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.findViewTreeSavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.hermod.R
 
 /**
  * The message field's text box, which says when its cursor moves, as a TextWatcher doesn't. A

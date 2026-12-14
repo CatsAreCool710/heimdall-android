@@ -1,8 +1,8 @@
-# Using Heimdall
+# Using Hermod
 
 ## The tabs
 
-Once you're logged in, Heimdall opens on tabs at the bottom of the
+Once you're logged in, Hermod opens on tabs at the bottom of the
 screen:
 
 - **Contacts**: your contacts.
@@ -78,7 +78,7 @@ Choose **Add contact** or **Decline**.
 
 **Requests to join your channels**, for a channel's Admins and Owners,
 lists each channel people ask to join, with how many. **Answer…** lists
-who asks, each with **Let in** or **Decline**. Heimdall asks before
+who asks, each with **Let in** or **Decline**. Hermod asks before
 declining; they're told only that it was declined.
 
 ## More options
@@ -96,21 +96,21 @@ every tab, in this order:
   that is, or looks like, a public channel's on your server's list is
   asked about first. No channel name starts with `-`, and the names
   reserved for accounts are reserved for channels too, such as Admin or
-  Staff: Heimdall says "Invalid channel name: name cannot start with -."
+  Staff: Hermod says "Invalid channel name: name cannot start with -."
   or "The name Admin is reserved. Choose another name."
 - **Find a channel…**: join a public channel on your server, by name.
 - **Add contact…**: by address. They get a contact request, and become a
   contact when they accept.
 - **Public channels…**, on the channel tabs: your server's public list,
   with **Join**, or **Ask to join** for an invite-only channel that takes
-  requests; Heimdall asks first. **Another server…** shows another
+  requests; Hermod asks first. **Another server…** shows another
   server's list, by its domain. A list holds up to 500 channels; a server
   with more says so in the last line, and you find the rest by name with
   **Find a channel…**.
 - **Listening…**, on the channel tabs: see [listening](#listening).
 - **Join with a link…**, on the channel tabs and **Requests**: a
   channel's invite link, a contact link, or an invitation to a server,
-  pasted or scanned. For a channel or contact link Heimdall first says
+  pasted or scanned. For a channel or contact link Hermod first says
   what it is, such as "Join test? A private channel made by
   kim@example.org.", and acts only on **Yes**. Links opened from another
   app are asked about the same way, once you're logged in.
@@ -133,8 +133,8 @@ every tab, in this order:
 - **Settings**.
 - **Help**: this guide, in your browser. If no browser can open it, its
   address is shown instead.
-- **About Heimdall**: see [About Heimdall](#about-heimdall).
-- **Exit**: disconnects and closes Heimdall. You stay logged in.
+- **About Hermod**: see [About Hermod](#about-hermod).
+- **Exit**: disconnects and closes Hermod. You stay logged in.
 
 ### Contact links
 
@@ -147,7 +147,7 @@ Whoever has it can send you a contact request whatever requests you take
 otherwise; the request still waits for your answer.
 
 **Contact links…** lists the open ones, each with **Revoke**, and
-**Revoke all**. Heimdall asks first. Your contacts stay.
+**Revoke all**. Hermod asks first. Your contacts stay.
 
 You can make 20 links at once and 60 an hour after that, contact links
 and invite links together. A label is at most 64 characters, on one
@@ -161,15 +161,15 @@ open conversation are side by side, as two panes named **Conversations**
 and the conversation's name. The divider between them can be made
 **Narrower** or **Wider**.
 
-## About Heimdall
+## About Hermod
 
-**About Heimdall**, in **More options** and at the bottom of the login
+**About Hermod**, in **More options** and at the bottom of the login
 screen, has:
 
 - the version and the commit it was built from;
 - **Very experimental**: what that means for you;
-- **License**: the copyright, Heimdall's license, and **Licenses**, which
-  lists the license of Heimdall and of each part it includes, with what each
+- **License**: the copyright, Hermod's license, and **Licenses**, which
+  lists the license of Hermod and of each part it includes, with what each
   covers. Choose one to read it;
 - **Help and source**: **User guide**, **Report a problem** and **Source
   code**, each opened in your browser. If no browser can open it, the
@@ -278,7 +278,7 @@ arrive, such as "Kim in Lobby: on my way"; see
 does. A public channel's link is shown at once, with no questions.
 
 **Invite links…** lists the channel's open links, each with **Revoke**;
-its Admins and Owners see everyone's, and have **Revoke all**. Heimdall
+its Admins and Owners see everyone's, and have **Revoke all**. Hermod
 asks first. Those who joined with a link stay.
 
 ### Nicknames
@@ -298,7 +298,7 @@ talk button.
 **Verify…** shows your words and theirs. Compare them with your contact,
 by voice or in person. If they match, nobody is listening in between:
 choose **Mark as verified**. If a verified
-contact's keys change, Heimdall tells you, and you can **Accept their new
+contact's keys change, Hermod tells you, and you can **Accept their new
 keys** once you've checked the words again.
 
 ### Reporting someone
@@ -359,24 +359,24 @@ that channel.
 
 ## Headsets
 
-When a headset connects or disconnects, Heimdall says its name and
+When a headset connects or disconnects, Hermod says its name and
 "connected" or "disconnected". A headset's
 button can talk to the open conversation: in **Settings** > **Push to
 talk**, choose **Press to start and stop**, which works with most
 Bluetooth headsets, or **Hold to talk**, for headsets that send both press
-and release, as wired ones do. Which microphone and output Heimdall uses is
+and release, as wired ones do. Which microphone and output Hermod uses is
 in **Settings** > **Input** and **Output**.
 
 ## Notifications
 
-Heimdall has three kinds of notification, each of which you can change in
-Android's settings for Heimdall:
+Hermod has three kinds of notification, each of which you can change in
+Android's settings for Hermod:
 
-- **Connection**: the ongoing one, while Heimdall runs in the background.
+- **Connection**: the ongoing one, while Hermod runs in the background.
 - **Messages and requests**: messages, reactions to yours, nudges, contact
-  requests and invites, while Heimdall isn't on screen. Never for
+  requests and invites, while Hermod isn't on screen. Never for
   conversations with notifications muted, or while you're Busy.
-- **Action needed**: things you need to do, such as opening Heimdall once
+- **Action needed**: things you need to do, such as opening Hermod once
   after the phone restarts.
 
 The Connection notification has **Talk to** or **Stop talking** for the

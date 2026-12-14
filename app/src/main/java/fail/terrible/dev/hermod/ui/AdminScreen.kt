@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.reaches
+import fail.terrible.dev.hermod.engine.reaches
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Delete
@@ -21,26 +21,26 @@ import androidx.compose.material.icons.filled.Gavel
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.JsonObjectBuilder
-import fail.terrible.dev.heimdall.engine.ChannelMakers
-import fail.terrible.dev.heimdall.engine.ServerChannel
-import fail.terrible.dev.heimdall.engine.Staff
-import fail.terrible.dev.heimdall.engine.Role
+import fail.terrible.dev.hermod.engine.ChannelMakers
+import fail.terrible.dev.hermod.engine.ServerChannel
+import fail.terrible.dev.hermod.engine.Staff
+import fail.terrible.dev.hermod.engine.Role
 import androidx.compose.material.icons.filled.Tune
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonObject
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.ChoiceSetting
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
-import fail.terrible.dev.heimdall.engine.EngineEvent
-import fail.terrible.dev.heimdall.engine.ServerSettings
-import fail.terrible.dev.heimdall.engine.VoiceQuality
-import fail.terrible.dev.heimdall.ui.kit.PagedScreen
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
+import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
+import fail.terrible.dev.hermod.engine.EngineEvent
+import fail.terrible.dev.hermod.engine.ServerSettings
+import fail.terrible.dev.hermod.engine.VoiceQuality
+import fail.terrible.dev.hermod.ui.kit.PagedScreen
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
-import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
-import fail.terrible.dev.heimdall.ui.kit.SectionRow
+import fail.terrible.dev.hermod.ui.kit.AskFirstButton
+import fail.terrible.dev.hermod.ui.kit.SectionRow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.ManageAccounts
@@ -86,24 +86,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.ui.kit.FieldKind
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.ui.kit.FieldKind
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonElement
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
-import fail.terrible.dev.heimdall.engine.AccountInfo
-import fail.terrible.dev.heimdall.engine.AdminState
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.SignupMode
-import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
-import fail.terrible.dev.heimdall.ui.kit.ChoicePicker
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.KitNumberField
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
+import fail.terrible.dev.hermod.engine.AccountInfo
+import fail.terrible.dev.hermod.engine.AdminState
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.SignupMode
+import fail.terrible.dev.hermod.ui.kit.ButtonStyle
+import fail.terrible.dev.hermod.ui.kit.ChoicePicker
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.KitNumberField
 import kotlinx.serialization.json.put
 
 /**

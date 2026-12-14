@@ -2,16 +2,16 @@
 
 ## Installing
 
-Heimdall for Android isn't in an app store. Signed APKs are on this
+Hermod for Android isn't in an app store. Signed APKs are on this
 repository's releases page: stable releases, and a dev build for every
 change, marked pre-release. Both are the same app, signed with the same
 key, so you can move between them without uninstalling.
 
-Heimdall needs Android 12 or later.
+Hermod needs Android 12 or later.
 
 **With [Obtainium](https://github.com/ImranR98/Obtainium)**, which keeps it
 up to date: add this repository's address in Obtainium. For dev builds,
-turn on **Include prereleases** in Heimdall's settings in Obtainium.
+turn on **Include prereleases** in Hermod's settings in Obtainium.
 
 **By hand:** download `heimdall-android-v<version>.apk` from a release and
 open it. Each release lists the APK's SHA-256, to check your download
@@ -19,14 +19,14 @@ against.
 
 ## Permissions
 
-Heimdall asks for each permission when it first needs it:
+Hermod asks for each permission when it first needs it:
 
 - **Microphone**, to talk. Without it, the talk button says so.
-- **Notifications**, for the ongoing notification that keeps Heimdall
+- **Notifications**, for the ongoing notification that keeps Hermod
   connected and for messages and requests.
 - **Camera**, only to scan a QR code, and only while the scanner is open.
 - **Run in the background without battery limits**: see
-  [Keeping Heimdall running](#keeping-heimdall-running).
+  [Keeping Hermod running](#keeping-hermod-running).
 
 ## Logging in
 
@@ -34,9 +34,9 @@ The login screen has, from top to bottom:
 
 - **Address**: your whole address, such as kim@example.org.
 - **Password**.
-- **Server**: leave it empty. Heimdall finds the server from your
+- **Server**: leave it empty. Hermod finds the server from your
   address. Fill it in only if your server's Admin says to.
-- **Stay logged in**: on to start with. Heimdall then logs in by itself
+- **Stay logged in**: on to start with. Hermod then logs in by itself
   whenever it starts. Your password is never saved; the engine keeps a
   login for this phone instead, which you can log out from any of your
   devices.
@@ -45,7 +45,7 @@ The login screen has, from top to bottom:
 - **Log in with a link**: a login link from another device, pasted into
   **Login link**, or **Scan a login QR code**.
 - **Create an account**: see below.
-- **About Heimdall**: the version, what "very experimental" means, and the
+- **About Hermod**: the version, what "very experimental" means, and the
   licenses.
 
 If logging in fails, the reason is shown above the fields, such as a wrong
@@ -57,21 +57,21 @@ This logs in on your server's own web page, where passkeys, password
 managers and two-step verification all work. Type your address first, then
 choose **Log in with your browser**.
 
-Heimdall gets a code from the server, opens the server's login page in
+Hermod gets a code from the server, opens the server's login page in
 your browser, and shows **Your code**, such as BCDF-GHJK. Log in on the
-page, check that it shows the same code, and approve it. Heimdall then logs in by itself. The code works for
+page, check that it shows the same code, and approve it. Hermod then logs in by itself. The code works for
 a few minutes; the screen says how many.
 
 If the browser didn't open, or you closed it, choose **Open the login page
 again**. If no browser can open it, the screen shows the page's address to
 open on any other device. **Cancel** stops waiting.
 
-When Stay logged in was off, Heimdall asks once the code is approved
+When Stay logged in was off, Hermod asks once the code is approved
 whether to stay logged in on this phone.
 
 ### Two-step verification
 
-If your account uses an authenticator app, Heimdall asks for its code after
+If your account uses an authenticator app, Hermod asks for its code after
 your password. A backup code works too. With the browser login, the server's
 page asks for it instead.
 
@@ -84,17 +84,20 @@ Admins approve new accounts. **Back to log in** returns to the login form.
 
 Some names are reserved, in any letter case and in any spelling that
 looks like them, such as `R00T`: admin, administrator, owner,
-moderator, mod, support, staff, system, root, hermod, heimdall and
+moderator, mod, support, staff, system, root, hermod, hermod and
 server. The server says "The name Admin is reserved. Choose another
 name." A name that looks too much like an account's on the server, such
 as `Kirn` beside `Kim`, is refused with "That name looks too much like
 the name of an account that already exists. Choose another name." It
-does not say which account. A name cannot start with `-`.
+does not say which account. A name cannot start with `-`. Hermod checks a
+reserved name and a leading `-` before sending, and says "The name Admin
+is reserved. Choose another name." or "A name cannot start with -. Choose
+another name."
 
 ### Login links from elsewhere
 
-Opening a `heimdall://login` link from another app or a web page never
-logs you in by itself. Heimdall first asks **Log in with this link?** and
+Opening a `hermod://login` link from another app or a web page never
+logs you in by itself. Hermod first asks **Log in with this link?** and
 names the account and server. If you're already logged in, it says that
 this ends that login. Only continue if you made the link yourself.
 
@@ -102,7 +105,7 @@ this ends that login. Only continue if you made the link yourself.
 
 Your messages are encrypted with your account's keys, which the server
 never has. The first time you log in on a new phone, it doesn't have them
-yet, and Heimdall shows **Link this phone** with a code, as text and as a
+yet, and Hermod shows **Link this phone** with a code, as text and as a
 QR code. On a device that's already logged in, choose to link a device and
 type the code there, or scan the QR code. The keys then come to this phone,
 encrypted, and the tabs appear.
@@ -113,29 +116,29 @@ made the account, and can then link the phone. The desktop guide's
 [keys and devices](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/keys-and-devices.md) page has
 the details.
 
-## Keeping Heimdall running
+## Keeping Hermod running
 
-To hear people with the screen off, Heimdall stays connected in the
+To hear people with the screen off, Hermod stays connected in the
 background, with an ongoing notification that says **Connected** and what
 the talk button talks to. That notification has **Talk to** or **Stop
 talking**, **Reply**, and **Exit**.
 
 Android stops apps in the background to save battery unless you let them
-run. **Settings** > **Connection** says whether Android may stop Heimdall,
-and has **Let Heimdall run in the background** until Android allows it.
-Some phones also have their own list of sleeping apps; keep Heimdall off
+run. **Settings** > **Connection** says whether Android may stop Hermod,
+and has **Let Hermod run in the background** until Android allows it.
+Some phones also have their own list of sleeping apps; keep Hermod off
 it.
 
 With **Start when the phone restarts** on (in **Settings** >
-**Connection**), Heimdall reconnects with your saved login after a restart
+**Connection**), Hermod reconnects with your saved login after a restart
 or an update. Android may keep incoming voice silent until you open
-Heimdall once after a restart, so a notification asks you to.
+Hermod once after a restart, so a notification asks you to.
 
-**Push wake-up** lets the server wake Heimdall when Android has closed its
+**Push wake-up** lets the server wake Hermod when Android has closed its
 connection anyway. It needs a separate push app installed; the phone's
 built-in push service is never used. The push names no one, and the push
 service learns only that a push was sent. It's in **Settings** >
 **Connection**.
 
 **Exit**, in **More options** or the notification, disconnects and closes
-Heimdall until you open it again. You stay logged in.
+Hermod until you open it again. You stay logged in.

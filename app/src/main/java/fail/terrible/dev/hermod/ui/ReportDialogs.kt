@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -19,22 +19,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.HistoryItem
-import fail.terrible.dev.heimdall.engine.Target
-import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.ChoiceSetting
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.InfoDialog
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.engine.Names
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.HistoryItem
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.ui.kit.AskFirstButton
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.InfoDialog
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -71,7 +72,7 @@ internal fun ReportDialog(
     onDismiss: () -> Unit,
 ) {
     val own = state.address.substringAfter('@', "")
-    val contact = person && state.contacts.any { it.name == who || it.address == who }
+    val contact = person && state.contacts.any { it.name == who || Names.sameAddress(it.address, who) }
     // The latest items from that person, or from anyone in a channel; the app's notes and your own left out.
     val listed: List<HistoryItem> = remember(state.history, who) {
         state.history.filter { !it.own && it.from.isNotEmpty() && (!person || it.from == who) }.takeLast(LISTED)

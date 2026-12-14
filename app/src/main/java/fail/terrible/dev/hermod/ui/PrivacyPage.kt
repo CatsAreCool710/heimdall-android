@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -18,17 +18,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.ChoiceSetting
-import fail.terrible.dev.heimdall.ui.kit.FieldKind
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.ui.kit.AskFirstButton
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
+import fail.terrible.dev.hermod.ui.kit.FieldKind
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
 
 /** Who is blocked from typed text: `@example.net` or `example.net` alone is a server, else a person. */
 internal fun blockedOf(typed: String): Pair<String?, String?> {

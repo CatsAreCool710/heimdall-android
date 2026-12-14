@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.content.res.Resources
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Availability
-import fail.terrible.dev.heimdall.engine.Channel
-import fail.terrible.dev.heimdall.engine.Role
-import fail.terrible.dev.heimdall.engine.Contact
-import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Availability
+import fail.terrible.dev.hermod.engine.Channel
+import fail.terrible.dev.hermod.engine.Role
+import fail.terrible.dev.hermod.engine.Contact
+import fail.terrible.dev.hermod.engine.Target
 
 /**
  * What a list row says after its name, in the desktop app's words and order: "channel, 3 can
@@ -20,7 +20,7 @@ object ConversationRows {
     /**
      * A channel's details, after its name (which says its kind, [ChannelWords]): how this account
      * stands there, then who can hear and who is online, or that it's disconnected or can't be
-     * reached, as heimdall-core's `Item::label` says them. [now] is Unix seconds, for a guest pass.
+     * reached, as hermod-core's `Item::label` says them. [now] is Unix seconds, for a guest pass.
      */
     fun channel(res: Resources, c: Channel, missed: Int, unread: Int = 0, now: Long = System.currentTimeMillis() / 1000): String = buildList {
         add(res.getString(R.string.row_channel))
@@ -121,7 +121,7 @@ object ConversationRows {
 
     /** How loud it plays here: this phone's own volume, or the account's while volumes are synced. */
     private fun played(account: Int?, here: Int?): Int? =
-        here ?: account.takeIf { fail.terrible.dev.heimdall.settings.EngineAudio.settings.value.syncVolumes }
+        here ?: account.takeIf { fail.terrible.dev.hermod.settings.EngineAudio.settings.value.syncVolumes }
 
     private fun volume(res: Resources, volume: Int?): String? =
         volume?.takeIf { it != 100 }?.let { res.getString(R.string.row_volume, it) }

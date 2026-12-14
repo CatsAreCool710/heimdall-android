@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.foundation.border
@@ -36,12 +36,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.ui.kit.KeyboardPanel
-import fail.terrible.dev.heimdall.ui.kit.KeyboardPanelButton
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.deleteBeforeCursor
-import fail.terrible.dev.heimdall.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.ui.kit.KeyboardPanel
+import fail.terrible.dev.hermod.ui.kit.KeyboardPanelButton
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.deleteBeforeCursor
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext

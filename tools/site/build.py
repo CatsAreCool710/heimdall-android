@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copied from Heidrun's tools/site/build.py (Copyright (C) 2026 Heidrun contributors), under the
-# GNU General Public License, version 3 or later, and changed for Heimdall for Android's guides.
-"""Builds Heimdall for Android's guides in docs/ as a website, into build/site/docs (or the folder given).
+# GNU General Public License, version 3 or later, and changed for Hermod for Android's guides.
+"""Builds Hermod for Android's guides in docs/ as a website, into build/site/docs (or the folder given).
 
 Plain Python, no packages: it reads the Markdown the guides use (headings, paragraphs, lists,
 tables, code, quotes, rules, links, bold, italics) and writes one page per guide. Each page is
@@ -29,8 +29,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 # The app icon for the browser tab, when there is one.
-ICON = ROOT / "branding/heimdall_icon.png"
-SITE_NAME = "Heimdall for Android"
+ICON = ROOT / "branding/hermod_icon.png"
+SITE_NAME = "Hermod for Android"
 REPO = "https://github.com/CatsAreCool710/heimdall-android"
 
 # ---- inline text ---------------------------------------------------------------------------
@@ -248,7 +248,7 @@ PAGE = """<!doctype html>
 {notice}{body}
 </main>
 <footer>
-<p>{site} is free software under the GNU General Public License, version 3 or any later version, with no warranty. <a href="https://github.com/CatsAreCool710/heimdall-android">Heimdall for Android on GitHub</a>. {other}</p>
+<p>{site} is free software under the GNU General Public License, version 3 or any later version, with no warranty. <a href="https://github.com/CatsAreCool710/heimdall-android">Hermod for Android on GitHub</a>. {other}</p>
 </footer>
 </body>
 </html>
@@ -279,7 +279,7 @@ def description(md):
 
 
 # Dev guides say what they are first, and each site links to the other.
-DEV_NOTICE = ("<p class=\"channel\" role=\"note\">These guides are for Heimdall for Android's dev builds, and may describe "
+DEV_NOTICE = ("<p class=\"channel\" role=\"note\">These guides are for Hermod for Android's dev builds, and may describe "
               "what isn't in a release yet. <a href=\"{stable}\">Guides for the stable release</a>.</p>\n")
 TO_DEV = '<a href="{dev}">Guides for dev builds</a>.'
 TO_STABLE = '<a href="{stable}">Guides for the stable release</a>.'

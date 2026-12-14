@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.engine
+package fail.terrible.dev.hermod.engine
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,7 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
 /**
- * The engine's events, as the control socket's JSON (heimdall-core's `Event`): a bare string for
+ * The engine's events, as the control socket's JSON (hermod-core's `Event`): a bare string for
  * those without fields, such as `"Reconnecting"`, else `{"Name": fields}`. Only what the app shows
  * so far is read; the rest arrive as [Other], by name.
  */
@@ -95,6 +95,8 @@ sealed interface EngineEvent {
         override fun toString() = "InviteCreated(${invite.id})"
     }
     data object PasswordChanged : EngineEvent
+    /** Keep my history for: [keep] as asked, within the server's [most]; [changed] when a device just changed it. */
+    data class Keep(val keep: Retention, val most: Retention, val changed: Boolean) : EngineEvent
     /** How long a conversation's history is kept. */
     data class RetentionOf(val conversation: Target, val retention: Retention) : EngineEvent
     data object Reconnecting : EngineEvent
@@ -111,7 +113,7 @@ sealed interface EngineEvent {
     data class Say(val text: String) : EngineEvent
     data class Warning(val text: String) : EngineEvent
     data class Closed(val reason: String) : EngineEvent
-    /** Worth a notification while Heimdall isn't in front: a message, reaction, nudge or request. */
+    /** Worth a notification while Hermod isn't in front: a message, reaction, nudge or request. */
     data class Notify(val title: String, val body: String) : EngineEvent
     /** A turn of ours started ([on]) or ended, in [to]. */
     data class Talking(val on: Boolean, val to: Target?) : EngineEvent
@@ -204,6 +206,7 @@ sealed interface EngineEvent {
                 "Motd" -> Motd((body as? JsonPrimitive)?.contentOrNull)
                 "Invites" -> Invites(json.decodeFromJsonElement<List<InviteInfo>>(body))
                 "InviteCreated" -> json.decodeFromJsonElement<InviteCreatedBody>(body).let { InviteCreated(it.invite, it.code, it.link) }
+                "Keep" -> json.decodeFromJsonElement<KeepBody>(body).let { Keep(it.keep, it.most, it.changed) }
                 "Retention" -> json.decodeFromJsonElement<RetentionBody>(body).let { RetentionOf(it.conversation, it.retention) }
                 "Lists" -> json.decodeFromJsonElement<ListsBody>(body).let { Lists(it.channels, it.contacts) }
                 "Missed" -> Missed(
@@ -281,7 +284,7 @@ sealed interface Conversation {
     val playVolume get() = localVolume ?: volume
 }
 
-/** A channel in the list (heimdall-proto's `ChannelInfo`). */
+/** A channel in the list (hermod-proto's `ChannelInfo`). */
 @Serializable
 data class Channel(
     override val name: String,
@@ -325,7 +328,7 @@ data class Channel(
 ) : Conversation {
     override val target get() = Target(Target.Kind.CHANNEL, name)
 
-    /** Its tab: private first, then local, else public (heimdall-core's `Section::of_channel`). */
+    /** Its tab: private first, then local, else public (hermod-core's `Section::of_channel`). */
     val kind get() = when {
         private -> ChannelKind.PRIVATE
         local -> ChannelKind.LOCAL
@@ -336,7 +339,7 @@ data class Channel(
 /** Which tab a channel is on. */
 enum class ChannelKind { PRIVATE, PUBLIC, LOCAL }
 
-/** A contact in the list (heimdall-proto's `ContactInfo`). */
+/** A contact in the list (hermod-proto's `ContactInfo`). */
 @Serializable
 data class Contact(
     override val name: String,
@@ -364,7 +367,7 @@ data class Contact(
 ) : Conversation {
     override val target get() = Target(Target.Kind.CONTACT, name)
 
-    /** The built-in contact that plays back what is said to it (heimdall-proto's `ECHO`). */
+    /** The built-in contact that plays back what is said to it (hermod-proto's `ECHO`). */
     val isEcho get() = name == "Echo"
 }
 
@@ -396,7 +399,7 @@ private data class AdminChangedBody(val role: Role? = null)
 private data class ChannelStaffBody(val channel: String, val staff: List<StaffMember> = emptyList(), val summary: String = "")
 
 /**
- * A place on the staff of the server or of a channel (heimdall-proto's `ServerRole` and channel
+ * A place on the staff of the server or of a channel (hermod-proto's `ServerRole` and channel
  * `Level`): each may do all the one before it may, and more.
  */
 @Serializable
@@ -419,7 +422,7 @@ fun reaches(role: Role?, needed: Role) = role != null && role.reaches(needed)
 @Serializable
 data class StaffMember(val address: String, val name: String = address, val level: Role = Role.OWNER)
 
-/** A channel on the server, as its staff see it (heimdall-proto's `ServerChannel`). */
+/** A channel on the server, as its staff see it (hermod-proto's `ServerChannel`). */
 @Serializable
 data class ServerChannel(
     val room: String,
@@ -437,7 +440,7 @@ data class ServerChannel(
     @SerialName("members_most") val membersMost: Int? = null,
 )
 
-/** What a report is about (heimdall-proto's `ReportAbout`): a person, or a channel. */
+/** What a report is about (hermod-proto's `ReportAbout`): a person, or a channel. */
 @Serializable
 data class ReportAbout(
     /** "person", "channel" or "private_channel". */
@@ -451,7 +454,7 @@ data class ReportAbout(
     val name get() = address ?: room ?: ""
 }
 
-/** An open report, for the server's staff (heimdall-proto's `Report`). */
+/** An open report, for the server's staff (hermod-proto's `Report`). */
 @Serializable
 data class Report(
     val id: String,
@@ -492,7 +495,7 @@ data class AdminState(
     @SerialName("blocked_names") val blockedNames: List<String> = emptyList(),
 )
 
-/** What a server's owners change from the apps (heimdall-proto's `ServerSettings`). */
+/** What a server's owners change from the apps (hermod-proto's `ServerSettings`). */
 @Serializable
 data class ServerSettings(
     val name: String? = null,
@@ -511,14 +514,14 @@ data class ServerSettings(
     val channels: ChannelRules = ChannelRules(),
 )
 
-/** A voice quality, lowest first (heimdall-proto's `VoiceQuality`). */
+/** A voice quality, lowest first (hermod-proto's `VoiceQuality`). */
 @Serializable
 enum class VoiceQuality {
     @SerialName("minimal") MINIMAL, @SerialName("ultra_low") ULTRA_LOW, @SerialName("very_low") VERY_LOW,
     @SerialName("low") LOW, @SerialName("medium") MEDIUM, @SerialName("standard") STANDARD, @SerialName("high") HIGH,
 }
 
-/** Who may make channels, and how many (heimdall-proto's `ChannelRules`). */
+/** Who may make channels, and how many (hermod-proto's `ChannelRules`). */
 @Serializable
 data class ChannelRules(
     /** Who may make public channels: the server's staff to start. */
@@ -621,7 +624,7 @@ private data class SentReportsBody(val reports: List<JsonElement> = emptyList(),
 @Serializable
 private data class ChannelReportsBody(val channel: String, val reports: List<ChannelReport> = emptyList())
 
-/** A report not sent (heimdall-core's `ReportDraftShown`): [request] sends it again. */
+/** A report not sent (hermod-core's `ReportDraftShown`): [request] sends it again. */
 @Serializable
 data class ReportDraft(val number: Long, val at: Long = 0, val line: String = "", val reason: String = "", val request: JsonObject)
 
@@ -695,7 +698,7 @@ private data class ContactLinkBody(val link: String, val about: String = "")
 @Serializable
 private data class ContactLinksBody(val links: List<TicketInfo> = emptyList(), val lines: List<String> = emptyList())
 
-/** An open invite link or contact link (heimdall-core's `TicketInfo`), never with its secret. */
+/** An open invite link or contact link (hermod-core's `TicketInfo`), never with its secret. */
 @Serializable
 data class TicketInfo(
     val id: Long,
@@ -708,7 +711,7 @@ data class TicketInfo(
     val listener: Boolean = false,
 )
 
-/** An entry of a server's public list (heimdall-core's `ListedChannel`). */
+/** An entry of a server's public list (hermod-core's `ListedChannel`). */
 @Serializable
 data class ListedChannel(
     val name: String,
@@ -718,7 +721,7 @@ data class ListedChannel(
     val requests: Boolean = false,
 )
 
-/** Someone who asks to join a channel (heimdall-core's join request). */
+/** Someone who asks to join a channel (hermod-core's join request). */
 @Serializable
 data class JoinRequest(val address: String, val name: String? = null, val at: Long = 0)
 
@@ -754,12 +757,15 @@ data class Retention(
 )
 
 @Serializable
+private data class KeepBody(val keep: Retention, val most: Retention, val changed: Boolean = false)
+
+@Serializable
 private data class RetentionBody(val conversation: Target, val retention: Retention)
 
 @Serializable
 private data class ListsBody(val channels: List<Channel> = emptyList(), val contacts: List<Contact> = emptyList())
 
-/** How the engine orders the lists (heimdall-proto's `SortOrder`). They come already in order. */
+/** How the engine orders the lists (hermod-proto's `SortOrder`). They come already in order. */
 @Serializable
 enum class SortOrder {
     @SerialName("added") ADDED,
@@ -803,7 +809,7 @@ data class Device(
     val held: Target? = null,
 )
 
-/** heimdall-core's `Event::Listening`; [mode] and [announce] as their words. */
+/** hermod-core's `Event::Listening`; [mode] and [announce] as their words. */
 @Serializable
 data class ListeningInfo(
     val mode: String = "all",
@@ -827,7 +833,7 @@ private data class ConfirmBody(val question: String, val command: kotlinx.serial
 @Serializable
 data class ChannelPool(val allowed: Boolean = true, val used: Int = 0, val most: Int = 0)
 
-/** The account's channel pools (heimdall-core's `Event::ChannelLimits`); [lines] say them. */
+/** The account's channel pools (hermod-core's `Event::ChannelLimits`); [lines] say them. */
 @Serializable
 data class ChannelLimitsInfo(
     val public: ChannelPool = ChannelPool(),

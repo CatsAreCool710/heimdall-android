@@ -1,9 +1,9 @@
 /*
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: the Sounds settings page, laid out as Heidrun's (SoundThemePicker, AllOnOffButtons and SoundRow); see the commit history for other changes.
+* Copied from Heidrun for Hermod: the Sounds settings page, laid out as Heidrun's (SoundThemePicker, AllOnOffButtons and SoundRow); see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -59,32 +59,32 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.audio.HEIMDALL_THEME
-import fail.terrible.dev.heimdall.audio.Haptics
-import fail.terrible.dev.heimdall.audio.SoundTheme
-import fail.terrible.dev.heimdall.audio.ThemeInstall
-import fail.terrible.dev.heimdall.audio.forgetSoundFeels
-import fail.terrible.dev.heimdall.audio.forgetThemes
-import fail.terrible.dev.heimdall.audio.installThemeZip
-import fail.terrible.dev.heimdall.audio.installedThemes
-import fail.terrible.dev.heimdall.audio.removeTheme
-import fail.terrible.dev.heimdall.settings.EngineAudio
-import fail.terrible.dev.heimdall.settings.HapticKind
-import fail.terrible.dev.heimdall.settings.HapticStrength
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.ui.kit.ChoicePicker
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.MenuButton
-import fail.terrible.dev.heimdall.ui.kit.KitSlider
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.audio.HERMOD_THEME
+import fail.terrible.dev.hermod.audio.Haptics
+import fail.terrible.dev.hermod.audio.SoundTheme
+import fail.terrible.dev.hermod.audio.ThemeInstall
+import fail.terrible.dev.hermod.audio.forgetSoundFeels
+import fail.terrible.dev.hermod.audio.forgetThemes
+import fail.terrible.dev.hermod.audio.installThemeZip
+import fail.terrible.dev.hermod.audio.installedThemes
+import fail.terrible.dev.hermod.audio.removeTheme
+import fail.terrible.dev.hermod.settings.EngineAudio
+import fail.terrible.dev.hermod.settings.HapticKind
+import fail.terrible.dev.hermod.settings.HapticStrength
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.ui.kit.ChoicePicker
+import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.MenuButton
+import fail.terrible.dev.hermod.ui.kit.KitSlider
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import uniffi.heimdall_mobile.SoundInfo
+import uniffi.hermod_mobile.SoundInfo
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -99,7 +99,7 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
     val e by EngineAudio.settings.collectAsState()
     // Read again when the theme or a sound's file changes, for which sounds are the theme's own.
     var changes by remember { mutableIntStateOf(0) }
-    val sounds = remember(changes) { uniffi.heimdall_mobile.sounds() }
+    val sounds = remember(changes) { uniffi.hermod_mobile.sounds() }
     val changed: () -> Unit = { forgetThemes(); changes++ }
 
     SoundStylePicker(changes, changed)
@@ -233,7 +233,7 @@ internal fun SoundGroupPage(page: SettingsPage) {
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
     var changes by remember { mutableIntStateOf(0) }
-    val sounds = remember(changes) { soundsIn(page, uniffi.heimdall_mobile.sounds()) }
+    val sounds = remember(changes) { soundsIn(page, uniffi.hermod_mobile.sounds()) }
     val changed: () -> Unit = { forgetThemes(); changes++ }
     val names = sounds.map { it.name }.toSet()
     AllOnOffButtons(
@@ -259,15 +259,15 @@ internal fun SoundGroupPage(page: SettingsPage) {
 }
 
 /**
- * The sound theme: Heimdall's own or one added from a zip, by name and author, with how much of
+ * The sound theme: Hermod's own or one added from a zip, by name and author, with how much of
  * it is its own; Add a theme, and Remove for an added one. Each says what it did.
  */
 /** The style of the built-in sounds, from the engine: a radio's, soft or classic beeps. */
 @Composable
 private fun SoundStylePicker(changes: Int, changed: () -> Unit) {
     val tell = LocalFeedback.current
-    val styles = remember { uniffi.heimdall_mobile.soundStyles() }
-    val current = remember(changes) { uniffi.heimdall_mobile.soundStyle() }
+    val styles = remember { uniffi.hermod_mobile.soundStyles() }
+    val current = remember(changes) { uniffi.hermod_mobile.soundStyle() }
     Column(Modifier.fillMaxWidth()) {
         ChoicePicker(
             label = stringResource(R.string.sound_style),
@@ -275,7 +275,7 @@ private fun SoundStylePicker(changes: Int, changed: () -> Unit) {
             current = current,
         ) { v ->
             // It plays its "You can talk", to hear it.
-            val problem = uniffi.heimdall_mobile.chooseSoundStyle(v)
+            val problem = uniffi.hermod_mobile.chooseSoundStyle(v)
             forgetSoundFeels()
             changed()
             if (problem != null) tell(problem)
@@ -295,14 +295,14 @@ private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
     val tell = LocalFeedback.current
     val scope = rememberCoroutineScope()
     val themes = remember(changes) { installedThemes(ctx) }
-    // A theme no longer installed is Heimdall's own, as the engine plays then.
-    val current = remember(changes) { uniffi.heimdall_mobile.soundPack() }?.let { id -> themes.firstOrNull { it.id == id } }
+    // A theme no longer installed is Hermod's own, as the engine plays then.
+    val current = remember(changes) { uniffi.hermod_mobile.soundPack() }?.let { id -> themes.firstOrNull { it.id == id } }
     var removing by remember { mutableStateOf<SoundTheme?>(null) }
-    val total = remember { uniffi.heimdall_mobile.sounds().size }
+    val total = remember { uniffi.hermod_mobile.sounds().size }
     fun label(t: SoundTheme) =
         if (t.info.author.isEmpty()) t.info.name else res.getString(R.string.sound_theme_by, t.info.name, t.info.author)
     fun use(id: String) {
-        val problems = uniffi.heimdall_mobile.chooseSoundPack(id.ifEmpty { null })
+        val problems = uniffi.hermod_mobile.chooseSoundPack(id.ifEmpty { null })
         changed()
         if (problems.isNotEmpty()) tell(res.getString(R.string.sound_theme_problems, problems.joinToString("; ")))
     }
@@ -325,11 +325,11 @@ private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         ChoicePicker(
             label = stringResource(R.string.sound_theme),
-            choices = listOf(HEIMDALL_THEME to stringResource(R.string.sound_theme_heimdall)) + themes.map { it.id to label(it) },
-            current = current?.id ?: HEIMDALL_THEME,
+            choices = listOf(HERMOD_THEME to stringResource(R.string.sound_theme_hermod)) + themes.map { it.id to label(it) },
+            current = current?.id ?: HERMOD_THEME,
         ) { v -> use(v) }
         Text(
-            if (current == null) stringResource(R.string.sound_theme_heimdall_about)
+            if (current == null) stringResource(R.string.sound_theme_hermod_about)
             else listOfNotNull(
                 current.info.description,
                 stringResource(R.string.sound_theme_coverage, current.sounds.size, total),
@@ -351,7 +351,7 @@ private fun SoundThemePicker(changes: Int, changed: () -> Unit) {
             confirmLabel = stringResource(R.string.sound_theme_remove),
             onConfirm = {
                 removing = null
-                use(HEIMDALL_THEME)
+                use(HERMOD_THEME)
                 removeTheme(ctx, t.id)
                 changed()
                 tell(res.getString(R.string.sound_theme_removed, label(t)))
@@ -394,7 +394,7 @@ private fun SoundRow(sound: SoundInfo, soundOn: Boolean, haptics: Boolean, vibra
         tell(problem?.let { res.getString(R.string.sound_change_failed, it) } ?: res.getString(R.string.sound_changed, label))
     }
     fun useBuiltIn() {
-        val problem = uniffi.heimdall_mobile.useBuiltInSound(sound.name)
+        val problem = uniffi.hermod_mobile.useBuiltInSound(sound.name)
         changed()
         tell(problem?.let { res.getString(R.string.sound_change_failed, it) } ?: res.getString(R.string.sound_built_in_now, label))
     }
@@ -412,7 +412,7 @@ private fun SoundRow(sound: SoundInfo, soundOn: Boolean, haptics: Boolean, vibra
     fun pickFile() = filePicker.launch(arrayOf("audio/*"))
     // The sound and, with vibration on, how it is felt, together.
     val preview = {
-        uniffi.heimdall_mobile.previewSound(sound.name)
+        uniffi.hermod_mobile.previewSound(sound.name)
         if (haptics) Haptics.feel(ctx, sound.name)
     }
     val previewAction = stringResource(R.string.sound_preview)
@@ -468,7 +468,7 @@ private fun useSoundFile(context: Context, name: String, uri: Uri): String? {
     return try {
         context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
             ?: return context.getString(R.string.sound_unreadable)
-        uniffi.heimdall_mobile.setSoundFile(name, file.path)
+        uniffi.hermod_mobile.setSoundFile(name, file.path)
     } finally {
         file.delete()
     }

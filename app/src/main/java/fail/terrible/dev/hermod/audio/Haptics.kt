@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityManager
-import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.hermod.settings.Phone
 
 /** Vibrates for the engine's sounds as they play, and for trying one in the settings, as chosen. */
 object Haptics {

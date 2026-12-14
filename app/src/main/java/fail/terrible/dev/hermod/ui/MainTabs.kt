@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.Channel
-import fail.terrible.dev.heimdall.engine.ChannelKind
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.Role
-import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.hermod.engine.Channel
+import fail.terrible.dev.hermod.engine.ChannelKind
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.Role
+import fail.terrible.dev.hermod.engine.Target
 
 /**
- * The main screen's tabs, in order, as heimdall-core's sections: Contacts, then the channels by
+ * The main screen's tabs, in order, as hermod-core's sections: Contacts, then the channels by
  * kind ([kind]), then Requests. Reports, the sixth section on the desktop, is in More options.
  */
 enum class MainTab(val kind: ChannelKind? = null) {
@@ -52,7 +52,7 @@ data class TabsInput(
 
 object MainTabs {
     /**
-     * The tabs shown, in order (heimdall-core's `Shown::shows`): Local only while the account is in
+     * The tabs shown, in order (hermod-core's `Shown::shows`): Local only while the account is in
      * a local channel or the server lists one; Public, for an account local to its server, only
      * while it still has one. The others always.
      */

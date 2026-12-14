@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Save
@@ -28,23 +28,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.ChannelKind
-import fail.terrible.dev.heimdall.engine.Availability
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.Status
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.FieldKind
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.InfoDialog
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.KitNumberField
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.engine.Names
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.ChannelKind
+import fail.terrible.dev.hermod.engine.Availability
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.Status
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.FieldKind
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.InfoDialog
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.KitNumberField
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -158,10 +159,15 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
     var welcome by rememberSaveable { mutableStateOf("") }
     var invite by rememberSaveable { mutableStateOf("") }
     val needed = stringResource(R.string.new_channel_needs_name)
+    val nameProblem = when (Names.problem(name, channel = true)) {
+        Names.Problem.LEADING_DASH -> stringResource(R.string.channel_name_dash)
+        Names.Problem.RESERVED -> stringResource(R.string.name_reserved, name.trim())
+        null -> null
+    }
     KitDialog(
         title = stringResource(R.string.new_channel_title),
         onDismiss = onDismiss,
-        confirm = DialogAction(stringResource(R.string.new_channel_button), blockedBy = needed.takeIf { name.isBlank() }) {
+        confirm = DialogAction(stringResource(R.string.new_channel_button), blockedBy = needed.takeIf { name.isBlank() } ?: nameProblem) {
             val rules = buildList {
                 if (talkLimit > 0) add(buildJsonObject { put("TalkLimit", talkLimit) })
                 if (welcome.isNotBlank()) add(buildJsonObject { put("Welcome", welcome.trim()) })
@@ -174,6 +180,7 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
         contentTakesFocus = true,
     ) {
         KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.new_channel_name), modifier = Modifier.fillMaxWidth())
+        nameProblem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Heading(stringResource(R.string.new_channel_kind))
         RadioGroup(
             NewChannelKinds.offered(state.localAccount).map { k ->
@@ -225,7 +232,7 @@ internal fun RequestsList(state: ConnectionState) {
             Text(stringResource(if (i.private) R.string.invitation_private else R.string.invitation_public, i.channel, from))
             // What the channel is and who made it, as the engine says it.
             if (i.on.isNotEmpty()) {
-                runCatching { uniffi.heimdall_mobile.channelAbout(i.private, i.maker, i.on) }.getOrNull()?.let { Text(it) }
+                runCatching { uniffi.hermod_mobile.channelAbout(i.private, i.maker, i.on) }.getOrNull()?.let { Text(it) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KitButton(

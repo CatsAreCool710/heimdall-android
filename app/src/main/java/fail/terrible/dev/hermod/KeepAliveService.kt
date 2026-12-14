@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 //
 // The pattern of Heidrun's KeepAliveService: a specialUse foreground service, no permanent wake
 // lock, a WifiLock, and if Android refuses the foreground start (as when it restarts a killed
 // service by itself), stop rather than crash, and wait for the app to be opened.
 
-package fail.terrible.dev.heimdall
+package fail.terrible.dev.hermod
 
 import android.app.NotificationManager
 import android.app.Service
@@ -14,7 +14,7 @@ import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
-import fail.terrible.dev.heimdall.settings.EngineAudio
+import fail.terrible.dev.hermod.settings.EngineAudio
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import android.content.pm.ServiceInfo
@@ -23,12 +23,12 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.RemoteInput
 import androidx.core.app.ServiceCompat
-import fail.terrible.dev.heimdall.audio.HeadsetButton
-import fail.terrible.dev.heimdall.audio.HeadsetMode
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.ui.conversationName
+import fail.terrible.dev.hermod.audio.HeadsetButton
+import fail.terrible.dev.hermod.audio.HeadsetMode
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.ui.conversationName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the session while Heimdall is in the background, with its notification: what the
+ * Keeps the session while Hermod is in the background, with its notification: what the
  * connection is doing and who you talk to, with Talk, Reply and Quit. It runs while a session
  * does, started by [Connection] as one starts; after a restart, [BootReceiver] starts it and it
  * logs in with the saved login.
@@ -80,7 +80,7 @@ class KeepAliveService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_QUIT -> {
-                // The session ends and the login stays: opening Heimdall connects again.
+                // The session ends and the login stays: opening Hermod connects again.
                 Connection.logOut(forget = false)
                 return stop()
             }
@@ -142,9 +142,9 @@ class KeepAliveService : Service() {
     private data class Shown(
         val phase: ConnectionState.Phase,
         val address: String,
-        val selected: fail.terrible.dev.heimdall.engine.Target?,
+        val selected: fail.terrible.dev.hermod.engine.Target?,
         val talking: Boolean,
-        val talkingTo: fail.terrible.dev.heimdall.engine.Target?,
+        val talkingTo: fail.terrible.dev.hermod.engine.Target?,
         val vox: Boolean,
     )
 
@@ -215,7 +215,7 @@ class KeepAliveService : Service() {
         val text = intent?.let { RemoteInput.getResultsFromIntent(it)?.getCharSequence(Notifications.KEY_REPLY) }
             ?.toString()?.trim().orEmpty()
         val target = intent?.getStringExtra(Notifications.EXTRA_TARGET)
-            ?.let { runCatching { fail.terrible.dev.heimdall.engine.Target.fromJson(it) }.getOrNull() }
+            ?.let { runCatching { fail.terrible.dev.hermod.engine.Target.fromJson(it) }.getOrNull() }
         if (text.isNotEmpty() && target != null) Connection.sendMessage(target, text)
         val s = Connection.state.value
         runCatching {
@@ -260,8 +260,8 @@ class KeepAliveService : Service() {
         runCatching {
             val wifi = applicationContext.getSystemService(WifiManager::class.java)
             // Low latency: the one mode that still does anything since Android 10. Android holds
-            // it only while Heimdall is in front with the screen on, which is when voice matters most.
-            wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Heimdall:connection").apply { acquire() }
+            // it only while Hermod is in front with the screen on, which is when voice matters most.
+            wifiLock = wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Hermod:connection").apply { acquire() }
         }
         return true
     }
@@ -283,23 +283,23 @@ class KeepAliveService : Service() {
     }
 
     companion object {
-        private const val TAG = "HeimdallService"
-        const val ACTION_VOICE_TEST = "fail.terrible.dev.heimdall.action.VOICE_TEST"
-        const val ACTION_STOP = "fail.terrible.dev.heimdall.action.STOP"
+        private const val TAG = "HermodService"
+        const val ACTION_VOICE_TEST = "fail.terrible.dev.hermod.action.VOICE_TEST"
+        const val ACTION_STOP = "fail.terrible.dev.hermod.action.STOP"
         /** Woken by a push: connect with the saved login, and what was missed comes. */
-        const val ACTION_PUSH = "fail.terrible.dev.heimdall.action.PUSH"
+        const val ACTION_PUSH = "fail.terrible.dev.hermod.action.PUSH"
         /** Shows the session that has started, from the app on screen. */
-        const val ACTION_SHOW = "fail.terrible.dev.heimdall.action.SHOW"
+        const val ACTION_SHOW = "fail.terrible.dev.hermod.action.SHOW"
         /** After a restart or an update: log in with the saved login. */
-        const val ACTION_RESUME = "fail.terrible.dev.heimdall.action.RESUME"
-        const val ACTION_TALK = "fail.terrible.dev.heimdall.action.TALK"
-        const val ACTION_REPLY = "fail.terrible.dev.heimdall.action.REPLY"
-        const val ACTION_QUIT = "fail.terrible.dev.heimdall.action.QUIT"
+        const val ACTION_RESUME = "fail.terrible.dev.hermod.action.RESUME"
+        const val ACTION_TALK = "fail.terrible.dev.hermod.action.TALK"
+        const val ACTION_REPLY = "fail.terrible.dev.hermod.action.REPLY"
+        const val ACTION_QUIT = "fail.terrible.dev.hermod.action.QUIT"
         const val EXTRA_REASON = "reason"
 
         /**
          * Starts the service for a session that has started, if it isn't running. Android allows
-         * it while Heimdall is on screen; from the background it may refuse, which is fine: the
+         * it while Hermod is on screen; from the background it may refuse, which is fine: the
          * session still runs while the app does.
          */
         fun show(context: Context) {

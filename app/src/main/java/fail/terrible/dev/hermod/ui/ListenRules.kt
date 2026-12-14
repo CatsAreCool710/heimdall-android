@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -10,14 +10,14 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** How the account listens to its channels (heimdall-core's `ListenMode`). */
+/** How the account listens to its channels (hermod-core's `ListenMode`). */
 enum class ListenMode(val word: String) { ALL("all"), ONE("one"), SCAN("scan") }
 
 /** How a change of where the push-to-talk key talks is said (`SwitchAnnounce`). */
 enum class SwitchAnnounce(val word: String) { SPEECH("speech"), SOUND("sound"), OFF("off") }
 
 /**
- * The scan settings as a dialog keeps them before sending them in one go, as heimdall-core's
+ * The scan settings as a dialog keeps them before sending them in one go, as hermod-core's
  * `ListenAct::Scan`: the channels, by the names the lists use; the priority channel; the hold time.
  */
 data class ScanSettings(
@@ -52,7 +52,7 @@ object ListenRules {
 
     fun hold(seconds: Int) = seconds.coerceIn(0, MOST_HOLD)
 
-    /** A `Listen` act, as heimdall-core reads it: `{"mode":"scan"}`, `{"hold":4}`. */
+    /** A `Listen` act, as hermod-core reads it: `{"mode":"scan"}`, `{"hold":4}`. */
     fun act(name: String, value: JsonElement): JsonElement = buildJsonObject { put(name, value) }
 
     fun mode(mode: ListenMode) = act("mode", JsonPrimitive(mode.word))

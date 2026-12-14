@@ -1,12 +1,12 @@
 # Changelog
 
-What changed in each release of Heimdall for Android. Each version starts with Breaking changes, what stops working with older apps or servers, and Upgrading, what to do when moving to it, when it has any. Its changes are then grouped as Added, Changed, Removed, Fixed and Security, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), one line each; the [user guide](docs/index.md) has the details. Dev builds also list their own commits.
+What changed in each release of Hermod for Android. Each version starts with Breaking changes, what stops working with older apps or servers, and Upgrading, what to do when moving to it, when it has any. Its changes are then grouped as Added, Changed, Removed, Fixed and Security, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), one line each; the [user guide](docs/index.md) has the details. Dev builds also list their own commits.
 
 ## [0.1.0] Unreleased
 
 ### Breaking changes
 
-- The app needs a Heimdall server of the same release. Before version 1.0, the protocol changes between releases while its version on the wire stays 1, so an older server may refuse to connect, or work only in part.
+- The app needs a Hermod server of the same release. Before version 1.0, the protocol changes between releases while its version on the wire stays 1, so an older server may refuse to connect, or work only in part.
 
 ### Upgrading
 
@@ -15,6 +15,9 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Each release, and each dev build, installs over the app you have, signed with the same key, so you can move between dev builds and stable releases without uninstalling. Settings and sound packs are kept. Before version 1.0, an update may still mean logging in again, linking the phone again, or losing the history kept on it.
 
 ### Added
+
+- Keep my history for, in Settings > History: how long the server keeps your history, in every conversation, within what it keeps at most. Every device of the account says when it changes.
+- Create an account and Create channel refuse a reserved name, such as Admin, and a name starting with `-`, before sending.
 
 - Voice packets, in Settings > Input: Automatic, the default, or 10, 20 or 40 ms. Automatic sends 10 ms packets and longer ones while the connection does not keep up.
 - A seventh voice quality, Minimal, about 6 kbit/s, for the worst connections.
@@ -58,13 +61,15 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Listeners, who hear and read only, and guests, whose time ends.
 - Channel staff: listeners, keeping guests, reports to the staff, who may invite, the public list and requests to join, the channel's list of servers, and opening a local channel to other servers.
 - Server staff: warning, suspending and keeping accounts out of public channels; making accounts local; each account's own number of invite-only channels; suspending channels and each channel's own member limit; marking reports acted on and passing them on; and pairing tickets for Owners.
-- About Heimdall, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
+- About Hermod, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
 
 ### Changed
 
+- Heimdall is now Hermod: the app's name, its links (`hermod://`) and the server it looks for (`/.well-known/hermod`). It has a new app ID, so it installs beside a Heimdall build instead of over it; uninstall that one.
+- After a password change, the app says "Password changed. Your other devices are logged out."
 - Names: no account or channel name starts with `-`, and some names are reserved, such as Admin, Staff or Root, in any spelling that looks like them. A new account's name may not look like an existing account's.
 - Reports to a channel's staff: the phone keeps at most 10 about one person in one channel and 100 for one channel.
-- Heimdall for Android is now under the GNU General Public License, version 3 or any later version, in place of the GNU Affero General Public License, version 3 only. It comes with no warranty. The engine it links, heimdall-core, is under the same license, and the protocol crates under MIT or Apache 2.0.
+- Hermod for Android is now under the GNU General Public License, version 3 or any later version, in place of the GNU Affero General Public License, version 3 only. It comes with no warranty. The engine it links, hermod-core, is under the same license, and the protocol crates under MIT or Apache 2.0.
 - New channels are private by default: Create channel starts on Private.
 - The main screen has bottom tabs: Contacts, Private, Public, Local and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
 - Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's Admins and blocking, all off by default but recordings, and Review before Send.

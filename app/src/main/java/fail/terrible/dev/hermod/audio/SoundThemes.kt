@@ -1,9 +1,9 @@
 /*
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: sound themes, installed as the engine's sound packs; see the commit history for other changes.
+* Copied from Heidrun for Hermod: sound themes, installed as the engine's sound packs; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 import android.content.Context
 import android.net.Uri
@@ -27,13 +27,13 @@ import java.io.File
 import java.util.Locale
 import java.util.zip.ZipInputStream
 
-// Sound themes: a zip of sounds named for Heimdall's events, with a theme.txt saying its name and who
+// Sound themes: a zip of sounds named for Hermod's events, with a theme.txt saying its name and who
 // made it, installed as one of the engine's sound packs, a folder of its sounds folder, which the
-// engine plays. Heimdall's own sounds are the built-in theme, and a sound a theme has no file for
-// plays Heimdall's. A sound set with Change goes into the theme's folder.
+// engine plays. Hermod's own sounds are the built-in theme, and a sound a theme has no file for
+// plays Hermod's. A sound set with Change goes into the theme's folder.
 
-/** The built-in theme, Heimdall's own sounds. */
-const val HEIMDALL_THEME = ""
+/** The built-in theme, Hermod's own sounds. */
+const val HERMOD_THEME = ""
 
 /** The audio files a theme may hold. */
 private val THEME_EXTENSIONS = setOf("wav", "ogg", "mp3", "flac")
@@ -45,7 +45,7 @@ private const val THEME_INFO = "theme.txt"
  * The file name, without its extension, of each sound in a theme: the engine's names for its
  * sounds (granted, incoming_start and so on), which a theme's files must be named exactly.
  */
-internal val THEME_FILE_NAMES: Set<String> by lazy { uniffi.heimdall_mobile.sounds().map { it.name }.toSet() }
+internal val THEME_FILE_NAMES: Set<String> by lazy { uniffi.hermod_mobile.sounds().map { it.name }.toSet() }
 
 /** The sound [fileName] is for in a theme, or null when it isn't one of [THEME_FILE_NAMES]. */
 internal fun soundForThemeFile(fileName: String): String? {
@@ -92,12 +92,12 @@ sealed interface ThemeInstall {
     data class Added(val theme: SoundTheme) : ThemeInstall
     /** No theme.txt with both a name and an author. */
     data object NoInfo : ThemeInstall
-    /** No sound named as one of Heimdall's. */
+    /** No sound named as one of Hermod's. */
     data object NoSounds : ThemeInstall
 }
 
 private fun themesDir(@Suppress("UNUSED_PARAMETER") context: Context) =
-    File(uniffi.heimdall_mobile.soundPacksDir() ?: error("no data folder for sound themes"))
+    File(uniffi.hermod_mobile.soundPacksDir() ?: error("no data folder for sound themes"))
 
 /** The installed themes, read once and kept until one is added or removed. */
 @Volatile private var themeCache: List<SoundTheme>? = null
@@ -111,7 +111,7 @@ internal fun forgetThemes() {
 internal fun installedThemes(context: Context): List<SoundTheme> = themeCache ?: run {
     // The engine's list of packs, so the app shows the packs the engine can play.
     val root = themesDir(context)
-    uniffi.heimdall_mobile.soundPacks().map { File(root, it) }.map { dir ->
+    uniffi.hermod_mobile.soundPacks().map { File(root, it) }.map { dir ->
         // A pack with no theme.txt, as one made by changing a sound, is named by its folder.
         val info = runCatching { parseThemeInfo(File(dir, THEME_INFO).readText()) }.getOrNull() ?: ThemeInfo(dir.name, "")
         SoundTheme(dir.name, info, themeSoundMatches(dir.list().orEmpty().sorted()))
@@ -185,9 +185,9 @@ internal fun installThemeZip(context: Context, zip: Uri): ThemeInstall {
     return ThemeInstall.Added(SoundTheme(id, info, sounds))
 }
 
-/** Removes theme [id] and its sounds. Heimdall's own can't be removed. */
+/** Removes theme [id] and its sounds. Hermod's own can't be removed. */
 internal fun removeTheme(context: Context, id: String) {
-    if (id == HEIMDALL_THEME || id.contains('/') || id.contains('\\') || id.startsWith(".")) return
+    if (id == HERMOD_THEME || id.contains('/') || id.contains('\\') || id.startsWith(".")) return
     File(themesDir(context), id).deleteRecursively()
     themeCache = null
 }

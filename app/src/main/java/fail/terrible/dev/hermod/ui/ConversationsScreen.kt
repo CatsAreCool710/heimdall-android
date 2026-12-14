@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
+import fail.terrible.dev.hermod.ui.kit.IconMenuItem
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
@@ -54,7 +54,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import fail.terrible.dev.heimdall.ui.kit.InfoDialog
+import fail.terrible.dev.hermod.ui.kit.InfoDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -84,20 +84,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import fail.terrible.dev.heimdall.engine.SortOrder
-import fail.terrible.dev.heimdall.engine.Target
-import fail.terrible.dev.heimdall.ui.kit.ChoiceDialog
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
+import fail.terrible.dev.hermod.engine.SortOrder
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.ui.kit.ChoiceDialog
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.ui.kit.ActionsMenuButton
-import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.ui.kit.ActionsMenuButton
+import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
 
 /**
  * The lists, as bottom tabs (see [MainTab]), and the open conversation.

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall
+package fail.terrible.dev.hermod
 
-import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.hermod.settings.Phone
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,8 +12,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.Target
 
 object Notifications {
     const val CHANNEL_CONNECTION = "connection"
@@ -23,7 +23,7 @@ object Notifications {
     const val ID_OPEN_ONCE = 2
     const val CHANNEL_MESSAGES = "messages"
 
-    /** Whether Heimdall is on screen; notifications for messages wait for it not to be. */
+    /** Whether Hermod is on screen; notifications for messages wait for it not to be. */
     @Volatile var shown = false
 
     /** Each message notification its own, so none replaces another. */
@@ -40,7 +40,7 @@ object Notifications {
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        // Silent: Heimdall plays its own sounds, so nothing sounds twice.
+        // Silent: Hermod plays its own sounds, so nothing sounds twice.
         val connection = NotificationChannel(
             CHANNEL_CONNECTION,
             context.getString(R.string.channel_connection),
@@ -117,7 +117,7 @@ object Notifications {
     }
 
     /**
-     * After a restart, Android may keep incoming voice silent until Heimdall is opened once; this
+     * After a restart, Android may keep incoming voice silent until Hermod is opened once; this
      * asks for that. It goes when the app is opened.
      */
     fun showOpenOnce(context: Context) {
@@ -139,7 +139,7 @@ object Notifications {
     /**
      * A message from someone, a reaction to yours, a nudge, a contact request or an invitation,
      * as the engine says (never for a muted conversation, nor while you are busy). Posted only
-     * while Heimdall isn't on screen, and only with "Notifications for messages" on.
+     * while Hermod isn't on screen, and only with "Notifications for messages" on.
      */
     fun notify(context: Context, title: String, body: String) {
         if (shown || !Phone.also { it.load(context) }.settings.value.messageNotifications) return

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,9 +23,9 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
-import fail.terrible.dev.heimdall.ui.kit.FeedbackClearance
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedbackClearance
+import fail.terrible.dev.hermod.ui.kit.FeedbackClearance
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
+import fail.terrible.dev.hermod.ui.kit.LocalFeedbackClearance
 import kotlinx.coroutines.launch
 
 /**

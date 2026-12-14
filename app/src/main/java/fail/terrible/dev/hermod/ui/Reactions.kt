@@ -2,11 +2,11 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: its reactions (ReactionRow and ReactionDetailsSheet from
+* Copied from Heidrun for Hermod: its reactions (ReactionRow and ReactionDetailsSheet from
 * ChatMessageItem.kt, CustomReactionDialog.kt, and the quick reactions of MessageActionsSheet.kt),
-* for Heimdall's history items, whose reactions come from the engine with each reacter's name
+* for Hermod's history items, whose reactions come from the engine with each reacter's name
 * and whether it's this account; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
@@ -23,7 +23,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -88,13 +88,13 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.HistoryItem
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.copyText
-import fail.terrible.dev.heimdall.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.HistoryItem
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.copyText
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
 
 /** The quick reactions, as Heidrun offers them. */
 private val QUICK_REACTIONS = listOf("👍", "👎", "❤️", "😂", "😮", "🎉")

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -24,12 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
-import fail.terrible.dev.heimdall.BuildConfig
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.PagedScreen
-import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
+import fail.terrible.dev.hermod.BuildConfig
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.PagedScreen
+import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
 
 /** Where the app's source, guide and issues are. */
 private const val SOURCE = "https://github.com/CatsAreCool710/heimdall-android"
@@ -45,7 +45,7 @@ internal enum class IncludedLicense(val file: String, @StringRes val title: Int,
 }
 
 /**
- * About Heimdall: the version, that it's very experimental, its copyright and license, and the
+ * About Hermod: the version, that it's very experimental, its copyright and license, and the
  * way to its guide, source, issues and the licenses of what it includes, each license's text a
  * paragraph at a time. Open from the lists' menu and from the login screen.
  */

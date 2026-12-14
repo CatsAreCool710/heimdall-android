@@ -2,9 +2,9 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: package renamed; see the commit history for other changes.
+* Copied from Heidrun for Hermod: package renamed; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui.kit
+package fail.terrible.dev.hermod.ui.kit
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
@@ -30,7 +30,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 
 /**
  * Tells the user something from a screen, as the view model's feedback does: a snackbar, read as a
- * polite live region, or a toast while Heimdall is in the background. Use it for what isn't
+ * polite live region, or a toast while Hermod is in the background. Use it for what isn't
  * already plain on screen, in place of a toast or announceForAccessibility, which Android 16
  * deprecates and readers may ignore.
  */
@@ -72,7 +72,7 @@ fun copyText(
     text: String,
     label: String = "",
     sensitive: Boolean = false,
-    confirmation: String? = ctx.getString(fail.terrible.dev.heimdall.R.string.copied),
+    confirmation: String? = ctx.getString(fail.terrible.dev.hermod.R.string.copied),
 ): Boolean {
     val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager ?: return false
     val clip = android.content.ClipData.newPlainText(label, text)

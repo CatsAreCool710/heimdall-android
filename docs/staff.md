@@ -3,7 +3,7 @@
 A server and each channel have staff at three levels: **Moderator**,
 **Admin** and **Owner**. Each level can do everything the one below it can.
 Nobody can act on someone above them, but people at the same level can act
-on each other. Heimdall shows each person only what their level allows.
+on each other. Hermod shows each person only what their level allows.
 
 ## Managing a channel
 
@@ -14,7 +14,7 @@ its staff. It shows the channel's staff and its settings, then:
 - **Admins**: also **Kick and change key**, in an invite-only channel:
   it puts someone out and moves the channel to a new key, so they cannot
   come back with the link they joined with, only with a new invite link.
-  Heimdall asks first: "Kick Kim from Den and change its key? They cannot
+  Hermod asks first: "Kick Kim from Den and change its key? They cannot
   come back with the link they joined with, only with a new invite
   link." Someone on the channel's staff must be taken off it first. Also
   **Ban** and **Unban**; the channel's settings, such as
@@ -25,7 +25,7 @@ its staff. It shows the channel's staff and its settings, then:
   its settings for everyone, and cannot be undone. A channel always keeps at
   least one Owner.
 
-Type the person's **Address or name**, then choose what to do. Heimdall
+Type the person's **Address or name**, then choose what to do. Hermod
 asks before each one. For the same person, its Admins also have:
 
 - **Make a listener**: they hear and read, and cannot talk, write or
@@ -53,7 +53,7 @@ Then, where your level allows:
   the list; both ask first.
 - **Open to other servers**, for a local channel's Owners: it moves to its
   new address, such as `#General@example.org`, and old links stop
-  working. It cannot be made local again. Heimdall asks first.
+  working. It cannot be made local again. Hermod asks first.
 
 **Reports to the staff…**, in a channel's **Conversation options**, lists
 the reports members sent to its staff, which your phone keeps, each with
@@ -127,7 +127,7 @@ it:
   most **Members of an invite-only channel** (100) and **Members of a
   public channel** (1,000), 0 each for no limit, and channels everyone
   joins. The server's staff aren't limited. Keeping less history deletes what is older from the server, for
-  everyone, so Heimdall asks first.
+  everyone, so Hermod asks first.
 - **Server** (Owners): **Pairing ticket**: **Lasts, in minutes**, 30 by
   default, 1 to 1,440, and **Make a pairing ticket**, shown once to give
   to another server's operator in a way you trust. It pairs that server

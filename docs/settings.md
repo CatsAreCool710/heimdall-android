@@ -46,12 +46,12 @@ page, for things only it has, such as passkeys and two-step verification.
   quality. Off to start with.
 - **Microphone volume**.
 - **Your voice**:
-  - **Noise suppression**: **Heimdall**, the same on every phone, with a
+  - **Noise suppression**: **Hermod**, the same on every phone, with a
     **Strength** of Low, Medium or High (High also silences the gaps
     between words); **Phone**, the phone's own, as used for calls; or
     **Off**, to start with.
   - **Echo cancellation** and **Automatic gain**: each by the phone,
-    by Heimdall, or off. Both are on to start with.
+    by Hermod, or off. Both are on to start with.
   - **If the phone is too slow for these effects**: turn them off until you
     stop talking and say so, keep them on and warn that your voice may lag,
     or keep them on silently.
@@ -94,25 +94,25 @@ page, for things only it has, such as passkeys and two-step verification.
   - **Hear yourself from other devices**: when off, the phone says that
     you're talking from another device instead.
   - **Play missed voice from contacts on coming back**: off by default.
-    When Heimdall connects again, voice messages from contacts that you
+    When Hermod connects again, voice messages from contacts that you
     missed play by themselves.
 
 ## Sounds and vibration
 
 - **Sound volume**, which doesn't change voices, and **All sounds on** or
   **off**.
-- **Sound style**: Heimdall's built-in sounds. A sound pack can replace any
+- **Sound style**: Hermod's built-in sounds. A sound pack can replace any
   of them.
 - **Sound pack**: **None** to start with, where the built-in sounds play,
   or a pack you've added. Each pack is listed with its author, and says how
-  many of Heimdall's 24 sounds it has, such as "Has 10 of 24 sounds; the
+  many of Hermod's 24 sounds it has, such as "Has 10 of 24 sounds; the
   rest are built-in."
-- **Add a sound pack**: choose a pack's zip in the file picker. Heimdall
+- **Add a sound pack**: choose a pack's zip in the file picker. Hermod
   says "Added" with the pack's name and how many sounds it has, and
   chooses it. A zip without a theme.txt naming the pack and its author, or
-  without any sound Heimdall knows, isn't added, and Heimdall says why.
+  without any sound Hermod knows, isn't added, and Hermod says why.
   [Making a sound pack](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/making-sound-packs.md)
-  covers the file names, formats, sizes and theme.txt, for every Heimdall
+  covers the file names, formats, sizes and theme.txt, for every Hermod
   app.
 - **Remove this sound pack**, under the chosen pack: deletes its sounds,
   including any you set with **Change**, and the built-in sounds play
@@ -131,7 +131,7 @@ page, for things only it has, such as passkeys and two-step verification.
 - **Local to this server**: off by default, unless your server starts new
   accounts local. People on other servers cannot find you, add you, invite
   you or reach you, and you cannot add contacts on other servers or be in
-  channels other servers reach. If you're in such channels, Heimdall names
+  channels other servers reach. If you're in such channels, Hermod names
   them and asks first, and **Yes** leaves them. When your server's staff
   set it, the switch cannot be changed, and says so.
 - **Contact requests and channel invites reach you from**: **Anyone**, the
@@ -140,7 +140,7 @@ page, for things only it has, such as passkeys and two-step verification.
   Others are dropped, and their senders aren't told.
 - **Reports**:
   - **Your reports…**: the reports you sent, newest first, each with
-    **Take back** while the Admins haven't resolved it. Heimdall asks
+    **Take back** while the Admins haven't resolved it. Hermod asks
     first.
   - **Report drafts…**: reports that weren't sent, oldest first, kept on
     this phone only. **Review and send…** shows one exactly as it goes,
@@ -167,17 +167,17 @@ everyone on their server.
     silences alarms;
   - **Accessibility audio**: at the screen reader's volume, never
     silenced;
-  - **Follow Do Not Disturb**: silenced too, unless Android lets Heimdall
+  - **Follow Do Not Disturb**: silenced too, unless Android lets Hermod
     through. The page says whether it does, with a button to Android's
-    notification settings for Heimdall.
+    notification settings for Hermod.
 
 ## Connection
 
 - **In the background**: **Start when the phone restarts** (on to start with), and whether
-  Android may stop Heimdall to save battery, with **Let Heimdall run in the
+  Android may stop Hermod to save battery, with **Let Hermod run in the
   background** until it may not.
 - **Push wake-up**: see
-  [keeping Heimdall running](getting-started.md#keeping-heimdall-running).
+  [keeping Hermod running](getting-started.md#keeping-hermod-running).
 - **Other devices**: **Sync volumes across your devices**.
 - **Away**: **Away when idle**, which shows you as Away to contacts when the
   screen is off and you haven't talked for a while, and **Minutes before
@@ -188,6 +188,15 @@ everyone on their server.
 Text and voice messages are stored encrypted on this phone, for as long as
 each conversation's settings say. **Delete all history on this phone**
 deletes every conversation's history here. Other people keep their copies.
+
+**Keep my history for** is how long your server keeps your text and voice
+messages, in every conversation, for your account on all its devices. The
+choices are Hermod's own, such as **Keep no history** or **As long as the
+server allows**, the default, and only those within what your server keeps
+at most are offered. A conversation's own setting may keep less. When you
+or another of your devices change it, each device says "Keep my history
+for is now:" and the new choice. Logged out, it says "Log in to choose how
+long the server keeps your history."
 
 ## Accessibility
 
@@ -204,9 +213,9 @@ deletes every conversation's history here. Other people keep their copies.
   to-read font**, where letters like I, l and 1 look different; **Do not
   dim text**; and **Thicker focus outline**, for a keyboard or switch.
 - **Hearing**: **Screen flash for messages** and **Camera flash for
-  messages**, while Heimdall is open.
+  messages**, while Hermod is open.
 - **Interaction**: **Larger touch targets**, and **Keep the screen on**
-  while Heimdall is on screen.
+  while Hermod is on screen.
 
 Everything under Vision, Hearing and Interaction is off to start with, and
 **Theme** starts at **System default**.

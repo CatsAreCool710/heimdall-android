@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall
+package fail.terrible.dev.hermod
 
 import android.content.Context
 import android.media.AudioFocusRequest
@@ -9,7 +9,7 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.util.Log
-import fail.terrible.dev.heimdall.audio.VoiceOutput
+import fail.terrible.dev.hermod.audio.VoiceOutput
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
@@ -22,7 +22,7 @@ import kotlin.math.sin
  * is read with `adb shell dumpsys audio` (its AudioHardening lines).
  */
 object VoiceTest {
-    const val TAG = "HeimdallVoiceTest"
+    const val TAG = "HermodVoiceTest"
     private const val PREFS = "voice_test"
     private const val ARMED = "after_restart"
     private const val RATE = 48_000

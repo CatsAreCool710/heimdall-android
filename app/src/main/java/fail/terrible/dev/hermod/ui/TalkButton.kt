@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -40,20 +40,20 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.Target
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import uniffi.heimdall_mobile.TalkAction
-import uniffi.heimdall_mobile.TalkKey
+import uniffi.hermod_mobile.TalkAction
+import uniffi.hermod_mobile.TalkKey
 
 /**
  * The talk button, large, at the bottom: hold to talk, let go to stop; a quick double tap keeps
- * talking until the next press, as the desktop's talk key does (heimdall-core's talk latch).
+ * talking until the next press, as the desktop's talk key does (hermod-core's talk latch).
  * With "press to start" chosen, each press starts or stops instead.
  *
  * Under TalkBack, double tap and hold holds it. A plain double tap starts a turn that stays on,
@@ -95,7 +95,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modif
             TalkAction.WAIT -> {
                 waiting[0]?.cancel()
                 waiting[0] = scope.launch {
-                    delay(uniffi.heimdall_mobile.doubleTapMs().toLong())
+                    delay(uniffi.hermod_mobile.doubleTapMs().toLong())
                     act(key.waitOver())
                 }
             }

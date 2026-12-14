@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -34,7 +34,7 @@ class HeadsetButton(
 ) {
     private val player = ButtonPlayer()
     private val session = MediaSession.Builder(context, player)
-        .setId("heimdall-headset")
+        .setId("hermod-headset")
         .setCallback(object : MediaSession.Callback {
             override fun onMediaButtonEvent(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, intent: Intent): Boolean {
                 val key = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
@@ -75,7 +75,7 @@ class HeadsetButton(
     private class ButtonPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
         override fun getState(): State = State.Builder()
             .setAvailableCommands(Player.Commands.Builder().add(Player.COMMAND_PLAY_PAUSE).build())
-            .setPlaylist(listOf(MediaItemData.Builder("heimdall").setMediaItem(MediaItem.EMPTY).build()))
+            .setPlaylist(listOf(MediaItemData.Builder("hermod").setMediaItem(MediaItem.EMPTY).build()))
             .setPlaybackState(Player.STATE_READY)
             .setPlayWhenReady(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
             .build()
@@ -84,7 +84,7 @@ class HeadsetButton(
     }
 
     companion object {
-        private const val TAG = "HeimdallHeadset"
+        private const val TAG = "HermodHeadset"
         private val TALK_KEYS = setOf(
             KeyEvent.KEYCODE_HEADSETHOOK,
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,

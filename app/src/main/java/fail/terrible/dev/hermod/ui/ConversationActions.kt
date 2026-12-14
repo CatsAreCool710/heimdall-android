@@ -1,22 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.reaches
-import fail.terrible.dev.heimdall.ui.kit.LocalFeedback
+import fail.terrible.dev.hermod.engine.Names
+import fail.terrible.dev.hermod.engine.reaches
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.runtime.remember
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonElement
-import fail.terrible.dev.heimdall.engine.Staff
-import fail.terrible.dev.heimdall.engine.Role
-import fail.terrible.dev.heimdall.engine.Channel
-import fail.terrible.dev.heimdall.engine.contact
-import fail.terrible.dev.heimdall.engine.find
-import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
+import fail.terrible.dev.hermod.engine.Staff
+import fail.terrible.dev.hermod.engine.Role
+import fail.terrible.dev.hermod.engine.Channel
+import fail.terrible.dev.hermod.engine.contact
+import fail.terrible.dev.hermod.engine.find
+import fail.terrible.dev.hermod.ui.kit.AskFirstButton
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.LockOpen
@@ -27,7 +28,7 @@ import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.automirrored.filled.Logout
-import fail.terrible.dev.heimdall.ui.kit.IconMenuItem
+import fail.terrible.dev.hermod.ui.kit.IconMenuItem
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
@@ -72,22 +73,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.Target
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
-import fail.terrible.dev.heimdall.ui.kit.FieldKind
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.InfoDialog
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.KitNumberField
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
+import fail.terrible.dev.hermod.ui.kit.FieldKind
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.InfoDialog
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.KitNumberField
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -302,7 +303,7 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                 for (m in staff.staff) Text(stringResource(R.string.channel_staff_line, m.name, roleWord(m.level)))
             }
             val typed = who.trim()
-            val theirs = staff?.staff?.firstOrNull { it.name == typed || it.address == typed }?.level
+            val theirs = staff?.staff?.firstOrNull { it.name == typed || Names.sameAddress(it.address, typed) }?.level
             // Nobody acts on someone above their own level; equals may.
             val notAbove = theirs == null || reaches(level, theirs)
             if (may(buildJsonObject { put("Kick", sample) })) {
@@ -498,7 +499,7 @@ private fun BlockDialog(address: String, name: String, onDismiss: () -> Unit) {
 @Composable
 private fun ChannelReportsDialog(state: ConnectionState, channel: String, name: String, onDismiss: () -> Unit) {
     LaunchedEffect(channel) { Connection.channelReports(channel, JsonPrimitive("list")) }
-    var reading by remember { mutableStateOf<fail.terrible.dev.heimdall.engine.ChannelReport?>(null) }
+    var reading by remember { mutableStateOf<fail.terrible.dev.hermod.engine.ChannelReport?>(null) }
     InfoDialog(title = stringResource(R.string.staff_reports_title, name), onDismiss = onDismiss) {
         val reports = state.channelReports[channel]
         when {

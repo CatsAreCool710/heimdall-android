@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 import android.content.Context
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.os.Handler
 import android.os.Looper
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.ui.kit.tellScreenReader
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.ui.kit.tellScreenReader
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.util.Log
-import uniffi.heimdall_mobile.AudioRouting
-import uniffi.heimdall_mobile.InputPreset
-import uniffi.heimdall_mobile.InputRoute
-import uniffi.heimdall_mobile.VoiceUsage
-import uniffi.heimdall_mobile.OutputRoute
+import uniffi.hermod_mobile.AudioRouting
+import uniffi.hermod_mobile.InputPreset
+import uniffi.hermod_mobile.InputRoute
+import uniffi.hermod_mobile.VoiceUsage
+import uniffi.hermod_mobile.OutputRoute
 
 /**
  * The app's side of the engine's sound. The engine plays and records through AAudio itself; this
@@ -149,9 +149,9 @@ class PhoneAudio(context: Context) : AudioRouting {
      */
     private val focusChange = AudioManager.OnAudioFocusChangeListener { change ->
         if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-            if (recording && fail.terrible.dev.heimdall.engine.Connection.state.value.talking) {
+            if (recording && fail.terrible.dev.hermod.engine.Connection.state.value.talking) {
                 Log.i(TAG, "focus lost ($change): ending the turn")
-                fail.terrible.dev.heimdall.engine.Connection.talkStop()
+                fail.terrible.dev.hermod.engine.Connection.talkStop()
             }
         }
     }
@@ -219,7 +219,7 @@ class PhoneAudio(context: Context) : AudioRouting {
     }
 
     private companion object {
-        const val TAG = "HeimdallAudio"
+        const val TAG = "HermodAudio"
 
         /** Headsets whose microphone a turn uses, most wanted first. */
         val HEADSET_MICS = setOf(

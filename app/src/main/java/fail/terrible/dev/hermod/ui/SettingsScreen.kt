@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.audio.SavedDevice
-import fail.terrible.dev.heimdall.audio.Devices
+import fail.terrible.dev.hermod.engine.Retention
+import fail.terrible.dev.hermod.engine.EngineEvent
+import fail.terrible.dev.hermod.engine.Names
+import fail.terrible.dev.hermod.audio.SavedDevice
+import fail.terrible.dev.hermod.audio.Devices
 import androidx.compose.runtime.DisposableEffect
 import android.os.Looper
 import android.os.Handler
@@ -12,20 +15,20 @@ import android.media.AudioManager
 import android.media.AudioDeviceInfo
 import android.media.AudioDeviceCallback
 import kotlin.math.roundToInt
-import fail.terrible.dev.heimdall.ui.kit.KitSlider
+import fail.terrible.dev.hermod.ui.kit.KitSlider
 import androidx.compose.material.icons.filled.Headphones
-import fail.terrible.dev.heimdall.ui.kit.PagedScreen
-import fail.terrible.dev.heimdall.ui.kit.AskFirstButton
-import fail.terrible.dev.heimdall.settings.WhenTooSlow
-import fail.terrible.dev.heimdall.settings.VoxSensitivity
-import fail.terrible.dev.heimdall.settings.Duplex
-import fail.terrible.dev.heimdall.settings.QualityChoice
+import fail.terrible.dev.hermod.ui.kit.PagedScreen
+import fail.terrible.dev.hermod.ui.kit.AskFirstButton
+import fail.terrible.dev.hermod.settings.WhenTooSlow
+import fail.terrible.dev.hermod.settings.VoxSensitivity
+import fail.terrible.dev.hermod.settings.Duplex
+import fail.terrible.dev.hermod.settings.QualityChoice
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import fail.terrible.dev.heimdall.ui.kit.SectionRow
-import fail.terrible.dev.heimdall.ui.kit.ChoiceSetting
+import fail.terrible.dev.hermod.ui.kit.SectionRow
+import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -74,29 +77,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.audio.HeadsetMode
-import fail.terrible.dev.heimdall.audio.MicEffects
-import fail.terrible.dev.heimdall.audio.VoiceOutput
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.settings.EngineAudio
-import fail.terrible.dev.heimdall.settings.EngineNoise
-import fail.terrible.dev.heimdall.settings.NoiseChoice
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.settings.PhoneSettings
-import fail.terrible.dev.heimdall.settings.ReadFrom
-import fail.terrible.dev.heimdall.settings.SpeakWith
-import fail.terrible.dev.heimdall.settings.ThemeMode
-import fail.terrible.dev.heimdall.settings.ThroughDnd
-import fail.terrible.dev.heimdall.settings.WhileTalking
-import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitNumberField
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.audio.HeadsetMode
+import fail.terrible.dev.hermod.audio.MicEffects
+import fail.terrible.dev.hermod.audio.VoiceOutput
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.settings.EngineAudio
+import fail.terrible.dev.hermod.settings.EngineNoise
+import fail.terrible.dev.hermod.settings.NoiseChoice
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.settings.PhoneSettings
+import fail.terrible.dev.hermod.settings.ReadFrom
+import fail.terrible.dev.hermod.settings.SpeakWith
+import fail.terrible.dev.hermod.settings.ThemeMode
+import fail.terrible.dev.hermod.settings.ThroughDnd
+import fail.terrible.dev.hermod.settings.WhileTalking
+import fail.terrible.dev.hermod.ui.kit.ButtonStyle
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitNumberField
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
 
 /** The settings' pages, listed in this order. */
 /** A page of settings; one with a [parent] is opened from that page rather than the list. */
@@ -254,7 +257,7 @@ private fun InputPage() {
     )
     Heading(stringResource(R.string.settings_group_voice))
     val noiseChoices = buildList {
-        add(Choice(NoiseChoice.HEIMDALL, stringResource(R.string.settings_noise_heimdall), stringResource(R.string.settings_noise_heimdall_about)))
+        add(Choice(NoiseChoice.HEIMDALL, stringResource(R.string.settings_noise_hermod), stringResource(R.string.settings_noise_hermod_about)))
         if (MicEffects.phoneSuppressor()) {
             add(Choice(NoiseChoice.PHONE, stringResource(R.string.settings_noise_phone), stringResource(R.string.settings_noise_phone_about)))
         }
@@ -262,7 +265,7 @@ private fun InputPage() {
     }
     ChoiceSetting(stringResource(R.string.settings_noise), noiseChoices, s.noise, { v ->
         Phone.update(ctx) { it.copy(noise = v) }
-        // Never both: Heimdall's is on only when chosen, at medium unless a strength was chosen.
+        // Never both: Hermod's is on only when chosen, at medium unless a strength was chosen.
         EngineAudio.update { a ->
             a.copy(noise = if (v == NoiseChoice.HEIMDALL) a.noise.takeIf { it != EngineNoise.OFF } ?: EngineNoise.MEDIUM else EngineNoise.OFF)
         }
@@ -279,29 +282,29 @@ private fun InputPage() {
             { v -> EngineAudio.update { it.copy(noise = v) } },
         )
     }
-    // Echo and loudness, as noise: the phone's, Heimdall's, or none, never both.
+    // Echo and loudness, as noise: the phone's, Hermod's, or none, never both.
     EffectChoice(
         label = stringResource(R.string.settings_echo),
         phoneAbout = stringResource(R.string.settings_echo_about),
-        heimdallAbout = stringResource(R.string.settings_echo_heimdall_about),
+        hermodAbout = stringResource(R.string.settings_echo_hermod_about),
         phoneHas = MicEffects.phoneEchoCanceller(),
         phoneOn = s.echoCanceller,
-        heimdallOn = e.echoCancellation,
-        set = { phone, heimdall ->
+        hermodOn = e.echoCancellation,
+        set = { phone, hermod ->
             Phone.update(ctx) { it.copy(echoCanceller = phone) }
-            EngineAudio.update { it.copy(echoCancellation = heimdall) }
+            EngineAudio.update { it.copy(echoCancellation = hermod) }
         },
     )
     EffectChoice(
         label = stringResource(R.string.settings_gain),
         phoneAbout = stringResource(R.string.settings_gain_about),
-        heimdallAbout = stringResource(R.string.settings_gain_heimdall_about),
+        hermodAbout = stringResource(R.string.settings_gain_hermod_about),
         phoneHas = MicEffects.phoneAutoGain(),
         phoneOn = s.autoGain,
-        heimdallOn = e.autoGain,
-        set = { phone, heimdall ->
+        hermodOn = e.autoGain,
+        set = { phone, hermod ->
             Phone.update(ctx) { it.copy(autoGain = phone) }
-            EngineAudio.update { it.copy(autoGain = heimdall) }
+            EngineAudio.update { it.copy(autoGain = hermod) }
         },
     )
     ChoiceSetting(
@@ -474,21 +477,21 @@ private fun VolumeSlider(label: String, value: Int, max: Int, set: (Int) -> Unit
     )
 }
 
-private enum class EffectBy { PHONE, HEIMDALL, NONE }
+private enum class EffectBy { PHONE, HERMOD, NONE }
 
-/** One of the microphone's effects, done by the phone, by Heimdall, or not at all. */
+/** One of the microphone's effects, done by the phone, by Hermod, or not at all. */
 @Composable
 private fun EffectChoice(
     label: String,
     phoneAbout: String,
-    heimdallAbout: String,
+    hermodAbout: String,
     phoneHas: Boolean,
     phoneOn: Boolean,
-    heimdallOn: Boolean,
-    set: (phone: Boolean, heimdall: Boolean) -> Unit,
+    hermodOn: Boolean,
+    set: (phone: Boolean, hermod: Boolean) -> Unit,
 ) {
     val current = when {
-        heimdallOn -> EffectBy.HEIMDALL
+        hermodOn -> EffectBy.HERMOD
         phoneOn && phoneHas -> EffectBy.PHONE
         else -> EffectBy.NONE
     }
@@ -496,11 +499,11 @@ private fun EffectChoice(
         label,
         buildList {
             if (phoneHas) add(Choice(EffectBy.PHONE, stringResource(R.string.settings_effect_phone), phoneAbout))
-            add(Choice(EffectBy.HEIMDALL, stringResource(R.string.settings_effect_heimdall), heimdallAbout))
+            add(Choice(EffectBy.HERMOD, stringResource(R.string.settings_effect_hermod), hermodAbout))
             add(Choice(EffectBy.NONE, stringResource(R.string.settings_effect_none)))
         },
         current,
-        { v -> set(v == EffectBy.PHONE, v == EffectBy.HEIMDALL) },
+        { v -> set(v == EffectBy.PHONE, v == EffectBy.HERMOD) },
     )
 }
 
@@ -541,7 +544,7 @@ private fun NotificationsPage() {
 
 /**
  * Heidrun's accessibility settings that fit a talking app: how messages are read aloud, how
- * Heimdall looks, alerts that are seen or felt rather than heard, and touch.
+ * Hermod looks, alerts that are seen or felt rather than heard, and touch.
  */
 @Composable
 private fun AccessibilityPage() {
@@ -640,12 +643,40 @@ private fun AccessibilityPage() {
 @Composable
 private fun HistoryPage() {
     Text(stringResource(R.string.history_about))
+    KeepMyHistoryFor(Connection.state.collectAsState().value.keep)
     AskFirstButton(
         icon = Icons.Filled.DeleteForever, label = stringResource(R.string.history_clear_all),
         question = stringResource(R.string.history_clear_all_body),
         confirmLabel = stringResource(R.string.clear_button),
         onConfirm = { Connection.clearHistory(null) },
     )
+}
+
+/**
+ * Keep my history for: the engine's choices within what the server keeps, each named in its
+ * words. The server confirms a change, and every device of the account says it.
+ */
+@Composable
+private fun KeepMyHistoryFor(keep: EngineEvent.Keep?) {
+    Heading(stringResource(R.string.keep_history))
+    if (keep == null) {
+        Text(stringResource(R.string.keep_history_logged_out))
+        return
+    }
+    val now = Connection.retentionJson(keep.keep)
+    val choices = remember(keep.most) { uniffi.hermod_mobile.keepChoices(Connection.retentionJson(keep.most)) }
+    // The choices' JSON is compared as a retention, so key order never matters.
+    fun retention(json: String) = runCatching { EngineEvent.json.decodeFromString(Retention.serializer(), json) }.getOrNull()
+    val listed = choices.map { Choice(it.keep, it.label) }
+    val current = listed.firstOrNull { retention(it.value) == keep.keep }?.value
+    ChoiceSetting(
+        stringResource(R.string.keep_history),
+        // A setting from before the server lowered its most stays shown as it is.
+        if (current != null) listed else listed + Choice(now, uniffi.hermod_mobile.keepWords(now, false)),
+        current ?: now,
+        { v -> if (retention(v) != keep.keep) Connection.setKeep(v) },
+    )
+    Text(stringResource(R.string.keep_history_about))
 }
 
 @Composable
@@ -691,7 +722,7 @@ private fun ConnectionPage() {
     }
 }
 
-/** Android's notification settings for Heimdall: its channels, sounds and Do Not Disturb. */
+/** Android's notification settings for Hermod: its channels, sounds and Do Not Disturb. */
 @Composable
 fun AndroidNotificationSettingsButton() {
     val ctx = LocalContext.current

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.data
+package fail.terrible.dev.hermod.data
 
 import android.content.Context
 import android.util.Base64
@@ -16,8 +16,8 @@ import com.google.crypto.tink.RegistryConfiguration
 import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import kotlinx.coroutines.runBlocking
-import uniffi.heimdall_mobile.KeySafe
-import uniffi.heimdall_mobile.MobileException
+import uniffi.hermod_mobile.KeySafe
+import uniffi.hermod_mobile.MobileException
 
 private val Context.secrets: DataStore<Preferences> by preferencesDataStore(name = "secrets")
 

@@ -9,7 +9,7 @@ Arg 3 (optional): the assets folder to write, app/src/main/assets/emoji by defau
 Writes emoji.tsv, each emoji the picker offers with its page, in Unicode's order: every fully
 qualified emoji without a skin tone, then, for those that have them, its five skin tones, light to
 dark, split by spaces. And en.tsv: each emoji, its English name, and its keywords split by |.
-Heimdall is in English only.
+Hermod is in English only.
 """
 import os
 import sys

@@ -113,6 +113,6 @@ jobs:
       - name: Publish
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --latest --title "Heimdall for Android $VERSION" --notes-file notes.md \
+            --latest --title "Hermod for Android $VERSION" --notes-file notes.md \
             "heimdall-android-v$VERSION.apk" "heimdall-android-v$VERSION.apk.sha256" \
             "heimdall-android-v$VERSION-mapping.txt.gz"

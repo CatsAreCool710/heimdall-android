@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.engine
+package fail.terrible.dev.hermod.engine
 
 import kotlin.concurrent.thread
-import fail.terrible.dev.heimdall.R
+import fail.terrible.dev.hermod.R
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
-import fail.terrible.dev.heimdall.access.TtsSpeaker
-import fail.terrible.dev.heimdall.access.blinkCameraLight
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.settings.ReadFrom
-import fail.terrible.dev.heimdall.settings.SpeakWith
-import fail.terrible.dev.heimdall.ui.kit.tellScreenReader
+import fail.terrible.dev.hermod.access.TtsSpeaker
+import fail.terrible.dev.hermod.access.blinkCameraLight
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.settings.ReadFrom
+import fail.terrible.dev.hermod.settings.SpeakWith
+import fail.terrible.dev.hermod.ui.kit.tellScreenReader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,12 +36,12 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import fail.terrible.dev.heimdall.KeepAliveService
-import fail.terrible.dev.heimdall.Notifications
-import uniffi.heimdall_mobile.EventSink
-import uniffi.heimdall_mobile.LoginInfo
-import uniffi.heimdall_mobile.LoginSecret
-import uniffi.heimdall_mobile.Session
+import fail.terrible.dev.hermod.KeepAliveService
+import fail.terrible.dev.hermod.Notifications
+import uniffi.hermod_mobile.EventSink
+import uniffi.hermod_mobile.LoginInfo
+import uniffi.hermod_mobile.LoginSecret
+import uniffi.hermod_mobile.Session
 
 /** The channel or contact [target] names, or null when it is not in the lists. */
 fun ConnectionState.find(target: Target): Conversation? = when (target.kind) {
@@ -148,6 +148,8 @@ data class ConnectionState(
     val newInvite: NewInvite? = null,
     /** History kept, by conversation, as asked for. */
     val retention: Map<Target, Retention> = emptyMap(),
+    /** Keep my history for, and the most the server keeps; null until logged in. */
+    val keep: EngineEvent.Keep? = null,
     /** The server's public list has channels of this server only (Local channels is shown). */
     val serverLocal: Boolean = false,
     /** This account is local to its server, and whether its admins set that. */
@@ -207,11 +209,11 @@ data class ConnectionState(
  * screen as a stop. A warning is also kept on screen.
  *
  * Secrets never pass through here except as typed: a password or second-factor code goes
- * straight to the engine. Device tokens stay in the engine (heimdall-mobile saves them); a
+ * straight to the engine. Device tokens stay in the engine (hermod-mobile saves them); a
  * login link is handed over whole.
  */
 object Connection {
-    private const val TAG = "HeimdallConnection"
+    private const val TAG = "HermodConnection"
     private const val PREFS = "login"
     private const val ADDRESS = "address"
     private const val SERVER = "server"
@@ -246,7 +248,7 @@ object Connection {
         val (address, _) = lastLogin(context)
         if (address.isEmpty()) return false
         if (prefs.contains(STAYS)) return prefs.getBoolean(STAYS, false)
-        val saved = runCatching { uniffi.heimdall_mobile.hasSavedLogin(address) }.getOrDefault(false)
+        val saved = runCatching { uniffi.hermod_mobile.hasSavedLogin(address) }.getOrDefault(false)
         prefs.edit().putBoolean(STAYS, saved).apply()
         return saved
     }
@@ -268,14 +270,14 @@ object Connection {
 
     /** The browser login's codes and steps; [LoginScreen] shows them. */
     val browserLogin = BrowserLoginFlow(
-        begin = { server, address -> EngineCode(uniffi.heimdall_mobile.BrowserLogin.start(server, address, "Heimdall for Android")) },
+        begin = { server, address -> EngineCode(uniffi.hermod_mobile.BrowserLogin.start(server, address, "Hermod for Android")) },
         logIn = { code, address, server, stay ->
             appContext?.let { start(it, address, server, LoginSecret.Browser((code as EngineCode).login), stay, keepTrying = false) }
         },
         work = { thread(name = "browser-login", isDaemon = true) { it() } },
     )
 
-    private class EngineCode(val login: uniffi.heimdall_mobile.BrowserLogin) : BrowserLoginFlow.Code {
+    private class EngineCode(val login: uniffi.hermod_mobile.BrowserLogin) : BrowserLoginFlow.Code {
         override val userCode: String get() = login.userCode()
         override val page: String get() = login.page()
         override val expiresInSeconds: Long get() = login.expiresInSeconds().toLong()
@@ -332,7 +334,7 @@ object Connection {
 
     /** A login link opened from elsewhere: asked about before it is used. */
     fun offerLoginLink(link: String) {
-        val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
+        val info = uniffi.hermod_mobile.parseLoginLink(link) ?: run {
             mutableState.update { it.copy(ended = appContext?.getString(R.string.not_a_login_link) ?: "That is not a login link.") }
             return
         }
@@ -348,9 +350,9 @@ object Connection {
 
     fun declineOfferedLogin() { mutableOffered.value = null }
 
-    /** Logs in with a `heimdall://login?...` link from the account page, which names the address. */
+    /** Logs in with a `hermod://login?...` link from the account page, which names the address. */
     fun logInWithLink(context: Context, link: String, stayLoggedIn: Boolean) {
-        val info = uniffi.heimdall_mobile.parseLoginLink(link) ?: run {
+        val info = uniffi.hermod_mobile.parseLoginLink(link) ?: run {
             mutableState.update { it.copy(ended = appContext?.getString(R.string.not_a_login_link) ?: "That is not a login link.") }
             return
         }
@@ -380,13 +382,13 @@ object Connection {
             username = address,
             secret = secret,
             rememberAs = if (stayLoggedIn) deviceName(context) else null,
-            keyStore = uniffi.heimdall_mobile.keyStorePath(address),
+            keyStore = uniffi.hermod_mobile.keyStorePath(address),
             keepTrying = keepTrying,
         )
-        session = uniffi.heimdall_mobile.startSession(login, Events(++generation))
+        session = uniffi.hermod_mobile.startSession(login, Events(++generation))
         // Every time, so the server has this phone's push endpoint, if push is on.
-        fail.terrible.dev.heimdall.push.Push.subscription(context)?.let { pushSubscribe(it) }
-        // The service keeps it while Heimdall is in the background.
+        fail.terrible.dev.hermod.push.Push.subscription(context)?.let { pushSubscribe(it) }
+        // The service keeps it while Hermod is in the background.
         KeepAliveService.show(context)
     }
 
@@ -458,7 +460,7 @@ object Connection {
      * Gives the server this phone's push endpoint and keys, so it pushes while the phone is not
      * connected; the engine then watches each room it opens.
      */
-    fun pushSubscribe(s: fail.terrible.dev.heimdall.push.PushSubscription) {
+    fun pushSubscribe(s: fail.terrible.dev.hermod.push.PushSubscription) {
         command("PushSubscribe", buildJsonObject { put("endpoint", s.endpoint); put("p256dh", s.p256dh); put("auth", s.auth) })
     }
 
@@ -547,23 +549,23 @@ object Connection {
 
     private fun pair(t: Target, value: JsonElement): JsonElement = buildJsonArray { add(target(t)); add(value) }
 
-    /** Sends a request to the server, as heimdall-proto's `ClientMessage` with its `type`. */
+    /** Sends a request to the server, as hermod-proto's `ClientMessage` with its `type`. */
     private fun server(type: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}): Boolean =
         command("Send", buildJsonObject { put("type", type); fields() })
 
-    /** An administration request (heimdall-proto's `AdminRequest`), by its `action`. */
+    /** An administration request (hermod-proto's `AdminRequest`), by its `action`. */
     fun admin(action: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) =
         server("admin") { put("action", action); fields() }
 
     /**
      * Changes some of the server's settings (owners only): [change] has only the values that
-     * change, as heimdall-proto's `SettingsChange`. Check it with [checkServerSettings] first.
+     * change, as hermod-proto's `SettingsChange`. Check it with [checkServerSettings] first.
      */
     fun setServerSettings(change: kotlinx.serialization.json.JsonObject) = admin("set_settings") { put("change", change) }
 
     /** Whether the server would take [change] to [now], as the engine checks it. */
-    fun checkServerSettings(now: fail.terrible.dev.heimdall.engine.ServerSettings, change: kotlinx.serialization.json.JsonObject) =
-        uniffi.heimdall_mobile.checkServerSettings(settingsJson.encodeToString(ServerSettings.serializer(), now), change.toString())
+    fun checkServerSettings(now: fail.terrible.dev.hermod.engine.ServerSettings, change: kotlinx.serialization.json.JsonObject) =
+        uniffi.hermod_mobile.checkServerSettings(settingsJson.encodeToString(ServerSettings.serializer(), now), change.toString())
 
     /** Every field written, as the engine's `ServerSettings` needs them; no name left out as null. */
     private val settingsJson = kotlinx.serialization.json.Json { encodeDefaults = true; explicitNulls = false }
@@ -581,7 +583,7 @@ object Connection {
 
     fun setAllConnected(connected: Boolean) = command("SetAllConnected", JsonPrimitive(connected))
 
-    /** A change to how the account listens: a [fail.terrible.dev.heimdall.ui.ListenRules] act. */
+    /** A change to how the account listens: a [fail.terrible.dev.hermod.ui.ListenRules] act. */
     fun listen(act: JsonElement) = command("Listen", act)
 
     fun setPlayMissed(on: Boolean) = command("SetPlayMissed", JsonPrimitive(on))
@@ -621,7 +623,7 @@ object Connection {
      * Makes a channel: [inviteOnly] for one only those invited can join, with its first [rules]
      * (the engine's `Moderate`, as JSON) and the people to [invite].
      */
-    /** A new invite link to [channel] on [terms] (a [fail.terrible.dev.heimdall.ui.LinkTerms]'s JSON). */
+    /** A new invite link to [channel] on [terms] (a [fail.terrible.dev.hermod.ui.LinkTerms]'s JSON). */
     fun createChannelLink(channel: String, terms: JsonElement) {
         mutableState.update { it.copy(channelLink = null) }
         command("CreateChannelLink", buildJsonObject { put("channel", channel); put("terms", terms) })
@@ -759,7 +761,7 @@ object Connection {
     /** Whose contact requests and channel invites reach the account: anyone, server or contacts. */
     fun setInvitesFrom(from: String) = command("SetInvitesFrom", JsonPrimitive(from))
 
-    /** As server staff: warn, suspend, keep out of public channels, or undo that. [act] as heimdall-core's `AccountAct`. */
+    /** As server staff: warn, suspend, keep out of public channels, or undo that. [act] as hermod-core's `AccountAct`. */
     fun staffAccount(who: String, act: JsonElement) =
         command("StaffAccount", buildJsonObject { put("who", who.trim()); put("act", act) })
 
@@ -808,6 +810,12 @@ object Connection {
     /** Deletes a conversation's history on this phone, or all of it with null. */
     fun clearHistory(t: Target?) = command("ClearHistory", t?.let(::target) ?: JsonNull)
 
+    /** Keep my history for: [keep] is a choice's JSON from `keep_choices`. [ConnectionState.keep] answers. */
+    fun setKeep(keep: String) = command("SetKeep", kotlinx.serialization.json.Json.parseToJsonElement(keep))
+
+    /** A retention as the engine's JSON, for `keep_choices` and `keep_words`. */
+    fun retentionJson(r: Retention): String = EngineEvent.json.encodeToString(Retention.serializer(), r)
+
     /** Asks for the message of the day; it comes as [ConnectionState.motd]. */
     fun motd() = unit("Motd")
 
@@ -838,7 +846,7 @@ object Connection {
     fun forgetLoginLink() = mutableState.update { it.copy(loginLink = null) }
 
     /**
-     * Ends the session and closes Heimdall: the service stops, and it stays logged in, to
+     * Ends the session and closes Hermod: the service stops, and it stays logged in, to
      * connect again when opened.
      */
     fun exit(context: Context) {
@@ -864,7 +872,7 @@ object Connection {
         stop()
         synchronized(this) { speaker?.shutdown(); speaker = null }
         if (forget && address.isNotEmpty()) {
-            uniffi.heimdall_mobile.forgetSavedLogin(address)
+            uniffi.hermod_mobile.forgetSavedLogin(address)
             appContext?.let { noteStays(it, false) }
         }
         mutableState.value = ConnectionState(address = address)
@@ -936,6 +944,12 @@ object Connection {
                 is EngineEvent.Invites -> s.copy(invites = event.invites)
                 is EngineEvent.InviteCreated -> s.copy(newInvite = ConnectionState.NewInvite(event.code, event.link))
                 is EngineEvent.RetentionOf -> s.copy(retention = s.retention + (event.conversation to event.retention))
+                is EngineEvent.Keep -> s.copy(keep = event).also {
+                    // Said on every device of the account, when one of them changed it.
+                    if (event.changed) later { say(uniffi.hermod_mobile.keepWords(retentionJson(event.keep), true)) }
+                }
+                // The engine says nothing of its own: every app says these words.
+                EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
                 EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
                 is EngineEvent.Missed -> s.copy(missed = event.counts)
@@ -979,7 +993,7 @@ object Connection {
                 is EngineEvent.LinkRequested -> s.copy(linkRequested = true)
                 is EngineEvent.PushKey -> s.copy(pushKey = event.key).also {
                     // Registered again when the server's key is new, so pushes are signed by it.
-                    later { appContext?.let { c -> fail.terrible.dev.heimdall.push.Push.keyCame(c, event.key) } }
+                    later { appContext?.let { c -> fail.terrible.dev.hermod.push.Push.keyCame(c, event.key) } }
                 }
                 is EngineEvent.TalkTargets -> s.copy(selected = event.selected, held = event.held)
                 is EngineEvent.Listening -> s.copy(listening = event.listening)
@@ -1009,7 +1023,7 @@ object Connection {
     }
 
     /**
-     * A new message or voice message while Heimdall is on screen, for those who cannot hear its
+     * A new message or voice message while Hermod is on screen, for those who cannot hear its
      * sound: [alerts] tells the screen to flash, and the camera light blinks, as chosen.
      */
     private fun alert() {

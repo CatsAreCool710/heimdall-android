@@ -17,7 +17,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.access
+package fail.terrible.dev.hermod.access
 
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics

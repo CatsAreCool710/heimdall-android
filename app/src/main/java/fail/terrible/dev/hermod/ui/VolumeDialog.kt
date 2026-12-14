@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -12,19 +12,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.Target
-import fail.terrible.dev.heimdall.settings.EngineAudio
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.RadioGroup
-import fail.terrible.dev.heimdall.ui.kit.KitSlider
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.settings.EngineAudio
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
+import fail.terrible.dev.hermod.ui.kit.KitSlider
 import kotlin.math.roundToInt
 
-/** The most a conversation can be turned up, in percent (heimdall-proto's `MAX_VOLUME`). */
+/** The most a conversation can be turned up, in percent (hermod-proto's `MAX_VOLUME`). */
 private const val MAX_VOLUME = 200
 
 /**

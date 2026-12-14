@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.Channel
-import fail.terrible.dev.heimdall.engine.Role
-import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.hermod.engine.Channel
+import fail.terrible.dev.hermod.engine.Role
+import fail.terrible.dev.hermod.engine.Target
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -92,7 +92,7 @@ class MainTabsTest {
 
     @Test
     fun requestsToJoinCountForTheChannelsStaff() {
-        val state = fail.terrible.dev.heimdall.engine.ConnectionState(
+        val state = fail.terrible.dev.hermod.engine.ConnectionState(
             channels = listOf(crew.copy(asking = 2), lobby),
         )
         assertEquals(2, MainTabs.newCount(MainTab.REQUESTS, TabsInput.of(state)))

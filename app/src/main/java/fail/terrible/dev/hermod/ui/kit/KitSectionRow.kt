@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package fail.terrible.dev.heimdall.ui.kit
+package fail.terrible.dev.hermod.ui.kit
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

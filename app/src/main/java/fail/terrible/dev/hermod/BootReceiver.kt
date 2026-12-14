@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 //
 // The pattern of Heidrun's BootReceiver: start the foreground service inside the window
 // BOOT_COMPLETED and MY_PACKAGE_REPLACED give, and take QUICKBOOT_POWERON, which any app can
 // send, only shortly after the phone started.
 
-package fail.terrible.dev.heimdall
+package fail.terrible.dev.hermod
 
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.engine.Connection
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.engine.Connection
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -39,7 +39,7 @@ class BootReceiver : BroadcastReceiver() {
                     .putExtra(KeepAliveService.EXTRA_REASON, "boot (${intent.action})"),
             )
         } catch (e: Exception) {
-            // A boot receiver must never throw; Heimdall starts when it is next opened.
+            // A boot receiver must never throw; Hermod starts when it is next opened.
             Log.w(VoiceTest.TAG, "boot: the service was refused: $e")
         }
     }

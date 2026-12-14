@@ -1,6 +1,6 @@
-# Heimdall for Android
+# Hermod for Android
 
-Heimdall is a privacy-first push-to-talk app: channels and contacts, live
+Hermod is a privacy-first push-to-talk app: channels and contacts, live
 voice with talk tones, text messages and missed voice, all end-to-end
 encrypted, on a server you can host yourself that cannot hear or read what
 is said. This is its Android app, made to be used all day with a screen
@@ -12,13 +12,13 @@ for sighted people.
 
 ## Very experimental
 
-Heimdall is very experimental. It has not been released, its encryption
+Hermod is very experimental. It has not been released, its encryption
 and login code have not had an independent security audit, and its
 protocol, database and saved files still change in ways that break what
 came before: an update can mean logging in again, linking the phone again
 and losing history on it. Don't rely on it yet to keep anything private or
 to reach anyone when it matters. It's written with AI help; see
-[How Heimdall is made](#how-heimdall-is-made).
+[How Hermod is made](#how-hermod-is-made).
 
 ## What it does
 
@@ -43,7 +43,7 @@ to reach anyone when it matters. It's written with AI help; see
 
 ## Installing
 
-Heimdall for Android needs Android 12 or later. It isn't in an app store:
+Hermod for Android needs Android 12 or later. It isn't in an app store:
 signed APKs are on this repository's releases page. Stable releases come
 from `main`, and a dev build from every change to `dev`, marked
 pre-release. Both are the same app, signed with the same key, so you can
@@ -52,10 +52,10 @@ SHA-256.
 
 **Keeping up to date with [Obtainium](https://github.com/ImranR98/Obtainium):**
 add this repository's address in Obtainium. For dev builds, turn on
-**Include prereleases** in Heimdall's settings in Obtainium.
+**Include prereleases** in Hermod's settings in Obtainium.
 
-You need an account on a Heimdall server. Running a server is documented in
-the heimdall-server repository.
+You need an account on a Hermod server. Running a server is documented in
+the hermod-server repository.
 
 ## For developers
 
@@ -68,7 +68,7 @@ The repository's layout:
     from it, so each behaves the same with every screen reader, and a test
     fails on one built outside it.
 - `heimdall-client/`: the heimdall-client repository, a git submodule. Its
-  `heimdall-mobile` crate is the engine every Heimdall app shares,
+  `hermod-mobile` crate is the engine every Hermod app shares,
   wrapped for Kotlin with UniFFI; the build compiles it with cargo-ndk.
 
 ### Building
@@ -82,9 +82,9 @@ Clone with `git clone --recursive`, then see
 
 How releases are made is in [dev-docs/releasing.md](dev-docs/releasing.md).
 
-## How Heimdall is made
+## How Hermod is made
 
-Much of Heimdall's code and documentation is written with AI coding tools,
+Much of Hermod's code and documentation is written with AI coding tools,
 mainly Claude, directed by its maintainer, a programmer who uses a screen
 reader every day. The maintainer reviews the AI's changes before they go in,
 and changes are built and tested before they're committed. Security-sensitive
@@ -102,9 +102,9 @@ feelings.
 
 ## License
 
-Copyright 2026 Jeremiah Ticket and the Heimdall contributors.
+Copyright 2026 Jeremiah Ticket and the Hermod contributors.
 
-Heimdall for Android is free software under the GNU General Public
+Hermod for Android is free software under the GNU General Public
 License, version 3 or any later version ([LICENSE](LICENSE)). You may use,
 change and share it. If you share it or a changed version, you must offer
 its source code under the same license. It comes with no warranty.
@@ -112,13 +112,13 @@ its source code under the same license. It comes with no warranty.
 The accessibility kit and some other files are copied from Heidrun, also
 under the GNU General Public License, version 3 or later; each keeps its
 copyright lines and says it was copied. The engine it links,
-heimdall-core, is under the GNU General Public License, version 3 or
+hermod-core, is under the GNU General Public License, version 3 or
 later, and the protocol crates under the MIT License or the Apache
 License, version 2.0. The fonts are under the SIL Open Font License 1.1:
 see `app/src/main/assets/licenses`.
 
 The documentation in `docs/` is under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license (CC BY 4.0, [docs/LICENSE](docs/LICENSE)): anyone may
-share and adapt it, crediting Jeremiah Ticket and the Heimdall
+share and adapt it, crediting Jeremiah Ticket and the Hermod
 contributors. Code examples in the
 documentation may also be used under the app's license.
 

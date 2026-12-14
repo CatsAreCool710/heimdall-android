@@ -1,6 +1,6 @@
 name: Signed APK
 
-# Builds Heimdall's signed release APK, checks it's signed with Heimdall's key, and keeps it, with
+# Builds Hermod's signed release APK, checks it's signed with Hermod's key, and keeps it, with
 # its SHA-256, as the "apk" artifact for dev.yml to publish. It runs alongside check.yml; the
 # caller publishes only once both pass.
 
@@ -35,7 +35,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     env:
-      # SHA-256 of Heimdall's signing certificate, a repository variable. When set, a build signed
+      # SHA-256 of Hermod's signing certificate, a repository variable. When set, a build signed
       # with any other key isn't published.
       HEIMDALL_CERT_SHA256: ${{ vars.HEIMDALL_CERT_SHA256 }}
     steps:
@@ -86,7 +86,7 @@ jobs:
           certs=$("$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk)
           if ! grep -qi "certificate SHA-256 digest: $HEIMDALL_CERT_SHA256" <<< "$certs"; then
             echo "$certs" >&2
-            echo "The APK isn't signed with Heimdall's key, so it isn't published." >&2
+            echo "The APK isn't signed with Hermod's key, so it isn't published." >&2
             exit 1
           fi
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.Channel
+import fail.terrible.dev.hermod.engine.Channel
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -17,13 +17,13 @@ object ChannelWords {
     /**
      * A channel as said and shown everywhere, never with its `#` or `&` and always with its kind:
      * "test, public, this server only", "test on example.org, private, made by Kim", a nickname
-     * first. The engine words it (heimdall-core's `channel_spoken`), so every app says the same;
+     * first. The engine words it (hermod-core's `channel_spoken`), so every app says the same;
      * its bare name if the engine can't.
      */
-    fun spoken(c: Channel): String = runCatching { uniffi.heimdall_mobile.channelSpoken(spokenJson(c)) }
+    fun spoken(c: Channel): String = runCatching { uniffi.hermod_mobile.channelSpoken(spokenJson(c)) }
         .getOrNull()?.ifEmpty { null } ?: c.name
 
-    /** The fields of heimdall-proto's `ChannelInfo` that its wording reads. */
+    /** The fields of hermod-proto's `ChannelInfo` that its wording reads. */
     internal fun spokenJson(c: Channel): String = buildJsonObject {
         put("name", c.name)
         put("online", c.online)

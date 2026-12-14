@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -14,10 +14,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import fail.terrible.dev.heimdall.engine.BrowserLoginFlow
-import fail.terrible.dev.heimdall.ui.kit.DialogAction
-import fail.terrible.dev.heimdall.ui.kit.KitDialog
-import fail.terrible.dev.heimdall.ui.kit.KeepOffScreenshots
+import fail.terrible.dev.hermod.engine.Names
+import fail.terrible.dev.hermod.engine.BrowserLoginFlow
+import fail.terrible.dev.hermod.ui.kit.DialogAction
+import fail.terrible.dev.hermod.ui.kit.KitDialog
+import fail.terrible.dev.hermod.ui.kit.KeepOffScreenshots
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.PersonAdd
@@ -48,17 +49,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.engine.ConnectionState.Phase
-import fail.terrible.dev.heimdall.ui.kit.ButtonStyle
-import fail.terrible.dev.heimdall.ui.kit.FieldKind
-import fail.terrible.dev.heimdall.ui.kit.Heading
-import fail.terrible.dev.heimdall.ui.kit.KitButton
-import fail.terrible.dev.heimdall.ui.kit.KitField
-import fail.terrible.dev.heimdall.ui.kit.SwitchRow
-import fail.terrible.dev.heimdall.ui.kit.announcedWhenSettled
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.ConnectionState.Phase
+import fail.terrible.dev.hermod.ui.kit.ButtonStyle
+import fail.terrible.dev.hermod.ui.kit.FieldKind
+import fail.terrible.dev.hermod.ui.kit.Heading
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitField
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
 
 /**
  * Logging in: with address and password, or a login link from the account page; then a second
@@ -82,7 +83,7 @@ fun LoginScreen(state: ConnectionState, onAbout: () -> Unit) {
                 } else {
                     var signingUp by rememberSaveable { mutableStateOf(false) }
                     if (signingUp) SignupForm(state) { signingUp = false } else LoginForm(state) { signingUp = true }
-                    // That Heimdall is very experimental, and its licenses, before logging in too.
+                    // That Hermod is very experimental, and its licenses, before logging in too.
                     KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.menu_about), style = ButtonStyle.TEXT, onClick = onAbout)
                 }
             }
@@ -256,6 +257,12 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     var problem by remember { mutableStateOf<String?>(null) }
     val needsAddress = stringResource(R.string.login_needs_address)
     val needsPassword = stringResource(R.string.login_needs_password)
+    val typedName = Names.accountName(address)
+    val nameProblem = when (Names.problem(typedName, channel = false)) {
+        Names.Problem.LEADING_DASH -> stringResource(R.string.account_name_dash)
+        Names.Problem.RESERVED -> stringResource(R.string.name_reserved, typedName)
+        null -> null
+    }
     val scan = rememberQrScanner { invite = it }
     Heading(stringResource(R.string.signup_heading), style = MaterialTheme.typography.headlineSmall)
     val said = problem ?: state.ended
@@ -269,6 +276,7 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {
         problem = when {
             address.isBlank() -> needsAddress
+            nameProblem != null -> nameProblem
             password.isEmpty() -> needsPassword
             else -> null
         }

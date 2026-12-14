@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.EngineEvent
-import fail.terrible.dev.heimdall.engine.Target
+import fail.terrible.dev.hermod.engine.EngineEvent
+import fail.terrible.dev.hermod.engine.Target
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** What a report is about, as heimdall-proto's `ReportCategory` words it. */
+/** What a report is about, as hermod-proto's `ReportCategory` words it. */
 enum class ReportCategory(val word: String) {
     SPAM("spam"), HARASSMENT("harassment"), HATE("hate"), SEXUAL("sexual"),
     IMPERSONATION("impersonation"), ILLEGAL("illegal"), OTHER("other"),

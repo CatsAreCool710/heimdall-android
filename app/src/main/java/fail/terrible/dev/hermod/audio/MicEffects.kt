@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import android.util.Log
-import fail.terrible.dev.heimdall.settings.NoiseChoice
-import fail.terrible.dev.heimdall.settings.PhoneSettings
+import fail.terrible.dev.hermod.settings.NoiseChoice
+import fail.terrible.dev.hermod.settings.PhoneSettings
 
 /**
  * Android's own effects on the microphone (android.media.audiofx), on the audio session the
  * engine's microphone stream opened with: the phone's noise suppressor (only when it is the noise
- * suppression chosen, never with Heimdall's), and the echo canceller and automatic gain, each as
+ * suppression chosen, never with Hermod's), and the echo canceller and automatic gain, each as
  * its switch says. The voice call preset turns them on; these set each one as chosen.
  */
 class MicEffects {
@@ -44,7 +44,7 @@ class MicEffects {
     }
 
     companion object {
-        private const val TAG = "HeimdallAudio"
+        private const val TAG = "HermodAudio"
 
         /** Whether this phone has its own noise suppressor to offer. */
         fun phoneSuppressor(): Boolean = NoiseSuppressor.isAvailable()

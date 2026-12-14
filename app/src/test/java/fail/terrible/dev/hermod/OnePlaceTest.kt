@@ -2,9 +2,9 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: package renamed, and the allow-lists made Heimdall\'s.
+* Copied from Heidrun for Hermod: package renamed, and the allow-lists made Hermod\'s.
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -21,7 +21,7 @@
 */
 
 
-package fail.terrible.dev.heimdall
+package fail.terrible.dev.hermod
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -34,7 +34,7 @@ import java.io.File
  */
 class OnePlaceTest {
 
-    private val src = File("src/main/java/fail/terrible/dev/heimdall")
+    private val src = File("src/main/java/fail/terrible/dev/hermod")
 
     private fun count(pattern: Regex): Map<String, Int> =
         src.walkTopDown().filter { it.isFile && it.extension == "kt" }

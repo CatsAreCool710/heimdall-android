@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import fail.terrible.dev.heimdall.engine.Availability
-import fail.terrible.dev.heimdall.engine.Channel
-import fail.terrible.dev.heimdall.engine.Contact
-import fail.terrible.dev.heimdall.engine.Status
+import fail.terrible.dev.hermod.engine.Availability
+import fail.terrible.dev.hermod.engine.Channel
+import fail.terrible.dev.hermod.engine.Contact
+import fail.terrible.dev.hermod.engine.Status
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +37,7 @@ class ConversationRowsTest {
     fun howThisAccountStandsComesBeforeWhoCanHear() {
         assertEquals(
             "channel, you are an Owner, 2 requests to join, nobody else can hear, nobody online",
-            ConversationRows.channel(res, Channel(name = "Den", private = true, level = fail.terrible.dev.heimdall.engine.Role.OWNER, asking = 2), 0),
+            ConversationRows.channel(res, Channel(name = "Den", private = true, level = fail.terrible.dev.hermod.engine.Role.OWNER, asking = 2), 0),
         )
         assertEquals(
             "channel, you are a listener, 1 can hear, nobody online",

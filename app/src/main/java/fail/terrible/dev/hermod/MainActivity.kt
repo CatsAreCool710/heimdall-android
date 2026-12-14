@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall
+package fail.terrible.dev.hermod
 
 import androidx.compose.ui.res.stringResource
-import fail.terrible.dev.heimdall.ui.kit.ConfirmDialog
+import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import fail.terrible.dev.heimdall.settings.Phone
-import fail.terrible.dev.heimdall.ui.kit.LocalThickFocus
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.ui.kit.LocalThickFocus
 import kotlinx.coroutines.delay
 import android.content.Intent
 import android.os.Bundle
@@ -33,24 +33,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fail.terrible.dev.heimdall.audio.VoiceOutput
-import fail.terrible.dev.heimdall.engine.Connection
-import fail.terrible.dev.heimdall.engine.ConnectionState
-import fail.terrible.dev.heimdall.ui.AboutScreen
-import fail.terrible.dev.heimdall.ui.JoinRules
-import fail.terrible.dev.heimdall.ui.AdminPage
-import fail.terrible.dev.heimdall.ui.AdminScreen
-import fail.terrible.dev.heimdall.ui.ConversationsScreen
-import fail.terrible.dev.heimdall.ui.FeedbackHost
-import fail.terrible.dev.heimdall.ui.LinkScreen
-import fail.terrible.dev.heimdall.ui.LoginScreen
-import fail.terrible.dev.heimdall.ui.MainMenu
-import fail.terrible.dev.heimdall.ui.SettingsScreen
-import fail.terrible.dev.heimdall.ui.theme.HeimdallTheme
+import fail.terrible.dev.hermod.audio.VoiceOutput
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.ui.AboutScreen
+import fail.terrible.dev.hermod.ui.JoinRules
+import fail.terrible.dev.hermod.ui.AdminPage
+import fail.terrible.dev.hermod.ui.AdminScreen
+import fail.terrible.dev.hermod.ui.ConversationsScreen
+import fail.terrible.dev.hermod.ui.FeedbackHost
+import fail.terrible.dev.hermod.ui.LinkScreen
+import fail.terrible.dev.hermod.ui.LoginScreen
+import fail.terrible.dev.hermod.ui.MainMenu
+import fail.terrible.dev.hermod.ui.SettingsScreen
+import fail.terrible.dev.hermod.ui.theme.HermodTheme
 
 /**
  * The one activity: the log-in screen until logged in, then the lists; the checks from either.
- * A saved login is used at once. A `heimdall://login?...` link from the account page logs in
+ * A saved login is used at once. A `hermod://login?...` link from the account page logs in
  * with it (its token is never logged).
  */
 class MainActivity : ComponentActivity() {
@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
     /** A login link from another app or a web page: offered, and used only once the person says yes. */
     private fun offerLoginLink(intent: Intent) {
-        val data = intent.data?.takeIf { it.scheme == "heimdall" } ?: return
+        val data = intent.data?.takeIf { it.scheme == "hermod" } ?: return
         when (data.host) {
             "login" -> Connection.offerLoginLink(data.toString())
             // A channel or contact link: the engine asks first, once logged in.
@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // The checks can be run from adb as well as from the screen:
-    //   am start -n <package>/fail.terrible.dev.heimdall.MainActivity --ez run_checks true
+    //   am start -n <package>/fail.terrible.dev.hermod.MainActivity --ez run_checks true
     //     [--es tls_url https://example.org/] [--ez arm_voice_test true|false]
     //     [--es voice_output SPEAKER|EARPIECE]
     private fun runChecksFrom(intent: Intent) {
@@ -118,8 +118,8 @@ class MainActivity : ComponentActivity() {
         val url = intent.getStringExtra("tls_url")
         Thread {
             Log.i(CHECK_TAG, storageCheck())
-            if (url != null) Log.i(CHECK_TAG, uniffi.heimdall_mobile.checkTls(url))
-            Log.i(CHECK_TAG, "engine ${uniffi.heimdall_mobile.buildInfo()}")
+            if (url != null) Log.i(CHECK_TAG, uniffi.hermod_mobile.checkTls(url))
+            Log.i(CHECK_TAG, "engine ${uniffi.hermod_mobile.buildInfo()}")
         }.start()
     }
 
@@ -176,11 +176,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val CHECK_TAG = "HeimdallCheck"
+        const val CHECK_TAG = "HermodCheck"
 
         /** Runs the engine's storage check: a sentence either way. */
         fun storageCheck(): String = try {
-            uniffi.heimdall_mobile.checkStorage()
+            uniffi.hermod_mobile.checkStorage()
         } catch (e: Exception) {
             "The encrypted history failed: ${e.message}"
         }
@@ -194,7 +194,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AccessibleTheme(content: @Composable () -> Unit) {
     val p by Phone.settings.collectAsState()
-    HeimdallTheme(
+    HermodTheme(
         themeMode = p.theme,
         readableFont = p.readableFont,
         fullStrengthText = p.fullStrengthText,

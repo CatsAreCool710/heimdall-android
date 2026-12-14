@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
-import fail.terrible.dev.heimdall.engine.ChannelKind
+import fail.terrible.dev.hermod.engine.ChannelKind
 
 /**
  * What Create channel asks first: the kind of channel, as the desktop's **Kind of channel**, and
- * what each kind is sent as (heimdall-core's `NewChannel`).
+ * what each kind is sent as (hermod-core's `NewChannel`).
  */
 object NewChannelKinds {
     /**

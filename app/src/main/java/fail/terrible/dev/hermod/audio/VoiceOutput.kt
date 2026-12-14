@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.audio
+package fail.terrible.dev.hermod.audio
 
-import fail.terrible.dev.heimdall.settings.Phone
+import fail.terrible.dev.hermod.settings.Phone
 import android.app.NotificationManager
 import android.content.Context
-import fail.terrible.dev.heimdall.settings.ThroughDnd
-import uniffi.heimdall_mobile.VoiceUsage
+import fail.terrible.dev.hermod.settings.ThroughDnd
+import uniffi.hermod_mobile.VoiceUsage
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -88,7 +88,7 @@ enum class VoiceOutput(val usage: VoiceUsage) {
 
         /**
          * The output for a turn now: the one chosen, or while Do Not Disturb would silence media
-         * on the loudspeaker, as [ThroughDnd] says. Android letting Heimdall through Do Not
+         * on the loudspeaker, as [ThroughDnd] says. Android letting Hermod through Do Not
          * Disturb (a channel of its allowed, as some phones' app exceptions do) counts as wanting it
          * heard: as a call, if the setting follows Do Not Disturb.
          */
@@ -106,7 +106,7 @@ enum class VoiceOutput(val usage: VoiceUsage) {
             }
         }
 
-        /** Whether the person let Heimdall through Do Not Disturb in Android's own settings, as Heidrun reads it. */
+        /** Whether the person let Hermod through Do Not Disturb in Android's own settings, as Heidrun reads it. */
         fun allowedThroughDnd(context: Context): Boolean = runCatching {
             context.getSystemService(NotificationManager::class.java).notificationChannels.any { it.canBypassDnd() }
         }.getOrDefault(false)
@@ -127,7 +127,7 @@ enum class VoiceOutput(val usage: VoiceUsage) {
             }
         }
 
-        private const val TAG = "HeimdallAudio"
+        private const val TAG = "HermodAudio"
         /** The output chosen in the settings: the loudspeaker or the earpiece. */
         fun saved(context: Context): VoiceOutput {
             Phone.load(context)

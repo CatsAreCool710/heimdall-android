@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material.icons.Icons
@@ -28,16 +28,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Text
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
-import fail.terrible.dev.heimdall.R
-import fail.terrible.dev.heimdall.ui.kit.Choice
-import fail.terrible.dev.heimdall.ui.kit.KitButton
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.KitButton
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
-/** Whether Android lets Heimdall run in the background without stopping it to save battery. */
+/** Whether Android lets Hermod run in the background without stopping it to save battery. */
 fun isUnrestricted(context: Context): Boolean =
     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
 
-/** [isUnrestricted], read again each time Heimdall comes back on screen, as from the prompt. */
+/** [isUnrestricted], read again each time Hermod comes back on screen, as from the prompt. */
 @Composable
 fun rememberUnrestricted(): Boolean {
     val ctx = LocalContext.current
@@ -50,9 +50,9 @@ fun rememberUnrestricted(): Boolean {
 }
 
 /**
- * Asks Android to let Heimdall run unrestricted in the background: the system's own "Let app
+ * Asks Android to let Hermod run unrestricted in the background: the system's own "Let app
  * always run in the background?" prompt. Phones that don't offer it get the battery optimisation
- * list, to find Heimdall there. As Heidrun asks.
+ * list, to find Hermod there. As Heidrun asks.
  */
 @SuppressLint("BatteryLife") // A push-to-talk app holding a connection open: a use Play allows.
 fun requestUnrestricted(context: Context) {
@@ -92,13 +92,13 @@ fun AskForNotifications() {
 fun PushSettings() {
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
-    var distributors by remember { mutableStateOf(fail.terrible.dev.heimdall.push.Push.distributors(ctx)) }
-    var on by remember { mutableStateOf(fail.terrible.dev.heimdall.push.Push.enabled(ctx)) }
+    var distributors by remember { mutableStateOf(fail.terrible.dev.hermod.push.Push.distributors(ctx)) }
+    var on by remember { mutableStateOf(fail.terrible.dev.hermod.push.Push.enabled(ctx)) }
     LifecycleResumeEffect(Unit) {
-        distributors = fail.terrible.dev.heimdall.push.Push.distributors(ctx)
+        distributors = fail.terrible.dev.hermod.push.Push.distributors(ctx)
         onPauseOrDispose { }
     }
-    fail.terrible.dev.heimdall.ui.kit.Heading(stringResource(R.string.push_heading))
+    fail.terrible.dev.hermod.ui.kit.Heading(stringResource(R.string.push_heading))
     if (distributors.isEmpty()) {
         Text(stringResource(R.string.push_none))
         KitButton(
@@ -107,24 +107,24 @@ fun PushSettings() {
         )
         return
     }
-    fail.terrible.dev.heimdall.ui.kit.SwitchRow(
+    fail.terrible.dev.hermod.ui.kit.SwitchRow(
         label = stringResource(R.string.push_switch),
         checked = on,
         onCheckedChange = {
             on = it
-            fail.terrible.dev.heimdall.push.Push.setEnabled(ctx, it, vapid = fail.terrible.dev.heimdall.engine.Connection.state.value.pushKey)
+            fail.terrible.dev.hermod.push.Push.setEnabled(ctx, it, vapid = fail.terrible.dev.hermod.engine.Connection.state.value.pushKey)
         },
         description = stringResource(R.string.push_switch_about),
     )
     if (on && distributors.size > 1) {
-        var current by remember { mutableStateOf(fail.terrible.dev.heimdall.push.Push.current(ctx)) }
-        fail.terrible.dev.heimdall.ui.kit.ChoiceSetting(
+        var current by remember { mutableStateOf(fail.terrible.dev.hermod.push.Push.current(ctx)) }
+        fail.terrible.dev.hermod.ui.kit.ChoiceSetting(
             stringResource(R.string.push_distributor),
             distributors.map { Choice<String?>(it, distributorName(ctx, it)) },
             current,
             { d ->
                 current = d
-                fail.terrible.dev.heimdall.push.Push.setEnabled(ctx, true, d, fail.terrible.dev.heimdall.engine.Connection.state.value.pushKey)
+                fail.terrible.dev.hermod.push.Push.setEnabled(ctx, true, d, fail.terrible.dev.hermod.engine.Connection.state.value.pushKey)
             },
         )
     }

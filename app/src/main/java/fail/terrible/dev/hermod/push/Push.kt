@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Heimdall contributors
+// Copyright (C) 2026 Hermod contributors
 //
 // After Heidrun's WebPushManager and HexPushService: the UnifiedPush connector registers with the
 // distributor the person installed, makes the device's keys and decrypts what comes.
 
-package fail.terrible.dev.heimdall.push
+package fail.terrible.dev.hermod.push
 
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import fail.terrible.dev.heimdall.KeepAliveService
-import fail.terrible.dev.heimdall.engine.Connection
+import fail.terrible.dev.hermod.KeepAliveService
+import fail.terrible.dev.hermod.engine.Connection
 import org.unifiedpush.android.connector.FailedReason
 import org.unifiedpush.android.connector.PushService
 import org.unifiedpush.android.connector.UnifiedPush
@@ -23,10 +23,10 @@ data class PushSubscription(val endpoint: String, val p256dh: String, val auth: 
 /**
  * Waking by push, through a push app the person chose: never the platform's own. While the phone is not connected, the
  * server sends a push naming no one ("someone talked", "your inbox has something"); it wakes
- * Heimdall, which connects and plays what it missed.
+ * Hermod, which connects and plays what it missed.
  */
 object Push {
-    private const val TAG = "HeimdallPush"
+    private const val TAG = "HermodPush"
     private const val PREFS = "push"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -93,8 +93,8 @@ object Push {
     }
 }
 
-/** What the distributor tells Heimdall: a new endpoint, a push, or that registration ended. */
-class HeimdallPushService : PushService() {
+/** What the distributor tells Hermod: a new endpoint, a push, or that registration ended. */
+class HermodPushService : PushService() {
     override fun onNewEndpoint(endpoint: PushEndpoint, instance: String) {
         // Pushes must be encrypted; an endpoint with no keys can't be used.
         val keys = endpoint.pubKeySet ?: return
@@ -107,7 +107,7 @@ class HeimdallPushService : PushService() {
         // Only what decrypted with this phone's keys counts; the content names no one, so only
         // its arrival matters: connect, and what was missed comes.
         if (!message.decrypted) return
-        Log.i("HeimdallPush", "woken by a push")
+        Log.i("HermodPush", "woken by a push")
         runCatching {
             applicationContext.startForegroundService(
                 Intent(applicationContext, KeepAliveService::class.java)
@@ -116,13 +116,13 @@ class HeimdallPushService : PushService() {
             )
         }.onFailure {
             // Not dropped: Android would not let it connect from here, so ask the person to open it.
-            Log.w("HeimdallPush", "the service would not start from a push: ${it.javaClass.simpleName}")
-            runCatching { fail.terrible.dev.heimdall.Notifications.showOpenOnce(applicationContext) }
+            Log.w("HermodPush", "the service would not start from a push: ${it.javaClass.simpleName}")
+            runCatching { fail.terrible.dev.hermod.Notifications.showOpenOnce(applicationContext) }
         }
     }
 
     override fun onRegistrationFailed(reason: FailedReason, instance: String) {
-        Log.w("HeimdallPush", "registration failed: $reason")
+        Log.w("HermodPush", "registration failed: $reason")
     }
 
     override fun onUnregistered(instance: String) {

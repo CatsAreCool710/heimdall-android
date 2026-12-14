@@ -2,9 +2,9 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Heimdall contributors
+* Copyright (C) 2026 Hermod contributors
 *
-* Copied from Heidrun for Heimdall: the emoji hints of its message field (ChatRows.kt and
+* Copied from Heidrun for Hermod: the emoji hints of its message field (ChatRows.kt and
 * ChatCommandHints.kt), gathered in one file; see the commit history for other changes.
 *
 * This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@
 * along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fail.terrible.dev.heimdall.ui
+package fail.terrible.dev.hermod.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -51,7 +51,7 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fail.terrible.dev.heimdall.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
 
 /** How many emoji the hints offer at most. */
 private const val EMOJI_HINTS_MAX = 12
