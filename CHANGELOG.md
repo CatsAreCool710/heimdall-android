@@ -37,6 +37,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Conversations with their history of text and voice messages, replies, reactions, Play missed voice messages, and a message field.
 - Each conversation's options: Nudge, Who can hear, Hear only this conversation, Mute voice, Mute notifications, its own volume, Read messages aloud, Verify, Share link, Invite someone, Report, Delete history, and leaving a channel or removing a contact.
 - Verify anyone you share a channel with, from the Verify button beside them in Who can hear. When a channel member's keys change, the app says so in the channel and warns before you next talk in an invite-only one; a verified member's audio is held until you accept their new keys.
+- After Change keys and unlink other devices, this device comes back into your invite-only channels under the new keys, with no new invite link.
 - New channels, joining channels by name or link, adding contacts, and Invites and requests, with Auto-join channels from contacts off by default.
 - Status: Available, Away, Busy or Invisible, with a status message, and Away when idle, off by default.
 - Settings > Input: the microphone, Keep Bluetooth audio at high quality, microphone volume, noise suppression, echo cancellation, automatic gain, and voice quality.
