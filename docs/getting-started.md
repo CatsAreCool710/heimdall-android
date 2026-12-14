@@ -82,6 +82,15 @@ code or link if the server needs one (or **Scan a QR code** for the
 invite's QR code), and a note for the server's Admins, for servers where
 Admins approve new accounts. **Back to log in** returns to the login form.
 
+Some names are reserved, in any letter case and in any spelling that
+looks like them, such as `R00T`: admin, administrator, owner,
+moderator, mod, support, staff, system, root, hermod, heimdall and
+server. The server says "The name Admin is reserved. Choose another
+name." A name that looks too much like an account's on the server, such
+as `Kirn` beside `Kim`, is refused with "That name looks too much like
+the name of an account that already exists. Choose another name." It
+does not say which account. A name cannot start with `-`.
+
 ### Login links from elsewhere
 
 Opening a `heimdall://login` link from another app or a web page never

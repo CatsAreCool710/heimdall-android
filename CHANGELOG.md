@@ -62,6 +62,8 @@ What changed in each release of Heimdall for Android. Each version starts with B
 
 ### Changed
 
+- Names: no account or channel name starts with `-`, and some names are reserved, such as Admin, Staff or Root, in any spelling that looks like them. A new account's name may not look like an existing account's.
+- Reports to a channel's staff: the phone keeps at most 10 about one person in one channel and 100 for one channel.
 - Heimdall for Android is now under the GNU General Public License, version 3 or any later version, in place of the GNU Affero General Public License, version 3 only. It comes with no warranty. The engine it links, heimdall-core, is under the same license, and the protocol crates under MIT or Apache 2.0.
 - New channels are private by default: Create channel starts on Private.
 - The main screen has bottom tabs: Contacts, Private, Public, Local and Requests, each with a count of what's new read with its name, and each keeping its place in its list.

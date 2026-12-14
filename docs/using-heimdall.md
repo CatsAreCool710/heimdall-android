@@ -94,7 +94,10 @@ every tab, in this order:
   message; and people to invite. Under the kinds, how many of that kind
   you have and may have, such as "Private channels: 2 of 25 used." A name
   that is, or looks like, a public channel's on your server's list is
-  asked about first.
+  asked about first. No channel name starts with `-`, and the names
+  reserved for accounts are reserved for channels too, such as Admin or
+  Staff: Heimdall says "Invalid channel name: name cannot start with -."
+  or "The name Admin is reserved. Choose another name."
 - **Find a channel…**: join a public channel on your server, by name.
 - **Add contact…**: by address. They get a contact request, and become a
   contact when they accept.

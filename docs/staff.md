@@ -57,7 +57,11 @@ Then, where your level allows:
 
 **Reports to the staff…**, in a channel's **Conversation options**, lists
 the reports members sent to its staff, which your phone keeps, each with
-**Read** and **Delete**.
+**Read** and **Delete**. Your phone keeps at most 10 reports about one
+person in one channel, deleting the oldest about that person past that,
+and at most 100 for one channel, deleting the newest about whoever the
+fewest reports are about. So many reports about one person do not push
+out a report about someone else. Your other devices do not get them.
 
 ## Server staff
 
