@@ -139,7 +139,7 @@ data class ConnectionState(
     val audience: AudienceInfo? = null,
     /** A channel's link, last asked for, to share. */
     val channelLink: ChannelLinkInfo? = null,
-    /** A contact's safety words, last asked for, to compare. */
+    /** The safety words last asked for, a contact's or a channel member's, to compare. */
     val safetyWords: SafetyWordsInfo? = null,
     /** The message of the day, once it came; empty for none. */
     val motd: String? = null,
@@ -796,7 +796,10 @@ object Connection {
     /** Gives [who] a place on the server's staff, or with null takes it away: owners only. */
     fun setServerRole(who: String, role: Role?) = admin("set_role") { put("name", who); role?.let { put("role", it.word) } }
 
-    /** Asks for a contact's safety words; they come as [ConnectionState.safetyWords]. */
+    /**
+     * Asks for safety words: a contact's by name, or a channel member's by address. They come as
+     * [ConnectionState.safetyWords].
+     */
     fun safetyWords(contact: String) {
         mutableState.update { it.copy(safetyWords = null) }
         command("SafetyWords", JsonPrimitive(contact))

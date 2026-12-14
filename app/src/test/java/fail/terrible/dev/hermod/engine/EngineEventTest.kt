@@ -16,6 +16,18 @@ class EngineEventTest {
     }
 
     @Test
+    fun readsSafetyWordsForAContactAndForAChannelMember() {
+        val row = """{"address":"sam@example.org","words":["apple","river"]}"""
+        val contact = EngineEvent.parse("""{"SafetyWords":{"contact":"sam","words":[$row]}}""") as EngineEvent.SafetyWords
+        assertEquals("sam", contact.contact)
+        assertEquals(false, contact.member)
+        assertEquals(listOf("apple", "river"), contact.rows.single().words)
+        val member = EngineEvent.parse("""{"SafetyWords":{"contact":"sam@example.org","member":true,"words":[$row]}}""") as EngineEvent.SafetyWords
+        assertTrue(member.member)
+        assertEquals("sam@example.org", member.contact)
+    }
+
+    @Test
     fun readsTheLists() {
         val json = """{"Lists":{"channels":[{"name":"Lobby","online":1,"can_hear":3,"private":true,"volume":150}],""" +
             """"contacts":[{"name":"kim","address":"kim@example.org","display_name":"Kim","online":true,"mutual":true,""" +

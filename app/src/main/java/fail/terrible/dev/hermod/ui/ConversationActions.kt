@@ -58,6 +58,9 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import fail.terrible.dev.hermod.engine.Hearer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -157,7 +160,7 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
     when (action) {
         ConversationAction.WHO -> WhoDialog(state, target, name, onDismiss)
         ConversationAction.READ_ALOUD -> ReadAloudDialog(state, target, name, onDismiss)
-        ConversationAction.VERIFY -> VerifyDialog(state, target, name, onDismiss)
+        ConversationAction.VERIFY -> VerifyDialog(state, target.name, name, state.contact(target)?.verified ?: false, onDismiss = onDismiss)
         ConversationAction.LINK -> InviteLinkDialog(state, target.name, name, (state.find(target) as? Channel)?.private ?: false, onDismiss)
         ConversationAction.LINKS -> ChannelLinksDialog(state, target.name, name, (state.find(target) as? Channel)?.level, onDismiss)
         ConversationAction.INVITE -> OneFieldDialog(
@@ -201,10 +204,22 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
     }
 }
 
-/** Who can hear the conversation, asked for as it opens. */
+/**
+ * Who can hear the conversation, asked for as it opens. Each person has a Verify button, contact
+ * or not, which opens their safety words; the list is asked for again when that closes.
+ */
 @Composable
 private fun WhoDialog(state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
     LaunchedEffect(target) { Connection.whoCanHear(target) }
+    var verifying by remember { mutableStateOf<Hearer?>(null) }
+    verifying?.let { h ->
+        // The newest list says whether they are verified now.
+        val now = state.audience?.hearers?.firstOrNull { Names.sameAddress(it.address, h.address) } ?: h
+        VerifyDialog(state, h.address, h.displayName ?: h.address, now.verified, onChanged = { Connection.whoCanHear(target) }) {
+            verifying = null
+            Connection.whoCanHear(target)
+        }
+    }
     InfoDialog(title = stringResource(R.string.who_title, name), onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val a = state.audience?.takeIf { it.conversation == target }
@@ -221,7 +236,10 @@ private fun WhoDialog(state: ConnectionState, target: Target, name: String, onDi
                         if (h.verified) add(stringResource(R.string.who_verified))
                         if (h.bot) add(stringResource(R.string.who_bot))
                     }
-                    Text(parts.joinToString(", "))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(parts.joinToString(", "), modifier = Modifier.weight(1f))
+                        KitButton(icon = Icons.Filled.VerifiedUser, label = stringResource(R.string.who_verify, h.displayName ?: h.address), onClick = { verifying = h })
+                    }
                 }
                 if (a.strangers.isNotEmpty()) Text(stringResource(R.string.who_strangers, a.strangers.joinToString(", ")))
             }
@@ -248,16 +266,18 @@ private fun ReadAloudDialog(state: ConnectionState, target: Target, name: String
     }
 }
 
-/** A contact's safety words, to compare by voice or in person, and marking them verified. */
+/**
+ * Safety words to compare by voice or in person, and marking them verified: a contact's, by
+ * [who] its name, or a channel member's, by [who] their address. [onChanged] follows each change.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VerifyDialog(state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
-    LaunchedEffect(target) { Connection.safetyWords(target.name) }
-    val verified = state.contact(target)?.verified ?: false
+private fun VerifyDialog(state: ConnectionState, who: String, name: String, verified: Boolean, onChanged: () -> Unit = {}, onDismiss: () -> Unit) {
+    LaunchedEffect(who) { Connection.safetyWords(who) }
     InfoDialog(title = stringResource(R.string.verify_title, name), onDismiss = { Connection.forgetSafetyWords(); onDismiss() }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.verify_about))
-            val words = state.safetyWords?.takeIf { it.contact == target.name }
+            val words = state.safetyWords?.takeIf { it.contact == who || Names.sameAddress(it.contact, who) }
             if (words == null) Text(stringResource(R.string.loading))
             words?.rows?.forEach { row ->
                 Heading(stringResource(if (row.own) R.string.verify_yours else R.string.verify_theirs, row.address))
@@ -265,9 +285,9 @@ private fun VerifyDialog(state: ConnectionState, target: Target, name: String, o
             }
             Text(stringResource(if (verified) R.string.verify_is_verified else R.string.verify_not_verified))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!verified) KitButton(icon = Icons.Filled.VerifiedUser, label = stringResource(R.string.verify_match), onClick = { Connection.setVerified(target.name, true) })
-                else KitButton(icon = Icons.Filled.GppBad, label = stringResource(R.string.verify_unmark), onClick = { Connection.setVerified(target.name, false) })
-                KitButton(icon = Icons.Filled.Key, label = stringResource(R.string.verify_accept_keys), onClick = { Connection.acceptKeys(target.name) })
+                if (!verified) KitButton(icon = Icons.Filled.VerifiedUser, label = stringResource(R.string.verify_match), onClick = { Connection.setVerified(who, true); onChanged() })
+                else KitButton(icon = Icons.Filled.GppBad, label = stringResource(R.string.verify_unmark), onClick = { Connection.setVerified(who, false); onChanged() })
+                KitButton(icon = Icons.Filled.Key, label = stringResource(R.string.verify_accept_keys), onClick = { Connection.acceptKeys(who); onChanged() })
             }
         }
     }

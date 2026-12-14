@@ -238,7 +238,8 @@ arrive, such as "Kim in Lobby: on my way"; see
 - The pin actions, as on the tabs.
 - **Nudge**: a short buzz and sound on their phone.
 - **Who can hear**: who's in the conversation, who's online, who's
-  verified, and anyone who isn't your contact.
+  verified, and anyone who isn't your contact. Each person has a
+  **Verify** button: see [verifying](#verifying-someone).
 - **Mute voice** or **Unmute voice**: hear nothing from this conversation;
   messages and notifications still come.
 - **Read messages aloud…**: always, never, or as the app setting says, for
@@ -293,13 +294,20 @@ In a channel where you only listen, the conversation says "You are a
 listener in" and the channel's name, in place of **Message to** and the
 talk button.
 
-### Verifying a contact
+### Verifying someone
 
-**Verify…** shows your words and theirs. Compare them with your contact,
-by voice or in person. If they match, nobody is listening in between:
-choose **Mark as verified**. If a verified
-contact's keys change, Hermod tells you, and you can **Accept their new
-keys** once you've checked the words again.
+**Verify…** on a contact, or **Verify** beside someone in **Who can
+hear**, shows your words and theirs. You can verify anyone you share a
+channel with, not only contacts. Compare the words with them, by voice
+or in person. If they match, nobody is listening in between: choose
+**Mark as verified**.
+
+Hermod remembers everyone's keys. When someone's keys change, it says so
+in each channel you share, as in "Sam's keys changed in Den, perhaps
+because they set up the app again.", and warns you before you next talk
+in an invite-only channel where that happened. If they were verified,
+their audio is held until you **Accept their new keys**, once you've
+checked the words again.
 
 ### Reporting someone
 

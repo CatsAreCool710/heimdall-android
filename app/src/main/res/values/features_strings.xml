@@ -330,7 +330,7 @@
     <string name="signup_note">Note to the Admins</string>
     <string name="signup_note_about">Used when sign-ups need approval.</string>
     <string name="signup_open">Create an account</string>
-    <string name="verify_about">Compare these words with your contact, by voice or in person. If they match, nobody is listening in between.</string>
+    <string name="verify_about">Compare these words with them, by voice or in person. If they match, nobody is listening in between.</string>
     <string name="verify_accept_keys">Accept their new keys</string>
     <string name="verify_is_verified">Verified.</string>
     <string name="verify_match">Mark as verified</string>
@@ -348,6 +348,7 @@
     <string name="who_strangers">Not contacts: %1$s</string>
     <string name="who_title">Who can hear %1$s</string>
     <string name="who_verified">verified</string>
+    <string name="who_verify">Verify %1$s</string>
     <string name="a11y_aloud">Read aloud</string>
     <string name="a11y_camera_light">Camera flash for messages</string>
     <string name="a11y_camera_light_about">The camera flash blinks twice when a message or voice message arrives while Hermod is open.</string>

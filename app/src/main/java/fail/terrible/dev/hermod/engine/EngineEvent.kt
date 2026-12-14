@@ -84,8 +84,8 @@ sealed interface EngineEvent {
     }
     /** The account's open contact links, and the lines that say them. */
     data class ContactLinks(val links: List<TicketInfo>, val lines: List<String>) : EngineEvent
-    /** A contact's safety words, to compare. */
-    data class SafetyWords(val contact: String, val rows: List<SafetyRow>) : EngineEvent
+    /** Safety words to compare: a contact's, or with [member] a channel member's, by address. */
+    data class SafetyWords(val contact: String, val rows: List<SafetyRow>, val member: Boolean = false) : EngineEvent
     /** The server's message of the day, or none. */
     data class Motd(val text: String?) : EngineEvent
     /** The server invitations this account made. */
@@ -202,7 +202,7 @@ sealed interface EngineEvent {
                 "ContactLink" -> json.decodeFromJsonElement<ContactLinkBody>(body).let { ContactLink(it.link, it.about) }
                 "PairTicket" -> json.decodeFromJsonElement<PairTicketBody>(body).let { PairTicket(it.ticket, it.about) }
                 "ContactLinks" -> json.decodeFromJsonElement<ContactLinksBody>(body).let { ContactLinks(it.links, it.lines) }
-                "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words) }
+                "SafetyWords" -> json.decodeFromJsonElement<SafetyWordsBody>(body).let { SafetyWords(it.contact, it.words, it.member) }
                 "Motd" -> Motd((body as? JsonPrimitive)?.contentOrNull)
                 "Invites" -> Invites(json.decodeFromJsonElement<List<InviteInfo>>(body))
                 "InviteCreated" -> json.decodeFromJsonElement<InviteCreatedBody>(body).let { InviteCreated(it.invite, it.code, it.link) }
@@ -725,12 +725,12 @@ data class ListedChannel(
 @Serializable
 data class JoinRequest(val address: String, val name: String? = null, val at: Long = 0)
 
-/** One side's safety words, for a contact. */
+/** One side's safety words, for a contact or a channel member. */
 @Serializable
 data class SafetyRow(val address: String, val own: Boolean = false, val words: List<String> = emptyList())
 
 @Serializable
-private data class SafetyWordsBody(val contact: String, val words: List<SafetyRow> = emptyList())
+private data class SafetyWordsBody(val contact: String, val words: List<SafetyRow> = emptyList(), val member: Boolean = false)
 
 /** A server invitation this account made. */
 @Serializable
