@@ -2,7 +2,7 @@
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 boxlabs
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Hermod contributors
+* Copyright 2026 Jeremiah Ticket and the Hermod contributors
 *
 * Copied from Heidrun for Hermod: its reactions (ReactionRow and ReactionDetailsSheet from
 * ChatMessageItem.kt, CustomReactionDialog.kt, and the quick reactions of MessageActionsSheet.kt),

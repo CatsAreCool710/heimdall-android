@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Hermod contributors
+// Copyright 2026 Jeremiah Ticket and the Hermod contributors
 //
 // The pattern of Heidrun's BootReceiver: start the foreground service inside the window
 // BOOT_COMPLETED and MY_PACKAGE_REPLACED give, and take QUICKBOOT_POWERON, which any app can

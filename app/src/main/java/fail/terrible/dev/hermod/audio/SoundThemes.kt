@@ -1,7 +1,7 @@
 /*
 * Heidrun, an accessible IRC client for Android, based on HexDroid
 * Copyright (C) 2026 Heidrun contributors
-* Copyright (C) 2026 Hermod contributors
+* Copyright 2026 Jeremiah Ticket and the Hermod contributors
 *
 * Copied from Heidrun for Hermod: sound themes, installed as the engine's sound packs; see the commit history for other changes.
 *

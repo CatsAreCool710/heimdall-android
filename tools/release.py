@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Hermod contributors
+# Copyright 2026 Jeremiah Ticket and the Hermod contributors
 """Prepares a stable release of Hermod for Android on dev, as one commit, ready to bring main up to:
 
     python tools/release.py 0.1.0

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Hermod contributors
+// Copyright 2026 Jeremiah Ticket and the Hermod contributors
 //
 // The pattern of Heidrun's KeepAliveService: a specialUse foreground service, no permanent wake
 // lock, a WifiLock, and if Android refuses the foreground start (as when it restarts a killed

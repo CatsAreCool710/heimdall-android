@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Hermod contributors
+// Copyright 2026 Jeremiah Ticket and the Hermod contributors
 //
 // After Heidrun's WebPushManager and HexPushService: the UnifiedPush connector registers with the
 // distributor the person installed, makes the device's keys and decrypts what comes.
