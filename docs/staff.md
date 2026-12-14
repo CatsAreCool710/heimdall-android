@@ -10,10 +10,12 @@ on each other. Hermod shows each person only what their level allows.
 **Manage channel…**, in a channel's **Conversation options**, is there for
 its staff. It shows the channel's staff and its settings, then:
 
-- **Moderators**: **Kick** someone, who can rejoin.
+- **Moderators**: **Kick** someone. From a public channel they can
+  rejoin at once. From an invite-only channel they come back only with
+  an invite link made after the kick: the members' apps remember it.
 - **Admins**: also **Kick and change key**, in an invite-only channel:
-  it puts someone out and moves the channel to a new key, so they cannot
-  come back with the link they joined with, only with a new invite link.
+  it puts someone out and moves the channel to a new key, so every old
+  invite link stops working too, and they come back only with a new one.
   Hermod asks first: "Kick Kim from Den and change its key? They cannot
   come back with the link they joined with, only with a new invite
   link." Someone on the channel's staff must be taken off it first. Also
@@ -118,7 +120,10 @@ it:
   still work), the talk time limit, **Highest voice quality** (from
   Minimal to High; no one talks higher on the server), **Shortest voice
   packets (people choose this or longer)** (10, 20 or 40 ms), how
-  long the server keeps history for members who are offline, invites, and
+  long the server keeps history for members who are offline, invites,
+  **Hours between fresh keys in conversations where something was said**
+  (4 to 168, 24 to start with), **Days before a device that stayed away
+  is removed from conversations** (30 to 365, 90 to start with), and
   channels: who can create public channels (**Server staff only**, the
   default, **Everyone**, **The server's Admins and Owners** or **Nobody**)
   and invite-only channels (**Everyone**, the default, or the same

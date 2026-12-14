@@ -26,6 +26,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - A seventh voice quality, Minimal, about 6 kbit/s, for the worst connections.
 - Server settings: Highest voice quality and Shortest voice packets (people choose this or longer), for a server's Owners.
 - Kick and change key, for a channel's Admins and Owners in an invite-only channel: the person cannot come back with the link they joined with.
+- Server settings: Hours between fresh keys in conversations where something was said, and Days before a device that stayed away is removed from conversations, for a server's Owners.
+- When someone is taken out of a channel, the app says why when the removal shows it: "Sam's guest pass for Den ended.", "Sam was kicked from Den by Kim.", or "Sam's account was closed by example.org." When two of a channel's staff change the same setting at once, the second hears "Someone else changed the talk time limit of Den to 60 seconds. Yours was not saved."
 
 - Push-to-talk in channels and with contacts, end-to-end encrypted: hold the talk button, or double tap it to keep talking, with talk tones that say when the channel is yours.
 - Press to start and stop, in Settings > Push to talk, for the talk button and for a headset's button.

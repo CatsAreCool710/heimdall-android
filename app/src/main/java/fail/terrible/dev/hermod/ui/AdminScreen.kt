@@ -580,6 +580,8 @@ private fun ServerSettingsPage(now: ServerSettings) {
     var inviteDays by rememberSaveable(now) { mutableIntStateOf(now.invites.days) }
     var perMember by rememberSaveable(now) { mutableIntStateOf(now.invites.perMember) }
     var announceDays by rememberSaveable(now) { mutableIntStateOf(now.announcementDays) }
+    var refreshHours by rememberSaveable(now) { mutableIntStateOf(now.refreshHours) }
+    var idleDays by rememberSaveable(now) { mutableIntStateOf(now.idleDays) }
     var voiceQuality by rememberSaveable(now) { mutableStateOf(now.voiceQuality) }
     var voicePacketMs by rememberSaveable(now) { mutableIntStateOf(now.voicePacketMs) }
     var publicMakers by rememberSaveable(now) { mutableStateOf(now.channels.public) }
@@ -641,6 +643,8 @@ private fun ServerSettingsPage(now: ServerSettings) {
     KitNumberField(value = inviteDays, range = 1..365, onCommit = { inviteDays = it }, label = stringResource(R.string.server_settings_invite_days))
     KitNumberField(value = perMember, range = 0..1000, onCommit = { perMember = it }, label = stringResource(R.string.server_settings_per_member))
     KitNumberField(value = announceDays, range = 1..365, onCommit = { announceDays = it }, label = stringResource(R.string.server_settings_announcement_days))
+    KitNumberField(value = refreshHours, range = 4..168, onCommit = { refreshHours = it }, label = stringResource(R.string.server_settings_refresh_hours))
+    KitNumberField(value = idleDays, range = 30..365, onCommit = { idleDays = it }, label = stringResource(R.string.server_settings_idle_days))
     Heading(stringResource(R.string.server_settings_channels))
     val makers = listOf(
         Choice(ChannelMakers.EVERYONE, stringResource(R.string.makers_everyone)),
@@ -678,6 +682,8 @@ private fun ServerSettingsPage(now: ServerSettings) {
             if (inviteDays != now.invites.days) put("invite_days", inviteDays)
             if (perMember != now.invites.perMember) put("invites_per_member", perMember)
             if (announceDays != now.announcementDays) put("announcement_days", announceDays)
+            if (refreshHours != now.refreshHours) put("refresh_hours", refreshHours)
+            if (idleDays != now.idleDays) put("idle_days", idleDays)
             val makersJson = { m: ChannelMakers -> EngineEvent.json.encodeToJsonElement(ChannelMakers.serializer(), m) }
             if (publicMakers != now.channels.public) put("public_channels", makersJson(publicMakers))
             if (privateMakers != now.channels.private) put("private_channels", makersJson(privateMakers))

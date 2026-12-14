@@ -97,7 +97,7 @@ class EngineEventTest {
         val admin = (EngineEvent.parse(
             """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false,"local":true,"local_locked":true,"suspended_until":9}],"bots":[],""" +
                 """"settings":{"signups":"closed","talk_seconds":60,"voice_quality":"high","voice_packet_ms":10,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
-                """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,""" +
+                """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,"refresh_hours":12,"idle_days":60,""" +
                 """"channels":{"public":"admins","private":"nobody","per_account":3,"private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
                 """"reports":[{"id":"019b-4","from":"kim@example.org","about":{"kind":"person","address":"lee@example.org"},""" +
                 """"category":"spam","note":"Every day.","items":[{"item":12}],"channel":"Lobby","at":5,"forwarded_by":"example.net"}],""" +
@@ -105,6 +105,8 @@ class EngineEventTest {
                 """"blocked_names":["admins"]}}""",
         ) as EngineEvent.Admin).state
         assertEquals(Role.OWNER, admin.accounts.single().role)
+        assertEquals(12, admin.settings.refreshHours)
+        assertEquals(60, admin.settings.idleDays)
         assertEquals(true, admin.accounts.single().localLocked)
         assertEquals(9L, admin.accounts.single().suspendedUntil)
         // Public members not said: 1,000, as a server starts.

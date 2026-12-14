@@ -504,6 +504,8 @@
     <string name="server_settings_invite_days">Days an invite lasts</string>
     <string name="server_settings_per_member">Maximum unused invites per member</string>
     <string name="server_settings_announcement_days">Days announcements are kept for offline people</string>
+    <string name="server_settings_refresh_hours">Hours between fresh keys in conversations where something was said</string>
+    <string name="server_settings_idle_days">Days before a device that stayed away is removed from conversations</string>
     <string name="server_settings_unchanged">Nothing changed.</string>
     <string name="server_settings_less_history">Keeping less history deletes what is older or over the new limits from the server, for everyone, within a minute. Save?</string>
     <string name="save">Save</string>

@@ -512,6 +512,10 @@ data class ServerSettings(
     /** Days an announcement waits for those not logged in. */
     @SerialName("announcement_days") val announcementDays: Int = 7,
     val channels: ChannelRules = ChannelRules(),
+    /** Hours between fresh keys for conversations where something was said, 4 to 168. */
+    @SerialName("refresh_hours") val refreshHours: Int = 24,
+    /** Days a device may stay away before it is taken out of conversations, 30 to 365. */
+    @SerialName("idle_days") val idleDays: Int = 90,
 )
 
 /** A voice quality, lowest first (hermod-proto's `VoiceQuality`). */
