@@ -20,25 +20,23 @@ class PhoneSettingsTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun theOldStoresAreReadInOnceAndRemoved() {
-        ctx.getSharedPreferences("background", Context.MODE_PRIVATE).edit()
-            .putBoolean("start_after_restart", false)
-            .putBoolean("message_notifications", false)
-            .putString("through_dnd", ThroughDnd.ALARM.name)
-            .commit()
-        ctx.getSharedPreferences("audio", Context.MODE_PRIVATE).edit().putString("voice_output", "EARPIECE").commit()
+    fun settingsAreKeptInOneStoreAndReadBack() {
+        Phone.forget()
+        Phone.update(ctx) { it.copy(startAfterRestart = false, throughDnd = ThroughDnd.ALARM, voiceOutput = VoiceOutput.EARPIECE) }
         Phone.forget()
         Phone.load(ctx)
         val s = Phone.settings.value
         assertFalse(s.startAfterRestart)
-        assertFalse(s.messageNotifications)
         assertEquals(ThroughDnd.ALARM, s.throughDnd)
         assertEquals(VoiceOutput.EARPIECE, s.voiceOutput)
-        assertTrue(ctx.getSharedPreferences("background", Context.MODE_PRIVATE).all.isEmpty())
-        // Read again from the one store, they stay.
+    }
+
+    @Test
+    fun storesOfDevelopmentBuildsAreNotRead() {
+        ctx.getSharedPreferences("background", Context.MODE_PRIVATE).edit().putBoolean("start_after_restart", false).commit()
         Phone.forget()
+        ctx.getSharedPreferences("phone", Context.MODE_PRIVATE).edit().clear().commit()
         Phone.load(ctx)
-        assertEquals(VoiceOutput.EARPIECE, Phone.settings.value.voiceOutput)
-        assertFalse(Phone.settings.value.startAfterRestart)
+        assertTrue(Phone.settings.value.startAfterRestart)
     }
 }

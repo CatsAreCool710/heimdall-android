@@ -108,31 +108,6 @@ object Phone {
         loaded = true
         val text = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
         text?.let { runCatching { json.decodeFromString<PhoneSettings>(it) }.onSuccess { s -> mutable.value = s } }
-        moveOldStores(context)
-    }
-
-    /**
-     * Earlier versions kept the background choices and the voice output in stores of their own;
-     * they are read into these settings once, and those stores removed.
-     */
-    private fun moveOldStores(context: Context) {
-        val background = context.getSharedPreferences("background", Context.MODE_PRIVATE)
-        val audio = context.getSharedPreferences("audio", Context.MODE_PRIVATE)
-        if (background.all.isEmpty() && !audio.contains("voice_output")) return
-        val old = mutable.value
-        update(context) {
-            it.copy(
-                startAfterRestart = background.getBoolean("start_after_restart", old.startAfterRestart),
-                messageNotifications = background.getBoolean("message_notifications", old.messageNotifications),
-                throughDnd = background.getString("through_dnd", null)
-                    ?.let { n -> ThroughDnd.entries.firstOrNull { d -> d.name == n } } ?: old.throughDnd,
-                voiceOutput = audio.getString("voice_output", null)
-                    ?.let { n -> fail.terrible.dev.hermod.audio.VoiceOutput.entries.firstOrNull { o -> o.name == n } }
-                    ?: old.voiceOutput,
-            )
-        }
-        background.edit().clear().apply()
-        audio.edit().remove("voice_output").apply()
     }
 
     fun update(context: Context, change: (PhoneSettings) -> PhoneSettings) {
