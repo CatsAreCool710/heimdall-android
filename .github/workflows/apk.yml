@@ -37,7 +37,7 @@ jobs:
     env:
       # SHA-256 of Hermod's signing certificate, a repository variable. When set, a build signed
       # with any other key isn't published.
-      HEIMDALL_CERT_SHA256: ${{ vars.HEIMDALL_CERT_SHA256 }}
+      HERMOD_CERT_SHA256: ${{ vars.HERMOD_CERT_SHA256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -80,11 +80,11 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release.keystore"
 
       - name: Check the signing key
-        if: env.HEIMDALL_CERT_SHA256 != ''
+        if: env.HERMOD_CERT_SHA256 != ''
         run: |
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           certs=$("$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk)
-          if ! grep -qi "certificate SHA-256 digest: $HEIMDALL_CERT_SHA256" <<< "$certs"; then
+          if ! grep -qi "certificate SHA-256 digest: $HERMOD_CERT_SHA256" <<< "$certs"; then
             echo "$certs" >&2
             echo "The APK isn't signed with Hermod's key, so it isn't published." >&2
             exit 1
@@ -94,18 +94,18 @@ jobs:
         id: version
         run: |
           VERSION=$(./gradlew -q -Pdev=${{ inputs.dev }} -PskipEngine=true :app:printVersionName | tail -n 1)
-          mv app/build/outputs/apk/release/app-release.apk "heimdall-android-v$VERSION.apk"
-          sha256sum "heimdall-android-v$VERSION.apk" > "heimdall-android-v$VERSION.apk.sha256"
+          mv app/build/outputs/apk/release/app-release.apk "hermod-android-v$VERSION.apk"
+          sha256sum "hermod-android-v$VERSION.apk" > "hermod-android-v$VERSION.apk.sha256"
           # R8's map from the shrunk names back to the source, to read a crash trace from this build.
-          gzip -9 -c app/build/outputs/mapping/release/mapping.txt > "heimdall-android-v$VERSION-mapping.txt.gz"
+          gzip -9 -c app/build/outputs/mapping/release/mapping.txt > "hermod-android-v$VERSION-mapping.txt.gz"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: apk
           path: |
-            heimdall-android-v*.apk
-            heimdall-android-v*.apk.sha256
-            heimdall-android-v*-mapping.txt.gz
+            hermod-android-v*.apk
+            hermod-android-v*.apk.sha256
+            hermod-android-v*-mapping.txt.gz
           if-no-files-found: error
           retention-days: 7

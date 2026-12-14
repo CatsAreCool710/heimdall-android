@@ -72,7 +72,7 @@ jobs:
           {
             echo "A dev build of Hermod for Android, from the dev branch: very experimental. Stable releases are the ones not marked pre-release. It updates, and is updated by, the stable app."
             echo
-            echo "SHA-256: \`$(cut -d' ' -f1 "heimdall-android-v$VERSION.apk.sha256")\`"
+            echo "SHA-256: \`$(cut -d' ' -f1 "hermod-android-v$VERSION.apk.sha256")\`"
             echo
             echo "## In this build"
             echo
@@ -102,8 +102,8 @@ jobs:
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --title "Hermod for Android $VERSION" --notes-file notes.md \
-            "heimdall-android-v$VERSION.apk" "heimdall-android-v$VERSION.apk.sha256" \
-            "heimdall-android-v$VERSION-mapping.txt.gz"
+            "hermod-android-v$VERSION.apk" "hermod-android-v$VERSION.apk.sha256" \
+            "hermod-android-v$VERSION-mapping.txt.gz"
 
       # The newest three dev pre-releases are kept, with their tags.
       - name: Remove older dev builds

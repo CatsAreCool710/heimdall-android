@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # and the full check before each push.
 git config core.hooksPath .githooks
 
-# The heimdall-client submodule (and its protocol submodule): fetch them,
+# The hermod-client submodule (and its protocol submodule): fetch them,
 # keep them in step on checkout and pull, and refuse to push a commit that
 # points at one that is not pushed yet.
 git submodule update --init --recursive

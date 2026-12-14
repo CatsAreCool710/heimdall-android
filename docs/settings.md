@@ -111,7 +111,7 @@ page, for things only it has, such as passkeys and two-step verification.
   says "Added" with the pack's name and how many sounds it has, and
   chooses it. A zip without a theme.txt naming the pack and its author, or
   without any sound Hermod knows, isn't added, and Hermod says why.
-  [Making a sound pack](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/making-sound-packs.md)
+  [Making a sound pack](https://github.com/CatsAreCool710/hermod-client/blob/dev/docs/making-sound-packs.md)
   covers the file names, formats, sizes and theme.txt, for every Hermod
   app.
 - **Remove this sound pack**, under the chosen pack: deletes its sounds,

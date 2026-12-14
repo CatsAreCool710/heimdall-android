@@ -32,7 +32,7 @@ import fail.terrible.dev.hermod.ui.kit.PagedScreen
 import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
 
 /** Where the app's source, guide and issues are. */
-private const val SOURCE = "https://github.com/CatsAreCool710/heimdall-android"
+private const val SOURCE = "https://github.com/CatsAreCool710/hermod-android"
 
 /** A license the app includes: its file in assets/licenses, its name, and what it covers. */
 internal enum class IncludedLicense(val file: String, @StringRes val title: Int, @StringRes val covers: Int) {

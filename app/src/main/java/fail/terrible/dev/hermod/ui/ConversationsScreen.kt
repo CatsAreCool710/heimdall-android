@@ -294,7 +294,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
 }
 
 /** The user guide, which Help opens. */
-private const val GUIDE = "https://github.com/CatsAreCool710/heimdall-android/blob/dev/docs/index.md"
+private const val GUIDE = "https://github.com/CatsAreCool710/hermod-android/blob/dev/docs/index.md"
 
 /** A tab's short name, shown under its icon. */
 private fun tabName(tab: MainTab) = when (tab) {

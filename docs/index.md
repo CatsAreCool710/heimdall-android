@@ -31,10 +31,10 @@ before relying on it.
 ## Elsewhere
 
 - The desktop and terminal apps have their own guides, in the
-  heimdall-client repository's `docs` folder. Accounts, servers and
+  hermod-client repository's `docs` folder. Accounts, servers and
   channels work the same in every Hermod app, and that guide's
-  [logging in](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/logging-in.md) and
-  [keys and devices](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/keys-and-devices.md) pages
+  [logging in](https://github.com/CatsAreCool710/hermod-client/blob/dev/docs/logging-in.md) and
+  [keys and devices](https://github.com/CatsAreCool710/hermod-client/blob/dev/docs/keys-and-devices.md) pages
   go into more depth than this one.
 - How the encryption works and what the server can see are in the
   protocol repository's `docs` folder.

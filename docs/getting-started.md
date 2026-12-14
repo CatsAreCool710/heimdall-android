@@ -13,7 +13,7 @@ Hermod needs Android 12 or later.
 up to date: add this repository's address in Obtainium. For dev builds,
 turn on **Include prereleases** in Hermod's settings in Obtainium.
 
-**By hand:** download `heimdall-android-v<version>.apk` from a release and
+**By hand:** download `hermod-android-v<version>.apk` from a release and
 open it. Each release lists the APK's SHA-256, to check your download
 against.
 
@@ -113,7 +113,7 @@ encrypted, and the tabs appear.
 Linking needs a device that already has the keys. If you have none, the
 desktop app can restore them from the recovery key you wrote down when you
 made the account, and can then link the phone. The desktop guide's
-[keys and devices](https://github.com/CatsAreCool710/heimdall-client/blob/dev/docs/keys-and-devices.md) page has
+[keys and devices](https://github.com/CatsAreCool710/hermod-client/blob/dev/docs/keys-and-devices.md) page has
 the details.
 
 ## Keeping Hermod running

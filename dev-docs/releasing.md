@@ -21,7 +21,7 @@ Both are the same app, signed with the same key, so people can move between them
 [Obtainium](https://github.com/ImranR98/Obtainium) installs and updates the app from this repository's GitHub releases. It reads the version from each release's tag, so:
 
 - each dev build keeps a tag of its own; the newest three are kept, so a broken build can be stepped back from;
-- every release has exactly one APK, `heimdall-android-v<version>.apk`. The `.sha256` and the gzipped R8 map beside it aren't APKs, so Obtainium doesn't offer them;
+- every release has exactly one APK, `hermod-android-v<version>.apk`. The `.sha256` and the gzipped R8 map beside it aren't APKs, so Obtainium doesn't offer them;
 - stable releases are marked latest, and dev builds pre-release, so Obtainium's Include prereleases chooses between them.
 
 ## The changelog
@@ -39,7 +39,7 @@ Put what stops working with older apps, servers or protocol users under `### Bre
 
 ## Signing
 
-Both workflows sign with the same key, from the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD` and `KEY_ALIAS`. Set the repository variable `HEIMDALL_CERT_SHA256` to the certificate's SHA-256, in lower case without colons, and the workflows refuse to publish an APK signed with any other key.
+Both workflows sign with the same key, from the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD` and `KEY_ALIAS`. Set the repository variable `HERMOD_CERT_SHA256` to the certificate's SHA-256, in lower case without colons, and the workflows refuse to publish an APK signed with any other key.
 
 Keep a copy of the keystore and its password safe offline. Android refuses an update signed with a different key, so losing it means everyone has to uninstall.
 
@@ -53,7 +53,7 @@ New-Item -ItemType Directory -Force "$HOME\keys" | Out-Null
 & $keytool -genkeypair -v -storetype PKCS12 -keystore "$HOME\keys\heimdall-android.p12" -alias heimdall -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-The certificate's SHA-256, for `HEIMDALL_CERT_SHA256`:
+The certificate's SHA-256, for `HERMOD_CERT_SHA256`:
 
 ```powershell
 & $keytool -list -v -storetype PKCS12 -keystore "$HOME\keys\heimdall-android.p12" -alias heimdall
@@ -62,15 +62,15 @@ The certificate's SHA-256, for `HEIMDALL_CERT_SHA256`:
 Then, with the GitHub CLI, the secrets: the keystore piped in, and each password typed when asked.
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\heimdall-android.p12")) | gh secret set KEYSTORE_BASE64 --repo <owner>/heimdall-android
-gh secret set KEYSTORE_PASSWORD --repo <owner>/heimdall-android
-gh secret set KEY_PASSWORD --repo <owner>/heimdall-android
-gh secret set KEY_ALIAS --repo <owner>/heimdall-android --body heimdall
-gh variable set HEIMDALL_CERT_SHA256 --repo <owner>/heimdall-android --body <sha-256 in lower case, no colons>
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\heimdall-android.p12")) | gh secret set KEYSTORE_BASE64 --repo <owner>/hermod-android
+gh secret set KEYSTORE_PASSWORD --repo <owner>/hermod-android
+gh secret set KEY_PASSWORD --repo <owner>/hermod-android
+gh secret set KEY_ALIAS --repo <owner>/hermod-android --body heimdall
+gh variable set HERMOD_CERT_SHA256 --repo <owner>/hermod-android --body <sha-256 in lower case, no colons>
 ```
 
 To sign a release build on your own computer, set `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` for the Gradle run, or none of them for an unsigned build.
 
 ## Reading a crash from a release build
 
-Release and dev builds are shrunk by R8. Each release has R8's map beside its APK, `heimdall-android-v<version>-mapping.txt.gz`. Unzip it and run the SDK's `retrace` on the saved trace with it: `retrace heimdall-android-v<version>-mapping.txt trace.txt`. Use the map from the same release as the crash.
+Release and dev builds are shrunk by R8. Each release has R8's map beside its APK, `hermod-android-v<version>-mapping.txt.gz`. Unzip it and run the SDK's `retrace` on the saved trace with it: `retrace hermod-android-v<version>-mapping.txt trace.txt`. Use the map from the same release as the crash.

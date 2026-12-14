@@ -31,7 +31,7 @@ DOCS = ROOT / "docs"
 # The app icon for the browser tab, when there is one.
 ICON = ROOT / "branding/hermod_icon.png"
 SITE_NAME = "Hermod for Android"
-REPO = "https://github.com/CatsAreCool710/heimdall-android"
+REPO = "https://github.com/CatsAreCool710/hermod-android"
 
 # ---- inline text ---------------------------------------------------------------------------
 
@@ -248,7 +248,7 @@ PAGE = """<!doctype html>
 {notice}{body}
 </main>
 <footer>
-<p>{site} is free software under the GNU General Public License, version 3 or any later version, with no warranty. <a href="https://github.com/CatsAreCool710/heimdall-android">Hermod for Android on GitHub</a>. {other}</p>
+<p>{site} is free software under the GNU General Public License, version 3 or any later version, with no warranty. <a href="https://github.com/CatsAreCool710/hermod-android">Hermod for Android on GitHub</a>. {other}</p>
 </footer>
 </body>
 </html>
@@ -304,7 +304,7 @@ def dev_markdown(md, branch):
     md = re.sub(r"\]\(README\.md(#[^)]*)?\)", lambda m: "](index.md%s)" % (m.group(1) or ""), md)
     md = re.sub(r"\]\(\.\./docs/([\w-]+)\.md(#[^)]*)?\)", lambda m: "](%s%s%s)" % (
         GUIDES_ROOT, "" if m.group(1) == "index" else m.group(1) + "/", m.group(2) or ""), md)
-    return re.sub(r"\]\(\.\./([^)\s]+)\)", lambda m: "](https://github.com/CatsAreCool710/heimdall-android/blob/%s/%s)" % (
+    return re.sub(r"\]\(\.\./([^)\s]+)\)", lambda m: "](https://github.com/CatsAreCool710/hermod-android/blob/%s/%s)" % (
         branch, m.group(1)), md)
 
 

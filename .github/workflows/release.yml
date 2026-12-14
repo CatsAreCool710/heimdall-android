@@ -89,7 +89,7 @@ jobs:
         env:
           BUILT: ${{ needs.apk.outputs.version }}
         run: |
-          if [ "$BUILT" != "$VERSION" ] || [ ! -f "heimdall-android-v$VERSION.apk" ]; then
+          if [ "$BUILT" != "$VERSION" ] || [ ! -f "hermod-android-v$VERSION.apk" ]; then
             echo "The APK is version $BUILT, but main's version is $VERSION." >&2
             exit 1
           fi
@@ -103,7 +103,7 @@ jobs:
               on { print }
             ' CHANGELOG.md
             echo
-            echo "SHA-256: \`$(cut -d' ' -f1 "heimdall-android-v$VERSION.apk.sha256")\`"
+            echo "SHA-256: \`$(cut -d' ' -f1 "hermod-android-v$VERSION.apk.sha256")\`"
           } > notes.md
           if ! grep -q '[^[:space:]]' <(head -n -2 notes.md); then
             echo "CHANGELOG.md's section for $VERSION is empty." >&2
@@ -114,5 +114,5 @@ jobs:
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --latest --title "Hermod for Android $VERSION" --notes-file notes.md \
-            "heimdall-android-v$VERSION.apk" "heimdall-android-v$VERSION.apk.sha256" \
-            "heimdall-android-v$VERSION-mapping.txt.gz"
+            "hermod-android-v$VERSION.apk" "hermod-android-v$VERSION.apk.sha256" \
+            "hermod-android-v$VERSION-mapping.txt.gz"

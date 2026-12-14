@@ -67,7 +67,7 @@ The repository's layout:
     from Heidrun (another accessible Android app): every control is built
     from it, so each behaves the same with every screen reader, and a test
     fails on one built outside it.
-- `heimdall-client/`: the heimdall-client repository, a git submodule. Its
+- `hermod-client/`: the hermod-client repository, a git submodule. Its
   `hermod-mobile` crate is the engine every Hermod app shares,
   wrapped for Kotlin with UniFFI; the build compiles it with cargo-ndk.
 

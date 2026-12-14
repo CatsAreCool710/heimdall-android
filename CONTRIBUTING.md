@@ -9,7 +9,7 @@ git clone --recursive <url>
 scripts/setup-dev.sh
 ```
 
-It turns on the git hooks in `.githooks`, fetches the heimdall-client
+It turns on the git hooks in `.githooks`, fetches the hermod-client
 submodule (with its own protocol submodule), adds the Rust targets for
 Android and switches to `dev`.
 
@@ -18,7 +18,7 @@ What the build needs:
 - The Android SDK with platform 37, and NDK 30.0.16248370 (the version in
   `app/build.gradle.kts`). A JDK 17 or later; Android Studio's own will do
   (set `JAVA_HOME` to its `jbr` folder).
-- Rust, as heimdall-client asks, with the `aarch64-linux-android` and
+- Rust, as hermod-client asks, with the `aarch64-linux-android` and
   `x86_64-linux-android` targets, and
   [cargo-ndk](https://github.com/bbqsrc/cargo-ndk).
 - Perl and make, to build SQLCipher's OpenSSL for Android. On Windows that
@@ -26,10 +26,10 @@ What the build needs:
   `C:\msys64` or where `MSYS2_ROOT` says (Strawberry Perl and Git's Perl
   will not do: OpenSSL needs a Unix-style Perl with its full library).
 
-Gradle builds the engine (`heimdall-client/crates/hermod-mobile`) for
+Gradle builds the engine (`hermod-client/crates/hermod-mobile`) for
 each ABI with cargo-ndk into `app/src/main/jniLibs`, and writes its Kotlin
-bindings with UniFFI. `-PheimdallClient=PATH` builds it from another
-checkout of heimdall-client, such as one you are changing.
+bindings with UniFFI. `-PhermodClient=PATH` builds it from another
+checkout of hermod-client, such as one you are changing.
 
 For the lint checks, install [gitleaks](https://github.com/gitleaks/gitleaks)
 and [shellcheck](https://www.shellcheck.net) if you can; the hooks and
@@ -78,7 +78,7 @@ accessibility kit's rules: a dialog, switch, button or field built outside
 the kit fails them, as does a string nothing uses.
 
 CI runs the same in `.github/workflows/check.yml`, building the engine
-from the `heimdall-client` submodule with cargo-ndk.
+from the `hermod-client` submodule with cargo-ndk.
 
 ## Releases
 
@@ -87,7 +87,7 @@ Every push to `dev` publishes a signed pre-release,
 (`.github/workflows/dev.yml`); the newest three are kept. Signing needs
 these repository secrets: `KEYSTORE_BASE64` (the keystore, base64),
 `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`; and the variable
-`HEIMDALL_CERT_SHA256`, so nothing signed with another key is published.
+`HERMOD_CERT_SHA256`, so nothing signed with another key is published.
 The key is kept nowhere else on GitHub, with a copy safe offline: losing
 it means everyone must uninstall to update.
 

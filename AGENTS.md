@@ -2,7 +2,7 @@
 
 Read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
-- The engine is Rust, in the `heimdall-client` submodule
+- The engine is Rust, in the `hermod-client` submodule
   (`crates/hermod-mobile` wraps `hermod-core` with UniFFI). Change it
   there, in its own repository, and move the pin here.
 - Commands and events cross as the control socket's JSON; audio crosses as
