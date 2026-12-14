@@ -119,8 +119,6 @@ fun ConversationsScreen(state: ConnectionState, menu: MainMenu) {
     // scaffold, which listens for back through a newer system than this app's activity has.
     BackHandler(enabled = navigator.canNavigateBack()) { scope.launch { navigator.navigateBack() } }
     // The service's notification has Talk, Reply and Quit.
-    AskForNotifications()
-    AskForBluetooth()
     NavigableListDetailPaneScaffold(
         navigator = navigator,
         listPane = {

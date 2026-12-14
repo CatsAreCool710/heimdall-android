@@ -173,12 +173,15 @@ everyone on their server.
 
 ## Connection
 
-- **In the background**: **Start when the phone restarts** (on to start with). While it's
-  on and Hermod doesn't have **Nearby devices**, it says so, with **Allow
-  Bluetooth access** and **Open Hermod's app settings**, for when Android
-  no longer asks. Then whether
-  Android may stop Hermod to save battery, with **Let Hermod run in the
-  background** until it may not.
+- **In the background**: **Setup checklist** first, then **Start when the
+  phone restarts** (on to start with). Turning it on without **Nearby
+  devices** asks for it, in **Bluetooth access**.
+- **Setup checklist**: the steps of the setup after your first login, all
+  at once: **Notifications**, **Microphone**, **Bluetooth access**,
+  **Running in the background** with **Battery tips for this phone**, and
+  **Push wake-up**. Each says **Allowed** or **Not allowed** (for push,
+  **On** or **Off**), with its button while it is missing. See
+  [the setup](getting-started.md#the-setup).
 - **Push wake-up**: see
   [keeping Hermod running](getting-started.md#keeping-hermod-running).
 - **Other devices**: **Sync volumes across your devices**.

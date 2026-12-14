@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- The setup after the first login, and Settings, Connection, Setup checklist. -->
+    <string name="setup_title">Setting up Hermod</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_not_now">Not now</string>
+    <string name="setup_allowed">Allowed</string>
+    <string name="setup_not_allowed">Not allowed</string>
+    <string name="setup_checklist">Setup checklist</string>
+    <string name="setup_checklist_about">What Hermod needs from Android, whether it has each, and a button for each that is missing. The same steps as the setup after your first login.</string>
+
+    <string name="setup_notifications_title">Notifications</string>
+    <string name="setup_notifications_body">While Hermod is connected, a notification says so, with Talk to, Reply and Exit. Hermod also notifies you of messages and requests while it is not in front. Without notifications, Hermod still runs, but you do not see it.</string>
+    <string name="setup_notifications_allow">Allow notifications</string>
+    <string name="setup_notifications_later">Without notifications, you do not see that Hermod is connected or that a message came. To allow them later: Settings, Connection, Setup checklist.</string>
+
+    <string name="setup_microphone_title">Microphone</string>
+    <string name="setup_microphone_body">Hermod uses the microphone only while you talk. Without it you can listen, but not talk.</string>
+    <string name="setup_microphone_allow">Allow the microphone</string>
+    <string name="setup_microphone_later">Without the microphone, you can listen but not talk. To allow it later: Settings, Connection, Setup checklist.</string>
+
+    <string name="setup_battery_title">Running in the background</string>
+    <string name="setup_battery_body">To hear people with the screen off, Hermod stays connected in the background. Android stops apps in the background to save battery unless you let them run unrestricted.</string>
+    <string name="setup_battery_maker">Some phone makers add battery limits of their own on top of Android\'s, which can still stop Hermod. dontkillmyapp.com explains them for each maker.</string>
+    <string name="setup_battery_tips">Battery tips for this phone</string>
+    <string name="setup_battery_tips_about">Battery tips for this phone, on dontkillmyapp.com, in your browser</string>
+    <string name="setup_battery_later">Android may stop Hermod in the background, and you may miss voice with the screen off. To allow it later: Settings, Connection, Setup checklist.</string>
+
+    <string name="setup_push_body">When Android closes Hermod\'s connection, the server can wake Hermod through UnifiedPush, so you still hear what was said. The push names no one. The phone\'s built-in push service is never used.</string>
+    <string name="setup_push_none">Push wake-up needs a push app: a UnifiedPush distributor, which keeps one connection for the apps that use it and wakes them. None is installed on this phone.</string>
+    <string name="setup_push_turn_on">Turn on push wake-up</string>
+    <string name="setup_push_on">On</string>
+    <string name="setup_push_on_through">On, through %1$s</string>
+    <string name="setup_push_off">Off</string>
+    <string name="setup_push_later">Push wake-up is off. To turn it on later: Settings, Connection, Setup checklist.</string>
+</resources>

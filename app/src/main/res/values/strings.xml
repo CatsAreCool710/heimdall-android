@@ -149,7 +149,7 @@
     <string name="talk_talking_to">Talking to %1$s</string>
     <string name="talk_start">Start talking</string>
     <string name="talk_stop">Stop talking</string>
-    <string name="talk_needs_microphone">Hermod needs microphone access to talk. Allow it in Android\'s settings for Hermod.</string>
+    <string name="talk_needs_microphone">Hermod needs the microphone to talk. To allow it: Settings, Connection, Setup checklist.</string>
     <string name="tab_channels_active">%1$d with people online</string>
     <string name="tab_contacts_online">%1$d online</string>
     <string name="tab_nobody_online">nobody online</string>

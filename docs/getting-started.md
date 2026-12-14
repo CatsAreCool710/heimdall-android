@@ -19,14 +19,12 @@ against.
 
 ## Permissions
 
-Hermod asks for each permission when it first needs it:
-
-- **Microphone**, to talk. Without it, the talk button says so.
-- **Notifications**, for the ongoing notification that keeps Hermod
-  connected and for messages and requests.
-- **Camera**, only to scan a QR code, and only while the scanner is open.
-- **Run in the background without battery limits**: see
-  [Keeping Hermod running](#keeping-hermod-running).
+After your first login, Hermod's setup asks for what it needs, one step
+at a time: see [Keeping Hermod running](#keeping-hermod-running).
+**Camera** is asked for only to scan a QR code, and only while the
+scanner is open. If you skipped the microphone, the talk button says
+"Hermod needs the microphone to talk. To allow it: Settings, Connection,
+Setup checklist."
 
 ## Logging in
 
@@ -123,11 +121,46 @@ background, with an ongoing notification that says **Connected** and what
 the talk button talks to. That notification has **Talk to** or **Stop
 talking**, **Reply**, and **Exit**.
 
-Android stops apps in the background to save battery unless you let them
-run. **Settings** > **Connection** says whether Android may stop Hermod,
-and has **Let Hermod run in the background** until Android allows it.
-Some phones also have their own list of sleeping apps; keep Hermod off
-it.
+### The setup
+
+After your first login, before the lists, **Setting up Hermod** takes you
+through what Hermod needs from Android, one step at a time. Each step
+starts with its heading, **Step 1 of 5** and the like, says why Hermod
+wants it, and whether Hermod has it. Nothing is asked until you press its
+button; Android's own prompt then comes. A step Hermod already has is not
+shown. The steps are:
+
+1. **Notifications**, for the notification that says Hermod is connected,
+   and for messages and requests: **Allow notifications**.
+2. **Microphone**, used only while you talk: **Allow the microphone**.
+3. **Bluetooth access**, Android's **Nearby devices**, for Bluetooth
+   headsets and push-to-talk buttons. On Android 17 and later, Android
+   also mutes voice from Hermod started after a restart without it:
+   **Allow Bluetooth access**.
+4. **Running in the background**: **Let Hermod run in the background**
+   opens Android's prompt to let Hermod run unrestricted, so Android does
+   not stop it to save battery. Some phone makers add battery limits of
+   their own; **Battery tips for this phone** opens dontkillmyapp.com's
+   page for your phone's maker in your browser.
+5. **Push wake-up**: see below. With one push app installed, **Turn on
+   push wake-up**; with several, choose one under **Push app** first.
+   With none, the step says what a push app is, with **How to choose a
+   push app**.
+
+Once a step is allowed, its status says **Allowed** and its button goes;
+**Next** moves on, or **Done** on the last step. **Not now** skips a step
+and says what will not work and where to find it later, such as "Without
+the microphone, you can listen but not talk. To allow it later: Settings,
+Connection, Setup checklist." If you refuse Android's prompt, Hermod says
+the same, and the button becomes **Open Hermod's app settings** (or
+**Android's notification settings for Hermod**), as Android may not ask
+again.
+
+A step you skipped is not asked again at launch. **Settings** >
+**Connection** > **Setup checklist** has every step at once, each with
+its status, and the button for each one that is missing.
+
+### After a restart
 
 With **Start when the phone restarts** on (in **Settings** >
 **Connection**), Hermod reconnects with your saved login after a restart
@@ -135,21 +168,22 @@ or an update. Android may keep incoming voice silent until you open
 Hermod once after a restart, so a notification asks you to.
 
 On Android 17 and later, Android also mutes voice from Hermod started
-after a restart unless Hermod has the **Nearby devices** permission, which
-Bluetooth headsets and push-to-talk buttons use too. After your first
-login, with **Start when the phone restarts** on, Hermod says why in a
-dialog, **Bluetooth access**, with **Continue**, which lets Android ask,
-and **Not now**. Turning **Start when the phone restarts** on asks again.
-If you say no, Hermod says "Without Nearby devices, Bluetooth headsets and
-push-to-talk buttons do not work, and voice may be muted after the phone
-restarts. To allow it later: Settings, Connection, Allow Bluetooth
-access."
+after a restart unless Hermod has **Nearby devices**. Turning **Start when
+the phone restarts** on without it shows **Bluetooth access** again, with
+**Continue**, which lets Android ask, and **Not now**. If you say no,
+Hermod says "Without Nearby devices, Bluetooth headsets and push-to-talk
+buttons do not work, and voice may be muted after the phone restarts. To
+allow it later: Settings, Connection, Setup checklist."
+
+### Push wake-up
 
 **Push wake-up** lets the server wake Hermod when Android has closed its
-connection anyway. It needs a separate push app installed; the phone's
-built-in push service is never used. The push names no one, and the push
-service learns only that a push was sent. It's in **Settings** >
-**Connection**.
+connection anyway. It needs a push app installed: a UnifiedPush
+distributor, which keeps one connection for the apps that use it. The
+phone's built-in push service is never used. The push names no one, and
+the push service learns only that a push was sent. Turn it on in the
+setup or the setup checklist; **Settings** > **Connection** has **Wake
+with push**, to turn it off, and **Push app**, with more than one.
 
 **Exit**, in **More options** or the notification, disconnects and closes
 Hermod until you open it again. You stay logged in.

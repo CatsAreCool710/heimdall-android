@@ -4,9 +4,11 @@
 
 - Check that the **Connection** notification is there and says
   **Connected**. If it isn't, open Hermod.
-- Let Hermod run in the background: **Settings** > **Connection** says
-  whether Android may stop it. Some phones also have their own list of
-  sleeping apps; keep Hermod off it.
+- Let Hermod run in the background: **Settings** > **Connection** >
+  **Setup checklist** says whether Android may stop it, under **Running in
+  the background**. Some phone makers add battery limits of their own;
+  **Battery tips for this phone** there opens dontkillmyapp.com's page for
+  your phone's maker.
 - After the phone restarts, Android may keep incoming voice silent until
   you open Hermod once. A notification asks you to.
 - Check that you aren't deafened (**More options**), that the

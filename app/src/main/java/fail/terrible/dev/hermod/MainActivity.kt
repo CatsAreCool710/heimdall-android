@@ -39,6 +39,7 @@ import fail.terrible.dev.hermod.ui.JoinRules
 import fail.terrible.dev.hermod.ui.AdminPage
 import fail.terrible.dev.hermod.ui.AdminScreen
 import fail.terrible.dev.hermod.ui.ConversationsScreen
+import fail.terrible.dev.hermod.ui.SetupScreen
 import fail.terrible.dev.hermod.ui.FeedbackHost
 import fail.terrible.dev.hermod.ui.LinkScreen
 import fail.terrible.dev.hermod.ui.LoginScreen
@@ -98,6 +99,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun AppRoot() {
         val state by Connection.state.collectAsStateWithLifecycle()
+        val phone by Phone.settings.collectAsState()
         var settings by rememberSaveable { mutableStateOf(false) }
         var admin by rememberSaveable { mutableStateOf(false) }
         var adminStart by rememberSaveable { mutableStateOf<AdminPage?>(null) }
@@ -142,7 +144,8 @@ class MainActivity : ComponentActivity() {
             admin && loggedIn -> AdminScreen(state, adminStart, onBack = { admin = false })
             state.linkCode != null -> LinkScreen(state.linkCode!!)
             state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
-                ConversationsScreen(state, menu)
+                // After the first login, the setup, until each step is allowed or passed.
+                if (setupUnfinished(phone.setupSeen)) SetupScreen() else ConversationsScreen(state, menu)
             else -> LoginScreen(state, onAbout = { about = true })
         }
     }

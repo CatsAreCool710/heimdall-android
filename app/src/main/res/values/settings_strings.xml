@@ -74,13 +74,10 @@
     <string name="bluetooth_ask_body">Hermod asks Android for Nearby devices. With it, Hermod uses Bluetooth headsets and push-to-talk buttons, and on Android 17 and later, voice plays when Hermod starts by itself after the phone restarts. Without it, Android mutes that voice.</string>
     <string name="bluetooth_ask_continue">Continue</string>
     <string name="bluetooth_ask_not_now">Not now</string>
-    <string name="bluetooth_refused">Without Nearby devices, Bluetooth headsets and push-to-talk buttons do not work, and voice may be muted after the phone restarts. To allow it later: Settings, Connection, Allow Bluetooth access.</string>
-    <string name="bluetooth_missing">Hermod does not have Nearby devices. Voice may be muted after the phone restarts, and Bluetooth headsets and push-to-talk buttons do not work.</string>
+    <string name="bluetooth_refused">Without Nearby devices, Bluetooth headsets and push-to-talk buttons do not work, and voice may be muted after the phone restarts. To allow it later: Settings, Connection, Setup checklist.</string>
     <string name="bluetooth_allow">Allow Bluetooth access</string>
     <string name="bluetooth_app_settings">Open Hermod\'s app settings</string>
     <string name="settings_start_after_restart_about">Reconnects with your saved login after the phone restarts or Hermod is updated.</string>
-    <string name="settings_battery_ok">Hermod may run in the background without being stopped to save battery.</string>
-    <string name="settings_battery_not">Android may stop Hermod in the background to save battery. Some phones also have their own sleeping-apps list; keep Hermod off it.</string>
     <string name="settings_away_when_idle">Away when idle</string>
     <string name="settings_away_when_idle_about">When the screen is off and you have not talked for a while, contacts see you as Away. Busy and Invisible are not changed.</string>
     <string name="settings_away_minutes">Minutes before away</string>

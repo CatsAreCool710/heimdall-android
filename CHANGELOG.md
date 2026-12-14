@@ -16,7 +16,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
-- Hermod asks for Nearby devices (Bluetooth) after the first login and when Start when the phone restarts is turned on, saying why first: Android 17 mutes voice from an app started after a restart without it. Settings > Connection says when it is missing.
+- After the first login, a setup, as Heidrun's, asks for notifications, the microphone, Nearby devices (Bluetooth), running unrestricted in the background, and push wake-up, one step at a time, explaining each before Android asks. Each step has Not now, which says where to find it later; skipped steps are not asked again at launch. The battery step links to dontkillmyapp.com's page for the phone's maker. Settings > Connection > Setup checklist shows every step, allowed or missing.
+- Turning Start when the phone restarts on without Nearby devices asks for it, saying why first: Android 17 mutes voice from an app started after a restart without it.
 
 - Keep my history for, in Settings > History: how long the server keeps your history, in every conversation, within what it keeps at most. Every device of the account says when it changes.
 - Create an account and Create channel refuse a reserved name, such as Admin, and a name starting with `-`, before sending.

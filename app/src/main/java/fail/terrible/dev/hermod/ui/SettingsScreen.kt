@@ -25,7 +25,7 @@ import fail.terrible.dev.hermod.settings.Duplex
 import fail.terrible.dev.hermod.settings.QualityChoice
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import fail.terrible.dev.hermod.ui.kit.SectionRow
 import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
@@ -129,6 +129,8 @@ enum class SettingsPage(
     SOUNDS_TALKING(R.string.settings_sounds_talking, SOUNDS),
     SOUNDS_CONNECTION(R.string.settings_sounds_connection, SOUNDS),
     SOUNDS_MESSAGES(R.string.settings_sounds_messages, SOUNDS),
+    // The setup's checklist, opened from Connection: what Hermod is allowed, and what is missing.
+    CONNECTION_SETUP(R.string.setup_checklist, CONNECTION, icon = Icons.Filled.Checklist),
 }
 
 /** A page's row in the list above it: its icon, name and what it holds. Focused on coming back. */
@@ -178,7 +180,8 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
                 SettingsPage.PRIVACY -> PrivacyPage(state)
                 SettingsPage.NOTIFICATIONS -> NotificationsPage()
-                SettingsPage.CONNECTION -> ConnectionPage()
+                SettingsPage.CONNECTION -> ConnectionPage(open)
+                SettingsPage.CONNECTION_SETUP -> SetupChecklist()
             }
             }
     }
@@ -680,11 +683,12 @@ private fun KeepMyHistoryFor(keep: EngineEvent.Keep?) {
 }
 
 @Composable
-private fun ConnectionPage() {
+private fun ConnectionPage(open: (SettingsPage) -> Unit) {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
     Heading(stringResource(R.string.settings_background))
+    PageRow(SettingsPage.CONNECTION_SETUP, open)
 
     var askBluetooth by rememberSaveable { mutableStateOf(false) }
     SwitchRow(
@@ -697,11 +701,7 @@ private fun ConnectionPage() {
         },
         description = stringResource(R.string.settings_start_after_restart_about),
     )
-    if (s.startAfterRestart) BluetoothStatus(askBluetooth) { askBluetooth = true }
     if (askBluetooth) BluetoothAskDialog { askBluetooth = false }
-    val unrestricted = rememberUnrestricted()
-    Text(stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_not))
-    if (!unrestricted) KitButton(icon = Icons.Filled.BatteryChargingFull, label = stringResource(R.string.menu_background_ask), onClick = { requestUnrestricted(ctx) })
     PushSettings()
 
     Heading(stringResource(R.string.settings_other_devices))
