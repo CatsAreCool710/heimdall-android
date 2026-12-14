@@ -68,17 +68,6 @@ class KeepAliveService : Service() {
         if (!foreground && !startForegroundOrStop(reason)) return START_NOT_STICKY
         when (action) {
             ACTION_STOP -> return stop()
-            ACTION_VOICE_TEST -> {
-                // A check for debug builds only: the service is not exported, but nothing else
-                // should play a test sound in a release.
-                if (!BuildConfig.DEBUG) return stop()
-                scope.launch(Dispatchers.Default) {
-                    VoiceTest.play(applicationContext, reason)
-                    stopForeground(STOP_FOREGROUND_REMOVE)
-                    stopSelf()
-                }
-                return START_NOT_STICKY
-            }
             ACTION_QUIT -> {
                 // The session ends and the login stays: opening Hermod connects again.
                 Connection.logOut(forget = false)
@@ -284,7 +273,6 @@ class KeepAliveService : Service() {
 
     companion object {
         private const val TAG = "HermodService"
-        const val ACTION_VOICE_TEST = "fail.terrible.dev.hermod.action.VOICE_TEST"
         const val ACTION_STOP = "fail.terrible.dev.hermod.action.STOP"
         /** Woken by a push: connect with the saved login, and what was missed comes. */
         const val ACTION_PUSH = "fail.terrible.dev.hermod.action.PUSH"

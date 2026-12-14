@@ -134,6 +134,17 @@ With **Start when the phone restarts** on (in **Settings** >
 or an update. Android may keep incoming voice silent until you open
 Hermod once after a restart, so a notification asks you to.
 
+On Android 17 and later, Android also mutes voice from Hermod started
+after a restart unless Hermod has the **Nearby devices** permission, which
+Bluetooth headsets and push-to-talk buttons use too. After your first
+login, with **Start when the phone restarts** on, Hermod says why in a
+dialog, **Bluetooth access**, with **Continue**, which lets Android ask,
+and **Not now**. Turning **Start when the phone restarts** on asks again.
+If you say no, Hermod says "Without Nearby devices, Bluetooth headsets and
+push-to-talk buttons do not work, and voice may be muted after the phone
+restarts. To allow it later: Settings, Connection, Allow Bluetooth
+access."
+
 **Push wake-up** lets the server wake Hermod when Android has closed its
 connection anyway. It needs a separate push app installed; the phone's
 built-in push service is never used. The push names no one, and the push

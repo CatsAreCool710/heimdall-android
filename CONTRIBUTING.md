@@ -41,28 +41,9 @@ and [shellcheck](https://www.shellcheck.net) if you can; the hooks and
 ./gradlew :app:installDebug
 ```
 
-The checks (from the log-in screen, or More options on the lists) also run
-from a computer, with
-the results in the log under `HermodCheck` (`-S` restarts the app, so the
-extras are read):
-
-```
-adb shell am start -S -n fail.terrible.dev.hermod.debug/fail.terrible.dev.hermod.MainActivity --ez run_checks true --es tls_url https://example.org/
-adb logcat -s HermodCheck
-```
-
-The voice test plays a stream through `AudioTrack` from the foreground
-service, as incoming voice will, on the loudspeaker, or on the earpiece
-with "Play voice on the earpiece" on (`--es voice_output EARPIECE`). With
-"Play the voice test after a restart" on (`--ez arm_voice_test true`), it
-plays after the phone restarts. Its log tag is `HermodVoiceTest`; what
-Android's background audio hardening did is in the `AudioHardening` lines
-of `adb shell dumpsys audio`.
-
 Android 17 mutes audio from a service started at boot, for apps that
 target it, unless the app holds `BLUETOOTH_CONNECT`. The app asks for it
-later; for now grant it with
-`adb shell pm grant fail.terrible.dev.hermod.debug android.permission.BLUETOOTH_CONNECT`.
+after the first login and when **Start after restart** is turned on.
 
 ## License
 

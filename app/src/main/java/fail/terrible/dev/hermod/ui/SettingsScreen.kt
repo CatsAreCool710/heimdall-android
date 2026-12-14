@@ -257,7 +257,7 @@ private fun InputPage() {
     )
     Heading(stringResource(R.string.settings_group_voice))
     val noiseChoices = buildList {
-        add(Choice(NoiseChoice.HEIMDALL, stringResource(R.string.settings_noise_hermod), stringResource(R.string.settings_noise_hermod_about)))
+        add(Choice(NoiseChoice.HERMOD, stringResource(R.string.settings_noise_hermod), stringResource(R.string.settings_noise_hermod_about)))
         if (MicEffects.phoneSuppressor()) {
             add(Choice(NoiseChoice.PHONE, stringResource(R.string.settings_noise_phone), stringResource(R.string.settings_noise_phone_about)))
         }
@@ -267,10 +267,10 @@ private fun InputPage() {
         Phone.update(ctx) { it.copy(noise = v) }
         // Never both: Hermod's is on only when chosen, at medium unless a strength was chosen.
         EngineAudio.update { a ->
-            a.copy(noise = if (v == NoiseChoice.HEIMDALL) a.noise.takeIf { it != EngineNoise.OFF } ?: EngineNoise.MEDIUM else EngineNoise.OFF)
+            a.copy(noise = if (v == NoiseChoice.HERMOD) a.noise.takeIf { it != EngineNoise.OFF } ?: EngineNoise.MEDIUM else EngineNoise.OFF)
         }
     })
-    if (s.noise == NoiseChoice.HEIMDALL) {
+    if (s.noise == NoiseChoice.HERMOD) {
         ChoiceSetting(
         stringResource(R.string.settings_noise_strength),
             listOf(
@@ -686,12 +686,19 @@ private fun ConnectionPage() {
     val e by EngineAudio.settings.collectAsState()
     Heading(stringResource(R.string.settings_background))
 
+    var askBluetooth by rememberSaveable { mutableStateOf(false) }
     SwitchRow(
         label = stringResource(R.string.settings_start_after_restart),
         checked = s.startAfterRestart,
-        onCheckedChange = { v -> Phone.update(ctx) { it.copy(startAfterRestart = v) } },
+        onCheckedChange = { v ->
+            Phone.update(ctx) { it.copy(startAfterRestart = v) }
+            // Turned on: Android 17 mutes voice from a service started at boot without Nearby devices.
+            if (v && !hasBluetooth(ctx)) askBluetooth = true
+        },
         description = stringResource(R.string.settings_start_after_restart_about),
     )
+    if (s.startAfterRestart) BluetoothStatus(askBluetooth) { askBluetooth = true }
+    if (askBluetooth) BluetoothAskDialog { askBluetooth = false }
     val unrestricted = rememberUnrestricted()
     Text(stringResource(if (unrestricted) R.string.settings_battery_ok else R.string.settings_battery_not))
     if (!unrestricted) KitButton(icon = Icons.Filled.BatteryChargingFull, label = stringResource(R.string.menu_background_ask), onClick = { requestUnrestricted(ctx) })

@@ -23,7 +23,6 @@ import fail.terrible.dev.hermod.ui.kit.LocalThickFocus
 import kotlinx.coroutines.delay
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -33,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fail.terrible.dev.hermod.audio.VoiceOutput
 import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.engine.ConnectionState
 import fail.terrible.dev.hermod.ui.AboutScreen
@@ -49,7 +47,7 @@ import fail.terrible.dev.hermod.ui.SettingsScreen
 import fail.terrible.dev.hermod.ui.theme.HermodTheme
 
 /**
- * The one activity: the log-in screen until logged in, then the lists; the checks from either.
+ * The one activity: the log-in screen until logged in, then the lists.
  * A saved login is used at once. A `hermod://login?...` link from the account page logs in
  * with it (its token is never logged).
  */
@@ -63,7 +61,6 @@ class MainActivity : ComponentActivity() {
         // opens it again with the intent it first had.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) offerLoginLink(intent) else intent.data = null
-        runChecksFrom(intent)
     }
 
     override fun onResume() {
@@ -83,7 +80,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         offerLoginLink(intent)
-        runChecksFrom(intent)
     }
 
     /** A login link from another app or a web page: offered, and used only once the person says yes. */
@@ -97,30 +93,6 @@ class MainActivity : ComponentActivity() {
         }
         // Not kept in the activity's intent, where a restart would use it again.
         intent.data = null
-    }
-
-    // The checks can be run from adb as well as from the screen:
-    //   am start -n <package>/fail.terrible.dev.hermod.MainActivity --ez run_checks true
-    //     [--es tls_url https://example.org/] [--ez arm_voice_test true|false]
-    //     [--es voice_output SPEAKER|EARPIECE]
-    private fun runChecksFrom(intent: Intent) {
-        // Debug builds only: the activity is exported, and any app could otherwise change the
-        // voice output, make a request to any address, or arm the voice test for every boot.
-        if (!BuildConfig.DEBUG || !intent.getBooleanExtra("run_checks", false)) return
-        intent.getStringExtra("voice_output")?.let { name ->
-            VoiceOutput.entries.firstOrNull { it.name == name }?.let { VoiceOutput.save(this, it) }
-            Log.i(CHECK_TAG, "voice output: ${VoiceOutput.saved(this)}")
-        }
-        if (intent.hasExtra("arm_voice_test")) {
-            VoiceTest.arm(this, intent.getBooleanExtra("arm_voice_test", false))
-            Log.i(CHECK_TAG, "voice test after a restart: ${VoiceTest.armed(this)}")
-        }
-        val url = intent.getStringExtra("tls_url")
-        Thread {
-            Log.i(CHECK_TAG, storageCheck())
-            if (url != null) Log.i(CHECK_TAG, uniffi.hermod_mobile.checkTls(url))
-            Log.i(CHECK_TAG, "engine ${uniffi.hermod_mobile.buildInfo()}")
-        }.start()
     }
 
     @Composable
@@ -172,17 +144,6 @@ class MainActivity : ComponentActivity() {
             state.phase == ConnectionState.Phase.CONNECTED || state.phase == ConnectionState.Phase.RECONNECTING ->
                 ConversationsScreen(state, menu)
             else -> LoginScreen(state, onAbout = { about = true })
-        }
-    }
-
-    private companion object {
-        const val CHECK_TAG = "HermodCheck"
-
-        /** Runs the engine's storage check: a sentence either way. */
-        fun storageCheck(): String = try {
-            uniffi.hermod_mobile.checkStorage()
-        } catch (e: Exception) {
-            "The encrypted history failed: ${e.message}"
         }
     }
 }

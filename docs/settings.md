@@ -173,7 +173,10 @@ everyone on their server.
 
 ## Connection
 
-- **In the background**: **Start when the phone restarts** (on to start with), and whether
+- **In the background**: **Start when the phone restarts** (on to start with). While it's
+  on and Hermod doesn't have **Nearby devices**, it says so, with **Allow
+  Bluetooth access** and **Open Hermod's app settings**, for when Android
+  no longer asks. Then whether
   Android may stop Hermod to save battery, with **Let Hermod run in the
   background** until it may not.
 - **Push wake-up**: see

@@ -84,7 +84,7 @@ import kotlinx.coroutines.withContext
 
 /** Recently picked emoji, newest first, kept on this device only. */
 internal object EmojiRecents {
-    private const val PREFS = "heimdall_emoji"
+    private const val PREFS = "hermod_emoji"
     private const val KEY = "recent"
     private const val MAX = 32
     private const val SEP = "\u001f"

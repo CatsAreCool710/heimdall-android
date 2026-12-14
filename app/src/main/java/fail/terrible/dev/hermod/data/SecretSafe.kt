@@ -73,8 +73,8 @@ class SecretSafe(context: Context) : KeySafe {
     }
 
     private companion object {
-        const val KEYSET_NAME = "heimdall_secrets_keyset"
-        const val KEYSET_FILE = "heimdall_secrets_keyset_prefs"
-        const val MASTER_KEY_URI = "android-keystore://heimdall_secrets_master_key"
+        const val KEYSET_NAME = "hermod_secrets_keyset"
+        const val KEYSET_FILE = "hermod_secrets_keyset_prefs"
+        const val MASTER_KEY_URI = "android-keystore://hermod_secrets_master_key"
     }
 }

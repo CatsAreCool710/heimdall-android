@@ -24,14 +24,10 @@ class BootReceiver : BroadcastReceiver() {
                 if (SystemClock.elapsedRealtime() > QUICKBOOT_WINDOW_MS) return
             else -> return
         }
-        // The voice test, when armed from the checks; otherwise the saved login, if the phone
-        // stays logged in and "start after restart" is on.
-        val action = when {
-            BuildConfig.DEBUG && VoiceTest.armed(context) -> KeepAliveService.ACTION_VOICE_TEST
-            Phone.also { it.load(context) }.settings.value.startAfterRestart && Connection.hasSavedLogin(context) -> KeepAliveService.ACTION_RESUME
-            else -> return
-        }
-        Log.i(VoiceTest.TAG, "boot: ${intent.action}, starting the service")
+        // The saved login, if the phone stays logged in and "start after restart" is on.
+        if (!Phone.also { it.load(context) }.settings.value.startAfterRestart || !Connection.hasSavedLogin(context)) return
+        val action = KeepAliveService.ACTION_RESUME
+        Log.i(TAG, "boot: ${intent.action}, starting the service")
         try {
             context.startForegroundService(
                 Intent(context, KeepAliveService::class.java)
@@ -40,11 +36,12 @@ class BootReceiver : BroadcastReceiver() {
             )
         } catch (e: Exception) {
             // A boot receiver must never throw; Hermod starts when it is next opened.
-            Log.w(VoiceTest.TAG, "boot: the service was refused: $e")
+            Log.w(TAG, "boot: the service was refused: $e")
         }
     }
 
     private companion object {
         const val QUICKBOOT_WINDOW_MS = 10 * 60_000L
+        const val TAG = "HermodBoot"
     }
 }

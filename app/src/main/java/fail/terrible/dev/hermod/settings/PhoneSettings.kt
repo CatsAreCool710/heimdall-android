@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** Noise taken out of your voice: Hermod's own (in the engine), the phone's, or none. */
-enum class NoiseChoice { HEIMDALL, PHONE, NONE }
+enum class NoiseChoice { HERMOD, PHONE, NONE }
 
 /** How vibrations are made, as Heidrun offers: the phone's effects, pulses, or on and off. */
 enum class HapticKind { EFFECTS, PULSES, ON_OFF }
@@ -36,6 +36,8 @@ data class PhoneSettings(
     val bluetoothMedia: Boolean = false,
     /** Connects again after the phone restarts or Hermod is updated, if a login is saved. */
     val startAfterRestart: Boolean = true,
+    /** Whether Hermod asked for Nearby devices after the first login. */
+    val bluetoothAsked: Boolean = false,
     /** How incoming voice plays while Do Not Disturb would silence it on the loudspeaker. */
     val throughDnd: ThroughDnd = ThroughDnd.CALL,
     /** Notifications for messages, reactions, nudges and requests while Hermod isn't in front. */

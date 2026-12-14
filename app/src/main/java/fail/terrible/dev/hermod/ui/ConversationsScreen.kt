@@ -120,6 +120,7 @@ fun ConversationsScreen(state: ConnectionState, menu: MainMenu) {
     BackHandler(enabled = navigator.canNavigateBack()) { scope.launch { navigator.navigateBack() } }
     // The service's notification has Talk, Reply and Quit.
     AskForNotifications()
+    AskForBluetooth()
     NavigableListDetailPaneScaffold(
         navigator = navigator,
         listPane = {
