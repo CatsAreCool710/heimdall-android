@@ -45,27 +45,29 @@ Keep a copy of the keystore and its password safe offline. Android refuses an up
 
 ### Making the key, in PowerShell
 
-The tools are Android Studio's: `keytool` asks for the passwords itself, so they never go on a command line or into the shell's history. With a PKCS12 keystore the key's password is the keystore's.
+The tools are Android Studio's: `keytool` asks for the passwords itself, so they never go on a command line or into the shell's history. With a PKCS12 keystore the key's password is the keystore's. Choose your own file name and alias, and set them first.
 
 ```powershell
 $keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
+$keystore = "$HOME\keys\<keystore name>.p12"
+$alias = "<key alias>"
 New-Item -ItemType Directory -Force "$HOME\keys" | Out-Null
-& $keytool -genkeypair -v -storetype PKCS12 -keystore "$HOME\keys\heimdall-android.p12" -alias heimdall -keyalg RSA -keysize 4096 -validity 10000
+& $keytool -genkeypair -v -storetype PKCS12 -keystore $keystore -alias $alias -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 The certificate's SHA-256, for `HERMOD_CERT_SHA256`:
 
 ```powershell
-& $keytool -list -v -storetype PKCS12 -keystore "$HOME\keys\heimdall-android.p12" -alias heimdall
+& $keytool -list -v -storetype PKCS12 -keystore $keystore -alias $alias
 ```
 
 Then, with the GitHub CLI, the secrets: the keystore piped in, and each password typed when asked.
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\keys\heimdall-android.p12")) | gh secret set KEYSTORE_BASE64 --repo <owner>/hermod-android
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($keystore)) | gh secret set KEYSTORE_BASE64 --repo <owner>/hermod-android
 gh secret set KEYSTORE_PASSWORD --repo <owner>/hermod-android
 gh secret set KEY_PASSWORD --repo <owner>/hermod-android
-gh secret set KEY_ALIAS --repo <owner>/hermod-android --body heimdall
+gh secret set KEY_ALIAS --repo <owner>/hermod-android --body $alias
 gh variable set HERMOD_CERT_SHA256 --repo <owner>/hermod-android --body <sha-256 in lower case, no colons>
 ```
 
