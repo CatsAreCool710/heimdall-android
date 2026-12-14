@@ -1,0 +1,270 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Hermod contributors
+
+package fail.terrible.dev.hermod.ui
+
+import androidx.compose.ui.platform.LocalContext
+import fail.terrible.dev.hermod.engine.contact
+import fail.terrible.dev.hermod.engine.find
+import androidx.compose.material.icons.filled.Close
+import fail.terrible.dev.hermod.ui.kit.IconMenuItem
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.unit.dp
+import fail.terrible.dev.hermod.R
+import fail.terrible.dev.hermod.engine.Connection
+import fail.terrible.dev.hermod.engine.ConnectionState
+import fail.terrible.dev.hermod.engine.HistoryItem
+import fail.terrible.dev.hermod.engine.Target
+import fail.terrible.dev.hermod.ui.kit.ActionsMenuButton
+import fail.terrible.dev.hermod.ui.kit.ButtonStyle
+import fail.terrible.dev.hermod.ui.kit.KitButton
+
+/**
+ * One conversation: its history (messages and turns, newest at the bottom), a field to write a
+ * message, and the talk button. Each history item is one stop, read as the desktop reads it; a
+ * turn plays on a double tap, and Reply is among each item's actions. Messages read aloud as they
+ * come (Connection), so the list itself does not announce them.
+ *
+ * [onBack] is null when the lists are beside it, on a wide screen.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Unit)?) {
+    val name = conversationName(LocalContext.current.resources, state, target)
+    val missed = state.missed[target] ?: 0
+    var replyTo by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    val answering = replyTo?.let { id -> state.history.firstOrNull { it.id == id } }
+    val list = rememberLazyListState()
+    // Heidrun's reactions: an item's actions (a long press, or React), a typed reaction, and who
+    // reacted, each for the item by its id.
+    var actionsFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var customFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var whoFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var whoShown by rememberSaveable(target) { mutableStateOf<String?>(null) }
+    var reportFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    fun item(id: Long?) = id?.let { i -> state.history.firstOrNull { it.id == i } }
+    item(actionsFor)?.let { it ->
+        ItemActionsSheet(
+            item = it,
+            line = it.lineNow(),
+            onReact = { emoji, mine -> Connection.react(target, it.id, emoji, !mine) },
+            onCustomReaction = { customFor = it.id },
+            onReply = { replyTo = it.id },
+            onPlay = if (it.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, it.id) }) else null,
+            onShowWho = { whoShown = null; whoFor = it.id },
+            onDismiss = { actionsFor = null },
+            onReport = if (it.own) null else ({ reportFor = it.id }),
+        )
+    }
+    item(reportFor)?.let { it ->
+        // What was said goes as its line, copied as plain text: never the signed message.
+        ReportDialog(state, person = true, who = it.from, name = it.name, conversation = target, item = it.id) { reportFor = null }
+    }
+    customFor?.let { id ->
+        CustomReactionDialog(
+            key = id,
+            onSend = { text -> Connection.react(target, id, text, item(id)?.ownReaction(text) != true) },
+            onDismiss = { customFor = null },
+        )
+    }
+    item(whoFor)?.let { it ->
+        ReactionDetailsSheet(it, whoShown, onSelect = { whoShown = it }, onDismiss = { whoFor = null })
+    }
+    var volumeOpen by rememberSaveable(target) { mutableStateOf(false) }
+    var action by rememberSaveable(target) { mutableStateOf<ConversationAction?>(null) }
+    action?.let { ConversationActionDialog(it, state, target, name, onDismiss = { action = null }) }
+    if (volumeOpen) volumes(state, target)?.let { (account, here) ->
+        VolumeDialog(name, target, account, here, onDismiss = { volumeOpen = false })
+    }
+    // Opens at the newest, and follows new items.
+    LaunchedEffect(target, state.history.size) {
+        if (state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
+    }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(name) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
+                    }
+                },
+                actions = {
+                    ActionsMenuButton(stringResource(R.string.conversation_options)) { close ->
+                        if (missed > 0) {
+                            IconMenuItem(stringResource(R.string.play_missed, missed), Icons.Filled.PlayArrow) { close(); Connection.playMissed(target) }
+                        }
+                        IconMenuItem(stringResource(R.string.stop_playing), Icons.Filled.Stop) { close(); Connection.stopPlaying() }
+                        val muted = isMuted(state, target)
+                        IconMenuItem(
+                            stringResource(if (muted) R.string.unmute else R.string.mute),
+                            if (muted) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff,
+                        ) { close(); Connection.setMuted(target, !muted) }
+                        if (volumes(state, target) != null) {
+                            IconMenuItem(stringResource(R.string.volume_menu), Icons.AutoMirrored.Filled.VolumeUp) { close(); volumeOpen = true }
+                        }
+                        pinFlags(state, target)?.let { (pinned, local) ->
+                            for ((label, act) in pinActions(target, pinned, local)) {
+                                IconMenuItem(label, Icons.Filled.PushPin) { close(); act() }
+                            }
+                        }
+                        ConversationMenuItems(state, target, close) { action = it }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (state.history.isEmpty()) {
+                Text(stringResource(R.string.history_empty), Modifier.padding(16.dp))
+            }
+            val replyLabel = stringResource(R.string.reply)
+            val playLabel = stringResource(R.string.play)
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list) {
+                items(state.history, key = { it.id }) { item ->
+                    HistoryRow(
+                        item,
+                        onPlay = if (item.kind is HistoryItem.Kind.Voice) ({ Connection.playItem(target, item.id) }) else null,
+                        onReply = { replyTo = item.id },
+                        onActions = { actionsFor = item.id },
+                        onToggle = { emoji, mine -> Connection.react(target, item.id, emoji, !mine) },
+                        onAddReaction = { customFor = item.id },
+                        onShowWho = { emoji -> whoShown = emoji; whoFor = item.id },
+                        replyLabel = replyLabel,
+                        playLabel = playLabel,
+                    )
+                }
+            }
+            if (answering != null) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.replying_to, answering.name, answering.excerpt),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.cancel_reply), onClick = { replyTo = null }, style = ButtonStyle.TEXT)
+                }
+            }
+            // A listener hears and reads only; the engine refuses their talking with its own words.
+            if ((state.find(target) as? fail.terrible.dev.hermod.engine.Channel)?.listener == true) {
+                Text(stringResource(R.string.listener_only, name), Modifier.fillMaxWidth().padding(16.dp))
+                return@Column
+            }
+            MessageComposer(
+                key = target.toJson(),
+                label = stringResource(R.string.message_to, name),
+                onSend = { text ->
+                    Connection.sendMessage(target, text, replyTo)
+                    replyTo = null
+                },
+            )
+            TalkButton(target, name, state.talking && state.talkingTo == target)
+        }
+    }
+}
+
+/**
+ * One item: its line, read whole, with its reactions, as the desktop says them. A turn plays on a
+ * double tap; a long press opens its actions (Heidrun's), and Reply, Play and React are among the
+ * screen reader's actions. Its reactions follow as chips, each toggling this account's.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HistoryRow(
+    item: HistoryItem,
+    onPlay: (() -> Unit)?,
+    onReply: () -> Unit,
+    onActions: () -> Unit,
+    onToggle: (String, Boolean) -> Unit,
+    onAddReaction: () -> Unit,
+    onShowWho: (String) -> Unit,
+    replyLabel: String,
+    playLabel: String,
+) {
+    val line = item.lineNow()
+    val reactLabel = stringResource(R.string.chat_react_send)
+    val actionsLabel = stringResource(R.string.chat_message_actions)
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            line,
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .combinedClickable(onClick = { onPlay?.invoke() }, onLongClick = onActions)
+                .clearAndSetSemantics {
+                    contentDescription = line
+                    if (onPlay != null) onClick(label = playLabel) { onPlay(); true }
+                    onLongClick(label = actionsLabel) { onActions(); true }
+                    customActions = buildList {
+                        add(CustomAccessibilityAction(replyLabel) { onReply(); true })
+                        if (onPlay != null) add(CustomAccessibilityAction(playLabel) { onPlay(); true })
+                        add(CustomAccessibilityAction(reactLabel) { onActions(); true })
+                    }
+                }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (item.isMissed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        val groups = reactionGroups(item)
+        if (groups.isNotEmpty()) ReactionRow(groups, onToggle, onAddReaction, onShowWho)
+    }
+}
+
+/** How a conversation is named on screen: a contact by the name the user knows them by. */
+internal fun conversationName(res: android.content.res.Resources, state: ConnectionState, target: Target): String = when (target.kind) {
+    Target.Kind.CHANNEL -> state.channels.firstOrNull { it.target == target }?.let(ChannelWords::spoken) ?: target.name
+    Target.Kind.CONTACT -> state.contact(target)?.let {
+        ConversationRows.contactName(res, it, state.address.substringAfter('@', "").ifEmpty { null })
+    } ?: target.name
+}
+
+private fun isMuted(state: ConnectionState, target: Target): Boolean = state.find(target)?.muted ?: false
+
+/** A conversation's volumes (the account's, this phone's), or null when it is not in the lists. */
+internal fun volumes(state: ConnectionState, target: Target): Pair<Int?, Int?>? =
+    state.find(target)?.let { it.volume to it.localVolume }
+
+/** A conversation's pins (the account's, this phone's), or null when it is not in the lists. */
+internal fun pinFlags(state: ConnectionState, target: Target): Pair<Boolean, Boolean?>? =
+    state.find(target)?.let { it.pinned to it.localPinned }

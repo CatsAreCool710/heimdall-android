@@ -1,19 +1,30 @@
 # Changelog
 
-What changed in each release of Heimdall for Android. Each version starts with Breaking changes, what stops working with older apps or servers, and Upgrading, what to do when moving to it, when it has any. Its changes are then grouped as Added, Changed, Removed, Fixed and Security, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), one line each; the [user guide](docs/index.md) has the details. Dev builds also list their own commits.
+What changed in each release of Hermod for Android. Each version starts with Breaking changes, what stops working with older apps or servers, and Upgrading, what to do when moving to it, when it has any. Its changes are then grouped as Added, Changed, Removed, Fixed and Security, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), one line each; the [user guide](docs/index.md) has the details. Dev builds also list their own commits.
 
 ## [0.1.0] Unreleased
 
 ### Breaking changes
 
-- The app needs a Heimdall server of the same release. Before version 1.0, the protocol changes between releases while its version on the wire stays 1, so an older server may refuse to connect, or work only in part.
+- The app needs a Hermod server of the same release. Before version 1.0, the protocol changes between releases while its version on the wire stays 1, so an older server may refuse to connect, or work only in part.
 
 ### Upgrading
 
 - Update the server first, then the app.
+- Data from development builds is not supported. Moving from one, clear the app's data, or uninstall it and install this one, then log in again.
 - Each release, and each dev build, installs over the app you have, signed with the same key, so you can move between dev builds and stable releases without uninstalling. Settings and sound packs are kept. Before version 1.0, an update may still mean logging in again, linking the phone again, or losing the history kept on it.
 
 ### Added
+
+- Hermod asks for Nearby devices (Bluetooth) after the first login and when Start when the phone restarts is turned on, saying why first: Android 17 mutes voice from an app started after a restart without it. Settings > Connection says when it is missing.
+
+- Keep my history for, in Settings > History: how long the server keeps your history, in every conversation, within what it keeps at most. Every device of the account says when it changes.
+- Create an account and Create channel refuse a reserved name, such as Admin, and a name starting with `-`, before sending.
+
+- Voice packets, in Settings > Input: Automatic, the default, or 10, 20 or 40 ms. Automatic sends 10 ms packets and longer ones while the connection does not keep up.
+- A seventh voice quality, Minimal, about 6 kbit/s, for the worst connections.
+- Server settings: Highest voice quality and Shortest voice packets (people choose this or longer), for a server's Owners.
+- Kick and change key, for a channel's Admins and Owners in an invite-only channel: the person cannot come back with the link they joined with.
 
 - Push-to-talk in channels and with contacts, end-to-end encrypted: hold the talk button, or double tap it to keep talking, with talk tones that say when the channel is yours.
 - Press to start and stop, in Settings > Push to talk, for the talk button and for a headset's button.
@@ -33,17 +44,39 @@ What changed in each release of Heimdall for Android. Each version starts with B
 - Reading messages aloud as they arrive, on by default, from every conversation or only the open one, through your screen reader or text-to-speech.
 - A high contrast dark and light theme, an easier-to-read font, Do not dim text, a thicker focus outline, larger touch targets, keeping the screen on, and screen and camera flashes for messages, all off by default.
 - Staying connected in the background, starting when the phone restarts, on by default, and Push wake-up through a push app of your choice, off by default; the phone's built-in push service is never used.
-- Report someone, from a contact's options or their message, to the server's moderators.
-- Managing a channel for its moderators, admins and owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
-- Server staff screens for the server's moderators, admins and owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
+- Report someone, from a contact's options or their message, or a channel, to the server's Admins.
+- Managing a channel for its Moderators, Admins and Owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
+- Server staff screens for the server's Moderators, Admins and Owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
 - A user guide, in docs/.
-- About Heimdall, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
+- Channels of three kinds, Private, Public and Local, each on its own tab, with Local shown only when there is one; addresses as #Name@example.org and &Name; rows that say the kind, the server and who made a private channel; and people on other servers named with their server.
+- Create channel asks the kind first, starting with the tab's, says how many of that kind you have and may have, and for a private channel whether it takes people from other servers too.
+- Nicknames for channels, known to your own devices only.
+- Invite links with how long they last, how many they let in, guest passes of 1 hour to 30 days, listen-only links and a label; Invite links to list and revoke them, one or all.
+- Public channels, your server's list or another server's, with Join and Ask to join; requests to join on the Requests tab for a channel's Admins and Owners, with Let in and Decline.
+- Contact links, 7 days and 1 person to start, and Contact links to list and revoke them.
+- Channel, local channel and contact links opened from other apps, pasted or scanned are asked about first, naming the channel's kind and maker.
+- Disconnect and Connect again for channels, staying a member; Solo for contacts only.
+- Listening: all channels, the default, one channel at a time, or scan with a scan list and a priority channel; Talk back to the last channel heard, off by default; a hold time of 4 seconds by default; Connect all and Disconnect all.
+- Play missed voice from contacts on coming back, in Settings > Output, off by default.
+- Settings > Privacy: Local to this server, off by default; whose contact requests and channel invites reach you, anyone by default; blocking people and servers; your sent reports and report drafts.
+- Block for contacts, the person or everyone on their server.
+- Listeners, who hear and read only, and guests, whose time ends.
+- Channel staff: listeners, keeping guests, reports to the staff, who may invite, the public list and requests to join, the channel's list of servers, and opening a local channel to other servers.
+- Server staff: warning, suspending and keeping accounts out of public channels; making accounts local; each account's own number of invite-only channels; suspending channels and each channel's own member limit; marking reports acted on and passing them on; and pairing tickets for Owners.
+- About Hermod, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
 
 ### Changed
 
-- Heimdall for Android is now under the GNU General Public License, version 3 or any later version, in place of the GNU Affero General Public License, version 3 only. It comes with no warranty. The engine it links, heimdall-core, is under the same license, and the protocol crates under MIT or Apache 2.0.
-- New channels are invite-only by default: Invite-only starts on in Create channel.
-- The main screen has bottom tabs: Contacts, Channels and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
-- More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; Channels and Requests add Join with a link; Contacts and Channels add Sort conversations. Server staff also get Reports and Server settings, opening straight to those pages.
+- Heimdall is now Hermod: the app's name, its links (`hermod://`) and the server it looks for (`/.well-known/hermod`). It has a new app ID, so it installs beside a Heimdall build instead of over it; uninstall that one.
+- After a password change, the app says "Password changed. Your other devices are logged out."
+- Names: no account or channel name starts with `-`, and some names are reserved, such as Admin, Staff or Root, in any spelling that looks like them. A new account's name may not look like an existing account's.
+- Reports to a channel's staff: the phone keeps at most 10 about one person in one channel and 100 for one channel.
+- Hermod for Android is now under the GNU General Public License, version 3 or any later version, in place of the GNU Affero General Public License, version 3 only. It comes with no warranty. The engine it links, hermod-core, is under the same license, and the protocol crates under MIT or Apache 2.0.
+- New channels are private by default: Create channel starts on Private.
+- The main screen has bottom tabs: Contacts, Private, Public, Local and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
+- Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's Admins and blocking, all off by default but recordings, and Review before Send.
+- Server settings: who may make channels can be the server's Admins and Owners; invite-only channels per account and members of invite-only and public channels replace the single member limit.
+- Share link is now Invite link, and Hear only this conversation is now Solo, for contacts.
+- More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; the channel tabs add Public channels and Listening; the channel tabs and Requests add Join with a link; Contacts adds Share a contact link and Contact links; Contacts and the channel tabs add Sort conversations. Server staff also get Reports and Server settings, opening straight to those pages.
 - Moved: channel invitations, contact requests and Auto-join channels from contacts, from the Invites and requests dialog to the Requests tab; how many are online, from under each tab's name to the first line of Contacts and Channels.
 - Renamed: New channel is now Create channel, and Join channel is now Find a channel.

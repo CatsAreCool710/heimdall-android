@@ -70,7 +70,7 @@ jobs:
           awk '/^## \[[0-9.]+\] Unreleased/ { on = 1; next } on && /^## \[/ { exit } on { print }' CHANGELOG.md \
             > unreleased.md
           {
-            echo "A dev build of Heimdall for Android, from the dev branch: very experimental. Stable releases are the ones not marked pre-release. It updates, and is updated by, the stable app."
+            echo "A dev build of Hermod for Android, from the dev branch: very experimental. Stable releases are the ones not marked pre-release. It updates, and is updated by, the stable app."
             echo
             echo "SHA-256: \`$(cut -d' ' -f1 "heimdall-android-v$VERSION.apk.sha256")\`"
             echo
@@ -101,7 +101,7 @@ jobs:
       - name: Publish
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --title "Heimdall for Android $VERSION" --notes-file notes.md \
+            --prerelease --title "Hermod for Android $VERSION" --notes-file notes.md \
             "heimdall-android-v$VERSION.apk" "heimdall-android-v$VERSION.apk.sha256" \
             "heimdall-android-v$VERSION-mapping.txt.gz"
 

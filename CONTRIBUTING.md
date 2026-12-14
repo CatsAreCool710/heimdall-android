@@ -1,4 +1,4 @@
-# Working on Heimdall for Android
+# Working on Hermod for Android
 
 ## Setting up
 
@@ -26,7 +26,7 @@ What the build needs:
   `C:\msys64` or where `MSYS2_ROOT` says (Strawberry Perl and Git's Perl
   will not do: OpenSSL needs a Unix-style Perl with its full library).
 
-Gradle builds the engine (`heimdall-client/crates/heimdall-mobile`) for
+Gradle builds the engine (`heimdall-client/crates/hermod-mobile`) for
 each ABI with cargo-ndk into `app/src/main/jniLibs`, and writes its Kotlin
 bindings with UniFFI. `-PheimdallClient=PATH` builds it from another
 checkout of heimdall-client, such as one you are changing.
@@ -41,28 +41,9 @@ and [shellcheck](https://www.shellcheck.net) if you can; the hooks and
 ./gradlew :app:installDebug
 ```
 
-The checks (from the log-in screen, or More options on the lists) also run
-from a computer, with
-the results in the log under `HeimdallCheck` (`-S` restarts the app, so the
-extras are read):
-
-```
-adb shell am start -S -n fail.terrible.dev.heimdall.debug/fail.terrible.dev.heimdall.MainActivity --ez run_checks true --es tls_url https://example.org/
-adb logcat -s HeimdallCheck
-```
-
-The voice test plays a stream through `AudioTrack` from the foreground
-service, as incoming voice will, on the loudspeaker, or on the earpiece
-with "Play voice on the earpiece" on (`--es voice_output EARPIECE`). With
-"Play the voice test after a restart" on (`--ez arm_voice_test true`), it
-plays after the phone restarts. Its log tag is `HeimdallVoiceTest`; what
-Android's background audio hardening did is in the `AudioHardening` lines
-of `adb shell dumpsys audio`.
-
 Android 17 mutes audio from a service started at boot, for apps that
 target it, unless the app holds `BLUETOOTH_CONNECT`. The app asks for it
-later; for now grant it with
-`adb shell pm grant fail.terrible.dev.heimdall.debug android.permission.BLUETOOTH_CONNECT`.
+after the first login and when **Start after restart** is turned on.
 
 ## License
 
@@ -123,8 +104,8 @@ data to their vendor.
 
 ## Using AI tools
 
-Heimdall itself is written with a lot of help from AI coding tools; see the
-[README](README.md#how-heimdall-is-made). Contributions made with them are
+Hermod itself is written with a lot of help from AI coding tools; see the
+[README](README.md#how-hermod-is-made). Contributions made with them are
 welcome too, on the same terms as any other:
 
 - Say in the pull request that you used one, and which.

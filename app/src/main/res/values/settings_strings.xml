@@ -27,8 +27,8 @@
     <string name="settings_output_earpiece_about">Hold the phone to your ear, like a call.</string>
 
     <string name="settings_noise">Noise suppression</string>
-    <string name="settings_noise_heimdall">Heimdall</string>
-    <string name="settings_noise_heimdall_about">Works the same on every device. Choose the strength below.</string>
+    <string name="settings_noise_hermod">Hermod</string>
+    <string name="settings_noise_hermod_about">Works the same on every device. Choose the strength below.</string>
     <string name="settings_noise_phone">Phone</string>
     <string name="settings_noise_phone_about">The phone\'s built-in noise suppression, as used for calls.</string>
     <string name="settings_noise_none">Off</string>
@@ -70,18 +70,26 @@
     <string name="settings_each_sound">Each sound</string>
 
     <string name="settings_start_after_restart">Start when the phone restarts</string>
-    <string name="settings_start_after_restart_about">Reconnects with your saved login after the phone restarts or Heimdall is updated.</string>
-    <string name="settings_battery_ok">Heimdall may run in the background without being stopped to save battery.</string>
-    <string name="settings_battery_not">Android may stop Heimdall in the background to save battery. Some phones also have their own sleeping-apps list; keep Heimdall off it.</string>
+    <string name="bluetooth_ask_title">Bluetooth access</string>
+    <string name="bluetooth_ask_body">Hermod asks Android for Nearby devices. With it, Hermod uses Bluetooth headsets and push-to-talk buttons, and on Android 17 and later, voice plays when Hermod starts by itself after the phone restarts. Without it, Android mutes that voice.</string>
+    <string name="bluetooth_ask_continue">Continue</string>
+    <string name="bluetooth_ask_not_now">Not now</string>
+    <string name="bluetooth_refused">Without Nearby devices, Bluetooth headsets and push-to-talk buttons do not work, and voice may be muted after the phone restarts. To allow it later: Settings, Connection, Allow Bluetooth access.</string>
+    <string name="bluetooth_missing">Hermod does not have Nearby devices. Voice may be muted after the phone restarts, and Bluetooth headsets and push-to-talk buttons do not work.</string>
+    <string name="bluetooth_allow">Allow Bluetooth access</string>
+    <string name="bluetooth_app_settings">Open Hermod\'s app settings</string>
+    <string name="settings_start_after_restart_about">Reconnects with your saved login after the phone restarts or Hermod is updated.</string>
+    <string name="settings_battery_ok">Hermod may run in the background without being stopped to save battery.</string>
+    <string name="settings_battery_not">Android may stop Hermod in the background to save battery. Some phones also have their own sleeping-apps list; keep Hermod off it.</string>
     <string name="settings_away_when_idle">Away when idle</string>
     <string name="settings_away_when_idle_about">When the screen is off and you have not talked for a while, contacts see you as Away. Busy and Invisible are not changed.</string>
     <string name="settings_away_minutes">Minutes before away</string>
 
     <string name="push_heading">Push wake-up</string>
-    <string name="push_none">No push app is installed. With one, the server can wake Heimdall when Android has closed the connection. The phone\'s built-in push service is never used.</string>
+    <string name="push_none">No push app is installed. With one, the server can wake Hermod when Android has closed the connection. The phone\'s built-in push service is never used.</string>
     <string name="push_choose_one">How to choose a push app</string>
     <string name="push_switch">Wake with push</string>
-    <string name="push_switch_about">While this phone is not connected, the server sends a push that names no one; Heimdall then connects and plays what it missed. The push service learns only when a push was sent.</string>
+    <string name="push_switch_about">While this phone is not connected, the server sends a push that names no one; Hermod then connects and plays what it missed. The push service learns only when a push was sent.</string>
 
     <string name="account_display_name">Display name</string>
     <string name="account_display_name_about">Shown to contacts and channel members instead of your address. Leave empty for none.</string>
@@ -118,21 +126,21 @@
     <string name="settings_all_vibrations_off">All vibrations off</string>
     <string name="settings_vibration_for">%1$s: vibrate</string>
     <string name="sound_style">Sound style</string>
-    <string name="sound_style_about">Heimdall\'s built-in sounds. A sound pack below can replace any of them.</string>
+    <string name="sound_style_about">Hermod\'s built-in sounds. A sound pack below can replace any of them.</string>
     <string name="sound_theme">Sound pack</string>
     <string name="sound_theme_by">%1$s, by %2$s</string>
-    <string name="sound_theme_heimdall">None</string>
-    <string name="sound_theme_heimdall_about">No sound pack: the built-in sounds play. Each vibration follows its sound.</string>
+    <string name="sound_theme_hermod">None</string>
+    <string name="sound_theme_hermod_about">No sound pack: the built-in sounds play. Each vibration follows its sound.</string>
     <string name="sound_theme_coverage">Has %1$d of %2$d sounds; the rest are built-in.</string>
-    <string name="sound_theme_about">Replaces Heimdall\'s sounds. To add one, choose a zip of sound files named like Heimdall\'s (granted.wav, incoming_start.ogg and so on) plus a theme.txt with Name: and Author: lines. Works with sound packs from the desktop app.</string>
+    <string name="sound_theme_about">Replaces Hermod\'s sounds. To add one, choose a zip of sound files named like Hermod\'s (granted.wav, incoming_start.ogg and so on) plus a theme.txt with Name: and Author: lines. Works with sound packs from the desktop app.</string>
     <string name="sound_theme_add">Add a sound pack</string>
     <string name="sound_theme_added">Added %1$s, with %2$d sounds.</string>
-    <string name="sound_theme_none">No sounds in that zip have names Heimdall knows.</string>
+    <string name="sound_theme_none">No sounds in that zip have names Hermod knows.</string>
     <string name="sound_theme_no_info">That zip has no theme.txt with a Name: and an Author: line, so it cannot be added.</string>
     <string name="sound_theme_problems">Some sounds would not load, so the built-in ones play instead: %1$s</string>
     <string name="sound_theme_remove">Remove this sound pack</string>
     <string name="sound_theme_remove_title">Remove %1$s?</string>
-    <string name="sound_theme_remove_body">Its sounds are deleted from Heimdall, including any you set with Change, and the built-in sounds are used instead.</string>
+    <string name="sound_theme_remove_body">Its sounds are deleted from Hermod, including any you set with Change, and the built-in sounds are used instead.</string>
     <string name="sound_theme_removed">Removed %1$s.</string>
     <string name="sound_preview">Preview</string>
     <string name="sound_preview_named">Preview: %1$s</string>

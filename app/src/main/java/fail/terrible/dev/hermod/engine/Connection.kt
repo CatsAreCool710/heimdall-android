@@ -1,0 +1,1064 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Hermod contributors
+
+package fail.terrible.dev.hermod.engine
+
+import kotlin.concurrent.thread
+import fail.terrible.dev.hermod.R
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
+import android.util.Log
+import fail.terrible.dev.hermod.access.TtsSpeaker
+import fail.terrible.dev.hermod.access.blinkCameraLight
+import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.settings.ReadFrom
+import fail.terrible.dev.hermod.settings.SpeakWith
+import fail.terrible.dev.hermod.ui.kit.tellScreenReader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import fail.terrible.dev.hermod.KeepAliveService
+import fail.terrible.dev.hermod.Notifications
+import uniffi.hermod_mobile.EventSink
+import uniffi.hermod_mobile.LoginInfo
+import uniffi.hermod_mobile.LoginSecret
+import uniffi.hermod_mobile.Session
+
+/** The channel or contact [target] names, or null when it is not in the lists. */
+fun ConnectionState.find(target: Target): Conversation? = when (target.kind) {
+    Target.Kind.CHANNEL -> channels.firstOrNull { it.name == target.name }
+    Target.Kind.CONTACT -> contacts.firstOrNull { it.name == target.name }
+}
+
+/** The contact [target] names, if it is one in the list. */
+fun ConnectionState.contact(target: Target): Contact? = find(target) as? Contact
+
+/** Where the session stands, for the screens to follow. */
+data class ConnectionState(
+    val phase: Phase = Phase.LOGGED_OUT,
+    /** The address logged in to, or being logged in to. */
+    val address: String = "",
+    val channels: List<Channel> = emptyList(),
+    val contacts: List<Contact> = emptyList(),
+    val missed: Map<Target, Int> = emptyMap(),
+    /** Why the last session ended or a login failed, for the log-in screen. */
+    val ended: String? = null,
+    /** Logged in, but the account's keys are not on this phone yet: the code to type on a device that has them. */
+    val linkCode: String? = null,
+    /** What was wrong with the last code, while [Phase.SECOND_FACTOR]. */
+    val secondFactorProblem: String? = null,
+    /** Whether an authenticator app's code works, while [Phase.SECOND_FACTOR]; else backup codes only. */
+    val totp: Boolean = true,
+    /** The last warning, something to stop and read, shown until the session ends. */
+    val warning: String? = null,
+    /** The conversation chosen to talk to. */
+    val selected: Target? = null,
+    /** Where the push-to-talk key talks now in place of [selected], while scanning or talking back. */
+    val held: Target? = null,
+    /** How the account listens to its channels, once told. */
+    val listening: ListeningInfo? = null,
+    /** Missed voice from contacts plays by itself on coming back: off to start. */
+    val playMissed: Boolean = false,
+    /** Whether a turn of ours is on, and where. */
+    val talking: Boolean = false,
+    val talkingTo: Target? = null,
+    /** The account's list order, and this phone's own, which counts when set. */
+    val sortAccount: SortOrder = SortOrder.ADDED,
+    val sortHere: SortOrder? = null,
+    /** The conversation open on screen, and its history, oldest first. */
+    val open: Target? = null,
+    val history: List<HistoryItem> = emptyList(),
+    /** Messages come since each conversation was last open. */
+    val unread: Map<Target, Int> = emptyMap(),
+    /** Your own status and display name. */
+    val status: Status = Status(),
+    val displayName: String = "",
+    /** The account's devices, once asked for. */
+    val devices: List<Device>? = null,
+    /** A new recovery key's words, until shown and closed. Never logged. */
+    val recoveryWords: String? = null,
+    /** A one-time login link for another device, until shown and closed. Never logged. */
+    val loginLink: LoginLinkInfo? = null,
+    /** A new device of the account asked to be linked. */
+    val linkRequested: Boolean = false,
+    /** The server's VAPID key for pushes, from its welcome, once the engine passes it on. */
+    val pushKey: String? = null,
+    /** The server's websocket address, from its welcome, for its web pages. */
+    val server: String = "",
+    /** Whether the server has web pages (an account page, and an admin page for admins). */
+    val web: Boolean = false,
+    /** This account's place on the server's staff, if any. */
+    val role: Role? = null,
+    /** The server's channels, once asked for, for its staff. */
+    val serverChannels: List<ServerChannel>? = null,
+    /** Channels' staff and rules in words, by channel, once asked for. */
+    val channelStaff: Map<String, EngineEvent.ChannelStaff> = emptyMap(),
+    /** The server's administration, once asked for, for admins. */
+    val adminState: AdminState? = null,
+    /** Channel invitations waiting, and whether contacts' are taken at once. */
+    val invitations: List<Invitation> = emptyList(),
+    val autoJoin: Boolean = false,
+    /** Whose contact requests and channel invites reach the account: anyone, server or contacts. */
+    val invitesFrom: String = "anyone",
+    /** Whom the account blocks: people by address, and servers by domain. */
+    val blockedPeople: List<String> = emptyList(),
+    val blockedDomains: List<String> = emptyList(),
+    /** A report to read before sending it, while asked for. */
+    val reportReview: EngineEvent.ReportReview? = null,
+    val reportDrafts: List<ReportDraft>? = null,
+    val sentReports: EngineEvent.SentReports? = null,
+    val channelReports: Map<String, List<ChannelReport>> = emptyMap(),
+    /** People asking to add this account as a contact. */
+    val contactRequests: List<ContactRequest> = emptyList(),
+    /** Nobody's voice plays. */
+    val deafened: Boolean = false,
+    /** Voice activity: a turn starts when the microphone hears you. */
+    val vox: Boolean = false,
+    /** What the server is called, if its owners named it. */
+    val serverName: String? = null,
+    /** Who can hear a conversation, last asked for. */
+    val audience: AudienceInfo? = null,
+    /** A channel's link, last asked for, to share. */
+    val channelLink: ChannelLinkInfo? = null,
+    /** A contact's safety words, last asked for, to compare. */
+    val safetyWords: SafetyWordsInfo? = null,
+    /** The message of the day, once it came; empty for none. */
+    val motd: String? = null,
+    /** This account's server invitations, once asked for, and a new one's code and link. Never logged. */
+    val invites: List<InviteInfo>? = null,
+    val newInvite: NewInvite? = null,
+    /** History kept, by conversation, as asked for. */
+    val retention: Map<Target, Retention> = emptyMap(),
+    /** Keep my history for, and the most the server keeps; null until logged in. */
+    val keep: EngineEvent.Keep? = null,
+    /** The server's public list has channels of this server only (Local channels is shown). */
+    val serverLocal: Boolean = false,
+    /** This account is local to its server, and whether its admins set that. */
+    val localAccount: Boolean = false,
+    val localLocked: Boolean = false,
+    /** Each channel's open invite links, once asked for. */
+    val channelLinks: Map<String, EngineEvent.ChannelLinks> = emptyMap(),
+    /** The public list last asked for. */
+    val publicList: EngineEvent.PublicChannels? = null,
+    /** Who asks to join each channel this account helps run, once told. */
+    val joinRequests: Map<String, EngineEvent.JoinRequests> = emptyMap(),
+    /** A new contact link, shown once, and the open ones once asked for. */
+    val contactLink: ContactLinkInfo? = null,
+    val contactLinks: EngineEvent.ContactLinks? = null,
+    /** A new pairing ticket, shown once. Never logged. */
+    val pairTicket: ContactLinkInfo? = null,
+    /** How many channels of each kind the account may still create, once told. */
+    val channelLimits: ChannelLimitsInfo? = null,
+) {
+    /** The web page at [path] on the server, such as /account; null without web pages. */
+    fun webPage(path: String): String? {
+        if (!web) return null
+        val uri = runCatching { java.net.URI(server) }.getOrNull() ?: return null
+        val scheme = when (uri.scheme) { "wss" -> "https"; "ws" -> "http"; else -> return null }
+        return runCatching { java.net.URI(scheme, null, uri.host ?: return null, uri.port, path, null, null).toString() }.getOrNull()
+    }
+
+    class LoginLinkInfo(val link: String, val minutes: Int) {
+        override fun toString() = "LoginLinkInfo"
+    }
+
+    class ChannelLinkInfo(val channel: String, val link: String, val private: Boolean, val about: String = "") {
+        override fun toString() = "ChannelLinkInfo($channel)"
+    }
+
+    /** A new contact link and what it does, shown once. Never logged. */
+    class ContactLinkInfo(val link: String, val about: String) {
+        override fun toString() = "ContactLinkInfo"
+    }
+    data class SafetyWordsInfo(val contact: String, val rows: List<SafetyRow>)
+    class NewInvite(val code: String, val link: String) {
+        override fun toString() = "NewInvite"
+    }
+
+    // The recovery words are left out, so a logged state gives them away nowhere.
+    override fun toString() = "ConnectionState(phase=$phase, address=$address, selected=$selected, talking=$talking)"
+
+    enum class Phase { LOGGED_OUT, CONNECTING, SECOND_FACTOR, CONNECTED, RECONNECTING }
+}
+
+/**
+ * The app's one session with the engine: logging in and out, and the events, kept as a
+ * [ConnectionState]. One per process, so the foreground service and the screens share it.
+ *
+ * What the engine says for the user (someone came online, the connection came back) is read by
+ * the screen reader as announcements, in order, as Heidrun reads incoming lines: none is left on
+ * screen as a stop. A warning is also kept on screen.
+ *
+ * Secrets never pass through here except as typed: a password or second-factor code goes
+ * straight to the engine. Device tokens stay in the engine (hermod-mobile saves them); a
+ * login link is handed over whole.
+ */
+object Connection {
+    private const val TAG = "HermodConnection"
+    private const val PREFS = "login"
+    private const val ADDRESS = "address"
+    private const val SERVER = "server"
+    /** Whether the address last used has a saved login: kept here so the main thread, a boot
+     *  and the service can tell without opening the Keystore-backed safe. */
+    private const val STAYS = "stays"
+
+    private val mutableState = MutableStateFlow(ConnectionState())
+    val state: StateFlow<ConnectionState> = mutableState.asStateFlow()
+
+    @Volatile private var session: Session? = null
+    /** Counts sessions: events from one that was stopped are dropped. */
+    @Volatile private var generation = 0
+    /** The address the session was started to stay logged in to, if it was. */
+    @Volatile private var stayingFor: String? = null
+    /** For the screen reader's announcements; set at the first login. */
+    @Volatile private var appContext: Context? = null
+
+    /** The address and server last logged in to, to fill the log-in screen with. */
+    fun lastLogin(context: Context): Pair<String, String> {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return (prefs.getString(ADDRESS, null).orEmpty()) to (prefs.getString(SERVER, null).orEmpty())
+    }
+
+    /**
+     * Whether this phone stays logged in to the address last used. From what this app noted, so
+     * it never blocks on the key safe; asked of the engine only once, on the first start after
+     * an update that had not noted it.
+     */
+    fun hasSavedLogin(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val (address, _) = lastLogin(context)
+        if (address.isEmpty()) return false
+        if (prefs.contains(STAYS)) return prefs.getBoolean(STAYS, false)
+        val saved = runCatching { uniffi.hermod_mobile.hasSavedLogin(address) }.getOrDefault(false)
+        prefs.edit().putBoolean(STAYS, saved).apply()
+        return saved
+    }
+
+    private fun noteStays(context: Context, stays: Boolean) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(STAYS, stays).apply()
+
+    /** Logs in with the saved login, if this phone stays logged in. Returns whether it started. */
+    fun resume(context: Context): Boolean {
+        if (session != null) return true
+        val (address, server) = lastLogin(context)
+        if (!hasSavedLogin(context)) return false
+        start(context, address, server, LoginSecret.Saved, stayLoggedIn = true, keepTrying = true)
+        return true
+    }
+
+    fun logInWithPassword(context: Context, address: String, server: String, password: String, stayLoggedIn: Boolean) =
+        start(context, address, server, LoginSecret.Password(password), stayLoggedIn, keepTrying = false)
+
+    /** The browser login's codes and steps; [LoginScreen] shows them. */
+    val browserLogin = BrowserLoginFlow(
+        begin = { server, address -> EngineCode(uniffi.hermod_mobile.BrowserLogin.start(server, address, "Hermod for Android")) },
+        logIn = { code, address, server, stay ->
+            appContext?.let { start(it, address, server, LoginSecret.Browser((code as EngineCode).login), stay, keepTrying = false) }
+        },
+        work = { thread(name = "browser-login", isDaemon = true) { it() } },
+    )
+
+    private class EngineCode(val login: uniffi.hermod_mobile.BrowserLogin) : BrowserLoginFlow.Code {
+        override val userCode: String get() = login.userCode()
+        override val page: String get() = login.page()
+        override val expiresInSeconds: Long get() = login.expiresInSeconds().toLong()
+        override fun finish() = login.finish()
+        override fun cancel() = login.cancel()
+        override fun toString() = "EngineCode"
+    }
+
+    /** Starts a browser login for [address]: the screen shows its code and opens its page. */
+    fun logInWithBrowser(context: Context, address: String, server: String, stayLoggedIn: Boolean) {
+        appContext = context.applicationContext
+        browserLogin.start(address, server, stayLoggedIn)
+    }
+
+    /**
+     * Makes an account and logs in to it: with an invitation's code or link when the server asks
+     * for one, and a note for its admins when they approve new accounts.
+     */
+    fun signUp(context: Context, address: String, server: String, password: String, invite: String?, note: String) =
+        start(context, address, server, LoginSecret.Signup(password, invite?.trim()?.ifEmpty { null }, note.trim()), stayLoggedIn = true, keepTrying = false)
+
+    /** A problem the app itself found, shown and said as the engine's warnings are. */
+    fun warn(text: String) {
+        mutableState.update { it.copy(warning = text) }
+        say(text)
+    }
+
+    /**
+     * A login link that came from another app or a web page, waiting for the person to say yes:
+     * opening a link must never move them to another account or server by itself. Kept in memory
+     * only, never saved, so it is gone if Android ends the app.
+     */
+    class OfferedLogin(val link: String, val address: String, val server: String) {
+        override fun toString() = "OfferedLogin"
+    }
+
+    /** A question from the engine; on yes its command goes back unchanged. Never logged: it may hold a link. */
+    class Question(val text: String, val command: String) {
+        override fun toString() = "Question"
+    }
+
+    private val mutableQuestion = MutableStateFlow<Question?>(null)
+    val question: StateFlow<Question?> = mutableQuestion.asStateFlow()
+
+    /** Answers the engine's question: yes sends its command back. */
+    fun answer(yes: Boolean) {
+        val q = mutableQuestion.value ?: return
+        mutableQuestion.value = null
+        if (yes) send(q.command)
+    }
+
+    private val mutableOffered = MutableStateFlow<OfferedLogin?>(null)
+    val offeredLogin: StateFlow<OfferedLogin?> = mutableOffered.asStateFlow()
+
+    /** A login link opened from elsewhere: asked about before it is used. */
+    fun offerLoginLink(link: String) {
+        val info = uniffi.hermod_mobile.parseLoginLink(link) ?: run {
+            mutableState.update { it.copy(ended = appContext?.getString(R.string.not_a_login_link) ?: "That is not a login link.") }
+            return
+        }
+        mutableOffered.value = OfferedLogin(link, info.address, info.server)
+    }
+
+    /** The person said yes to the offered login link. */
+    fun acceptOfferedLogin(context: Context) {
+        val offered = mutableOffered.value ?: return
+        mutableOffered.value = null
+        logInWithLink(context, offered.link, stayLoggedIn = true)
+    }
+
+    fun declineOfferedLogin() { mutableOffered.value = null }
+
+    /** Logs in with a `hermod://login?...` link from the account page, which names the address. */
+    fun logInWithLink(context: Context, link: String, stayLoggedIn: Boolean) {
+        val info = uniffi.hermod_mobile.parseLoginLink(link) ?: run {
+            mutableState.update { it.copy(ended = appContext?.getString(R.string.not_a_login_link) ?: "That is not a login link.") }
+            return
+        }
+        start(context, info.address, info.server, LoginSecret.Link(link), stayLoggedIn, keepTrying = false)
+    }
+
+    @Synchronized
+    private fun start(
+        context: Context,
+        address: String,
+        server: String,
+        secret: LoginSecret,
+        stayLoggedIn: Boolean,
+        keepTrying: Boolean,
+    ) {
+        stop()
+        appContext = context.applicationContext
+        val same = lastLogin(context).first == address
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(ADDRESS, address).putString(SERVER, server).apply()
+        // A new address has no saved login until one is made; logging in with one says it does.
+        if (!same) noteStays(context, false)
+        stayingFor = if (stayLoggedIn) address else null
+        mutableState.value = ConnectionState(phase = ConnectionState.Phase.CONNECTING, address = address)
+        val login = LoginInfo(
+            server = server,
+            username = address,
+            secret = secret,
+            rememberAs = if (stayLoggedIn) deviceName(context) else null,
+            keyStore = uniffi.hermod_mobile.keyStorePath(address),
+            keepTrying = keepTrying,
+        )
+        session = uniffi.hermod_mobile.startSession(login, Events(++generation))
+        // Every time, so the server has this phone's push endpoint, if push is on.
+        fail.terrible.dev.hermod.push.Push.subscription(context)?.let { pushSubscribe(it) }
+        // The service keeps it while Hermod is in the background.
+        KeepAliveService.show(context)
+    }
+
+    /** Sends a command, as the control socket's JSON. False if there is no session. */
+    fun send(command: String): Boolean {
+        val s = session ?: return false
+        return runCatching { s.send(command) }.onFailure { Log.w(TAG, "a command was refused: ${it.javaClass.simpleName}") }.isSuccess
+    }
+
+    /** Chooses the conversation the talk button talks to. Shown at once; the engine confirms it. */
+    fun select(target: Target?) {
+        mutableState.update { it.copy(selected = target) }
+        command("Select", target?.let(::target) ?: JsonNull)
+    }
+
+    /** Starts a turn to [target]: the floor is asked for, and a tone says when it is given. */
+    fun talkStart(target: Target) {
+        command("TalkStart", target(target))
+    }
+
+    fun talkStop() {
+        unit("TalkStop")
+    }
+
+    /** Opens a conversation: it becomes the one talked to, and its history comes. */
+    fun open(target: Target) {
+        mutableState.update { it.copy(open = target, history = emptyList(), unread = it.unread - target, selected = target) }
+        command("Select", target(target))
+        command("History", target(target))
+    }
+
+    /** Back to the lists; the conversation stays the one talked to. */
+    fun close() {
+        mutableState.update { it.copy(open = null, history = emptyList()) }
+    }
+
+    /** Sends a text message, answering history item [replyTo] when given. */
+    fun sendMessage(to: Target, text: String, replyTo: Long? = null) {
+        command("SendMessage", buildJsonObject {
+            put("to", target(to))
+            put("text", text)
+            if (replyTo != null) put("reply_to", replyTo)
+        })
+    }
+
+    fun playItem(conversation: Target, id: Long) {
+        command("PlayItem", buildJsonObject { put("conversation", target(conversation)); put("id", id) })
+    }
+
+    fun playMissed(conversation: Target) {
+        command("PlayMissed", target(conversation))
+    }
+
+    fun stopPlaying() {
+        unit("StopPlaying")
+    }
+
+    /** Adds a reaction to an item, or takes this account's back. */
+    fun react(conversation: Target, id: Long, emoji: String, on: Boolean) {
+        command("React", buildJsonObject { put("conversation", target(conversation)); put("id", id); put("emoji", emoji); put("on", on) })
+    }
+
+    /** The phone is put away (true) or in use again: idle, the others see the account as away. */
+    fun setIdle(idle: Boolean) {
+        command("SetIdle", JsonPrimitive(idle))
+    }
+
+    /**
+     * Gives the server this phone's push endpoint and keys, so it pushes while the phone is not
+     * connected; the engine then watches each room it opens.
+     */
+    fun pushSubscribe(s: fail.terrible.dev.hermod.push.PushSubscription) {
+        command("PushSubscribe", buildJsonObject { put("endpoint", s.endpoint); put("p256dh", s.p256dh); put("auth", s.auth) })
+    }
+
+    fun pushUnsubscribe() {
+        unit("PushUnsubscribe")
+    }
+
+    fun setStatus(status: Status) {
+        command("SetStatus", EngineEvent.json.encodeToJsonElement(Status.serializer(), status))
+    }
+
+    fun setDisplayName(name: String) {
+        command("SetDisplayName", JsonPrimitive(name))
+    }
+
+    /** Asks for the account's devices; they come as [ConnectionState.devices]. */
+    fun listDevices() {
+        server("list_devices")
+    }
+
+    /** Logs a device of the account out for good. */
+    fun forgetDevice(id: Long) {
+        server("forget_device") { put("device", id) }
+    }
+
+    /** Links the new device that shows [code]. */
+    fun linkDevice(code: String) {
+        mutableState.update { it.copy(linkRequested = false) }
+        command("LinkDevice", JsonPrimitive(code.trim()))
+    }
+
+    fun dismissLinkRequest() {
+        mutableState.update { it.copy(linkRequested = false) }
+    }
+
+    /** Makes a new recovery key; its words come as [ConnectionState.recoveryWords]. */
+    fun setUpRecovery() {
+        unit("SetUpRecovery")
+    }
+
+    /** The recovery words were shown and closed: they are not kept. */
+    fun forgetRecoveryWords() {
+        mutableState.update { it.copy(recoveryWords = null) }
+    }
+
+    fun setMuted(target: Target, muted: Boolean) {
+        command("SetMuted", pair(target, JsonPrimitive(muted)))
+    }
+
+    /** [target]'s volume in percent, 0 to 200, on every device while volumes are synced. */
+    fun setVolume(target: Target, percent: Int) {
+        command("SetVolume", pair(target, JsonPrimitive(percent)))
+    }
+
+    /** [target]'s volume on this phone only; null follows the account. */
+    fun setLocalVolume(target: Target, percent: Int?) {
+        command("SetLocalVolume", pair(target, JsonPrimitive(percent)))
+    }
+
+    /** Pins [target] on every device, or unpins it. The engine says what it did. */
+    fun setPinned(target: Target, pinned: Boolean) {
+        command("SetPinned", pair(target, JsonPrimitive(pinned)))
+    }
+
+    /** Pins [target] on this phone only, or unpins it here; null follows the account. */
+    fun setLocalPinned(target: Target, pinned: Boolean?) {
+        command("SetLocalPinned", pair(target, JsonPrimitive(pinned)))
+    }
+
+    /** How the lists are ordered on every device. */
+    fun setSort(order: SortOrder) {
+        command("SetSort", EngineEvent.json.encodeToJsonElement(SortOrder.serializer(), order))
+    }
+
+    /** How the lists are ordered on this phone; null follows the account. */
+    fun setLocalSort(order: SortOrder?) {
+        command("SetLocalSort", order?.let { EngineEvent.json.encodeToJsonElement(SortOrder.serializer(), it) } ?: JsonNull)
+    }
+
+    private fun command(name: String, body: JsonElement): Boolean = send(buildJsonObject { put(name, body) }.toString())
+
+    private fun target(t: Target): JsonElement = EngineEvent.json.encodeToJsonElement(Target.serializer(), t)
+
+    /** A command with nothing more to it, which serde writes as its bare name. */
+    private fun unit(name: String): Boolean = send(JsonPrimitive(name).toString())
+
+    private fun pair(t: Target, value: JsonElement): JsonElement = buildJsonArray { add(target(t)); add(value) }
+
+    /** Sends a request to the server, as hermod-proto's `ClientMessage` with its `type`. */
+    private fun server(type: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}): Boolean =
+        command("Send", buildJsonObject { put("type", type); fields() })
+
+    /** An administration request (hermod-proto's `AdminRequest`), by its `action`. */
+    fun admin(action: String, fields: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {}) =
+        server("admin") { put("action", action); fields() }
+
+    /**
+     * Changes some of the server's settings (owners only): [change] has only the values that
+     * change, as hermod-proto's `SettingsChange`. Check it with [checkServerSettings] first.
+     */
+    fun setServerSettings(change: kotlinx.serialization.json.JsonObject) = admin("set_settings") { put("change", change) }
+
+    /** Whether the server would take [change] to [now], as the engine checks it. */
+    fun checkServerSettings(now: fail.terrible.dev.hermod.engine.ServerSettings, change: kotlinx.serialization.json.JsonObject) =
+        uniffi.hermod_mobile.checkServerSettings(settingsJson.encodeToString(ServerSettings.serializer(), now), change.toString())
+
+    /** Every field written, as the engine's `ServerSettings` needs them; no name left out as null. */
+    private val settingsJson = kotlinx.serialization.json.Json { encodeDefaults = true; explicitNulls = false }
+
+    /** Asks the server for its administration; it comes as [ConnectionState.adminState]. */
+    fun adminState() = admin("state")
+
+    fun nudge(t: Target) = command("Nudge", target(t))
+    /** Only [t] is heard, a contact; null hears everyone again. Channels are disconnected instead. */
+    fun solo(t: Target?) = command("Solo", t?.let(::target) ?: JsonNull)
+
+    /** Stay a member of a channel and hear nothing from it, or connect it again. */
+    fun setConnected(t: Target, connected: Boolean) =
+        command("SetConnected", buildJsonArray { add(target(t)); add(JsonPrimitive(connected)) })
+
+    fun setAllConnected(connected: Boolean) = command("SetAllConnected", JsonPrimitive(connected))
+
+    /** A change to how the account listens: a [fail.terrible.dev.hermod.ui.ListenRules] act. */
+    fun listen(act: JsonElement) = command("Listen", act)
+
+    fun setPlayMissed(on: Boolean) = command("SetPlayMissed", JsonPrimitive(on))
+    fun setDeafened(on: Boolean) = command("SetDeafened", JsonPrimitive(on))
+    fun setVox(on: Boolean) = command("SetVox", JsonPrimitive(on))
+    fun setVoiceMuted(t: Target, muted: Boolean) = command("SetVoiceMuted", pair(t, JsonPrimitive(muted)))
+    fun setReadAloud(t: Target, on: Boolean?) = command("SetReadAloud", pair(t, JsonPrimitive(on)))
+
+    /** Asks who can hear [t]; it comes as [ConnectionState.audience]. */
+    fun whoCanHear(t: Target) {
+        mutableState.update { it.copy(audience = null) }
+        command("WhoCanHear", target(t))
+    }
+
+    fun remove(t: Target) = command("Remove", target(t))
+    fun addChannel(name: String) = command("AddChannel", JsonPrimitive(name.trim()))
+    fun addContact(who: String) = command("AddContact", JsonPrimitive(who.trim()))
+    fun declineContact(who: String) = command("DeclineContact", JsonPrimitive(who))
+    fun acceptInvitation(id: String) = command("AcceptInvitation", JsonPrimitive(id))
+    fun declineInvitation(id: String) = command("DeclineInvitation", JsonPrimitive(id))
+    fun setAutoJoin(on: Boolean) = command("SetAutoJoin", JsonPrimitive(on))
+    fun inviteToChannel(channel: String, who: String) =
+        command("InviteToChannel", buildJsonObject { put("channel", channel); put("who", who.trim()) })
+
+    /** Joins by a channel link or server invitation link, as pasted or scanned. */
+    fun joinLink(text: String) = command("JoinLink", JsonPrimitive(text.trim()))
+
+    /** Asks for a channel's link; it comes as [ConnectionState.channelLink]. */
+    fun channelLink(channel: String) {
+        mutableState.update { it.copy(channelLink = null) }
+        command("ChannelLink", JsonPrimitive(channel))
+    }
+
+    fun forgetChannelLink() = mutableState.update { it.copy(channelLink = null) }
+
+    /**
+     * Makes a channel: [inviteOnly] for one only those invited can join, with its first [rules]
+     * (the engine's `Moderate`, as JSON) and the people to [invite].
+     */
+    /** A new invite link to [channel] on [terms] (a [fail.terrible.dev.hermod.ui.LinkTerms]'s JSON). */
+    fun createChannelLink(channel: String, terms: JsonElement) {
+        mutableState.update { it.copy(channelLink = null) }
+        command("CreateChannelLink", buildJsonObject { put("channel", channel); put("terms", terms) })
+    }
+
+    /** Asks for a channel's open invite links; admins and owners get everyone's. */
+    fun channelLinks(channel: String) = command("ChannelLinks", JsonPrimitive(channel))
+
+    fun revokeChannelLink(channel: String, link: Long) =
+        command("RevokeChannelLink", buildJsonObject { put("channel", channel); put("link", link) })
+
+    /** Revokes every invite link to [channel]: admins and owners. */
+    fun revokeChannelLinks(channel: String) = command("RevokeChannelLinks", JsonPrimitive(channel))
+
+    /** Asks for a server's public list: [domain] null for this account's own. */
+    fun publicChannels(domain: String?) = command("PublicChannels", domain?.trim()?.let(::JsonPrimitive) ?: JsonNull)
+
+    /** Asks to join an invite-only channel on a public list. */
+    fun askToJoin(channel: String) = command("AskToJoin", JsonPrimitive(channel))
+
+    /** Asks who waits to join [channel]: its admins and owners. */
+    fun joinRequests(channel: String) = command("JoinRequests", JsonPrimitive(channel))
+
+    fun answerJoinRequest(channel: String, who: String, letIn: Boolean) = command("AnswerJoinRequest", buildJsonObject {
+        put("channel", channel)
+        put("who", who)
+        put("let_in", letIn)
+    })
+
+    /** A link opened, pasted or typed: the engine asks before using it, or says why it can't. Never logged. */
+    fun askJoinLink(link: String) = command("AskJoinLink", JsonPrimitive(link.trim()))
+
+    /** A link opened from elsewhere: asked about now if logged in, else once logged in. Kept in memory only. */
+    @Volatile private var heldLink: String? = null
+
+    fun askJoinLinkWhenIn(link: String) {
+        if (state.value.phase == ConnectionState.Phase.CONNECTED) askJoinLink(link) else heldLink = link
+    }
+
+    /** A new contact link on [terms]; it comes once as [ConnectionState.contactLink]. */
+    fun createContactLink(terms: JsonElement) {
+        mutableState.update { it.copy(contactLink = null) }
+        command("ContactLink", buildJsonObject { put("Create", terms) })
+    }
+
+    fun forgetContactLink() = mutableState.update { it.copy(contactLink = null) }
+
+    fun contactLinks() = command("ContactLink", JsonPrimitive("List"))
+
+    fun revokeContactLink(id: Long) = command("ContactLink", buildJsonObject { put("Revoke", id) })
+
+    fun revokeContactLinks() = command("ContactLink", JsonPrimitive("RevokeAll"))
+
+    /** As an owner: a ticket that pairs one other server with this one, lasting [minutes] (1 to 1440). */
+    fun pairTicket(minutes: Int) {
+        mutableState.update { it.copy(pairTicket = null) }
+        command("PairTicket", buildJsonObject { put("minutes", minutes) })
+    }
+
+    fun forgetPairTicket() = mutableState.update { it.copy(pairTicket = null) }
+
+    /**
+     * Makes this account local to its server, or lets it reach other servers again. If it's in
+     * channels other servers reach, the engine asks first, naming them; [leave] leaves them.
+     */
+    fun setLocalAccount(on: Boolean, leave: Boolean = false) =
+        command("SetLocalAccount", buildJsonObject { put("on", on); put("leave", leave) })
+
+    /** Asks how many channels of each kind the account may create; the answer is [ConnectionState.channelLimits]. */
+    fun channelLimits() = send("\"ChannelLimits\"")
+
+    /** This account's own name for a channel, said before its real one; null takes it away. */
+    fun setNickname(channel: String, nickname: String?) = command("SetNickname", buildJsonObject {
+        put("channel", channel)
+        put("nickname", nickname?.trim()?.ifEmpty { null }?.let(::JsonPrimitive) ?: JsonNull)
+    })
+
+    /** Creates a channel: [open] reaches other servers too (`#Name@domain`), else it's on this one only. */
+    fun newChannel(name: String, inviteOnly: Boolean, open: Boolean, rules: List<JsonElement>, invite: List<String>) =
+        command("NewChannel", buildJsonObject {
+            put("name", name.trim())
+            put("invite_only", inviteOnly)
+            put("open", open)
+            if (rules.isNotEmpty()) put("rules", JsonArray(rules))
+            if (invite.isNotEmpty()) put("invite", buildJsonArray { invite.forEach { add(it) } })
+        })
+
+    /** A channel admin's command: [what] is the engine's `Moderate`, such as `{"Kick":"kim"}` or `"Show"`. */
+    fun moderate(channel: String, what: JsonElement) =
+        command("Moderate", buildJsonObject { put("channel", channel); put("what", what) })
+
+    /** Asks for a channel's staff and rules; they come in [ConnectionState.channelStaff]. */
+    fun channelStaff(channel: String) = command("ChannelStaff", JsonPrimitive(channel))
+
+    /** Puts [who] on [channel]'s staff at [level], or takes them off it with null. */
+    fun setChannelStaff(channel: String, who: String, level: Role?) = moderate(
+        channel,
+        buildJsonObject { put("Staff", buildJsonArray { add(who); add(level?.let { JsonPrimitive(it.word) } ?: JsonNull) }) },
+    )
+
+    /** Deletes a channel for everyone: its owners only. */
+    fun deleteChannel(channel: String) = moderate(channel, JsonPrimitive("Close"))
+
+    /**
+     * Tells the server's moderators about [who], in [conversation] if it happened in one, with
+     * what was said copied as plain text in [quoted]: an item's line, never the signed message.
+     */
+    /** Asks for a report as it would be sent ([ConnectionState.reportReview]); nothing is sent. */
+    fun reviewReport(request: JsonObject) {
+        mutableState.update { it.copy(reportReview = null) }
+        command("ReportReview", request)
+    }
+
+    /** Sends a report read in review: to this server's staff, and where it says. */
+    fun sendReport(request: JsonObject) {
+        mutableState.update { it.copy(reportReview = null) }
+        command("Report", request)
+    }
+
+    fun forgetReportReview() = mutableState.update { it.copy(reportReview = null) }
+
+    /** Lists the report drafts, reviews one again, or deletes one: `"list"`, `{"review":n}`, `{"delete":n}`. */
+    fun reportDrafts(act: JsonElement) = command("ReportDrafts", act)
+
+    fun sentReports() = unit("SentReports")
+
+    /** Takes back sent report [number] (1 for the first listed) while the staff haven't resolved it. */
+    fun withdrawReport(number: Int) = command("WithdrawReport", JsonPrimitive(number))
+
+    /** Blocks or unblocks a person by address, or everyone on a server by its domain. They aren't told. */
+    fun block(person: String?, domain: String?, on: Boolean = true) = command(if (on) "Block" else "Unblock", buildJsonObject {
+        if (person != null) put("person", person.trim()) else put("domain", domain.orEmpty().trim().removePrefix("@"))
+    })
+
+    /** Whose contact requests and channel invites reach the account: anyone, server or contacts. */
+    fun setInvitesFrom(from: String) = command("SetInvitesFrom", JsonPrimitive(from))
+
+    /** As server staff: warn, suspend, keep out of public channels, or undo that. [act] as hermod-core's `AccountAct`. */
+    fun staffAccount(who: String, act: JsonElement) =
+        command("StaffAccount", buildJsonObject { put("who", who.trim()); put("act", act) })
+
+    /** As server staff, suspends a channel (nobody opens it), or with null lifts it. */
+    fun suspendServerChannel(channel: String, reason: String?) = command(
+        "ServerChannel",
+        buildJsonArray { add(reason?.let { buildJsonObject { put("Suspend", it.trim()) } } ?: JsonPrimitive("Unsuspend")); add(channel) },
+    )
+
+    /** As a channel's staff: the reports members sent it, kept here. `"list"`, `{"show":n}`, `{"delete":n}`. */
+    fun channelReports(channel: String, act: JsonElement) =
+        command("ChannelReports", buildJsonObject { put("channel", channel); put("act", act) })
+
+    /** A staff action on report [number] (this device's number for it): show, delete, forward or resolve. */
+    fun staffReport(number: Int, act: JsonElement) = command("StaffReport", buildJsonObject {
+        put("number", number)
+        put("act", act)
+    })
+
+    /** Asks for the server's channels, for its staff; they come as [ConnectionState.serverChannels]. */
+    fun serverChannels() = admin("channels")
+
+    /** As server staff, deletes a channel, by its room or public name. */
+    fun closeServerChannel(channel: String) = command("ServerChannel", buildJsonArray { add("Close"); add(channel) })
+
+    /** As server staff, keeps [who] out of a channel, or with [allow] lets them back in. */
+    fun keepOut(channel: String, who: String, allow: Boolean = false) = command(
+        "ServerChannel",
+        buildJsonArray { add(buildJsonObject { put(if (allow) "Allow" else "Remove", who.trim()) }); add(channel) },
+    )
+
+    /** Gives [who] a place on the server's staff, or with null takes it away: owners only. */
+    fun setServerRole(who: String, role: Role?) = admin("set_role") { put("name", who); role?.let { put("role", it.word) } }
+
+    /** Asks for a contact's safety words; they come as [ConnectionState.safetyWords]. */
+    fun safetyWords(contact: String) {
+        mutableState.update { it.copy(safetyWords = null) }
+        command("SafetyWords", JsonPrimitive(contact))
+    }
+
+    fun forgetSafetyWords() = mutableState.update { it.copy(safetyWords = null) }
+    fun setVerified(contact: String, verified: Boolean) =
+        command("SetVerified", buildJsonArray { add(contact); add(verified) })
+    fun acceptKeys(contact: String) = command("AcceptKeys", JsonPrimitive(contact))
+
+    /** Deletes a conversation's history on this phone, or all of it with null. */
+    fun clearHistory(t: Target?) = command("ClearHistory", t?.let(::target) ?: JsonNull)
+
+    /** Keep my history for: [keep] is a choice's JSON from `keep_choices`. [ConnectionState.keep] answers. */
+    fun setKeep(keep: String) = command("SetKeep", kotlinx.serialization.json.Json.parseToJsonElement(keep))
+
+    /** A retention as the engine's JSON, for `keep_choices` and `keep_words`. */
+    fun retentionJson(r: Retention): String = EngineEvent.json.encodeToString(Retention.serializer(), r)
+
+    /** Asks for the message of the day; it comes as [ConnectionState.motd]. */
+    fun motd() = unit("Motd")
+
+
+    /** Changes the account's password. Both go straight to the engine and are never kept. */
+    fun changePassword(current: String, new: String) =
+        command("ChangePassword", buildJsonObject { put("current", current); put("new", new) })
+
+    /** Server invitations: make one, for [uses] people within [days] (null for the server's limits). */
+    fun createInvite(uses: Int?, days: Int?) = server("invite") {
+        put("request", buildJsonObject {
+            put("action", "create")
+            uses?.let { put("uses", it) }
+            days?.let { put("days", it) }
+        })
+    }
+
+    fun listInvites() = server("invite") { put("request", buildJsonObject { put("action", "list") }) }
+    fun revokeInvite(id: Long) = server("invite") { put("request", buildJsonObject { put("action", "revoke"); put("id", id) }) }
+
+    /** The new invitation was shown and closed: its code is not kept. */
+    fun forgetNewInvite() = mutableState.update { it.copy(newInvite = null) }
+
+    /** Asks the server for a one-time login for another device; it comes as [ConnectionState.loginLink]. */
+    fun askLoginLink() = server("login_link") {}
+
+    /** The login link was shown and closed: gone from memory. */
+    fun forgetLoginLink() = mutableState.update { it.copy(loginLink = null) }
+
+    /**
+     * Ends the session and closes Hermod: the service stops, and it stays logged in, to
+     * connect again when opened.
+     */
+    fun exit(context: Context) {
+        val address = state.value.address
+        stop()
+        mutableState.value = ConnectionState(address = address)
+        synchronized(this) { speaker?.shutdown(); speaker = null }
+        runCatching { context.stopService(android.content.Intent(context, KeepAliveService::class.java)) }
+    }
+
+    /** The code a second factor asked for. */
+    fun secondFactor(code: String) {
+        command("SecondFactor", JsonPrimitive(code.trim()))
+        mutableState.update { it.copy(phase = ConnectionState.Phase.CONNECTING, secondFactorProblem = null) }
+    }
+
+    /** Ends the session. With [forget], this phone no longer stays logged in to the address. */
+    fun logOut(forget: Boolean) {
+        val address = state.value.address
+        // The server forgets this phone's push endpoint too, before the session ends: nothing
+        // more is pushed here for an account no longer logged in.
+        if (forget) pushUnsubscribe()
+        stop()
+        synchronized(this) { speaker?.shutdown(); speaker = null }
+        if (forget && address.isNotEmpty()) {
+            uniffi.hermod_mobile.forgetSavedLogin(address)
+            appContext?.let { noteStays(it, false) }
+        }
+        mutableState.value = ConnectionState(address = address)
+    }
+
+    /** Under the same lock as [handle] and [start], so an old session's events never touch a new one. */
+    @Synchronized
+    private fun stop() {
+        generation++
+        session?.let { runCatching { it.stop() }; it.destroy() }
+        session = null
+    }
+
+    /** The phone's name as its owner set it, for the account's device list. */
+    private fun deviceName(context: Context): String =
+        Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() }
+            ?: Build.MODEL
+
+    @Synchronized
+    private fun handle(from: Int, event: EngineEvent) {
+        if (from != generation) return
+        // What the event does besides the state: run once the state is set, not inside update,
+        // which runs its block again when another change got in first.
+        var effects = mutableListOf<() -> Unit>()
+        fun later(effect: () -> Unit) { effects.add(effect) }
+        mutableState.update { s ->
+            effects = mutableListOf()
+            when (event) {
+                is EngineEvent.Connected -> s.also {
+                    heldLink?.let { link -> heldLink = null; later { askJoinLink(link) } }
+                    // Logged in, staying logged in: the saved login is made.
+                    later { stayingFor?.let { a -> appContext?.let { c -> if (lastLogin(c).first == a) noteStays(c, true) } } }
+                }.copy(
+                    phase = ConnectionState.Phase.CONNECTED,
+                    address = event.address,
+                    ended = null,
+                    server = event.server,
+                    web = event.web,
+                    role = event.role,
+                )
+                is EngineEvent.AdminChanged -> s.copy(role = event.role)
+                is EngineEvent.ServerChannels -> s.copy(serverChannels = event.channels)
+                is EngineEvent.ChannelStaff -> s.copy(channelStaff = s.channelStaff + (event.channel to event))
+                is EngineEvent.Admin -> s.copy(adminState = event.state)
+                is EngineEvent.ServerLists -> s.copy(serverLocal = event.local)
+                is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
+                is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
+                is EngineEvent.Confirm -> s.also { mutableQuestion.value = Question(event.question, event.command) }
+                is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin, invitesFrom = event.from)
+                is EngineEvent.Blocked -> s.copy(blockedPeople = event.people, blockedDomains = event.domains)
+                is EngineEvent.ReportReview -> s.copy(reportReview = event)
+                is EngineEvent.ReportDrafts -> s.copy(reportDrafts = event.drafts)
+                is EngineEvent.SentReports -> s.copy(sentReports = event)
+                is EngineEvent.ChannelReports -> s.copy(channelReports = s.channelReports + (event.channel to event.reports))
+                is EngineEvent.ContactRequests -> s.copy(contactRequests = event.waiting)
+                is EngineEvent.Deafened -> s.copy(deafened = event.on)
+                is EngineEvent.Vox -> s.copy(vox = event.on)
+                is EngineEvent.ServerName -> s.copy(serverName = event.name)
+                is EngineEvent.Audience -> s.copy(audience = event.audience)
+                is EngineEvent.ChannelLink -> s.copy(channelLink = ConnectionState.ChannelLinkInfo(event.channel, event.link, event.private, event.about))
+                is EngineEvent.ChannelLinks -> s.copy(channelLinks = s.channelLinks + (event.channel to event))
+                is EngineEvent.PublicChannels -> s.copy(publicList = event)
+                is EngineEvent.JoinRequests -> s.copy(joinRequests = s.joinRequests + (event.channel to event))
+                is EngineEvent.ContactLink -> s.copy(contactLink = ConnectionState.ContactLinkInfo(event.link, event.about))
+                is EngineEvent.ContactLinks -> s.copy(contactLinks = event)
+                is EngineEvent.PairTicket -> s.copy(pairTicket = ConnectionState.ContactLinkInfo(event.ticket, event.about))
+                is EngineEvent.SafetyWords -> s.copy(safetyWords = ConnectionState.SafetyWordsInfo(event.contact, event.rows))
+                is EngineEvent.Motd -> s.copy(motd = event.text.orEmpty())
+                is EngineEvent.Invites -> s.copy(invites = event.invites)
+                is EngineEvent.InviteCreated -> s.copy(newInvite = ConnectionState.NewInvite(event.code, event.link))
+                is EngineEvent.RetentionOf -> s.copy(retention = s.retention + (event.conversation to event.retention))
+                is EngineEvent.Keep -> s.copy(keep = event).also {
+                    // Said on every device of the account, when one of them changed it.
+                    if (event.changed) later { say(uniffi.hermod_mobile.keepWords(retentionJson(event.keep), true)) }
+                }
+                // The engine says nothing of its own: every app says these words.
+                EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
+                EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
+                is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
+                is EngineEvent.Missed -> s.copy(missed = event.counts)
+                is EngineEvent.SecondFactorNeeded -> s.copy(
+                    phase = ConnectionState.Phase.SECOND_FACTOR,
+                    totp = event.totp,
+                    secondFactorProblem = event.problem,
+                )
+                is EngineEvent.NeedsLink -> s.copy(linkCode = event.code)
+                EngineEvent.Linked -> s.copy(linkCode = null)
+                is EngineEvent.Say -> s.also { later { say(event.text) } }
+                is EngineEvent.Warning -> s.copy(warning = event.text).also { later { say(event.text) } }
+                is EngineEvent.Notify -> s.also { later { appContext?.let { Notifications.notify(it, event.title, event.body) } } }
+                is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
+                is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
+                is EngineEvent.Item -> {
+                    if (event.live && !event.item.own) {
+                        later {
+                            messageCame(s, event.conversation, event.item)
+                            alert()
+                        }
+                    }
+                    val history = if (event.conversation == s.open) place(s.history, event.item) else s.history
+                    val unread = if (event.live && !event.item.own && event.conversation != s.open &&
+                        event.item.kind is HistoryItem.Kind.Text
+                    ) {
+                        s.unread + (event.conversation to ((s.unread[event.conversation] ?: 0) + 1))
+                    } else {
+                        s.unread
+                    }
+                    s.copy(history = history, unread = unread)
+                }
+                is EngineEvent.ItemRemoved ->
+                    if (event.conversation == s.open) s.copy(history = s.history.filterNot { it.id == event.id }) else s
+                is EngineEvent.Sort -> s.copy(sortAccount = event.account, sortHere = event.here)
+                is EngineEvent.OwnStatus -> s.copy(status = event.status)
+                is EngineEvent.OwnProfile -> s.copy(displayName = event.displayName)
+                is EngineEvent.Devices -> s.copy(devices = event.devices)
+                is EngineEvent.RecoveryKey -> s.copy(recoveryWords = event.words)
+                is EngineEvent.LoginLink -> s.copy(loginLink = ConnectionState.LoginLinkInfo(event.link, (event.seconds + 59) / 60))
+                is EngineEvent.LinkRequested -> s.copy(linkRequested = true)
+                is EngineEvent.PushKey -> s.copy(pushKey = event.key).also {
+                    // Registered again when the server's key is new, so pushes are signed by it.
+                    later { appContext?.let { c -> fail.terrible.dev.hermod.push.Push.keyCame(c, event.key) } }
+                }
+                is EngineEvent.TalkTargets -> s.copy(selected = event.selected, held = event.held)
+                is EngineEvent.Listening -> s.copy(listening = event.listening)
+                is EngineEvent.PlayMissed -> s.copy(playMissed = event.on)
+                is EngineEvent.Closed -> {
+                    later { session = null }
+                    ConnectionState(address = s.address, ended = event.reason)
+                }
+                else -> s
+            }
+        }
+        effects.forEach { it() }
+    }
+
+    /**
+     * A message came: read aloud, as the desktop does, unless its conversation is muted or set not
+     * to be read, or, when only the open one is read, it is not open. The phone's settings say
+     * where a conversation does not.
+     */
+    private fun messageCame(s: ConnectionState, conversation: Target, item: HistoryItem) {
+        val said = item.announcement ?: return
+        val (muted, readAloud) = s.find(conversation)?.let { it.muted to it.readAloud } ?: (false to null)
+        val p = Phone.settings.value
+        if (muted || !(readAloud ?: p.readMessages)) return
+        if (p.readFrom == ReadFrom.OPEN && conversation != s.open) return
+        say(said, conversation.toJson())
+    }
+
+    /**
+     * A new message or voice message while Hermod is on screen, for those who cannot hear its
+     * sound: [alerts] tells the screen to flash, and the camera light blinks, as chosen.
+     */
+    private fun alert() {
+        if (!Notifications.shown) return
+        val p = Phone.settings.value
+        if (p.flashScreen) mutableAlerts.tryEmit(Unit)
+        val c = appContext ?: return
+        if (p.cameraLight) alertScope.launch { blinkCameraLight(c) }
+    }
+
+    private val mutableAlerts = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val alertScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Each new message or voice message the screen should flash for. */
+    val alerts: SharedFlow<Unit> = mutableAlerts.asSharedFlow()
+
+    private var speaker: TtsSpeaker? = null
+
+    /** Said by the screen reader, or by text-to-speech when chosen and it can speak. */
+    private fun say(text: String, from: String? = null) {
+        val c = appContext ?: return
+        if (Phone.settings.value.speakWith == SpeakWith.TTS) {
+            val tts = synchronized(this) { speaker ?: TtsSpeaker(c).also { speaker = it } }
+            if (tts.speak(text, from)) return
+        }
+        c.tellScreenReader(text)
+    }
+
+    private class Events(private val generation: Int) : EventSink {
+        override fun event(json: String) {
+            val event = runCatching { EngineEvent.parse(json) }.getOrElse {
+                Log.w(TAG, "an event the app cannot read: ${it.javaClass.simpleName}") // Not its text: it may quote secrets.
+                return
+            }
+            handle(generation, event)
+        }
+    }
+}

@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Hermod contributors
+
+package fail.terrible.dev.hermod.settings
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import fail.terrible.dev.hermod.audio.VoiceOutput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class PhoneSettingsTest {
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun settingsAreKeptInOneStoreAndReadBack() {
+        Phone.forget()
+        Phone.update(ctx) { it.copy(startAfterRestart = false, throughDnd = ThroughDnd.ALARM, voiceOutput = VoiceOutput.EARPIECE) }
+        Phone.forget()
+        Phone.load(ctx)
+        val s = Phone.settings.value
+        assertFalse(s.startAfterRestart)
+        assertEquals(ThroughDnd.ALARM, s.throughDnd)
+        assertEquals(VoiceOutput.EARPIECE, s.voiceOutput)
+    }
+
+    @Test
+    fun storesOfDevelopmentBuildsAreNotRead() {
+        ctx.getSharedPreferences("background", Context.MODE_PRIVATE).edit().putBoolean("start_after_restart", false).commit()
+        Phone.forget()
+        ctx.getSharedPreferences("phone", Context.MODE_PRIVATE).edit().clear().commit()
+        Phone.load(ctx)
+        assertTrue(Phone.settings.value.startAfterRestart)
+    }
+}

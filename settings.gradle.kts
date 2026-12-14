@@ -29,5 +29,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Heimdall"
+rootProject.name = "Hermod"
 include(":app")

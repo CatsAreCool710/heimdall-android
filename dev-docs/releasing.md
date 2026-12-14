@@ -1,4 +1,4 @@
-# Releasing Heimdall for Android
+# Releasing Hermod for Android
 
 Two channels, from two branches, as Heidrun has them. `main` holds only released versions; everything else happens on `dev`.
 

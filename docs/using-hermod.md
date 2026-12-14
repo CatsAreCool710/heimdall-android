@@ -1,0 +1,384 @@
+# Using Hermod
+
+## The tabs
+
+Once you're logged in, Hermod opens on tabs at the bottom of the
+screen:
+
+- **Contacts**: your contacts.
+- **Private**: your private channels.
+- **Public**: your public channels.
+- **Local**: channels on your own server only. This tab is there only
+  when you're in one, or when your server has any.
+- **Requests**: channel invitations, contact requests, and requests to
+  join channels you help run.
+
+An account local to its server has no **Public** tab unless it's in a
+public channel; see [Local to this server](settings.md#privacy).
+
+A tab with something new says how much in its name, such as "Private
+channels, 2 new". On **Contacts** and the channel tabs that's how many
+conversations have unread messages or missed voice messages; on
+**Requests**, how many invitations and requests are waiting. Each tab
+keeps its place in its list when you switch to another.
+
+The first line of **Contacts** and the channel tabs says how many are
+online, such as "3 with people online" or "nobody online", and how many
+voice messages you've missed there.
+
+### Kinds of channel
+
+- **Private**: invite-only. People join with an invitation or an invite
+  link. Up to 100 members on a server as it starts. A private channel
+  takes people from your server only, unless its maker chose **Other
+  servers too**.
+- **Public**: anyone can find it and join, on your server and others. Up
+  to 1,000 members on a server as it starts.
+- **Local**: anyone on your server can find it and join. Other servers
+  cannot reach it. Up to 1,000 members on a server as it starts.
+
+A public channel's address is `#Name@example.org`; a local channel's is
+`&Name`. A row says the channel's name, the server it's on when that's
+another server, its kind, and who made a private channel, such as "test,
+private, made by Kim, this server only". A nickname you gave it comes
+first. Someone on another server is named with their server, such as
+"Kim (example.net)".
+
+Each row has the conversation's name, then its details:
+
+- for a channel: "channel", pinned or not, your level on its staff ("you
+  are an Owner"), "you are a listener" when you only listen, "guest
+  until" and a time when your guest pass ends, how many ask to join, then
+  "disconnected" or "cannot be reached" in place of the counts, or how
+  many are online, how many can hear, and how many messages are unread or
+  voice messages missed;
+- for a contact: online, away, busy or offline, verified, "local to this
+  server", "cannot be reached" when their server cannot be, whether your
+  contact request is still pending, and the same counts;
+- notifications muted, voice muted, or a volume other than 100%.
+
+Choose a row to open the conversation. Its actions are **Pin on every
+device** or **Unpin on every device**, and **Pin on this phone**, **Unpin
+on this phone** or **Same pin as your account**. Pinned conversations come
+first.
+
+### Requests
+
+**Channel invitations** lists each invitation with the channel, whether
+it's invite-only, who it's from (a contact, a verified contact, or
+someone you don't know), and what the channel is and who made it, as the
+sender says, such as "A private channel made by kim@example.org. It is
+not one of example.org's own channels." Choose **Join** or **Decline**.
+
+**Auto-join channels from contacts** joins channels your contacts invite
+you to without asking. It's off by default.
+
+**Contact requests** lists each person who asked to be your contact.
+Choose **Add contact** or **Decline**.
+
+**Requests to join your channels**, for a channel's Admins and Owners,
+lists each channel people ask to join, with how many. **Answer…** lists
+who asks, each with **Let in** or **Decline**. Hermod asks before
+declining; they're told only that it was declined.
+
+## More options
+
+**More options**, at the top right, changes with the tab you're on. On
+every tab, in this order:
+
+- **Create channel…**: a name; **Kind of channel**: **Private**,
+  **Public** or **Local**, starting with the tab's kind, or **Private** on
+  other tabs and where you cannot create public channels; for a private
+  channel, **A private channel takes people from**: **This server only**,
+  the default, or **Other servers too**; a talk time limit; a welcome
+  message; and people to invite. Under the kinds, how many of that kind
+  you have and may have, such as "Private channels: 2 of 25 used." A name
+  that is, or looks like, a public channel's on your server's list is
+  asked about first. No channel name starts with `-`, and the names
+  reserved for accounts are reserved for channels too, such as Admin or
+  Staff: Hermod says "Invalid channel name: name cannot start with -."
+  or "The name Admin is reserved. Choose another name."
+- **Find a channel…**: join a public channel on your server, by name.
+- **Add contact…**: by address. They get a contact request, and become a
+  contact when they accept.
+- **Public channels…**, on the channel tabs: your server's public list,
+  with **Join**, or **Ask to join** for an invite-only channel that takes
+  requests; Hermod asks first. **Another server…** shows another
+  server's list, by its domain. A list holds up to 500 channels; a server
+  with more says so in the last line, and you find the rest by name with
+  **Find a channel…**.
+- **Listening…**, on the channel tabs: see [listening](#listening).
+- **Join with a link…**, on the channel tabs and **Requests**: a
+  channel's invite link, a contact link, or an invitation to a server,
+  pasted or scanned. For a channel or contact link Hermod first says
+  what it is, such as "Join test? A private channel made by
+  kim@example.org.", and acts only on **Yes**. Links opened from another
+  app are asked about the same way, once you're logged in.
+- **Share a contact link…** and **Contact links…**, on **Contacts**: see
+  [contact links](#contact-links).
+- **Sort conversations…**, on **Contacts** and the channel tabs: in the
+  order added, by name, online first, or most recent first, on this phone
+  or on every device.
+- **Status…**: Available, Away, Busy (no notifications) or Invisible
+  (shown as offline, but you still hear and can be heard), and a status
+  message.
+- **Deafen** or **Undeafen**: hear no one in any conversation until you
+  turn it back on.
+- **Turn on voice activity** or **Turn off voice activity**: see
+  [voice activity](settings.md#input).
+- **Message of the day**: the server's message, if it has one.
+- For server staff: **Reports** (Moderators and above), **Server
+  settings** (Owners) and **Server staff**, all its pages. See
+  [server and channel staff](staff.md).
+- **Settings**.
+- **Help**: this guide, in your browser. If no browser can open it, its
+  address is shown instead.
+- **About Hermod**: see [About Hermod](#about-hermod).
+- **Exit**: disconnects and closes Hermod. You stay logged in.
+
+### Contact links
+
+**Share a contact link…** asks how long it lasts (**1 hour**, **1 day**,
+**7 days**, the default, or **Does not end**), how many people it works
+for (**1 person**, the default, **5 people**, **25 people** or **Any
+number of people**), and an optional **Label**, which your server can
+read. **Make link** shows it once, as a link and a QR code, to share.
+Whoever has it can send you a contact request whatever requests you take
+otherwise; the request still waits for your answer.
+
+**Contact links…** lists the open ones, each with **Revoke**, and
+**Revoke all**. Hermod asks first. Your contacts stay.
+
+You can make 20 links at once and 60 an hour after that, contact links
+and invite links together. A label is at most 64 characters, on one
+line.
+
+Your server may give you a test contact, read as "test contact, plays back
+what you say", for trying your microphone and sound.
+
+On a wide screen, such as a tablet or an unfolded phone, the tabs and the
+open conversation are side by side, as two panes named **Conversations**
+and the conversation's name. The divider between them can be made
+**Narrower** or **Wider**.
+
+## About Hermod
+
+**About Hermod**, in **More options** and at the bottom of the login
+screen, has:
+
+- the version and the commit it was built from;
+- **Very experimental**: what that means for you;
+- **License**: the copyright, Hermod's license, and **Licenses**, which
+  lists the license of Hermod and of each part it includes, with what each
+  covers. Choose one to read it;
+- **Help and source**: **User guide**, **Report a problem** and **Source
+  code**, each opened in your browser. If no browser can open it, the
+  address is shown instead.
+
+## A conversation
+
+A conversation has, from top to bottom:
+
+1. **Back** (on a narrow screen) and **Conversation options**.
+2. The history: messages and voice messages, oldest first, newest at the
+   bottom. "No messages yet." when there are none.
+3. **Message to** the conversation, with **Insert emoji**, and **Send**.
+4. The talk button.
+
+### Talking
+
+The talk button is read as **Talk to** and the conversation's name, and
+as **Talking to** while you talk. By default you hold it to talk and
+release to stop; a double tap locks talking on until the next press. In
+**Settings** > **Push to talk** you can make one press start and the next
+stop instead. If the button has no conversation, it says **Choose a
+channel or contact**.
+
+Talk tones say when the channel is yours, when someone else starts and
+stops, and when you cannot talk, such as when someone else is talking. A
+channel or the server can set a talk time limit; when it's reached, your
+talking stops and you're told why.
+
+The last conversation you opened stays the one you talk to from the
+notification, a headset button, or voice activity, even after you go back
+to the tabs.
+
+### The history
+
+Each item has who, when, and what they said, and for a voice message how
+long it is. Its reactions follow it, each a button that adds or removes
+yours.
+
+An item's actions are **Reply**, **Play** (for voice), and **Message
+actions**. Choosing the item plays a voice message. **Message actions**
+opens a sheet with:
+
+- a row of quick reactions, and **Custom reaction** for any emoji or word;
+- **Reply**, **Play**, **Copy**;
+- **See who reacted**;
+- **Report**, for someone else's message: see
+  [reporting](#reporting-someone).
+
+While replying, the field says **Replying to** and the message, with
+**Cancel reply**.
+
+By default, new messages in every conversation are read aloud as they
+arrive, such as "Kim in Lobby: on my way"; see
+[read aloud](settings.md#accessibility).
+
+### Conversation options
+
+- **Play** and the number missed, or **Stop playing**: plays the voice
+  messages you missed, in order, at the speed set in **Settings** >
+  **Output**.
+- **Mute notifications** or **Unmute notifications**: no notifications or
+  read-aloud messages from this conversation. Voice still plays.
+- **Volume**: this conversation's volume, on all your devices or on this
+  phone only.
+- The pin actions, as on the tabs.
+- **Nudge**: a short buzz and sound on their phone.
+- **Who can hear**: who's in the conversation, who's online, who's
+  verified, and anyone who isn't your contact.
+- **Mute voice** or **Unmute voice**: hear nothing from this conversation;
+  messages and notifications still come.
+- **Read messages aloud…**: always, never, or as the app setting says, for
+  this conversation.
+- For a contact: **Verify…**, **Report…** and **Block…**: see
+  [blocking](settings.md#privacy). **Solo** hears only this contact, and
+  **End solo** hears everyone again. Solo is for contacts; a channel is
+  disconnected instead.
+- For a channel: **Disconnect** or **Connect again**: you stay a member,
+  and hear nothing from it while it's disconnected. Its messages still
+  arrive.
+- For a channel: **Invite link…**, **Invite links…**, **Invite
+  someone…**, **Nickname…**, **Report…**, and for its staff **Reports to
+  the staff…** and **Manage channel…**.
+- **Delete history…**: deletes this conversation's history from this phone
+  only. Other people keep their copies.
+- **Remove contact…** or **Leave channel…**.
+
+### Invite links
+
+**Invite link…** on a private channel asks:
+
+- **The link lasts**: **1 hour**, **1 day**, **7 days**, the default, or
+  **Does not end**.
+- **The link lets in**: **1 person**, **5 people**, **25 people**, the
+  default, or **Any number of people**.
+- **Whoever joins is**: **A member**, the default, **A guest for 1
+  hour**, **A guest for 1 day**, **A guest for 1 week**, or **A guest for
+  a number of days**, 1 to 30. A guest leaves the channel when the time
+  ends, unless an Admin keeps them as a member.
+- **Whoever joins only listens**, off by default: they hear and read, and
+  cannot talk, write or react.
+- **Label (optional)**: shown in the list of invite links. The server can
+  read it.
+
+**Make link** shows the link once, as a link and a QR code, with what it
+does. A public channel's link is shown at once, with no questions.
+
+**Invite links…** lists the channel's open links, each with **Revoke**;
+its Admins and Owners see everyone's, and have **Revoke all**. Hermod
+asks first. Those who joined with a link stay.
+
+### Nicknames
+
+**Nickname…** gives a channel your own name for it, said and shown
+before its real name. Only your own devices know it. Leave it empty for
+none.
+
+### Listeners
+
+In a channel where you only listen, the conversation says "You are a
+listener in" and the channel's name, in place of **Message to** and the
+talk button.
+
+### Verifying a contact
+
+**Verify…** shows your words and theirs. Compare them with your contact,
+by voice or in person. If they match, nobody is listening in between:
+choose **Mark as verified**. If a verified
+contact's keys change, Hermod tells you, and you can **Accept their new
+keys** once you've checked the words again.
+
+### Reporting someone
+
+**Report…** on a contact, **Report** on someone's message, or reporting a
+channel, opens **Report** and the name **to** your server's **admins**:
+
+- what it sends: only what you tick, with your note. The person isn't
+  told who reported. In a conversation with a contact, they may be able
+  to tell it was you. What is sent is a copy in plain words and plain
+  recordings, not proof of what was said;
+- **What happened**: spam, harassment, hate, sexual content,
+  impersonation, illegal content, or other. Spam to start for someone who isn't
+  your contact, harassment otherwise;
+- **What will be sent**: their latest messages here, each to tick, with
+  the one you reported ticked. A voice message has **Play the
+  recording**, and **Stop playing** stops it;
+- **Include the recordings of voice messages you tick**, on by default;
+- **Note for the admins (optional)**, at most 1,000 characters;
+- for someone on another server: **Let** your server **pass this on to**
+  their server's Admins, off by default, with **Include my name if it is
+  passed on** and **Pass my note on too**;
+- in a channel: **Also send to** the channel's **admins**, off by
+  default, with **Include my name** for them;
+- **Block** them **too**, off by default.
+
+**Review…** shows the report exactly as it goes. Nothing is sent until
+**Send**; **Back** returns to the form. A report that couldn't be sent is
+kept as a draft: see [your reports](settings.md#privacy).
+
+## Listening
+
+**Listening…**, in **More options** on the channel tabs, sets how you hear
+your channels. Changes to **Listen to** and **Talk back** take effect at
+once; the rest takes effect on **Save**.
+
+- **Listen to**:
+  - **All channels**, the default: every connected channel is heard.
+  - **One channel at a time**: only the selected channel is heard live.
+    The others stay connected, their messages arrive, and their voice is
+    kept as missed voice messages.
+  - **Scan**: the channels on the scan list are heard, one voice at a
+    time.
+- With all channels: **Talk back to the last channel heard**, off by
+  default: the push-to-talk key talks to the channel you last heard, for
+  the hold time. **Connect all** and **Disconnect all**, which asks
+  first.
+- With scan: **Scan list**, a switch for each channel, and **Priority
+  channel**, whose voice cuts in on another's, **None** by default.
+- With scan, or with talk back on: **Hold time in seconds, 0 to 30**, 4 by
+  default: how long the push-to-talk key stays on a channel after a voice
+  ends there; and **When the push-to-talk key talks somewhere else**:
+  **Say the channel's name**, the default, **Play a sound**, or
+  **Nothing**.
+
+While the key is held on a channel, the notification's **Talk to** names
+that channel.
+
+## Headsets
+
+When a headset connects or disconnects, Hermod says its name and
+"connected" or "disconnected". A headset's
+button can talk to the open conversation: in **Settings** > **Push to
+talk**, choose **Press to start and stop**, which works with most
+Bluetooth headsets, or **Hold to talk**, for headsets that send both press
+and release, as wired ones do. Which microphone and output Hermod uses is
+in **Settings** > **Input** and **Output**.
+
+## Notifications
+
+Hermod has three kinds of notification, each of which you can change in
+Android's settings for Hermod:
+
+- **Connection**: the ongoing one, while Hermod runs in the background.
+- **Messages and requests**: messages, reactions to yours, nudges, contact
+  requests and invites, while Hermod isn't on screen. Never for
+  conversations with notifications muted, or while you're Busy.
+- **Action needed**: things you need to do, such as opening Hermod once
+  after the phone restarts.
+
+The Connection notification has **Talk to** or **Stop talking** for the
+conversation you last opened, a **Reply** field for a message to it, which
+asks you to unlock the phone first, and **Exit**.

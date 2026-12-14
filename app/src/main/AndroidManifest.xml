@@ -27,13 +27,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application
-        android:name=".HeimdallApp"
+        android:name=".HermodApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Heimdall">
+        android:theme="@style/Theme.Hermod">
 
         <activity
             android:name=".MainActivity"
@@ -45,18 +45,28 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Login links from the account page: heimdall://login?address=...&token=... -->
+            <!-- Login links from the account page: hermod://login?address=...&token=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="heimdall" android:host="login" />
+                <data android:scheme="hermod" android:host="login" />
+            </intent-filter>
+            <!-- Channel and contact links: Hermod asks before it joins or sends a request. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hermod" />
+                <data android:host="channel" />
+                <data android:host="local-channel" />
+                <data android:host="contact" />
             </intent-filter>
         </activity>
 
         <!-- Pushes from the UnifiedPush distributor the person installed; never the platform's own push. -->
         <service
-            android:name=".push.HeimdallPushService"
+            android:name=".push.HermodPushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />

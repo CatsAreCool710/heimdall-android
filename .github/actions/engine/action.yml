@@ -1,6 +1,6 @@
 name: Engine toolchain
 description: >
-  What the build needs to make the engine (heimdall-mobile, in the heimdall-client submodule):
+  What the build needs to make the engine (hermod-mobile, in the heimdall-client submodule):
   Rust with the Android targets, cargo-ndk, the NDK the app names, and a cache of the engine's build.
 
 runs:

@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Hermod contributors
+
+package fail.terrible.dev.hermod.engine
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The engine's events, as hermod-core writes them for the control socket. */
+class EngineEventTest {
+    @Test
+    fun readsEventsWithoutFields() {
+        assertEquals(EngineEvent.Reconnecting, EngineEvent.parse("\"Reconnecting\""))
+        assertEquals(EngineEvent.Other("Linked2"), EngineEvent.parse("\"Linked2\""))
+    }
+
+    @Test
+    fun readsTheLists() {
+        val json = """{"Lists":{"channels":[{"name":"Lobby","online":1,"can_hear":3,"private":true,"volume":150}],""" +
+            """"contacts":[{"name":"kim","address":"kim@example.org","display_name":"Kim","online":true,"mutual":true,""" +
+            """"status":{"availability":"away","message":"driving"},"verified":true,"can_hear":true}]}}"""
+        val lists = EngineEvent.parse(json) as EngineEvent.Lists
+        val lobby = lists.channels.single()
+        assertEquals(Channel(name = "Lobby", online = 1, canHear = 3, private = true, volume = 150), lobby)
+        val kim = lists.contacts.single()
+        assertEquals(Availability.AWAY, kim.status.availability)
+        assertEquals("Kim", kim.displayName)
+        assertTrue(kim.verified)
+    }
+
+    @Test
+    fun readsMissedTurnsAndTheEnd() {
+        val missed = EngineEvent.parse("""{"Missed":[[{"kind":"channel","name":"Lobby"},2]]}""") as EngineEvent.Missed
+        assertEquals(mapOf(Target(Target.Kind.CHANNEL, "Lobby") to 2), missed.counts)
+        assertEquals(EngineEvent.LoginRefused("Invalid"), EngineEvent.parse("""{"LoginRefused":"Invalid"}"""))
+        assertEquals(EngineEvent.Closed("Logged out."), EngineEvent.parse("""{"Closed":"Logged out."}"""))
+        val link = EngineEvent.parse("""{"NeedsLink":{"code":"ABCD-1234"}}""") as EngineEvent.NeedsLink
+        assertEquals("ABCD-1234", link.code)
+        assertEquals("NeedsLink", link.toString())
+        assertEquals(
+            EngineEvent.SecondFactorNeeded(totp = true, problem = null),
+            EngineEvent.parse("""{"SecondFactorNeeded":{"totp":true,"problem":null}}"""),
+        )
+    }
+
+    @Test
+    fun targetsAreWrittenAsCommandsTakeThem() {
+        assertEquals("""{"kind":"contact","name":"kim"}""", Target(Target.Kind.CONTACT, "kim").toJson())
+    }
+
+    @Test
+    fun talkingAndTheChosenConversationAreRead() {
+        val lobby = Target(Target.Kind.CHANNEL, "Lobby")
+        assertEquals(
+            EngineEvent.Talking(true, lobby),
+            EngineEvent.parse("""{"Talking":{"on":true,"to":{"kind":"channel","name":"Lobby"},"scripted":false}}"""),
+        )
+        assertEquals(EngineEvent.Talking(false, null), EngineEvent.parse("""{"Talking":{"on":false,"to":null,"scripted":false}}"""))
+        assertEquals(
+            EngineEvent.TalkTargets(lobby, null),
+            EngineEvent.parse("""{"TalkTargets":{"mode":"Selected","selected":{"kind":"channel","name":"Lobby"},"last_heard":null}}"""),
+        )
+    }
+
+    @Test
+    fun theSortOrderIsRead() {
+        assertEquals(
+            EngineEvent.Sort(SortOrder.NAME, SortOrder.ONLINE_FIRST),
+            EngineEvent.parse("""{"Sort":{"account":"name","here":"online_first"}}"""),
+        )
+        assertEquals(EngineEvent.Sort(SortOrder.RECENT, null), EngineEvent.parse("""{"Sort":{"account":"recent","here":null}}"""))
+        assertEquals("\"online_first\"", SortOrder.ONLINE_FIRST.toJson())
+    }
+
+    @Test
+    fun readsStaffRolesReportsAndChannels() {
+        val connected = EngineEvent.parse(
+            """{"Connected":{"name":"kim","address":"kim@example.org","server":"wss://example.org","role":"moderator","quic":true}}""",
+        ) as EngineEvent.Connected
+        assertEquals(Role.MODERATOR, connected.role)
+        assertEquals(EngineEvent.AdminChanged(null), EngineEvent.parse("""{"AdminChanged":{}}"""))
+        val lists = EngineEvent.parse("""{"Lists":{"channels":[{"name":"Lobby","level":"admin"},{"name":"Team"}],"contacts":[]}}""") as EngineEvent.Lists
+        assertEquals(listOf(Role.ADMIN, null), lists.channels.map { it.level })
+        val admin = (EngineEvent.parse(
+            """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false,"local":true,"local_locked":true,"suspended_until":9}],"bots":[],""" +
+                """"settings":{"signups":"closed","talk_seconds":60,"voice_quality":"high","voice_packet_ms":10,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
+                """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,""" +
+                """"channels":{"public":"admins","private":"nobody","per_account":3,"private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
+                """"reports":[{"id":"019b-4","from":"kim@example.org","about":{"kind":"person","address":"lee@example.org"},""" +
+                """"category":"spam","note":"Every day.","items":[{"item":12}],"channel":"Lobby","at":5,"forwarded_by":"example.net"}],""" +
+                """"report_numbers":[4],"more_reports":2,""" +
+                """"blocked_names":["admins"]}}""",
+        ) as EngineEvent.Admin).state
+        assertEquals(Role.OWNER, admin.accounts.single().role)
+        assertEquals(true, admin.accounts.single().localLocked)
+        assertEquals(9L, admin.accounts.single().suspendedUntil)
+        // Public members not said: 1,000, as a server starts.
+        assertEquals(
+            ChannelRules(ChannelMakers.ADMINS, ChannelMakers.NOBODY, 3, privatePerAccount = 5, privateMembers = 0, publicMembers = 1000, autoJoin = listOf("Lobby")),
+            admin.settings.channels,
+        )
+        val report = admin.reports.single()
+        assertEquals("lee@example.org", report.about.name)
+        assertEquals("spam", report.category)
+        assertEquals("example.net", report.forwardedBy)
+        assertEquals(1, report.items.size)
+        assertEquals(listOf(4), admin.reportNumbers)
+        assertEquals(2, admin.moreReports)
+        // A report about an invite-only channel names its room.
+        assertEquals("r9", ReportAbout("private_channel", room = "r9").name)
+        assertEquals(listOf("admins"), admin.blockedNames)
+        val channels = EngineEvent.parse(
+            """{"ServerChannels":[{"room":"r1","name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1},""" +
+                """{"room":"r2","created_at":2,"members":2,"online":0,"removed":["lee@example.org"]}]}""",
+        ) as EngineEvent.ServerChannels
+        assertEquals(listOf("Lobby", null), channels.channels.map { it.name })
+        assertEquals(listOf("lee@example.org"), channels.channels[1].removed)
+        val staff = EngineEvent.parse(
+            """{"ChannelStaff":{"channel":"Lobby","staff":[{"address":"sam@example.org","name":"Sam","level":"owner"}],"summary":"Owners: Sam."}}""",
+        ) as EngineEvent.ChannelStaff
+        assertEquals(StaffMember("sam@example.org", "Sam", Role.OWNER), staff.staff.single())
+        assertTrue(Role.ADMIN.reaches(Role.MODERATOR) && !Role.MODERATOR.reaches(Role.ADMIN))
+    }
+
+    @Test
+    fun readsChannelKindsAndWhatFederationAdds() {
+        val lists = EngineEvent.parse(
+            """{"Lists":{"channels":[""" +
+                """{"name":"General","online":0,"local":true,"on":"example.org"},""" +
+                """{"name":"#Den@example.net","online":1,"private":true,"on":"example.net","maker":"sam@example.net",""" +
+                """"maker_name":"Sam","nickname":"Choir","asking":2,"guest_until":1700000000,"listener":true},""" +
+                """{"name":"Lobby","online":0,"disconnected":true,"unreachable":true,"listed":"Lobby","no_join_requests":true}],""" +
+                """"contacts":[{"name":"kim@example.net","online":false,"mutual":true,"local_account":true,"unreachable":true}]}}""",
+        ) as EngineEvent.Lists
+        val (general, den, lobby) = lists.channels
+        assertEquals(ChannelKind.LOCAL, general.kind)
+        assertEquals(ChannelKind.PRIVATE, den.kind)
+        assertEquals(ChannelKind.PUBLIC, lobby.kind)
+        assertEquals("Sam", den.makerName)
+        assertEquals("Choir", den.nickname)
+        assertEquals(2, den.asking)
+        assertEquals(1_700_000_000L, den.guestUntil)
+        assertTrue(den.listener && lobby.disconnected && lobby.unreachable && lobby.noJoinRequests)
+        assertTrue(lists.contacts.single().localAccount && lists.contacts.single().unreachable)
+    }
+
+    @Test
+    fun readsTheServersListsTheAccountsReachAndQuestions() {
+        assertEquals(EngineEvent.ServerLists(true), EngineEvent.parse("""{"ServerLists":{"local":true}}"""))
+        assertEquals(
+            EngineEvent.LocalAccount(on = true, locked = true, domain = "example.org"),
+            EngineEvent.parse("""{"LocalAccount":{"on":true,"locked":true,"domain":"example.org"}}"""),
+        )
+        val confirm = EngineEvent.parse(
+            """{"Confirm":{"question":"Join test? One of example.org's public channels.","command":{"JoinLink":"hermod://channel/x"}}}""",
+        ) as EngineEvent.Confirm
+        assertEquals("Join test? One of example.org's public channels.", confirm.question)
+        // The command goes back unchanged, and is never written out.
+        assertEquals("""{"JoinLink":"hermod://channel/x"}""", confirm.command)
+        assertEquals("Confirm", confirm.toString())
+    }
+}

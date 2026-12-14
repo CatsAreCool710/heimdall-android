@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026 Heimdall contributors
-"""Prepares a stable release of Heimdall for Android on dev, as one commit, ready to bring main up to:
+# Copyright (C) 2026 Hermod contributors
+"""Prepares a stable release of Hermod for Android on dev, as one commit, ready to bring main up to:
 
     python tools/release.py 0.1.0
     python tools/release.py 0.1.0 --date 2026-12-20
@@ -129,7 +129,7 @@ def release(version, date):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare a stable release of Heimdall for Android.")
+    parser = argparse.ArgumentParser(description="Prepare a stable release of Hermod for Android.")
     parser.add_argument("version", nargs="?", help="the new version, such as 0.1.0")
     parser.add_argument("--next", action="store_true",
                         help="after a release, start the next version's notes on dev")
