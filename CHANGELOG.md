@@ -16,6 +16,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
+- People who join a channel are handed the keys to its recent history by a member's device, and told what they can read and hear. A channel's Admins choose how far back, in channel settings, and whether guests get it too.
 - After the first login, a setup, as Heidrun's, asks for notifications, the microphone, Nearby devices (Bluetooth), running unrestricted in the background, and push wake-up, one step at a time, explaining each before Android asks. Each step has Not now, which says where to find it later; skipped steps are not asked again at launch. The battery step links to dontkillmyapp.com's page for the phone's maker. Settings > Connection > Setup checklist shows every step, allowed or missing.
 - Turning Start when the phone restarts on without Nearby devices asks for it, saying why first: Android 17 mutes voice from an app started after a restart without it.
 

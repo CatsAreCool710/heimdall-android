@@ -107,6 +107,15 @@
     <string name="channel_admin_keep_guest">Keep as a member</string>
     <string name="channel_admin_take_reports">Members may send reports to the staff</string>
     <string name="channel_admin_take_reports_about">On: members can report what is said here to this channel\'s staff. Off: their reports go to the server\'s staff only. On to start.</string>
+    <string name="channel_admin_newcomers">How far back people who join can read and hear</string>
+    <string name="channel_admin_newcomers_none">Nothing from before they join</string>
+    <string name="channel_admin_newcomers_hour">The last hour</string>
+    <string name="channel_admin_newcomers_day">The last day</string>
+    <string name="channel_admin_newcomers_week">The last week</string>
+    <string name="channel_admin_newcomers_all">All the history the channel keeps</string>
+    <string name="channel_admin_newcomers_about">A member\'s device hands people who join the keys to this much history, never more than the channel and the server keep. A public channel gives the last day to start, an invite-only channel nothing.</string>
+    <string name="channel_admin_guest_history">Guests get it too</string>
+    <string name="channel_admin_guest_history_about">On: guests get the same history as other people who join. Off: a guest gets nothing from before they joined. Off to start.</string>
     <string name="channel_admin_member_invites_about">Who may invite people: members, or only the channel\'s staff. Members may to start.</string>
     <string name="channel_admin_member_invites_on">Members may invite</string>
     <string name="channel_admin_member_invites_off">Only staff invite</string>

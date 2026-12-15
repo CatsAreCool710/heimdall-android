@@ -309,6 +309,10 @@ data class Channel(
     /** Requests to join that wait, told only to its admins and owners. */
     val asking: Int = 0,
     @SerialName("no_join_requests") val noJoinRequests: Boolean = false,
+    /** How far back people who join can read and hear: none, hour, day, week or all; null if not known yet. */
+    @SerialName("newcomer_history") val newcomerHistory: String? = null,
+    /** Guests get the history newcomers get. */
+    @SerialName("guest_history") val guestHistory: Boolean = false,
     /** On its own server only (`&Name`), not reachable from other servers. */
     val local: Boolean = false,
     /** The domain of the server it is on, own or other. */

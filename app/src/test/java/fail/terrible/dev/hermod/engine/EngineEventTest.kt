@@ -144,7 +144,7 @@ class EngineEventTest {
                 """{"name":"General","online":0,"local":true,"on":"example.org"},""" +
                 """{"name":"#Den@example.net","online":1,"private":true,"on":"example.net","maker":"sam@example.net",""" +
                 """"maker_name":"Sam","nickname":"Choir","asking":2,"guest_until":1700000000,"listener":true},""" +
-                """{"name":"Lobby","online":0,"disconnected":true,"unreachable":true,"listed":"Lobby","no_join_requests":true}],""" +
+                """{"name":"Lobby","online":0,"disconnected":true,"unreachable":true,"listed":"Lobby","no_join_requests":true,"newcomer_history":"week","guest_history":true}],""" +
                 """"contacts":[{"name":"kim@example.net","online":false,"mutual":true,"local_account":true,"unreachable":true}]}}""",
         ) as EngineEvent.Lists
         val (general, den, lobby) = lists.channels
@@ -156,6 +156,8 @@ class EngineEventTest {
         assertEquals(2, den.asking)
         assertEquals(1_700_000_000L, den.guestUntil)
         assertTrue(den.listener && lobby.disconnected && lobby.unreachable && lobby.noJoinRequests)
+        assertEquals("week", lobby.newcomerHistory)
+        assertTrue(lobby.guestHistory && !den.guestHistory && den.newcomerHistory == null)
         assertTrue(lists.contacts.single().localAccount && lists.contacts.single().unreachable)
     }
 

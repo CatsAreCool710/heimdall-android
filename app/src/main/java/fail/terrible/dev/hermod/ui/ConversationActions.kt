@@ -81,6 +81,7 @@ import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.engine.ConnectionState
 import fail.terrible.dev.hermod.engine.Target
 import fail.terrible.dev.hermod.ui.kit.Choice
+import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
 import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
 import fail.terrible.dev.hermod.ui.kit.FieldKind
 import fail.terrible.dev.hermod.ui.kit.Heading
@@ -378,6 +379,29 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     checked = !about.noReports,
                     onCheckedChange = { Connection.moderate(channel, buildJsonObject { put("Reports", it) }) },
                     description = stringResource(R.string.channel_admin_take_reports_about),
+                )
+            }
+            if (about != null && may(buildJsonObject { put("NewcomerHistory", "day") })) {
+                // What the rules say, or what the channel's kind gives before they say anything.
+                val now = about.newcomerHistory ?: if (about.private) "none" else "day"
+                ChoiceSetting(
+                    label = stringResource(R.string.channel_admin_newcomers),
+                    choices = listOf(
+                        Choice("none", stringResource(R.string.channel_admin_newcomers_none)),
+                        Choice("hour", stringResource(R.string.channel_admin_newcomers_hour)),
+                        Choice("day", stringResource(R.string.channel_admin_newcomers_day)),
+                        Choice("week", stringResource(R.string.channel_admin_newcomers_week)),
+                        Choice("all", stringResource(R.string.channel_admin_newcomers_all)),
+                    ),
+                    selected = now,
+                    onSelect = { if (it != now) Connection.moderate(channel, buildJsonObject { put("NewcomerHistory", it) }) },
+                )
+                Text(stringResource(R.string.channel_admin_newcomers_about))
+                SwitchRow(
+                    label = stringResource(R.string.channel_admin_guest_history),
+                    checked = about.guestHistory,
+                    onCheckedChange = { Connection.moderate(channel, buildJsonObject { put("GuestHistory", it) }) },
+                    description = stringResource(R.string.channel_admin_guest_history_about),
                 )
             }
             if (about?.private == true && may(buildJsonObject { put("MemberInvites", true) })) {

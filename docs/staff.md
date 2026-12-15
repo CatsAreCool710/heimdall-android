@@ -39,6 +39,15 @@ Then, where your level allows:
 - **Members may send reports to the staff**, on by default: members can
   report what is said in the channel to its staff, as well as to the
   server's.
+- **How far back people who join can read and hear**, for Admins: a
+  drop-down of **Nothing from before they join**, **The last hour**,
+  **The last day**, **The last week** and **All the history the channel
+  keeps**. A public channel gives the last day to start, an invite-only
+  channel nothing. When someone joins, a member's device hands them the
+  keys to that history, and their app says so, as in "Den: you can read
+  and hear the last day of history." **Guests get it too**, off by
+  default, gives guests the same; otherwise a guest gets nothing from
+  before they joined.
 - For an invite-only channel, **Members may invite**, the default, or
   **Only staff invite**.
 - **Public list**, for an invite-only channel's Owners: whether it's on
