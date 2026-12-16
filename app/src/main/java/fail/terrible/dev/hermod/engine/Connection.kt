@@ -418,6 +418,8 @@ object Connection {
             keepTrying = keepTrying,
         )
         session = uniffi.hermod_mobile.startSession(login, Events(++generation))
+        // This phone's history limits: the engine keeps them for the session and its reconnections.
+        historyLimits(Phone.settings.value)
         // Every time, so the server has this phone's push endpoint, if push is on.
         fail.terrible.dev.hermod.push.Push.subscription(context)?.let { pushSubscribe(it) }
         // The service keeps it while Hermod is in the background.
@@ -847,6 +849,13 @@ object Connection {
 
     /** Keep my history for: [keep] is a choice's JSON from `keep_choices`. [ConnectionState.keep] answers. */
     fun setKeep(keep: String) = command("SetKeep", kotlinx.serialization.json.Json.parseToJsonElement(keep))
+
+    /** History on this device: how much the engine keeps of each conversation, and in all. */
+    fun historyLimits(p: fail.terrible.dev.hermod.settings.PhoneSettings) = command("HistoryLimits", buildJsonObject {
+        put("texts", p.historyMessages)
+        put("turns", p.historyVoiceMessages)
+        put("total_bytes", p.historyMegabytes.toLong() shl 20)
+    })
 
     /** A retention as the engine's JSON, for `keep_choices` and `keep_words`. */
     fun retentionJson(r: Retention): String = EngineEvent.json.encodeToString(Retention.serializer(), r)

@@ -38,6 +38,8 @@ import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Hearing
+import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.AccountCircle
@@ -122,6 +124,8 @@ enum class SettingsPage(
     ACCESSIBILITY(R.string.settings_accessibility, summary = R.string.settings_accessibility_summary, icon = Icons.Filled.Accessibility),
     // The account's pages, opened from Account, each about one thing.
     ACCOUNT_PROFILE(R.string.account_profile, ACCOUNT, icon = Icons.Filled.Badge),
+    ACCOUNT_LISTENING(R.string.account_listening, ACCOUNT, summary = R.string.account_listening_summary, icon = Icons.Filled.Hearing),
+    ACCOUNT_HISTORY(R.string.account_history, ACCOUNT, summary = R.string.account_history_summary, icon = Icons.Filled.CloudQueue),
     ACCOUNT_SECURITY(R.string.account_security, ACCOUNT, icon = Icons.Filled.Lock),
     ACCOUNT_DEVICES(R.string.account_devices, ACCOUNT, icon = Icons.Filled.Devices),
     ACCOUNT_INVITES(R.string.account_invites, ACCOUNT, icon = Icons.Filled.PersonAdd),
@@ -151,15 +155,19 @@ internal fun PageRow(page: SettingsPage, open: (SettingsPage) -> Unit) {
  */
 @Composable
 fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
-    var page by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    // The pages opened, in order, by their names: Back goes to the one before, so a door to a page
+    // elsewhere (Output's to Account > Listening) comes back to where it was opened.
+    var trail by rememberSaveable { mutableStateOf("") }
+    val pages = trail.split(',').filter { it.isNotEmpty() }.mapNotNull { n -> SettingsPage.entries.firstOrNull { it.name == n } }
+    val page = pages.lastOrNull()
     // The page just left, whose button on the page above takes the focus, so going back doesn't
     // start the screen reader again from the top.
     var cameFrom by remember { mutableStateOf<SettingsPage?>(null) }
     val back = {
         val from = page
-        if (from != null) { cameFrom = from; page = from.parent } else onBack()
+        if (from != null) { cameFrom = from; trail = pages.dropLast(1).joinToString(",") { it.name } } else onBack()
     }
-    val open = { p: SettingsPage -> cameFrom = null; page = p }
+    val open = { p: SettingsPage -> cameFrom = null; trail = (pages + p).joinToString(",") { it.name } }
     LaunchedEffect(Unit) { EngineAudio.load() }
     val shown = page
     PagedScreen(stringResource(shown?.title ?: R.string.settings_title), shown, back) {
@@ -168,13 +176,15 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 null -> SettingsPage.entries.filter { it.parent == null }.forEach { p -> PageRow(p, open) }
                 SettingsPage.ACCOUNT -> AccountPage(state, open)
                 SettingsPage.ACCOUNT_PROFILE -> ProfilePage(state)
+                SettingsPage.ACCOUNT_LISTENING -> ListeningPage(state)
+                SettingsPage.ACCOUNT_HISTORY -> ServerHistoryPage(state)
                 SettingsPage.ACCOUNT_SECURITY -> SecurityPage(state)
                 SettingsPage.ACCOUNT_DEVICES -> DevicesPage(state)
                 SettingsPage.ACCOUNT_INVITES -> InvitesPage(state)
                 SettingsPage.TALKING -> TalkingPage()
                 SettingsPage.INPUT -> InputPage()
-                SettingsPage.OUTPUT -> OutputPage()
-                SettingsPage.HISTORY -> HistoryPage()
+                SettingsPage.OUTPUT -> OutputPage(open)
+                SettingsPage.HISTORY -> HistoryPage(state, open)
                 SettingsPage.ACCESSIBILITY -> AccessibilityPage()
                 SettingsPage.SOUNDS -> SoundsPage(open)
                 SettingsPage.SOUNDS_TALKING, SettingsPage.SOUNDS_CONNECTION, SettingsPage.SOUNDS_MESSAGES -> SoundGroupPage(shown)
@@ -389,7 +399,7 @@ private fun InputPage() {
 
 /** What plays: where and how loud, deafening, and how others are heard while you talk. */
 @Composable
-private fun OutputPage() {
+private fun OutputPage(open: (SettingsPage) -> Unit) {
     val ctx = LocalContext.current
     val s by Phone.settings.collectAsState()
     val e by EngineAudio.settings.collectAsState()
@@ -415,11 +425,14 @@ private fun OutputPage() {
         description = stringResource(R.string.settings_deafen_about),
     )
     Heading(stringResource(R.string.settings_group_hearing))
-    SwitchRow(
-        label = stringResource(R.string.settings_play_missed),
-        checked = Connection.state.collectAsState().value.playMissed,
-        onCheckedChange = { Connection.setPlayMissed(it) },
-        description = stringResource(R.string.settings_play_missed_about),
+    // The account's, kept in Account > Listening: a door to it, saying what it is now.
+    SectionRow(
+        label = stringResource(
+            if (Connection.state.collectAsState().value.playMissed) R.string.settings_play_missed_door_on else R.string.settings_play_missed_door_off,
+        ),
+        onClick = { open(SettingsPage.ACCOUNT_LISTENING) },
+        summary = stringResource(R.string.settings_door_listening),
+        takeFocus = LocalCameFrom.current == SettingsPage.ACCOUNT_LISTENING,
     )
 
     ChoiceSetting(
@@ -642,26 +655,80 @@ private fun AccessibilityPage() {
     )
 }
 
-/** The history kept on this phone. */
+/**
+ * History on this device: how much this phone keeps of its conversations, as the desktop's limits,
+ * and deleting all of it. How long the server keeps history is the account's, in Account > History
+ * on the server: a door to it, saying what it is now.
+ */
 @Composable
-private fun HistoryPage() {
+private fun HistoryPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
+    val ctx = LocalContext.current
+    val p by Phone.settings.collectAsState()
     Text(stringResource(R.string.history_about))
-    KeepMyHistoryFor(Connection.state.collectAsState().value.keep)
+    fun limit(change: (fail.terrible.dev.hermod.settings.PhoneSettings) -> fail.terrible.dev.hermod.settings.PhoneSettings) {
+        Phone.update(ctx, change)
+        Connection.historyLimits(Phone.settings.value)
+    }
+    KitNumberField(
+        value = p.historyMessages, range = 1..1_000_000, label = stringResource(R.string.history_most_messages),
+        onCommit = { v -> limit { it.copy(historyMessages = v) } },
+    )
+    KitNumberField(
+        value = p.historyVoiceMessages, range = 1..100_000, label = stringResource(R.string.history_most_voice),
+        onCommit = { v -> limit { it.copy(historyVoiceMessages = v) } },
+    )
+    KitNumberField(
+        value = p.historyMegabytes, range = 1..100_000, label = stringResource(R.string.history_most_megabytes),
+        onCommit = { v -> limit { it.copy(historyMegabytes = v) } },
+    )
     AskFirstButton(
         icon = Icons.Filled.DeleteForever, label = stringResource(R.string.history_clear_all),
         question = stringResource(R.string.history_clear_all_body),
         confirmLabel = stringResource(R.string.clear_button),
         onConfirm = { Connection.clearHistory(null) },
     )
+    SectionRow(
+        label = stringResource(R.string.keep_door, keepNow(state.keep)),
+        onClick = { open(SettingsPage.ACCOUNT_HISTORY) },
+        summary = stringResource(R.string.keep_door_where),
+        takeFocus = LocalCameFrom.current == SettingsPage.ACCOUNT_HISTORY,
+    )
+}
+
+/** What Keep on the server for is set to, in the engine's words, or that it is not known yet. */
+@Composable
+private fun keepNow(keep: EngineEvent.Keep?): String =
+    keep?.let { uniffi.hermod_mobile.keepWords(Connection.retentionJson(it.keep), false) } ?: stringResource(R.string.keep_unknown)
+
+/** Account > Listening: what the account does with what you missed, on every device. */
+@Composable
+private fun ListeningPage(state: ConnectionState) {
+    SwitchRow(
+        label = stringResource(R.string.settings_play_missed),
+        checked = state.playMissed,
+        onCheckedChange = { Connection.setPlayMissed(it) },
+        description = stringResource(R.string.settings_play_missed_about),
+    )
+    // Download voice messages (Off / Wi-Fi only / Always) goes here, as a pair: your account's,
+    // then "On this phone" with Same as your account first. Added with the work that downloads
+    // voice messages ahead of playing them.
+    var listening by rememberSaveable { mutableStateOf(false) }
+    KitButton(icon = Icons.Filled.Hearing, label = stringResource(R.string.menu_listening), onClick = { listening = true })
+    if (listening) ListeningDialog(state) { listening = false }
+}
+
+/** Account > History on the server: Keep on the server for, and the most the server keeps. */
+@Composable
+private fun ServerHistoryPage(state: ConnectionState) {
+    KeepOnTheServerFor(state.keep)
 }
 
 /**
- * Keep my history for: the engine's choices within what the server keeps, each named in its
+ * Keep on the server for: the engine's choices within what the server keeps, each named in its
  * words. The server confirms a change, and every device of the account says it.
  */
 @Composable
-private fun KeepMyHistoryFor(keep: EngineEvent.Keep?) {
-    Heading(stringResource(R.string.keep_history))
+private fun KeepOnTheServerFor(keep: EngineEvent.Keep?) {
     if (keep == null) {
         Text(stringResource(R.string.keep_history_logged_out))
         return
@@ -680,7 +747,12 @@ private fun KeepMyHistoryFor(keep: EngineEvent.Keep?) {
         { v -> if (retention(v) != keep.keep) Connection.setKeep(v) },
     )
     Text(stringResource(R.string.keep_history_about))
+    Text(stringResource(R.string.keep_most, mostWords(keep.most)))
 }
+
+/** What the server keeps at most, as a phrase within a sentence. */
+internal fun mostWords(most: Retention): String =
+    uniffi.hermod_mobile.keepWords(Connection.retentionJson(most), false).replaceFirstChar { it.lowercase() }
 
 @Composable
 private fun ConnectionPage(open: (SettingsPage) -> Unit) {

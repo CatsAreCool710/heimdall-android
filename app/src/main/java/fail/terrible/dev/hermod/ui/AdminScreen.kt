@@ -572,10 +572,10 @@ private fun ServerSettingsPage(now: ServerSettings) {
     var name by rememberSaveable(now) { mutableStateOf(now.name.orEmpty()) }
     var signups by rememberSaveable(now) { mutableStateOf(now.signups) }
     var talk by rememberSaveable(now) { mutableIntStateOf(now.talkSeconds) }
-    var textDays by rememberSaveable(now) { mutableIntStateOf(now.history.textDays) }
-    var textCount by rememberSaveable(now) { mutableIntStateOf(now.history.textCount) }
-    var voiceHours by rememberSaveable(now) { mutableIntStateOf(now.history.voiceHours) }
-    var voiceCount by rememberSaveable(now) { mutableIntStateOf(now.history.voiceCount) }
+    var textDays by rememberSaveable(now) { mutableIntStateOf(now.history.textDays.asInt()) }
+    var textCount by rememberSaveable(now) { mutableIntStateOf(now.history.textCount.asInt()) }
+    var voiceHours by rememberSaveable(now) { mutableIntStateOf(now.history.voiceHours.asInt()) }
+    var voiceCount by rememberSaveable(now) { mutableIntStateOf(now.history.voiceCount.asInt()) }
     var members by rememberSaveable(now) { mutableStateOf(now.invites.members) }
     var inviteDays by rememberSaveable(now) { mutableIntStateOf(now.invites.days) }
     var perMember by rememberSaveable(now) { mutableIntStateOf(now.invites.perMember) }
@@ -674,10 +674,10 @@ private fun ServerSettingsPage(now: ServerSettings) {
             if (talk != now.talkSeconds) put("talk_seconds", talk)
             if (voiceQuality != now.voiceQuality) put("voice_quality", EngineEvent.json.encodeToJsonElement(VoiceQuality.serializer(), voiceQuality))
             if (voicePacketMs != now.voicePacketMs) put("voice_packet_ms", voicePacketMs)
-            if (textDays != now.history.textDays) put("text_days", textDays)
-            if (textCount != now.history.textCount) put("text_count", textCount)
-            if (voiceHours != now.history.voiceHours) put("voice_hours", voiceHours)
-            if (voiceCount != now.history.voiceCount) put("voice_count", voiceCount)
+            if (textDays.toLong() != now.history.textDays) put("text_days", textDays)
+            if (textCount.toLong() != now.history.textCount) put("text_count", textCount)
+            if (voiceHours.toLong() != now.history.voiceHours) put("voice_hours", voiceHours)
+            if (voiceCount.toLong() != now.history.voiceCount) put("voice_count", voiceCount)
             if (members != now.invites.members) put("members_invite", members)
             if (inviteDays != now.invites.days) put("invite_days", inviteDays)
             if (perMember != now.invites.perMember) put("invites_per_member", perMember)
@@ -827,3 +827,6 @@ private fun StaffAccountDialog(who: String, said: String, onDismiss: () -> Unit)
         }
     }
 }
+
+/** A retention's number as the fields take it: "as long as the server allows" is the most they hold. */
+private fun Long.asInt(): Int = coerceAtMost(Int.MAX_VALUE.toLong()).toInt()

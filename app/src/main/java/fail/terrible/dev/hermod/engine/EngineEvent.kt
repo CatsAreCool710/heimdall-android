@@ -758,13 +758,16 @@ data class InviteInfo(
 private class InviteCreatedBody(val invite: InviteInfo, val code: String, val link: String)
 
 
-/** How long history is kept: days and count of text messages, hours and count of voice messages. */
+/**
+ * How long history is kept: days and count of text messages, hours and count of voice messages.
+ * Each is a u32 in the engine, whose most (4294967295, as long as the server allows) is past an Int.
+ */
 @Serializable
 data class Retention(
-    @SerialName("text_days") val textDays: Int,
-    @SerialName("text_count") val textCount: Int,
-    @SerialName("voice_hours") val voiceHours: Int,
-    @SerialName("voice_count") val voiceCount: Int,
+    @SerialName("text_days") val textDays: Long,
+    @SerialName("text_count") val textCount: Long,
+    @SerialName("voice_hours") val voiceHours: Long,
+    @SerialName("voice_count") val voiceCount: Long,
 )
 
 @Serializable

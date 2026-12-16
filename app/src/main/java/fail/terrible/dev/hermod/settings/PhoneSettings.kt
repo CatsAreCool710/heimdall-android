@@ -77,6 +77,10 @@ data class PhoneSettings(
     val flashScreen: Boolean = false,
     /** The camera light blinks twice for one. */
     val cameraLight: Boolean = false,
+    /** History on this device: the most messages and voice messages kept per conversation, and the most space in all. */
+    val historyMessages: Int = 10_000,
+    val historyVoiceMessages: Int = 1_000,
+    val historyMegabytes: Int = 200,
 )
 
 /** Who reads messages aloud: the screen reader, in its voice, or Android's text-to-speech. */
