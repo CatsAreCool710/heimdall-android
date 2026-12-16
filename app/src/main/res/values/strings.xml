@@ -135,7 +135,6 @@
     <string name="play_missed">Play %1$d missed</string>
     <string name="stop_playing">Stop playing</string>
     <string name="mute">Mute notifications</string>
-    <string name="unmute">Unmute notifications</string>
     <string name="history_empty">No messages yet.</string>
     <string name="reply">Reply</string>
     <string name="play">Play</string>
@@ -210,4 +209,28 @@
     <string name="volume_pair_same">Your account: %1$d%%. On this phone: same as your account.</string>
     <string name="volume_pair_own">Your account: %1$d%%. On this phone: %2$d%%, its own.</string>
     <string name="ok">OK</string>
+    <string name="conversation_settings">Conversation settings</string>
+    <string name="conversation_settings_menu">Conversation settings…</string>
+    <string name="conversation_settings_of">Conversation settings for %1$s</string>
+    <string name="conversation_settings_gone">%1$s is no longer in your lists.</string>
+    <string name="cs_on_the_list">On the list</string>
+    <string name="cs_pinned_account">Pinned, your account</string>
+    <string name="cs_pinned_account_about">For your account, on every device. Pinned conversations come first.</string>
+    <string name="cs_pinned_here">Pinned on this phone</string>
+    <string name="cs_pin_same_pinned">Same as your account (pinned)</string>
+    <string name="cs_pin_same_unpinned">Same as your account (not pinned)</string>
+    <string name="cs_pin_here">Pinned, on this phone only</string>
+    <string name="cs_unpin_here">Not pinned, on this phone only</string>
+    <string name="cs_notifications">Notifications</string>
+    <string name="cs_mute_about">No notifications, and no messages read aloud, from this conversation. Voice still plays.</string>
+    <string name="cs_read_aloud">Read messages aloud</string>
+    <string name="read_aloud_default_on">Use the default (now on)</string>
+    <string name="read_aloud_default_off">Use the default (now off)</string>
+    <string name="cs_voice">Voice</string>
+    <string name="cs_voice_muted_about">Hear nothing from this conversation. Messages and notifications still come.</string>
+    <string name="cs_history">History</string>
+    <string name="cs_keep_now">Keep on the server for: %1$s</string>
+    <string name="cs_keep_by_admins">Keep on the server for: %1$s, set by the channel\'s Admins</string>
+    <string name="cs_keep_about">How long the server keeps this conversation\'s messages and voice messages for members who are away. For a contact, the shorter of your two choices counts; your account\'s Keep on the server for still applies, and your devices keep their own history whatever this says.</string>
+    <string name="cs_clear_here">Delete this conversation\'s history on this phone</string>
 </resources>

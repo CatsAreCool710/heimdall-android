@@ -161,7 +161,6 @@
     <string name="contact_request_decline">Decline</string>
     <string name="contact_request_decline_named">Decline %1$s</string>
     <string name="conversation_channel_admin">Manage channel…</string>
-    <string name="conversation_clear">Delete history…</string>
     <string name="conversation_invite">Invite someone…</string>
     <string name="conversation_link">Invite link…</string>
     <string name="conversation_links">Invite links…</string>
@@ -224,14 +223,12 @@
     <string name="contact_links_revoke_ask">Revoke contact link %1$d? Nobody new can send you a contact request with it. Your contacts stay.</string>
     <string name="contact_links_revoke_all_ask">Revoke every contact link? Nobody new can send you a contact request with them. Your contacts stay.</string>
     <string name="conversation_nudge">Nudge</string>
-    <string name="conversation_read_aloud">Read messages aloud…</string>
     <string name="conversation_remove">Remove contact…</string>
     <string name="conversation_leave">Leave channel…</string>
     <string name="conversation_solo">Solo</string>
     <string name="conversation_unsolo">End solo</string>
     <string name="conversation_verify">Verify…</string>
     <string name="conversation_voice_off">Mute voice</string>
-    <string name="conversation_voice_on">Unmute voice</string>
     <string name="conversation_who">Who can hear</string>
     <string name="field_needed">Fill this in first.</string>
     <string name="history_about">On this phone only: how much it keeps of your conversations, encrypted. Older items go first when a limit is reached. There is no time limit: what the server keeps does not change what this phone keeps.</string>
@@ -324,6 +321,7 @@
     <string name="keep_door">Keep on the server for, for your account: %1$s</string>
     <string name="keep_door_where">Change it in Account, History on the server</string>
     <string name="keep_unknown">not known until you are connected</string>
+    <string name="keep_changed_of">%1$s: Keep on the server for is now %2$s.</string>
     <string name="keep_history_logged_out">Log in to choose how long the server keeps your history.</string>
     <string name="new_channel_talk_limit">Talk time limit, in seconds</string>
     <string name="new_channel_talk_limit_about">0 uses the server\'s limit.</string>
@@ -336,10 +334,8 @@
     <string name="qr_code_of">QR code: %1$s</string>
     <string name="qr_scan">Scan a QR code</string>
     <string name="qr_scan_prompt">Point the camera at the QR code</string>
-    <string name="read_aloud_default">Use app setting</string>
     <string name="read_aloud_off">Never</string>
     <string name="read_aloud_on">Always</string>
-    <string name="read_aloud_title">Read %1$s\'s messages aloud</string>
     <string name="remove_button">Remove</string>
     <string name="remove_contact_body">They are removed from your contacts on all your devices.</string>
     <string name="remove_title">Remove %1$s?</string>

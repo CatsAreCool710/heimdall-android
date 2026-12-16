@@ -8,11 +8,10 @@ import fail.terrible.dev.hermod.engine.contact
 import fail.terrible.dev.hermod.engine.find
 import androidx.compose.material.icons.filled.Close
 import fail.terrible.dev.hermod.ui.kit.IconMenuItem
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.runtime.remember
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -111,12 +110,16 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     item(whoFor)?.let { it ->
         ReactionDetailsSheet(it, whoShown, onSelect = { whoShown = it }, onDismiss = { whoFor = null })
     }
-    var volumeOpen by rememberSaveable(target) { mutableStateOf(false) }
     var action by rememberSaveable(target) { mutableStateOf<ConversationAction?>(null) }
     action?.let { ConversationActionDialog(it, state, target, name, onDismiss = { action = null }) }
-    if (volumeOpen) volumes(state, target)?.let { (account, here) ->
-        VolumeDialog(name, target, account, here, onDismiss = { volumeOpen = false })
+    // Conversation settings, a page over the conversation; Back returns here, to its button.
+    var settingsOpen by rememberSaveable(target) { mutableStateOf(false) }
+    var settingsLeft by remember(target) { mutableStateOf(false) }
+    if (settingsOpen) {
+        ConversationSettingsScreen(state, target, name) { settingsOpen = false; settingsLeft = true }
+        return
     }
+    val settingsLabel = stringResource(R.string.conversation_settings)
     // Opens at the newest, and follows new items.
     LaunchedEffect(target, state.history.size) {
         if (state.history.isNotEmpty()) list.scrollToItem(state.history.lastIndex)
@@ -133,25 +136,21 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                     }
                 },
                 actions = {
+                    // Actions first, then the conversation's settings, as TalkBack reaches them.
                     ActionsMenuButton(stringResource(R.string.conversation_options)) { close ->
                         if (missed > 0) {
                             IconMenuItem(stringResource(R.string.play_missed, missed), Icons.Filled.PlayArrow) { close(); Connection.playMissed(target) }
                         }
                         IconMenuItem(stringResource(R.string.stop_playing), Icons.Filled.Stop) { close(); Connection.stopPlaying() }
-                        val muted = isMuted(state, target)
-                        IconMenuItem(
-                            stringResource(if (muted) R.string.unmute else R.string.mute),
-                            if (muted) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff,
-                        ) { close(); Connection.setMuted(target, !muted) }
-                        if (volumes(state, target) != null) {
-                            IconMenuItem(stringResource(R.string.volume_menu), Icons.AutoMirrored.Filled.VolumeUp) { close(); volumeOpen = true }
-                        }
-                        pinFlags(state, target)?.let { (pinned, local) ->
-                            for ((label, act) in pinActions(target, pinned, local)) {
-                                IconMenuItem(label, Icons.Filled.PushPin) { close(); act() }
-                            }
+                        if (state.find(target) != null) {
+                            IconMenuItem(stringResource(R.string.conversation_settings_menu), Icons.Filled.Tune) { close(); settingsOpen = true }
                         }
                         ConversationMenuItems(state, target, close) { action = it }
+                    }
+                    if (state.find(target) != null) {
+                        IconButton(onClick = { settingsLeft = false; settingsOpen = true }, modifier = rememberReturnFocus(settingsLeft).focusHighlight()) {
+                            Icon(Icons.Filled.Tune, contentDescription = settingsLabel)
+                        }
                     }
                 },
             )
@@ -259,12 +258,3 @@ internal fun conversationName(res: android.content.res.Resources, state: Connect
     } ?: target.name
 }
 
-private fun isMuted(state: ConnectionState, target: Target): Boolean = state.find(target)?.muted ?: false
-
-/** A conversation's volumes (the account's, this phone's), or null when it is not in the lists. */
-internal fun volumes(state: ConnectionState, target: Target): Pair<Int?, Int?>? =
-    state.find(target)?.let { it.volume to it.localVolume }
-
-/** A conversation's pins (the account's, this phone's), or null when it is not in the lists. */
-internal fun pinFlags(state: ConnectionState, target: Target): Pair<Boolean, Boolean?>? =
-    state.find(target)?.let { it.pinned to it.localPinned }

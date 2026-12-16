@@ -626,6 +626,9 @@ object Connection {
     fun setVoiceMuted(t: Target, muted: Boolean) = command("SetVoiceMuted", pair(t, JsonPrimitive(muted)))
     fun setReadAloud(t: Target, on: Boolean?) = command("SetReadAloud", pair(t, JsonPrimitive(on)))
 
+    /** A conversation's Keep on the server for: a contact's for both sides, a channel's as its Admin. */
+    fun setRetention(t: Target, r: Retention) = command("SetRetention", pair(t, EngineEvent.json.encodeToJsonElement(Retention.serializer(), r)))
+
     /** Asks who can hear [t]; it comes as [ConnectionState.audience]. */
     fun whoCanHear(t: Target) {
         mutableState.update { it.copy(audience = null) }
@@ -850,6 +853,14 @@ object Connection {
     /** Keep my history for: [keep] is a choice's JSON from `keep_choices`. [ConnectionState.keep] answers. */
     fun setKeep(keep: String) = command("SetKeep", kotlinx.serialization.json.Json.parseToJsonElement(keep))
 
+    /** Says a conversation's Keep on the server for changed: "Kim: Keep on the server for is now a week of messages, a day of voice." */
+    private fun keepChanged(s: ConnectionState, conversation: Target, retention: Retention) {
+        val c = appContext ?: return
+        val name = fail.terrible.dev.hermod.ui.conversationName(c.resources, s, conversation)
+        val words = uniffi.hermod_mobile.keepWords(retentionJson(retention), false).replaceFirstChar { it.lowercase() }
+        say(c.getString(fail.terrible.dev.hermod.R.string.keep_changed_of, name, words))
+    }
+
     /** History on this device: how much the engine keeps of each conversation, and in all. */
     fun historyLimits(p: fail.terrible.dev.hermod.settings.PhoneSettings) = command("HistoryLimits", buildJsonObject {
         put("texts", p.historyMessages)
@@ -988,7 +999,10 @@ object Connection {
                 is EngineEvent.Motd -> s.copy(motd = event.text.orEmpty())
                 is EngineEvent.Invites -> s.copy(invites = event.invites)
                 is EngineEvent.InviteCreated -> s.copy(newInvite = ConnectionState.NewInvite(event.code, event.link))
-                is EngineEvent.RetentionOf -> s.copy(retention = s.retention + (event.conversation to event.retention))
+                is EngineEvent.RetentionOf -> s.copy(retention = s.retention + (event.conversation to event.retention)).also {
+                    // Said only when it just changed, not each time a conversation opens.
+                    if (event.changed) later { keepChanged(s, event.conversation, event.retention) }
+                }
                 is EngineEvent.Keep -> s.copy(keep = event).also {
                     // Said on every device of the account, when one of them changed it.
                     if (event.changed) later { say(uniffi.hermod_mobile.keepWords(retentionJson(event.keep), true)) }
