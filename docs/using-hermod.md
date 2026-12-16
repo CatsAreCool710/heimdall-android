@@ -22,9 +22,39 @@ conversations have unread messages or missed voice messages; on
 **Requests**, how many invitations and requests are waiting. Each tab
 keeps its place in its list when you switch to another.
 
-The first line of **Contacts** and the channel tabs says how many are
-online, such as "3 with people online" or "nobody online", and how many
-voice messages you've missed there.
+With a screen reader, the top bar comes first, then the tabs, though they
+are at the bottom of the screen, then the list, so you reach the tabs
+without going through every row.
+
+On **Contacts** and the channel tabs, in order:
+
+1. **Sort and show**, in the top bar, before **More options**. Its name
+   says how the list is now, such as "Sort and show, most recent first".
+   It opens a sheet with:
+   - **Sort by**: **Most recent first**, **By name**, **Online first, then
+     by name**, or **In the order added**. Pinned conversations always
+     come first.
+   - **Show**: **All**, or **Online only**: conversations with someone
+     online.
+   - **Use this order on this phone only**: off, **Sort by** changes your
+     account's order, on every device; on, this phone keeps an order of
+     its own, starting from your account's. Turning it off follows your
+     account again. Hermod says which changed, such as "Sorted by name,
+     on this phone only."
+   - **Done**.
+2. The filter chips, **All** and **Online**, which do the same as
+   **Show**. A filter is a view, not a setting: each tab has its own, it
+   lasts until you change it or Hermod starts again, and the open
+   conversation is never hidden. Changing it says, for example, "Showing
+   online only in Contacts. 3 conversations." With nobody online, the
+   list says so, with **Show all**.
+3. A heading with the tab's name, and the filter when there is one, such
+   as "Contacts, online only".
+4. A line saying how many are online, such as "3 with people online" or
+   "nobody online", and how many voice messages you've missed there.
+5. The conversations.
+
+**Requests** has no **Sort and show**: it lists what waits, newest first.
 
 ### Kinds of channel
 
@@ -119,9 +149,6 @@ every tab, in this order:
   app are asked about the same way, once you're logged in.
 - **Share a contact link…** and **Contact links…**, on **Contacts**: see
   [contact links](#contact-links).
-- **Sort conversations…**, on **Contacts** and the channel tabs: in the
-  order added, by name, online first, or most recent first, on this phone
-  or on every device.
 - **Status…**: Available, Away, Busy (no notifications) or Invisible
   (shown as offline, but you still hear and can be heard), and a status
   message.
@@ -182,7 +209,8 @@ screen, has:
 
 A conversation has, from top to bottom:
 
-1. **Back** (on a narrow screen) and **Conversation options**.
+1. **Back** (on a narrow screen), **Conversation options** and
+   **Conversation settings**.
 2. The history: messages and voice messages, oldest first, newest at the
    bottom. "No messages yet." when there are none.
 3. **Message to** the conversation, with **Insert emoji**, and **Send**.
@@ -219,8 +247,13 @@ opens a sheet with:
 - a row of quick reactions, and **Custom reaction** for any emoji or word;
 - **Reply**, **Play**, **Copy**;
 - **See who reacted**;
+- **Mark heard** or **Mark unheard**, for a voice message;
 - **Report**, for someone else's message: see
-  [reporting](#reporting-someone).
+  [reporting](#reporting-someone);
+- **Delete from this phone**;
+- **Delete for everyone…**, for your own messages, and anyone's for a
+  channel's staff: the server deletes it, and others' devices stop
+  showing it. Hermod asks first.
 
 While replying, the field says **Replying to** and the message, with
 **Cancel reply**.
@@ -231,22 +264,17 @@ arrive, such as "Kim in Lobby: on my way"; see
 
 ### Conversation options
 
+**Conversation options** holds what you can do in the conversation. Its
+settings are in **Conversation settings**.
+
 - **Play** and the number missed, or **Stop playing**: plays the voice
   messages you missed, in order, at the speed set in **Settings** >
   **Output**.
-- **Mute notifications** or **Unmute notifications**: no notifications or
-  read-aloud messages from this conversation. Voice still plays.
-- **Volume**: this conversation's volume, on all your devices or on this
-  phone only.
-- The pin actions, as on the tabs.
+- **Conversation settings…**: see [below](#conversation-settings).
 - **Nudge**: a short buzz and sound on their phone.
 - **Who can hear**: who's in the conversation, who's online, who's
   verified, and anyone who isn't your contact. Each person has a
   **Verify** button: see [verifying](#verifying-someone).
-- **Mute voice** or **Unmute voice**: hear nothing from this conversation;
-  messages and notifications still come.
-- **Read messages aloud…**: always, never, or as the app setting says, for
-  this conversation.
 - For a contact: **Verify…**, **Report…** and **Block…**: see
   [blocking](settings.md#privacy). **Solo** hears only this contact, and
   **End solo** hears everyone again. Solo is for contacts; a channel is
@@ -254,11 +282,9 @@ arrive, such as "Kim in Lobby: on my way"; see
 - For a channel: **Disconnect** or **Connect again**: you stay a member,
   and hear nothing from it while it's disconnected. Its messages still
   arrive.
-- For a channel: **Invite link…**, **Invite links…**, **Invite
-  someone…**, **Nickname…**, **Report…**, and for its staff **Reports to
-  the staff…** and **Manage channel…**.
-- **Delete history…**: deletes this conversation's history from this phone
-  only. Other people keep their copies.
+- For a channel: **Invite link…**, **Invite links…**, **Report…**,
+  **Invite someone…**, and for its staff **Reports to the staff…** and
+  **Manage channel…**.
 - **Remove contact…** or **Leave channel…**. Leaving a channel asks
   first, saying what it means. The last member of a private channel
   deletes it by leaving. An Owner who is the last in a public channel
@@ -266,6 +292,48 @@ arrive, such as "Kim in Lobby: on my way"; see
   others are in chooses **Make someone else the Owner, then leave**, and
   then who, or **Delete channel**: a channel never loses its last Owner.
   You stay on its staff list until the new Owner takes you off.
+
+### Conversation settings
+
+**Conversation settings**, beside **Conversation options** and in it, is
+one page of the conversation's own settings. Each change is made at once,
+and Hermod says what changed.
+
+- **On the list**:
+  - **Pinned, your account**: on every device of yours. Pinned
+    conversations come first.
+  - **Pinned on this phone**: **Same as your account**, **Pinned, on this
+    phone only**, or **Not pinned, on this phone only**.
+  - For a channel, **Nickname…**: see [nicknames](#nicknames).
+- **Notifications**:
+  - **Mute notifications**: no notifications or read-aloud messages from
+    this conversation. Voice still plays.
+  - **Read messages aloud**: **Use the default**, which says what the
+    setting in **Settings > Accessibility** is now, **Always**, or
+    **Never**.
+- **Voice**:
+  - **Mute voice**: hear nothing from this conversation; messages and
+    notifications still come.
+  - **Volume**: says both volumes, and opens them as a pair: **Volume,
+    your account**, on all your devices, then **Volume on this phone**:
+    **Same as your account** or **Its own volume on this phone**, with
+    its own slider. Hermod says which changed, such as "Kim: volume 80% on
+    this phone, whatever your account says (100%)."
+- **History**:
+  - **Keep on the server for**: how long the server keeps this
+    conversation's messages and voice messages for members who are away,
+    with the same choices as your account's, within what your server
+    keeps. For a contact, the shorter of your two choices counts. A
+    channel's is set by its Admins and Owners; others see it, with "set by
+    the channel's Admins". Your account's **Keep on the server for** still
+    applies. When it changes, Hermod says so, such as "Kim: Keep on the
+    server for is now a week of messages, a day of voice."
+  - **Delete this conversation's history on this phone**: Other people
+    keep their copies. Hermod asks first.
+
+The row's actions on the tabs pin and unpin it too: **Pin on every
+device** or **Unpin on every device**, and **Pin on this phone**, **Unpin
+on this phone** or **Same pin as your account**.
 
 ### Invite links
 
