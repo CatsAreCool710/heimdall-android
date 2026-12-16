@@ -83,6 +83,8 @@ import fail.terrible.dev.hermod.engine.Target
 import fail.terrible.dev.hermod.ui.kit.Choice
 import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
 import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
+import fail.terrible.dev.hermod.ui.kit.ChoiceDialog
+import androidx.compose.runtime.collectAsState
 import fail.terrible.dev.hermod.ui.kit.FieldKind
 import fail.terrible.dev.hermod.ui.kit.Heading
 import fail.terrible.dev.hermod.ui.kit.InfoDialog
@@ -195,15 +197,77 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
             onConfirm = { Connection.clearHistory(target); onDismiss() },
             onDismiss = onDismiss,
         )
-        ConversationAction.REMOVE -> ConfirmDialog(
-            title = stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.leave_title else R.string.remove_title, name),
-            body = stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.remove_channel_body else R.string.remove_contact_body),
-            confirmLabel = stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.leave_button else R.string.remove_button),
+        ConversationAction.REMOVE -> if (target.kind == Target.Kind.CHANNEL) {
+            LeaveChannelDialog(target, name, onDismiss)
+        } else ConfirmDialog(
+            title = stringResource(R.string.remove_title, name),
+            body = stringResource(R.string.remove_contact_body),
+            confirmLabel = stringResource(R.string.remove_button),
             onConfirm = { Connection.remove(target); onDismiss() },
             onDismiss = onDismiss,
         )
     }
 }
+
+/**
+ * Leaving a channel: asks the engine what leaving means first, then puts that question. The
+ * last member of an invite-only channel leaves and deletes it; an Owner who is the last in a
+ * public channel leaves it or deletes it; the only Owner of a channel others are in makes one
+ * of them its Owner, chosen from a list, and then leaves, or deletes it. Nothing shows until
+ * the engine answers, which is at once.
+ */
+@Composable
+private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Unit) {
+    val channel = target.name
+    LaunchedEffect(channel) { Connection.askLeaving(channel) }
+    val leaving by Connection.leaving.collectAsState()
+    val info = leaving?.takeIf { it.channel == channel } ?: return
+    val done = { Connection.leavingAnswered(); onDismiss() }
+    var step by remember { mutableStateOf(LeaveStep.ASK) }
+    val leave = { Connection.remove(target); done() }
+    val delete = DialogAction(stringResource(R.string.channel_delete), destructive = true) { step = LeaveStep.DELETE }
+    when (step) {
+        LeaveStep.DELETE -> ConfirmDialog(
+            title = stringResource(R.string.channel_delete_named, name),
+            body = stringResource(R.string.ask_delete_channel, name),
+            confirmLabel = stringResource(R.string.channel_delete),
+            onConfirm = { Connection.deleteChannel(channel); done() },
+            onDismiss = done,
+        )
+        LeaveStep.OWNER -> ChoiceDialog(
+            title = stringResource(R.string.leave_owner_title, name),
+            onDismiss = done,
+            choices = info.members.map { m ->
+                val said = if (m.name == m.address) m.name else stringResource(R.string.leave_owner_member, m.name, m.address)
+                DialogAction(said) { Connection.handOver(channel, m.address); done() }
+            },
+        ) { Text(stringResource(R.string.leave_owner_body, name)) }
+        LeaveStep.ASK -> when (info.kind) {
+            "hand_over" -> ChoiceDialog(
+                title = stringResource(R.string.leave_title, name),
+                onDismiss = done,
+                choices = listOf(
+                    DialogAction(stringResource(R.string.leave_hand_over)) { step = LeaveStep.OWNER },
+                    delete,
+                ),
+            ) { Text(info.question) }
+            "last_owner" -> ChoiceDialog(
+                title = stringResource(R.string.leave_title, name),
+                onDismiss = done,
+                choices = listOf(DialogAction(stringResource(R.string.leave_keep)) { leave() }, delete),
+            ) { Text(info.question) }
+            else -> ConfirmDialog(
+                title = stringResource(R.string.leave_title, name),
+                body = info.question,
+                confirmLabel = stringResource(if (info.kind == "last_private") R.string.leave_and_delete else R.string.leave_button),
+                onConfirm = leave,
+                onDismiss = done,
+            )
+        }
+    }
+}
+
+private enum class LeaveStep { ASK, OWNER, DELETE }
 
 /**
  * Who can hear the conversation, asked for as it opens. Each person has a Verify button, contact

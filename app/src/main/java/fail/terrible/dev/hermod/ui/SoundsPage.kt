@@ -174,8 +174,8 @@ internal fun SoundsPage(open: (SettingsPage) -> Unit) {
 /** Each kind of sound's page, by the engine's names for its sounds. */
 private val SOUND_GROUPS: Map<SettingsPage, List<String>> = linkedMapOf(
     SettingsPage.SOUNDS_TALKING to listOf("granted", "own_end", "busy", "incoming_start", "incoming_end", "cut_off", "time_warning", "missed", "deafened", "undeafened", "channel_changed"),
-    SettingsPage.SOUNDS_CONNECTION to listOf("connected", "connection_lost", "contact_online", "contact_offline", "keys_changed"),
-    SettingsPage.SOUNDS_MESSAGES to listOf("message", "reply", "message_sent", "reaction", "nudge", "contact_request", "invitation", "announcement"),
+    SettingsPage.SOUNDS_CONNECTION to listOf("connected", "reconnected", "connection_lost", "disconnected", "contact_online", "contact_offline", "someone_joined", "someone_left", "keys_changed"),
+    SettingsPage.SOUNDS_MESSAGES to listOf("message", "reply", "message_sent", "reaction", "nudge", "contact_request", "invitation", "join_request", "announcement"),
 )
 
 /** [page]'s sounds, in the engine's order; the last page also has any sound no page names. */

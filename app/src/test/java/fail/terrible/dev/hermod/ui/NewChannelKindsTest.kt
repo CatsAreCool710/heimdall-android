@@ -9,22 +9,25 @@ import org.junit.Test
 
 class NewChannelKindsTest {
     @Test
-    fun theTabsKindIsOfferedFirst() {
-        for (kind in ChannelKind.entries) assertEquals(kind, NewChannelKinds.first(kind, publicAllowed = true, localAccount = false))
-        assertEquals(ChannelKind.PRIVATE, NewChannelKinds.first(null, publicAllowed = true, localAccount = false))
+    fun aChannelTabOffersItsOwnKindAlone() {
+        for (kind in ChannelKind.entries) {
+            assertEquals(listOf(kind), NewChannelKinds.offered(kind, publicAllowed = true, localAccount = false))
+        }
+        assertEquals(ChannelKind.entries, NewChannelKinds.offered(null, publicAllowed = true, localAccount = false))
     }
 
     @Test
-    fun privateFirstWherePublicChannelsCantBeCreated() {
-        assertEquals(ChannelKind.PRIVATE, NewChannelKinds.first(ChannelKind.PUBLIC, publicAllowed = false, localAccount = false))
-        assertEquals(ChannelKind.PRIVATE, NewChannelKinds.first(ChannelKind.LOCAL, publicAllowed = false, localAccount = false))
+    fun publicAndLocalOnlyForThoseWhoMayCreateThem() {
+        assertEquals(emptyList<ChannelKind>(), NewChannelKinds.offered(ChannelKind.PUBLIC, publicAllowed = false, localAccount = false))
+        assertEquals(emptyList<ChannelKind>(), NewChannelKinds.offered(ChannelKind.LOCAL, publicAllowed = false, localAccount = false))
+        assertEquals(listOf(ChannelKind.PRIVATE), NewChannelKinds.offered(ChannelKind.PRIVATE, publicAllowed = false, localAccount = false))
+        assertEquals(listOf(ChannelKind.PRIVATE), NewChannelKinds.offered(null, publicAllowed = false, localAccount = false))
     }
 
     @Test
     fun anAccountLocalToItsServerIsNotOfferedPublic() {
-        assertEquals(listOf(ChannelKind.PRIVATE, ChannelKind.LOCAL), NewChannelKinds.offered(localAccount = true))
-        assertEquals(ChannelKind.entries.size, NewChannelKinds.offered(localAccount = false).size)
-        assertEquals(ChannelKind.LOCAL, NewChannelKinds.first(ChannelKind.PUBLIC, publicAllowed = true, localAccount = true))
+        assertEquals(listOf(ChannelKind.PRIVATE, ChannelKind.LOCAL), NewChannelKinds.offered(null, publicAllowed = true, localAccount = true))
+        assertEquals(emptyList<ChannelKind>(), NewChannelKinds.offered(ChannelKind.PUBLIC, publicAllowed = true, localAccount = true))
     }
 
     @Test

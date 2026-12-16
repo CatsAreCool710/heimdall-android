@@ -17,20 +17,19 @@ object NewChannelKinds {
     fun membersAtStart(kind: ChannelKind) = if (kind == ChannelKind.PRIVATE) 100 else 1000
 
     /**
-     * The kind offered first: the tab's, else Private. Private when the account can't create
-     * public channels, and when it's local to its server and the tab's kind is Public.
+     * The kinds offered from [tab]: its own kind alone on a channel tab, else every kind the
+     * account may create, Private first. Public and Local only when the server said the account
+     * may create them ([publicAllowed]), and Public never for an account local to its server.
+     * Empty: nothing to create there, so Create channel isn't offered.
      */
-    fun first(tab: ChannelKind?, publicAllowed: Boolean, localAccount: Boolean): ChannelKind = when {
-        tab == null -> ChannelKind.PRIVATE
-        tab != ChannelKind.PRIVATE && !publicAllowed -> ChannelKind.PRIVATE
-        tab == ChannelKind.PUBLIC && localAccount -> ChannelKind.LOCAL
-        else -> tab
-    }
-
-    /** The kinds offered: all three, but Public for an account local to its server. */
-    fun offered(localAccount: Boolean): List<ChannelKind> =
-        if (localAccount) listOf(ChannelKind.PRIVATE, ChannelKind.LOCAL)
-        else listOf(ChannelKind.PRIVATE, ChannelKind.PUBLIC, ChannelKind.LOCAL)
+    fun offered(tab: ChannelKind?, publicAllowed: Boolean, localAccount: Boolean): List<ChannelKind> =
+        ChannelKind.entries.filter { k ->
+            (tab == null || tab == k) && when (k) {
+                ChannelKind.PRIVATE -> true
+                ChannelKind.PUBLIC -> publicAllowed && !localAccount
+                ChannelKind.LOCAL -> publicAllowed
+            }
+        }
 
     /**
      * What `NewChannel` is sent with: (invite_only, open). Private is invite-only, open when it

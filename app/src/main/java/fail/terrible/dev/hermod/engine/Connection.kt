@@ -329,6 +329,26 @@ object Connection {
         if (yes) send(q.command)
     }
 
+    private val mutableLeaving = MutableStateFlow<LeaveInfo?>(null)
+
+    /** What leaving a channel means, asked for with [askLeaving], to put the right question. */
+    val leaving: StateFlow<LeaveInfo?> = mutableLeaving.asStateFlow()
+
+    /** Asks what leaving [channel] means; the answer comes in [leaving]. */
+    fun askLeaving(channel: String): Boolean {
+        mutableLeaving.value = null
+        return command("Leaving", JsonPrimitive(channel))
+    }
+
+    /** The question about leaving was answered or put away. */
+    fun leavingAnswered() {
+        mutableLeaving.value = null
+    }
+
+    /** Makes the member [to] (an address) an Owner of [channel], then leaves it. */
+    fun handOver(channel: String, to: String) =
+        command("HandOver", buildJsonObject { put("channel", channel); put("to", to) })
+
     private val mutableOffered = MutableStateFlow<OfferedLogin?>(null)
     val offeredLogin: StateFlow<OfferedLogin?> = mutableOffered.asStateFlow()
 
@@ -936,6 +956,7 @@ object Connection {
                 is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
                 is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
                 is EngineEvent.Confirm -> s.also { mutableQuestion.value = Question(event.question, event.command) }
+                is EngineEvent.Leaving -> s.also { mutableLeaving.value = event.info }
                 is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin, invitesFrom = event.from)
                 is EngineEvent.Blocked -> s.copy(blockedPeople = event.people, blockedDomains = event.domains)
                 is EngineEvent.ReportReview -> s.copy(reportReview = event)

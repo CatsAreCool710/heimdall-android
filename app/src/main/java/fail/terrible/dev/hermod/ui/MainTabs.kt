@@ -96,9 +96,12 @@ object MainTabs {
         else -> input.waitingRequests > 0
     }
 
-    /** More options on [tab], in order, for someone with server [role] (null for none). */
-    fun menu(tab: MainTab, role: Role?, mayReports: Boolean, maySettings: Boolean): List<MenuItem> = buildList {
-        add(MenuItem.CREATE_CHANNEL)
+    /**
+     * More options on [tab], in order, for someone with server [role] (null for none). Create
+     * channel only where the account [mayCreate] a channel of the tab's kind.
+     */
+    fun menu(tab: MainTab, role: Role?, mayReports: Boolean, maySettings: Boolean, mayCreate: Boolean = true): List<MenuItem> = buildList {
+        if (mayCreate) add(MenuItem.CREATE_CHANNEL)
         add(MenuItem.FIND_CHANNEL)
         add(MenuItem.ADD_CONTACT)
         // The server's public list: its public and local channels, and invite-only ones it lists.

@@ -160,6 +160,8 @@ sealed interface EngineEvent {
     }
     /** How many channels of each kind the account may create, and the lines that say so. */
     data class ChannelLimits(val limits: ChannelLimitsInfo) : EngineEvent
+    /** What leaving a channel means (hermod-core's `Event::Leaving`), to ask about first. */
+    data class Leaving(val info: LeaveInfo) : EngineEvent
     data class Other(val name: String) : EngineEvent
 
     companion object {
@@ -238,6 +240,7 @@ sealed interface EngineEvent {
                 "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
                 "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }
                 "ChannelLimits" -> ChannelLimits(json.decodeFromJsonElement<ChannelLimitsInfo>(body))
+                "Leaving" -> Leaving(json.decodeFromJsonElement<LeaveInfo>(body))
                 "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard, it.held) }
                 "Listening" -> Listening(json.decodeFromJsonElement<ListeningInfo>(body))
                 "PlayMissed" -> PlayMissed(body.jsonPrimitive.boolean)
@@ -840,6 +843,24 @@ private data class ConfirmBody(val question: String, val command: kotlinx.serial
 /** One pool of channels an account creates: whether it may, how many it has, and the most (0 for none). */
 @Serializable
 data class ChannelPool(val allowed: Boolean = true, val used: Int = 0, val most: Int = 0)
+
+/** One of the others in a channel being left, who could be made its Owner. */
+@Serializable
+data class LeaveMember(val name: String, val address: String)
+
+/**
+ * What leaving [channel] means, and [question], the words to ask with. [kind] is `leave`
+ * (others stay), `last_private` (leaving deletes the invite-only channel), `last_owner` (nobody
+ * else is in a public channel this account owns: leave or delete) or `hand_over` (the only
+ * Owner, with [members] in it: make one of them Owner, or delete; leaving alone isn't offered).
+ */
+@Serializable
+data class LeaveInfo(
+    val channel: String,
+    val kind: String,
+    val members: List<LeaveMember> = emptyList(),
+    val question: String,
+)
 
 /** The account's channel pools (hermod-core's `Event::ChannelLimits`); [lines] say them. */
 @Serializable

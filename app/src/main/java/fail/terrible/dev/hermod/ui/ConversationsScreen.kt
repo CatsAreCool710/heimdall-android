@@ -187,7 +187,12 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                 title = { Text(state.address) },
                 actions = {
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
-                        for (item in MainTabs.menu(tab, state.role, mayReports, maySettings)) {
+                        for (item in MainTabs.menu(
+                            tab, state.role, mayReports, maySettings,
+                            mayCreate = NewChannelKinds.offered(
+                                tab.kind, state.channelLimits?.public?.allowed == true, state.localAccount,
+                            ).isNotEmpty(),
+                        )) {
                             val (label, icon) = menuLabel(item, state)
                             IconMenuItem(label, icon) {
                                 close()

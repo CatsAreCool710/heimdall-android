@@ -112,6 +112,13 @@ class MainTabsTest {
     }
 
     @Test
+    fun createChannelIsLeftOutWhereNothingCanBeCreated() {
+        val m = MainTabs.menu(MainTab.PUBLIC, role = null, mayReports = false, maySettings = false, mayCreate = false)
+        assertTrue(MenuItem.CREATE_CHANNEL !in m)
+        assertEquals(MenuItem.FIND_CHANNEL, m.first())
+    }
+
+    @Test
     fun eachTabAddsItsOwnActions() {
         fun menu(tab: MainTab) = MainTabs.menu(tab, null, mayReports = false, maySettings = false)
         for (tab in listOf(MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL)) {

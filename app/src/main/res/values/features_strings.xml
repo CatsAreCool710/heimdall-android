@@ -314,6 +314,9 @@
     <string name="new_channel_talk_limit">Talk time limit, in seconds</string>
     <string name="new_channel_talk_limit_about">0 uses the server\'s limit.</string>
     <string name="new_channel_title">New channel</string>
+    <string name="new_channel_title_private">New private channel</string>
+    <string name="new_channel_title_public">New public channel</string>
+    <string name="new_channel_title_local">New local channel</string>
     <string name="new_channel_welcome">Welcome message</string>
     <string name="new_channel_welcome_about">Shown to each person who joins.</string>
     <string name="qr_code_of">QR code: %1$s</string>
@@ -324,11 +327,16 @@
     <string name="read_aloud_on">Always</string>
     <string name="read_aloud_title">Read %1$s\'s messages aloud</string>
     <string name="remove_button">Remove</string>
-    <string name="remove_channel_body">You leave the channel. You can join again if it is public.</string>
     <string name="remove_contact_body">They are removed from your contacts on all your devices.</string>
     <string name="remove_title">Remove %1$s?</string>
     <string name="leave_title">Leave %1$s?</string>
     <string name="leave_button">Leave</string>
+    <string name="leave_and_delete">Leave and delete</string>
+    <string name="leave_keep">Leave it</string>
+    <string name="leave_hand_over">Make someone else the Owner, then leave</string>
+    <string name="leave_owner_title">New Owner of %1$s</string>
+    <string name="leave_owner_body">Who is to be the Owner of %1$s? You leave once they are. You stay on its staff list until they take you off.</string>
+    <string name="leave_owner_member">%1$s, %2$s</string>
     <string name="settings_history">History</string>
     <string name="signup_address">Choose an address, like kim@example.org</string>
     <string name="signup_back">Back to log in</string>

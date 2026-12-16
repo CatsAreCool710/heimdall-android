@@ -149,10 +149,10 @@ internal fun OneFieldDialog(
 private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { Connection.channelLimits() }
     val limits = state.channelLimits
+    // A channel tab's own kind alone; from elsewhere, each kind the account may create.
+    val offered = NewChannelKinds.offered(tabKind, limits?.public?.allowed == true, state.localAccount)
     var name by rememberSaveable { mutableStateOf("") }
-    var kind by rememberSaveable {
-        mutableStateOf(NewChannelKinds.first(tabKind, limits?.public?.allowed ?: true, state.localAccount))
-    }
+    var kind by rememberSaveable { mutableStateOf(offered.firstOrNull() ?: ChannelKind.PRIVATE) }
     // A private channel takes people from this server only, unless chosen otherwise.
     var fromOtherServers by rememberSaveable { mutableStateOf(false) }
     var talkLimit by rememberSaveable { mutableIntStateOf(0) }
@@ -165,7 +165,14 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
         null -> null
     }
     KitDialog(
-        title = stringResource(R.string.new_channel_title),
+        title = stringResource(
+            when (offered.singleOrNull()) {
+                ChannelKind.PRIVATE -> R.string.new_channel_title_private
+                ChannelKind.PUBLIC -> R.string.new_channel_title_public
+                ChannelKind.LOCAL -> R.string.new_channel_title_local
+                null -> R.string.new_channel_title
+            },
+        ),
         onDismiss = onDismiss,
         confirm = DialogAction(stringResource(R.string.new_channel_button), blockedBy = needed.takeIf { name.isBlank() } ?: nameProblem) {
             val rules = buildList {
@@ -181,14 +188,17 @@ private fun NewChannelDialog(state: ConnectionState, tabKind: ChannelKind?, onDi
     ) {
         KitField(value = name, onValueChange = { name = it }, label = stringResource(R.string.new_channel_name), modifier = Modifier.fillMaxWidth())
         nameProblem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Heading(stringResource(R.string.new_channel_kind))
-        RadioGroup(
-            NewChannelKinds.offered(state.localAccount).map { k ->
-                Choice(k, stringResource(kindLabel(k)), stringResource(kindAbout(k)))
-            },
-            kind,
-            { kind = it },
-        )
+        if (offered.size > 1) {
+            Heading(stringResource(R.string.new_channel_kind))
+            RadioGroup(
+                offered.map { k -> Choice(k, stringResource(kindLabel(k)), stringResource(kindAbout(k))) },
+                kind,
+                { kind = it },
+            )
+        } else {
+            // What the one kind is, read before its count.
+            Text(stringResource(kindAbout(kind)))
+        }
         // How many of that kind the account has, and the most: "Private channels: 2 of 25 used."
         limits?.line(NewChannelKinds.pool(kind))?.let { Text(it) }
         if (kind == ChannelKind.PRIVATE && !state.localAccount) {

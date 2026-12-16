@@ -105,7 +105,7 @@ page, for things only it has, such as passkeys and two-step verification.
   of them.
 - **Sound pack**: **None** to start with, where the built-in sounds play,
   or a pack you've added. Each pack is listed with its author, and says how
-  many of Hermod's 24 sounds it has, such as "Has 10 of 24 sounds; the
+  many of Hermod's 29 sounds it has, such as "Has 10 of 29 sounds; the
   rest are built-in."
 - **Add a sound pack**: choose a pack's zip in the file picker. Hermod
   says "Added" with the pack's name and how many sounds it has, and
@@ -122,7 +122,11 @@ page, for things only it has, such as passkeys and two-step verification.
   strength, or a **Simple buzz** for phones that can only buzz; **Vibration
   strength**; and **Vibrate in silent mode**.
 - **Each sound**: in three groups, talking sounds, connection and contact
-  sounds, and message and invite sounds. Each sound has **Preview**,
+  sounds, and message and invite sounds. Connection and contact sounds
+  include logging in, the connection coming back after it was lost,
+  logging out, and someone joining or leaving a channel you are in.
+  Message and invite sounds include someone asking to join a channel you
+  run. Each sound has **Preview**,
   **Change**, to an Android sound or an audio file, or back to the
   built-in one, and a vibration switch.
 

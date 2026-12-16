@@ -86,9 +86,12 @@ declining; they're told only that it was declined.
 **More options**, at the top right, changes with the tab you're on. On
 every tab, in this order:
 
-- **Create channel…**: a name; **Kind of channel**: **Private**,
-  **Public** or **Local**, starting with the tab's kind, or **Private** on
-  other tabs and where you cannot create public channels; for a private
+- **Create channel…**: a name; on the Private, Public and Local tabs, a
+  channel of that tab's kind, titled for it, such as **New private
+  channel**; on other tabs, **Kind of channel**: **Private**, and
+  **Public** and **Local** where your server lets you create them. On the
+  Public and Local tabs, **Create channel…** is there only if you may
+  create one: on most servers, only its staff can. For a private
   channel, **A private channel takes people from**: **This server only**,
   the default, or **Other servers too**; a talk time limit; a welcome
   message; and people to invite. Under the kinds, how many of that kind
@@ -256,7 +259,13 @@ arrive, such as "Kim in Lobby: on my way"; see
   the staff…** and **Manage channel…**.
 - **Delete history…**: deletes this conversation's history from this phone
   only. Other people keep their copies.
-- **Remove contact…** or **Leave channel…**.
+- **Remove contact…** or **Leave channel…**. Leaving a channel asks
+  first, saying what it means. The last member of a private channel
+  deletes it by leaving. An Owner who is the last in a public channel
+  chooses **Leave it** or **Delete channel**. The only Owner of a channel
+  others are in chooses **Make someone else the Owner, then leave**, and
+  then who, or **Delete channel**: a channel never loses its last Owner.
+  You stay on its staff list until the new Owner takes you off.
 
 ### Invite links
 
