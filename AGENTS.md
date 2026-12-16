@@ -18,3 +18,10 @@ Read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md) first.
 - Conventional Commits; never bypass the hooks (`--no-verify`). Commit on
   `dev`; do not push unless the maintainer asks.
 - Do not install or launch the app on the maintainer's phone unless asked.
+- `scripts/check.sh` runs what CI runs: the unit tests, Android lint and
+  `scripts/lint-repo.sh`. Run it before saying something is done, and say
+  plainly what you ran and what you did not.
+- A failing test is a finding: trace it to its real cause and fix that.
+  Do not rerun until it passes or loosen what it checks.
+- Each commit builds on its own; a commit that moves the submodule pin
+  carries the Kotlin changes that pin needs.
