@@ -125,7 +125,7 @@ sealed interface EngineEvent {
     data class History(val conversation: Target, val items: List<HistoryItem>) : EngineEvent
     data class ItemRemoved(val conversation: Target, val id: Long) : EngineEvent
     /** How the lists are ordered: the account's order, and this device's own, which counts when set. */
-    data class Sort(val account: SortOrder, val here: SortOrder?) : EngineEvent
+    data class Sort(val account: SortOrder, val here: SortOrder?, val unreadFirst: Boolean = false) : EngineEvent
     /** The conversation chosen to talk to, as the engine keeps it. */
     /** [held]: the channel the push-to-talk key talks to now, in place of [selected], while scanning or talking back. */
     data class TalkTargets(val selected: Target?, val lastHeard: Target?, val held: Target? = null) : EngineEvent
@@ -235,7 +235,7 @@ sealed interface EngineEvent {
                 "Item" -> json.decodeFromJsonElement<ItemBody>(body).let { Item(it.conversation, HistoryItem.parse(it.item), it.live) }
                 "History" -> json.decodeFromJsonElement<HistoryBody>(body).let { History(it.conversation, it.items.map(HistoryItem::parse)) }
                 "ItemRemoved" -> json.decodeFromJsonElement<ItemRemovedBody>(body).let { ItemRemoved(it.conversation, it.id) }
-                "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here) }
+                "Sort" -> json.decodeFromJsonElement<SortBody>(body).let { Sort(it.account, it.here, it.unread_first) }
                 "ServerLists" -> ServerLists(json.decodeFromJsonElement<ServerListsBody>(body).local)
                 "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
                 "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }
@@ -794,7 +794,11 @@ enum class SortOrder {
 }
 
 @Serializable
-private class SortBody(val account: SortOrder = SortOrder.ADDED, val here: SortOrder? = null)
+private class SortBody(
+    val account: SortOrder = SortOrder.ADDED,
+    val here: SortOrder? = null,
+    @Suppress("PropertyName") val unread_first: Boolean = false,
+)
 
 /** A device of the account that stays logged in. */
 @Serializable

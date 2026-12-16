@@ -34,7 +34,12 @@ On **Contacts** and the channel tabs, in order:
    - **Sort by**: **Most recent first**, **By name**, **Online first, then
      by name**, or **In the order added**. Pinned conversations always
      come first.
-   - **Show**: **All**, or **Online only**: conversations with someone
+   - **Unread first**: off to start with. After the pinned ones, the
+     conversations with anything unread or missed come first, each group
+     in the order chosen. What is unread is the same on all your devices.
+     It changes your account's, or this phone's own while it keeps one.
+   - **Show**: **All**, **Unread only**, conversations with anything
+     unread or missed, or **Online only**, conversations with someone
      online.
    - **Use this order on this phone only**: off, **Sort by** changes your
      account's order, on every device; on, this phone keeps an order of
@@ -42,12 +47,12 @@ On **Contacts** and the channel tabs, in order:
      account again. Hermod says which changed, such as "Sorted by name,
      on this phone only."
    - **Done**.
-2. The filter chips, **All** and **Online**, which do the same as
+2. The filter chips, **All**, **Unread** and **Online**, which do the same as
    **Show**. A filter is a view, not a setting: each tab has its own, it
    lasts until you change it or Hermod starts again, and the open
    conversation is never hidden. Changing it says, for example, "Showing
-   online only in Contacts. 3 conversations." With nobody online, the
-   list says so, with **Show all**.
+   online only in Contacts. 3 conversations." With nobody online, or
+   nothing unread, the list says so, with **Show all**.
 3. A heading with the tab's name, and the filter when there is one, such
    as "Contacts, online only".
 4. A line saying how many are online, such as "3 with people online" or

@@ -13,7 +13,7 @@ import fail.terrible.dev.hermod.engine.Target
  * What a list shows: all its conversations, or those with someone online. Unread only waits for
  * read marks, which give every device the same unread counts.
  */
-enum class ListShow { ALL, ONLINE }
+enum class ListShow { ALL, UNREAD, ONLINE }
 
 /**
  * Sort and show's view of the lists: a filter is a view, not a setting. Each tab has its own, on
@@ -37,10 +37,22 @@ object ListFilter {
      * [items] as [show] has them, in their order, pinned ones too. The conversation [kept] (the
      * one open) stays, so it is never taken from under the user.
      */
-    fun <T> filter(items: List<T>, show: ListShow, target: (T) -> Target, online: (T) -> Boolean, kept: Target?): List<T> = when (show) {
+    fun <T> filter(
+        items: List<T>,
+        show: ListShow,
+        target: (T) -> Target,
+        online: (T) -> Boolean,
+        kept: Target?,
+        waiting: (T) -> Boolean = { false },
+    ): List<T> = when (show) {
         ListShow.ALL -> items
+        ListShow.UNREAD -> items.filter { waiting(it) || target(it) == kept }
         ListShow.ONLINE -> items.filter { online(it) || target(it) == kept }
     }
+
+    /** Whether anything waits in [target]: unread messages or missed voice messages, on every device of the account. */
+    fun waiting(target: Target, missed: Map<Target, Int>, unread: Map<Target, Int>): Boolean =
+        (missed[target] ?: 0) > 0 || (unread[target] ?: 0) > 0
 
     /** The orders in Sort by, most used first. */
     val orders = listOf(SortOrder.RECENT, SortOrder.NAME, SortOrder.ONLINE_FIRST, SortOrder.ADDED)

@@ -184,8 +184,11 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
         if (s == ListFilter.of(t)) return
         ListFilter.set(t, s)
         tell(
-            if (s == ListShow.ALL) showingAll
-            else res.getQuantityString(R.plurals.showing_online, onlineCount(state, t), tabFull, onlineCount(state, t)),
+            when (s) {
+                ListShow.ALL -> showingAll
+                ListShow.UNREAD -> res.getQuantityString(R.plurals.showing_unread, waitingCount(state, t), tabFull, waitingCount(state, t))
+                ListShow.ONLINE -> res.getQuantityString(R.plurals.showing_online, onlineCount(state, t), tabFull, onlineCount(state, t))
+            },
         )
     }
     if (sortOpen && sorts) SortAndShowSheet(state, show, { showOn(tab, it) }) { sortOpen = false }
@@ -298,14 +301,22 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             val channels = MainTabs.channelsOn(tab, state.channels)
             // The filter, as chips, for the one most used in a tap: the same as Show in Sort and show.
             ChoiceChips(
-                listOf(Choice(ListShow.ALL, stringResource(R.string.chip_all)), Choice(ListShow.ONLINE, stringResource(R.string.chip_online))),
+                listOf(
+                    Choice(ListShow.ALL, stringResource(R.string.chip_all)),
+                    Choice(ListShow.UNREAD, stringResource(R.string.chip_unread)),
+                    Choice(ListShow.ONLINE, stringResource(R.string.chip_online)),
+                ),
                 show,
                 { showOn(tab, it) },
                 Modifier.padding(horizontal = 16.dp),
             )
             // The list's heading says the filter when there is one: "Contacts, online only".
             Heading(
-                if (show == ListShow.ONLINE) stringResource(R.string.list_heading_online, tabFull) else tabFull,
+                when (show) {
+                    ListShow.ALL -> tabFull
+                    ListShow.UNREAD -> stringResource(R.string.list_heading_unread, tabFull)
+                    ListShow.ONLINE -> stringResource(R.string.list_heading_online, tabFull)
+                },
                 Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
             // How many are online, and turns missed, before the list.
@@ -318,11 +329,11 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             // In the order the engine sends: pinned first, then as the lists are sorted; filtered
             // as Show says, keeping the conversation open.
             val rows: List<Row> = if (tab.showsChannels) {
-                ListFilter.filter(channels, show, { it.target }, ListFilter::online, state.open).map {
+                ListFilter.filter(channels, show, { it.target }, ListFilter::online, state.open, { ListFilter.waiting(it.target, state.missed, state.unread) }).map {
                     Row(it.target, ChannelWords.spoken(it), ConversationRows.channel(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0), it.pinned, it.localPinned)
                 }
             } else {
-                ListFilter.filter(state.contacts, show, { it.target }, ListFilter::online, state.open).map {
+                ListFilter.filter(state.contacts, show, { it.target }, ListFilter::online, state.open, { ListFilter.waiting(it.target, state.missed, state.unread) }).map {
                     Row(
                         it.target, ConversationRows.contactName(res, it, state.address.substringAfter('@', "").ifEmpty { null }),
                         ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0),
@@ -331,7 +342,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                 }
             }
             if (rows.isEmpty() && show != ListShow.ALL && (channels.isNotEmpty() || (tab == MainTab.CONTACTS && state.contacts.isNotEmpty()))) {
-                Text(stringResource(R.string.filter_empty, tabFull), Modifier.padding(16.dp))
+                Text(stringResource(if (show == ListShow.UNREAD) R.string.filter_empty_unread else R.string.filter_empty, tabFull), Modifier.padding(16.dp))
                 KitButton(label = stringResource(R.string.filter_show_all), onClick = { showOn(tab, ListShow.ALL) }, modifier = Modifier.padding(horizontal = 16.dp))
             } else if (rows.isEmpty()) {
                 Text(
@@ -501,6 +512,10 @@ internal fun pinActions(target: Target, pinned: Boolean, localPinned: Boolean?):
 }
 
 /** How many of [tab]'s conversations have someone online, as Show online only shows them. */
+private fun waitingCount(state: ConnectionState, tab: MainTab): Int =
+    if (tab == MainTab.CONTACTS) state.contacts.count { ListFilter.waiting(it.target, state.missed, state.unread) }
+    else MainTabs.channelsOn(tab, state.channels).count { ListFilter.waiting(it.target, state.missed, state.unread) }
+
 private fun onlineCount(state: ConnectionState, tab: MainTab): Int =
     if (tab == MainTab.CONTACTS) state.contacts.count(ListFilter::online)
     else MainTabs.channelsOn(tab, state.channels).count(ListFilter::online)
@@ -520,7 +535,12 @@ private fun orderName(order: SortOrder): String = stringResource(
 @Composable
 private fun sortAndShowName(state: ConnectionState, show: ListShow): String {
     val order = orderName(state.sortHere ?: state.sortAccount).replaceFirstChar { it.lowercase() }
-    return if (show == ListShow.ONLINE) stringResource(R.string.sort_show_state_online, order) else stringResource(R.string.sort_show_state, order)
+    val sorted = if (state.unreadFirst) stringResource(R.string.sort_show_unread_first, order) else order
+    return when (show) {
+        ListShow.ALL -> stringResource(R.string.sort_show_state, sorted)
+        ListShow.UNREAD -> stringResource(R.string.sort_show_state_unread, sorted)
+        ListShow.ONLINE -> stringResource(R.string.sort_show_state_online, sorted)
+    }
 }
 
 /**
@@ -539,9 +559,19 @@ private fun SortAndShowSheet(state: ConnectionState, show: ListShow, setShow: (L
             now,
             { order -> if (order != now) { if (here != null) Connection.setLocalSort(order) else Connection.setSort(order) } },
         )
+        SwitchRow(
+            label = stringResource(R.string.unread_first),
+            checked = state.unreadFirst,
+            onCheckedChange = { Connection.setUnreadFirst(it) },
+            description = stringResource(R.string.unread_first_about),
+        )
         Heading(stringResource(R.string.show_heading))
         RadioGroup(
-            listOf(Choice(ListShow.ALL, stringResource(R.string.show_all)), Choice(ListShow.ONLINE, stringResource(R.string.show_online))),
+            listOf(
+                Choice(ListShow.ALL, stringResource(R.string.show_all)),
+                Choice(ListShow.UNREAD, stringResource(R.string.show_unread)),
+                Choice(ListShow.ONLINE, stringResource(R.string.show_online)),
+            ),
             show,
             setShow,
         )

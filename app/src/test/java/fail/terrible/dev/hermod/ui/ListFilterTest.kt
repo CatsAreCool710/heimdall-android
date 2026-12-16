@@ -25,6 +25,16 @@ class ListFilterTest {
     }
 
     @Test
+    fun unreadOnlyKeepsWhatWaitsUnreadOrMissed() {
+        val all = listOf(den, lobby, team)
+        val missed = mapOf(lobby.target to 1)
+        val unread = mapOf(team.target to 2, den.target to 0)
+        val waits = { c: Channel -> ListFilter.waiting(c.target, missed, unread) }
+        assertEquals(listOf(lobby, team), ListFilter.filter(all, ListShow.UNREAD, { it.target }, ListFilter::online, null, waits))
+        assertEquals(listOf(den, lobby, team), ListFilter.filter(all, ListShow.UNREAD, { it.target }, ListFilter::online, den.target, waits))
+    }
+
+    @Test
     fun theOpenConversationStays() {
         val all = listOf(den, lobby)
         assertEquals(all, ListFilter.filter(all, ListShow.ONLINE, { it.target }, ListFilter::online, den.target))

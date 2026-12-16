@@ -241,6 +241,18 @@
     <string name="show_heading">Show</string>
     <string name="show_all">All</string>
     <string name="show_online">Online only</string>
+    <string name="show_unread">Unread only</string>
+    <string name="chip_unread">Unread</string>
+    <string name="unread_first">Unread first</string>
+    <string name="unread_first_about">After the pinned ones, the conversations with anything unread or missed come first, each group in the order above. It changes your account\'s order, or this phone\'s own while it keeps one.</string>
+    <string name="sort_show_unread_first">%1$s, unread first</string>
+    <string name="sort_show_state_unread">Sort and show, %1$s, unread only</string>
+    <string name="list_heading_unread">%1$s, unread only</string>
+    <string name="filter_empty_unread">Nothing unread or missed in %1$s.</string>
+    <plurals name="showing_unread">
+        <item quantity="one">Showing unread only in %1$s. %2$d conversation.</item>
+        <item quantity="other">Showing unread only in %1$s. %2$d conversations.</item>
+    </plurals>
     <string name="chip_all">All</string>
     <string name="chip_online">Online</string>
     <string name="sort_here_only">Use this order on this phone only</string>

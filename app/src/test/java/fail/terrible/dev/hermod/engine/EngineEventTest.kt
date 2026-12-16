@@ -86,6 +86,10 @@ class EngineEventTest {
             EngineEvent.parse("""{"Sort":{"account":"name","here":"online_first"}}"""),
         )
         assertEquals(EngineEvent.Sort(SortOrder.RECENT, null), EngineEvent.parse("""{"Sort":{"account":"recent","here":null}}"""))
+        assertEquals(
+            EngineEvent.Sort(SortOrder.NAME, null, unreadFirst = true),
+            EngineEvent.parse("""{"Sort":{"account":"name","here":null,"unread_first":true}}"""),
+        )
         assertEquals("\"online_first\"", SortOrder.ONLINE_FIRST.toJson())
     }
 

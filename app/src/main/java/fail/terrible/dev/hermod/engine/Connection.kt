@@ -89,6 +89,8 @@ data class ConnectionState(
     /** The account's list order, and this phone's own, which counts when set. */
     val sortAccount: SortOrder = SortOrder.ADDED,
     val sortHere: SortOrder? = null,
+    /** Unread first, as it counts on this phone: its own while it keeps its own order, or else the account's. */
+    val unreadFirst: Boolean = false,
     /** The conversation open on screen, and its history, oldest first. */
     val open: Target? = null,
     val history: List<HistoryItem> = emptyList(),
@@ -633,6 +635,9 @@ object Connection {
     }
 
     /** How the lists are ordered on this phone; null follows the account. */
+    /** Unread first: this phone's own while it keeps its own order, or else the account's. */
+    fun setUnreadFirst(on: Boolean) = command("SetUnreadFirst", JsonPrimitive(on))
+
     fun setLocalSort(order: SortOrder?) {
         command("SetLocalSort", order?.let { EngineEvent.json.encodeToJsonElement(SortOrder.serializer(), it) } ?: JsonNull)
     }
@@ -1145,7 +1150,7 @@ object Connection {
                 }
                 is EngineEvent.ItemRemoved ->
                     if (event.conversation == s.open) s.copy(history = s.history.filterNot { it.id == event.id }) else s
-                is EngineEvent.Sort -> s.copy(sortAccount = event.account, sortHere = event.here)
+                is EngineEvent.Sort -> s.copy(sortAccount = event.account, sortHere = event.here, unreadFirst = event.unreadFirst)
                 is EngineEvent.OwnStatus -> s.copy(status = event.status)
                 is EngineEvent.OwnProfile -> s.copy(displayName = event.displayName)
                 is EngineEvent.Devices -> s.copy(devices = event.devices)
