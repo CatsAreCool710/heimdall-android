@@ -93,9 +93,14 @@ it:
   members, how many are online, whether it's suspended, and its own member
   limit. **Delete channel**; keep someone out of a channel, or let them
   back in; **Suspend**, with an optional reason for the server's record,
-  where nobody opens it, and **Lift the suspension**; and **Member
+  where nobody opens it, and **Lift the suspension**, which gives it back
+  to its own Owners as it was; and **Member
   limit…**, the channel's own number, 0 for no limit, or empty for the
   server's number for its kind.
+
+  Server staff never take over a channel or give it to another account:
+  its Owners are on a staff list that only an Owner signs. Only an Owner
+  hands a channel on, by making a member an Owner.
 - **Sign-ups** (Admins): the people waiting for approval, each with their
   note. **Approve** or **Reject**.
 - **Accounts** (Admins): every account, with whether it's suspended, kept
