@@ -92,6 +92,14 @@ reserved name and a leading `-` before sending, and says "The name Admin
 is reserved. Choose another name." or "A name cannot start with -. Choose
 another name."
 
+### Invite links from elsewhere
+
+Opening a `hermod://invite` link from another app or a web page opens
+**Create an account** with the invite filled in, and says which server
+it is for. The **Invite code or link** box takes a pasted or scanned
+link too, not only the code. If you're logged in, Hermod says to log out
+first, then open the link again.
+
 ### Login links from elsewhere
 
 Opening a `hermod://login` link from another app or a web page never

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.ui.kit.LocalFeedback
 import fail.terrible.dev.hermod.ui.kit.LocalThickFocus
 import kotlinx.coroutines.delay
 import android.content.Intent
@@ -50,7 +51,7 @@ import fail.terrible.dev.hermod.ui.theme.HermodTheme
 /**
  * The one activity: the log-in screen until logged in, then the lists.
  * A saved login is used at once. A `hermod://login?...` link from the account page logs in
- * with it (its token is never logged).
+ * with it (its token is never logged); a `hermod://invite?...` link opens the sign-up with it.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,6 +89,8 @@ class MainActivity : ComponentActivity() {
         val data = intent.data?.takeIf { it.scheme == "hermod" } ?: return
         when (data.host) {
             "login" -> Connection.offerLoginLink(data.toString())
+            // An invitation to sign up: the sign-up opens with it, or, logged in, says to log out first.
+            "invite" -> Connection.openInvite(data.toString())
             // A channel or contact link: the engine asks first, once logged in.
             in JoinRules.JOIN_HOSTS -> Connection.askJoinLinkWhenIn(data.toString())
             else -> return
@@ -105,6 +108,16 @@ class MainActivity : ComponentActivity() {
         var adminStart by rememberSaveable { mutableStateOf<AdminPage?>(null) }
         var about by rememberSaveable { mutableStateOf(false) }
         val loggedIn = state.phase != ConnectionState.Phase.LOGGED_OUT
+        // An invitation opened while logged in is for a new account: dropped, saying so.
+        val openedInvite by Connection.openedInvite.collectAsStateWithLifecycle()
+        val tell = LocalFeedback.current
+        val logOutFirst = stringResource(R.string.invite_link_logged_in)
+        LaunchedEffect(openedInvite, loggedIn) {
+            if (openedInvite != null && loggedIn) {
+                Connection.takeOpenedInvite()
+                tell(logOutFirst)
+            }
+        }
         val menu = MainMenu(
             settings = { settings = true },
             admin = { adminStart = it; admin = true },

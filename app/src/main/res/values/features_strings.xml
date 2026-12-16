@@ -336,6 +336,9 @@
     <string name="signup_heading">New account</string>
     <string name="signup_invite">Invite code or link (optional)</string>
     <string name="signup_invite_about">Or scan the invite\'s QR code.</string>
+    <string name="signup_not_invite">That is not an invite code. Paste the whole code or link you were given, or leave it empty.</string>
+    <string name="signup_invite_for">You have an invite to sign up on %1$s. Choose your address there, such as yourname@%1$s.</string>
+    <string name="invite_link_logged_in">That invite is for making a new account. Log out first, then open it again.</string>
     <string name="signup_note">Note to the Admins</string>
     <string name="signup_note_about">Used when sign-ups need approval.</string>
     <string name="signup_open">Create an account</string>

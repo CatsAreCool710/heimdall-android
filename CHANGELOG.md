@@ -35,6 +35,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Voice activity, off by default: talking starts when the microphone hears you and stops when you go quiet, with a choice of sensitivity and how long a silence ends it.
 - Logging in with a password, a login link or its QR code, or through your server's web page with Log in with your browser, where passkeys, password managers and two-step verification work. Stay logged in is on by default.
 - Linking a new phone to your account with a code from a device that's already logged in, and giving another device a one-time login link from Settings > Account > Devices.
+- Opening a `hermod://invite` link opens Create an account with the invite filled in and the server it is for; the invite box also takes a pasted or scanned link, not only its code.
 - Creating an account, with an invite code or link, or its QR code.
 - The Channels and Contacts lists, with who's online, unread messages and missed voice, pins on every device or this phone only, and a choice of order.
 - Conversations with their history of text and voice messages, replies, reactions, Play missed voice messages, and a message field.

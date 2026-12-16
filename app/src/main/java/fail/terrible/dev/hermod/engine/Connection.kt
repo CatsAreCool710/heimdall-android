@@ -332,6 +332,18 @@ object Connection {
     private val mutableOffered = MutableStateFlow<OfferedLogin?>(null)
     val offeredLogin: StateFlow<OfferedLogin?> = mutableOffered.asStateFlow()
 
+    private val mutableOpenedInvite = MutableStateFlow<String?>(null)
+
+    /** An invitation link opened from elsewhere, for the sign-up to fill in. Kept in memory only, never logged. */
+    val openedInvite: StateFlow<String?> = mutableOpenedInvite.asStateFlow()
+
+    fun openInvite(link: String) {
+        mutableOpenedInvite.value = link
+    }
+
+    /** The sign-up took the opened invitation. */
+    fun takeOpenedInvite(): String? = mutableOpenedInvite.value.also { mutableOpenedInvite.value = null }
+
     /** A login link opened from elsewhere: asked about before it is used. */
     fun offerLoginLink(link: String) {
         val info = uniffi.hermod_mobile.parseLoginLink(link) ?: run {
