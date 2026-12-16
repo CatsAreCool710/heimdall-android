@@ -81,6 +81,8 @@ data class ConnectionState(
     val listening: ListeningInfo? = null,
     /** Missed voice from contacts plays by itself on coming back: off to start. */
     val playMissed: Boolean = false,
+    /** Read receipts with contacts, as the engine last said. */
+    val readReceipts: Boolean = false,
     /** Whether a turn of ours is on, and where. */
     val talking: Boolean = false,
     val talkingTo: Target? = null,
@@ -681,6 +683,7 @@ object Connection {
     fun listen(act: JsonElement) = command("Listen", act)
 
     fun setPlayMissed(on: Boolean) = command("SetPlayMissed", JsonPrimitive(on))
+    fun setReceipts(on: Boolean) = command("SetReceipts", JsonPrimitive(on))
 
     /** When this phone downloads missed voice messages; kept in [Phone], told the engine. */
     fun setVoiceAhead(when_: fail.terrible.dev.hermod.settings.VoiceAhead) = command(
@@ -1134,6 +1137,7 @@ object Connection {
                 is EngineEvent.TalkTargets -> s.copy(selected = event.selected, held = event.held)
                 is EngineEvent.Listening -> s.copy(listening = event.listening)
                 is EngineEvent.PlayMissed -> s.copy(playMissed = event.on)
+                is EngineEvent.Receipts -> s.copy(readReceipts = event.on)
                 is EngineEvent.Closed -> {
                     later { session = null }
                     ConnectionState(address = s.address, ended = event.reason)

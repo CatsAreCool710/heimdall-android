@@ -711,6 +711,8 @@
     <string name="pair_minutes_about">1 to 1,440. 30 to start.</string>
     <string name="pair_make">Make a pairing ticket</string>
     <string name="settings_privacy_summary">Who reaches you, blocking, your reports</string>
+    <string name="privacy_receipts">Read receipts</string>
+    <string name="privacy_receipts_about">With contacts only, on every device you use. When on, your contacts see when you read their messages or hear their voice messages, and you see theirs: your messages end with read, or heard. Both of you must turn it on. Your server sees when you read, in which conversation.</string>
     <string name="privacy_voice_ahead">Download missed voice messages on this phone</string>
     <string name="privacy_voice_ahead_wifi">On Wi-Fi</string>
     <string name="privacy_voice_ahead_wifi_about">As Hermod catches up on Wi-Fi, so they play at once and your server does not learn which you play. On mobile data, each is downloaded when you play it.</string>

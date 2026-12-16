@@ -69,6 +69,13 @@ internal fun PrivacyPage(state: ConnectionState) {
         state.invitesFrom,
         { Connection.setInvitesFrom(it) },
     )
+    // The account's, on every device; never announced.
+    SwitchRow(
+        label = stringResource(R.string.privacy_receipts),
+        checked = state.readReceipts,
+        onCheckedChange = { Connection.setReceipts(it) },
+        description = stringResource(R.string.privacy_receipts_about),
+    )
     // This phone's, not the account's.
     val ctx = LocalContext.current
     val phone by Phone.settings.collectAsState()

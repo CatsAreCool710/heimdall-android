@@ -133,6 +133,8 @@ sealed interface EngineEvent {
     data class Listening(val listening: ListeningInfo) : EngineEvent
     /** Whether missed voice from contacts plays by itself on coming back. */
     data class PlayMissed(val on: Boolean) : EngineEvent
+    /** Whether read receipts are on: the account's, on every device. */
+    data class Receipts(val on: Boolean) : EngineEvent
     /** Our own status and display name, as set here or on another of our devices. */
     data class OwnStatus(val status: Status) : EngineEvent
     data class OwnProfile(val displayName: String) : EngineEvent
@@ -242,6 +244,7 @@ sealed interface EngineEvent {
                 "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard, it.held) }
                 "Listening" -> Listening(json.decodeFromJsonElement<ListeningInfo>(body))
                 "PlayMissed" -> PlayMissed(body.jsonPrimitive.boolean)
+                "Receipts" -> Receipts(body.jsonPrimitive.boolean)
                 else -> Other(name)
             }
         }
