@@ -6,6 +6,9 @@ package fail.terrible.dev.hermod.engine
 import kotlin.concurrent.thread
 import fail.terrible.dev.hermod.R
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
@@ -420,6 +423,9 @@ object Connection {
             keepTrying = keepTrying,
         )
         session = uniffi.hermod_mobile.startSession(login, Events(++generation))
+        Phone.load(context)
+        setVoiceAhead(Phone.settings.value.voiceAhead)
+        watchNetwork(context.applicationContext)
         // Every time, so the server has this phone's push endpoint, if push is on.
         fail.terrible.dev.hermod.push.Push.subscription(context)?.let { pushSubscribe(it) }
         // The service keeps it while Hermod is in the background.
@@ -675,6 +681,49 @@ object Connection {
     fun listen(act: JsonElement) = command("Listen", act)
 
     fun setPlayMissed(on: Boolean) = command("SetPlayMissed", JsonPrimitive(on))
+
+    /** When this phone downloads missed voice messages; kept in [Phone], told the engine. */
+    fun setVoiceAhead(when_: fail.terrible.dev.hermod.settings.VoiceAhead) = command(
+        "SetVoiceAhead",
+        buildJsonObject {
+            put("when", when (when_) {
+                fail.terrible.dev.hermod.settings.VoiceAhead.OFF -> "Off"
+                fail.terrible.dev.hermod.settings.VoiceAhead.ON_WIFI -> "OnWifi"
+                fail.terrible.dev.hermod.settings.VoiceAhead.ALWAYS -> "Always"
+            })
+            put("cap_mb", Phone.MOBILE_CAP_MB)
+        },
+    )
+
+    private var network: ConnectivityManager.NetworkCallback? = null
+
+    /**
+     * Tells the engine whether the network is metered, now and on each change, so missed voice is
+     * downloaded ahead on Wi-Fi only, or within the daily cap on mobile data. Nothing about the
+     * network goes further than the engine.
+     */
+    private fun watchNetwork(context: Context) {
+        unwatchNetwork()
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
+        command("SetMetered", JsonPrimitive(cm.isActiveNetworkMetered))
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(n: Network, caps: NetworkCapabilities) {
+                command("SetMetered", JsonPrimitive(!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)))
+            }
+        }
+        if (runCatching { cm.registerDefaultNetworkCallback(callback) }.isSuccess) {
+            network = callback
+            connectivity = cm
+        }
+    }
+
+    private var connectivity: ConnectivityManager? = null
+
+    private fun unwatchNetwork() {
+        val callback = network ?: return
+        network = null
+        runCatching { connectivity?.unregisterNetworkCallback(callback) }
+    }
     fun setDeafened(on: Boolean) = command("SetDeafened", JsonPrimitive(on))
     fun setVox(on: Boolean) = command("SetVox", JsonPrimitive(on))
     fun setVoiceMuted(t: Target, muted: Boolean) = command("SetVoiceMuted", pair(t, JsonPrimitive(muted)))
@@ -973,6 +1022,7 @@ object Connection {
     @Synchronized
     private fun stop() {
         generation++
+        unwatchNetwork()
         session?.let { runCatching { it.stop() }; it.destroy() }
         session = null
     }

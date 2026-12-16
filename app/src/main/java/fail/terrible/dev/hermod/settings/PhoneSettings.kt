@@ -11,6 +11,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/**
+ * When missed voice messages are downloaded: as the phone catches up, so they play at once and the
+ * server does not learn which are played, or when each is played. Under [ALWAYS], at most
+ * [Phone.MOBILE_CAP_MB] a day on mobile data.
+ */
+enum class VoiceAhead { OFF, ON_WIFI, ALWAYS }
+
 /** Noise taken out of your voice: Hermod's own (in the engine), the phone's, or none. */
 enum class NoiseChoice { HERMOD, PHONE, NONE }
 
@@ -77,6 +84,7 @@ data class PhoneSettings(
     val flashScreen: Boolean = false,
     /** The camera light blinks twice for one. */
     val cameraLight: Boolean = false,
+    val voiceAhead: VoiceAhead = VoiceAhead.ON_WIFI,
 )
 
 /** Who reads messages aloud: the screen reader, in its voice, or Android's text-to-speech. */
@@ -89,6 +97,8 @@ enum class ReadFrom { OPEN, EVERY }
 object Phone {
     private const val PREFS = "phone"
     private const val KEY = "settings"
+    /** Megabytes of missed voice downloaded ahead on mobile data a day, under [VoiceAhead.ALWAYS]. */
+    const val MOBILE_CAP_MB = 20
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val mutable = MutableStateFlow(PhoneSettings())
     private var loaded = false

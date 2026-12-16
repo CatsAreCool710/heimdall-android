@@ -711,6 +711,13 @@
     <string name="pair_minutes_about">1 to 1,440. 30 to start.</string>
     <string name="pair_make">Make a pairing ticket</string>
     <string name="settings_privacy_summary">Who reaches you, blocking, your reports</string>
+    <string name="privacy_voice_ahead">Download missed voice messages on this phone</string>
+    <string name="privacy_voice_ahead_wifi">On Wi-Fi</string>
+    <string name="privacy_voice_ahead_wifi_about">As Hermod catches up on Wi-Fi, so they play at once and your server does not learn which you play. On mobile data, each is downloaded when you play it.</string>
+    <string name="privacy_voice_ahead_always">Always</string>
+    <string name="privacy_voice_ahead_always_about">As Hermod catches up, so they play at once and your server does not learn which you play. On mobile data, up to %1$d MB a day; past that, each is downloaded when you play it.</string>
+    <string name="privacy_voice_ahead_off">When played</string>
+    <string name="privacy_voice_ahead_off_about">Each is downloaded when you play it.</string>
     <string name="privacy_invites_from">Contact requests and channel invites reach you from</string>
     <string name="privacy_from_anyone">Anyone</string>
     <string name="privacy_from_anyone_about">To start.</string>
