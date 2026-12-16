@@ -5,9 +5,7 @@ voice with talk tones, text messages and missed voice, all end-to-end
 encrypted, on a server that cannot hear or read what is said. This is the
 guide to the Android app.
 
-Hermod is made to be used all day with a screen reader, with the screen
-off and the phone in a pocket, and to be as clear for sighted people. This
-guide names each control as the app shows it. Actions on a row or a message
+This guide names each control as the app shows it. Actions on a row or a message
 are in the actions menu, and in a menu that a long press opens.
 
 Hermod is very experimental. Read the

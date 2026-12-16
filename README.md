@@ -3,9 +3,7 @@
 Hermod is a privacy-first push-to-talk app: channels and contacts, live
 voice with talk tones, text messages and missed voice, all end-to-end
 encrypted, on a server you can host yourself that cannot hear or read what
-is said. This is its Android app, made to be used all day with a screen
-reader, with the screen off and the phone in a pocket, and to be as clear
-for sighted people.
+is said. This is its Android app.
 
 **[Read the user guide](docs/index.md)**, or go straight to
 [getting started](docs/getting-started.md).
