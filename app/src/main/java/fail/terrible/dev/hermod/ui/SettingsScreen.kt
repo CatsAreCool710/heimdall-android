@@ -704,14 +704,6 @@ private fun ConnectionPage(open: (SettingsPage) -> Unit) {
     if (askBluetooth) BluetoothAskDialog { askBluetooth = false }
     PushSettings()
 
-    Heading(stringResource(R.string.settings_other_devices))
-    SwitchRow(
-        label = stringResource(R.string.settings_sync_volumes),
-        checked = e.syncVolumes,
-        onCheckedChange = { v -> EngineAudio.update { it.copy(syncVolumes = v) } },
-        description = stringResource(R.string.settings_sync_volumes_about),
-    )
-
     Heading(stringResource(R.string.settings_away))
     SwitchRow(
         label = stringResource(R.string.settings_away_when_idle),

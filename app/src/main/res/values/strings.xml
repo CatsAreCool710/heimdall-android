@@ -202,8 +202,12 @@
     <string name="volume_of">Volume of %1$s</string>
     <string name="volume_as_it_comes">%1$d%%, unchanged</string>
     <string name="volume_percent">%1$d%%</string>
-    <string name="volume_applies_to">Volume applies to</string>
-    <string name="volume_all_devices">All your devices</string>
-    <string name="volume_this_phone">This phone only</string>
+    <string name="volume_account">Volume, your account</string>
+    <string name="volume_here">Volume on this phone</string>
+    <string name="volume_same_as_account">Same as your account (%1$d%%)</string>
+    <string name="volume_own_here">Its own volume on this phone</string>
+    <string name="volume_own_slider">This phone\'s own volume</string>
+    <string name="volume_pair_same">Your account: %1$d%%. On this phone: same as your account.</string>
+    <string name="volume_pair_own">Your account: %1$d%%. On this phone: %2$d%%, its own.</string>
     <string name="ok">OK</string>
 </resources>

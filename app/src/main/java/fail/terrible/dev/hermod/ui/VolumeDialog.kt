@@ -5,7 +5,6 @@ package fail.terrible.dev.hermod.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -15,64 +14,74 @@ import androidx.compose.ui.res.stringResource
 import fail.terrible.dev.hermod.R
 import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.engine.Target
-import fail.terrible.dev.hermod.settings.EngineAudio
 import fail.terrible.dev.hermod.ui.kit.Choice
 import fail.terrible.dev.hermod.ui.kit.DialogAction
 import fail.terrible.dev.hermod.ui.kit.Heading
 import fail.terrible.dev.hermod.ui.kit.KitDialog
-import fail.terrible.dev.hermod.ui.kit.RadioGroup
 import fail.terrible.dev.hermod.ui.kit.KitSlider
+import fail.terrible.dev.hermod.ui.kit.RadioGroup
 import kotlin.math.roundToInt
 
 /** The most a conversation can be turned up, in percent (hermod-proto's `MAX_VOLUME`). */
 private const val MAX_VOLUME = 200
 
 /**
- * A conversation's volume, as the desktop app has it: one slider, and while volumes are synced
- * with your other devices, whether it applies to all of them or this phone only. Not synced, it
- * is this phone's alone. [account] and [here] are the account's volume and this phone's own.
+ * A conversation's volume, as a pair, as the desktop app has it: the account's, on every device,
+ * then this phone's, which is the same as the account's or its own. [account] and [here] are the
+ * account's volume (null for 100) and this phone's own (null to follow the account). Nothing is
+ * sent until OK, and only what changed; the engine says which it was.
  */
 @Composable
 fun VolumeDialog(name: String, target: Target, account: Int?, here: Int?, onDismiss: () -> Unit) {
-    val audio by EngineAudio.settings.collectAsState()
-    val synced = audio.syncVolumes
-    val shown = here ?: if (synced) account ?: 100 else 100
-    var volume by remember { mutableIntStateOf(shown) }
-    var thisPhone by remember { mutableStateOf(here != null || !synced) }
-    val label = stringResource(R.string.volume_of, name)
+    val accountNow = account ?: 100
+    var everywhere by remember { mutableIntStateOf(accountNow) }
+    var own by remember { mutableStateOf(here != null) }
+    var phone by remember { mutableIntStateOf(here ?: accountNow) }
     KitDialog(
-        title = label,
+        title = stringResource(R.string.volume_of, name),
         onDismiss = onDismiss,
         confirm = DialogAction(stringResource(R.string.ok)) {
             onDismiss()
-            if (synced && !thisPhone) {
-                if (volume != (account ?: 100)) Connection.setVolume(target, volume)
-                if (here != null) Connection.setLocalVolume(target, null)
-            } else if (here != volume && (synced || volume != shown)) {
-                Connection.setLocalVolume(target, volume)
-            }
+            if (everywhere != accountNow) Connection.setVolume(target, everywhere)
+            val wanted = if (own) phone else null
+            if (wanted != here) Connection.setLocalVolume(target, wanted)
         },
     ) {
         Column {
-            KitSlider(
-                value = volume.toFloat(),
-                onValueChange = { volume = ((it / 10f).roundToInt() * 10).coerceIn(0, MAX_VOLUME) },
-                range = 0f..MAX_VOLUME.toFloat(),
-                name = label,
-                spoken = if (volume == 100) stringResource(R.string.volume_as_it_comes, volume) else stringResource(R.string.volume_percent, volume),
-                steps = MAX_VOLUME / 10 - 1,
+            VolumeSlider(stringResource(R.string.volume_account), everywhere) { everywhere = it }
+            Heading(stringResource(R.string.volume_here))
+            RadioGroup(
+                listOf(
+                    Choice(false, stringResource(R.string.volume_same_as_account, everywhere)),
+                    Choice(true, stringResource(R.string.volume_own_here)),
+                ),
+                own,
+                { own = it },
             )
-            if (synced) {
-                Heading(stringResource(R.string.volume_applies_to))
-                RadioGroup(
-                    listOf(
-                        Choice(false, stringResource(R.string.volume_all_devices)),
-                        Choice(true, stringResource(R.string.volume_this_phone)),
-                    ),
-                    thisPhone,
-                    { thisPhone = it },
-                )
-            }
+            if (own) VolumeSlider(stringResource(R.string.volume_own_slider), phone) { phone = it }
         }
     }
+}
+
+/** A conversation's volume, 0 to 200% in steps of ten, read as its percent. */
+@Composable
+private fun VolumeSlider(label: String, volume: Int, set: (Int) -> Unit) {
+    KitSlider(
+        value = volume.toFloat(),
+        onValueChange = { set(((it / 10f).roundToInt() * 10).coerceIn(0, MAX_VOLUME)) },
+        range = 0f..MAX_VOLUME.toFloat(),
+        name = label,
+        spoken = if (volume == 100) stringResource(R.string.volume_as_it_comes, volume) else stringResource(R.string.volume_percent, volume),
+        steps = MAX_VOLUME / 10 - 1,
+    )
+}
+
+/**
+ * The pair as one line, for Conversation settings: "Your account: 100%. On this phone: same as
+ * your account." [account] null is 100; [here] null follows the account.
+ */
+@Composable
+internal fun volumePairWords(account: Int?, here: Int?): String {
+    val a = account ?: 100
+    return if (here == null) stringResource(R.string.volume_pair_same, a) else stringResource(R.string.volume_pair_own, a, here)
 }

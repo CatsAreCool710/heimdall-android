@@ -417,7 +417,6 @@
     <string name="settings_history_summary">What is stored on this phone</string>
     <string name="settings_accessibility_summary">Reading aloud, theme, font, alerts and touch</string>
     <string name="settings_network">Network</string>
-    <string name="settings_other_devices">Other devices</string>
     <string name="settings_away">Away</string>
     <string name="settings_group_hearing">Hearing others</string>
     <string name="dnd_choice">While Do Not Disturb is on</string>

@@ -159,6 +159,4 @@
     <string name="settings_sounds_messages">Message and invite sounds</string>
     <string name="settings_sounds_on_count">Sounds: %1$d of %2$d on</string>
     <string name="settings_vibrations_on_count">vibrations: %1$d of %2$d on</string>
-    <string name="settings_sync_volumes">Sync volumes across your devices</string>
-    <string name="settings_sync_volumes_about">When off, volumes set on your other devices do not apply here, and volumes set here stay here.</string>
 </resources>
