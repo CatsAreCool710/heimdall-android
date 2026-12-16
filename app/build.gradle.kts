@@ -127,6 +127,16 @@ val engineAbis = mapOf("arm64-v8a" to "aarch64-linux-android", "x86_64" to "x86_
 val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 val bindingsDir = layout.buildDirectory.dir("generated/uniffi")
 
+// Whether Cargo's own config (CARGO_HOME/config.toml, else ~/.cargo/config.toml) sets [env]
+// NAME to "1", as a machine that reuses a prebuilt OpenSSL does.
+fun cargoEnvSays(name: String): Boolean {
+    val home = System.getenv("CARGO_HOME") ?: (System.getProperty("user.home") + "/.cargo")
+    val config = File(home, "config.toml")
+    if (!config.isFile) return false
+    val line = Regex("""^\s*""" + Regex.escape(name) + """\s*=\s*"1"\s*$""")
+    return config.readLines().any { line.matches(it) }
+}
+
 val buildEngineTasks = engineAbis.map { (abi, triple) ->
     tasks.register<Exec>("buildEngine-$abi") {
         group = "hermod"
@@ -142,15 +152,19 @@ val buildEngineTasks = engineAbis.map { (abi, triple) ->
         if (OperatingSystem.current().isWindows) {
             // On Windows, SQLCipher's OpenSSL is configured by MSYS2's perl and make, whose shell
             // drops the backslashes in the compiler's path that cargo-ndk gives: the same tools
-            // are given again with forward slashes. A C compiler cache (sccache) is turned off
-            // for the same reason. MSYS2 (C:/msys64, or MSYS2_ROOT) gives perl and make.
+            // are given again with forward slashes. A C compiler cache (sccache) breaks that
+            // build too, so it is turned off whenever OpenSSL is built here; with a prebuilt
+            // OpenSSL for the target (<TARGET>_OPENSSL_NO_VENDOR and _OPENSSL_DIR) it stays on.
+            // MSYS2 (C:/msys64, or MSYS2_ROOT) gives perl and make.
+            val prefix = triple.uppercase().replace('-', '_')
+            val prebuilt = System.getenv("${prefix}_OPENSSL_NO_VENDOR") == "1" || cargoEnvSays("${prefix}_OPENSSL_NO_VENDOR")
             val msys = File(providers.environmentVariable("MSYS2_ROOT").getOrElse("C:/msys64"), "usr/bin")
-            if (System.getenv("OPENSSL_SRC_PERL") == null && File(msys, "perl.exe").exists()) {
+            if (!prebuilt && System.getenv("OPENSSL_SRC_PERL") == null && File(msys, "perl.exe").exists()) {
                 environment("OPENSSL_SRC_PERL", File(msys, "perl.exe").path.replace('\\', '/'))
                 environment("PATH", System.getenv("PATH") + File.pathSeparator + msys.path)
             }
             val bin = "$ndk/toolchains/llvm/prebuilt/windows-x86_64/bin"
-            args += listOf("--config", "build.rustc-wrapper=''")
+            if (!prebuilt) args += listOf("--config", "build.rustc-wrapper=''")
             for ((tool, exe) in listOf("CC" to "clang.exe", "AR" to "llvm-ar.exe", "RANLIB" to "llvm-ranlib.exe")) {
                 args += listOf(
                     "--config", "env.${tool}_$triple.value='$bin/$exe'",
