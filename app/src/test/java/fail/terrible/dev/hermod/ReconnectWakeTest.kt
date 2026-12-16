@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Jeremiah Ticket and the Hermod contributors
+
+package fail.terrible.dev.hermod
+
+import fail.terrible.dev.hermod.engine.ConnectionState.Phase
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ReconnectWakeTest {
+    private val log = mutableListOf<String>()
+    private val wake = ReconnectWake(acquire = { log += "acquire $it" }, release = { log += "release" })
+
+    @Test
+    fun heldWhileReconnectingAndGivenBackOnceConnected() {
+        wake.phase(Phase.CONNECTED)
+        wake.phase(Phase.RECONNECTING)
+        wake.phase(Phase.CONNECTED)
+        assertEquals(listOf("acquire ${ReconnectWake.HOLD_MS}", "release"), log)
+    }
+
+    @Test
+    fun takenOnceForAConnectionThatKeepsTrying() {
+        // Connecting, then reconnecting again before it got in: one bounded hold, not a new one
+        // for each try, so a server that stays down does not keep the phone awake.
+        wake.phase(Phase.CONNECTING)
+        wake.phase(Phase.RECONNECTING)
+        wake.phase(Phase.RECONNECTING)
+        assertEquals(listOf("acquire ${ReconnectWake.HOLD_MS}"), log)
+    }
+
+    @Test
+    fun givenBackWhenLoggedOutOrTheServiceEnds() {
+        wake.phase(Phase.CONNECTING)
+        wake.phase(Phase.LOGGED_OUT)
+        wake.phase(Phase.RECONNECTING)
+        wake.end()
+        wake.end()
+        assertEquals(listOf("acquire ${ReconnectWake.HOLD_MS}", "release", "acquire ${ReconnectWake.HOLD_MS}", "release"), log)
+    }
+
+    @Test
+    fun neverHeldWhileConnected() {
+        wake.phase(Phase.CONNECTED)
+        wake.phase(Phase.SECOND_FACTOR)
+        wake.end()
+        assertEquals(emptyList<String>(), log)
+    }
+}

@@ -91,3 +91,4 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 ### Fixed
 
 - Hermod no longer loses its connection and reconnects each time the phone sleeps with the screen off. Over QUIC the engine asked for a 20-second idle timeout, shorter than the server's 25-second keep-alive, so a sleeping phone, which sends nothing, was dropped every time. It now asks for 60 seconds and answers the server's keep-alives, and sends its own every 10 seconds instead of 5 while awake. A server that goes silent is still noticed within 20 seconds of the phone being awake.
+- A connection lost with the screen off is tried again at once: Hermod keeps the phone awake for up to a minute while it reconnects, instead of waiting for something else to wake it.

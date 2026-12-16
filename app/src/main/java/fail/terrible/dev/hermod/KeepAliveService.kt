@@ -2,7 +2,7 @@
 // Copyright 2026 Jeremiah Ticket and the Hermod contributors
 //
 // The pattern of Heidrun's KeepAliveService: a specialUse foreground service, no permanent wake
-// lock, a WifiLock, and if Android refuses the foreground start (as when it restarts a killed
+// lock (a bounded one while reconnecting, [ReconnectWake]), a WifiLock, and if Android refuses the foreground start (as when it restarts a killed
 // service by itself), stop rather than crash, and wait for the app to be opened.
 
 package fail.terrible.dev.hermod
@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.RemoteInput
 import androidx.core.app.ServiceCompat
@@ -50,6 +51,17 @@ import kotlinx.coroutines.launch
 class KeepAliveService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var wifiLock: WifiManager.WifiLock? = null
+    private val reconnectLock: PowerManager.WakeLock? by lazy {
+        runCatching {
+            getSystemService(PowerManager::class.java)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Hermod:reconnect")
+                .apply { setReferenceCounted(false) }
+        }.getOrNull()
+    }
+    private val reconnectWake = ReconnectWake(
+        acquire = { ms -> reconnectLock?.let { runCatching { it.acquire(ms) } } },
+        release = { reconnectLock?.let { lock -> if (lock.isHeld) runCatching { lock.release() } } },
+    )
     private var foreground = false
     /** Whether the microphone type was taken, so it is given back when the turn ends. */
     private var microphone = false
@@ -99,6 +111,10 @@ class KeepAliveService : Service() {
                 headset?.release()
                 headset = if (on) HeadsetButton(this@KeepAliveService, { Phone.settings.value.headset }, ::headsetPress) else null
             }
+        }
+        // Awake while connecting again, for a while: see [ReconnectWake].
+        scope.launch {
+            Connection.state.map { it.phase }.distinctUntilChanged().collect { reconnectWake.phase(it) }
         }
         scope.launch {
             Connection.state
@@ -268,6 +284,7 @@ class KeepAliveService : Service() {
         screen?.let { runCatching { unregisterReceiver(it) } }
         screen = null
         wifiLock?.takeIf { it.isHeld }?.release()
+        reconnectWake.end()
         super.onDestroy()
     }
 
