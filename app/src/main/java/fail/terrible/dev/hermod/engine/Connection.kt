@@ -490,6 +490,14 @@ object Connection {
     /** How long after a mark as read the menu offers to undo it, as the engine allows. */
     const val UNDO_FOR_MILLIS = 10_000L
 
+    /** Makes [conversation] wait again from item [id], or from its newest message from someone else. */
+    fun markUnread(conversation: Target, id: Long? = null) {
+        command("MarkUnread", buildJsonObject {
+            put("conversation", target(conversation))
+            put("id", id?.let { JsonPrimitive(it) } ?: JsonNull)
+        })
+    }
+
     /** Marks voice message [id] heard on every device, without playing it. */
     fun markHeard(conversation: Target, id: Long) {
         command("MarkHeard", buildJsonObject {

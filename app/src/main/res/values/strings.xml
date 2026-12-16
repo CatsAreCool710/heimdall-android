@@ -146,6 +146,8 @@
     <string name="row_unread">%1$d unread</string>
     <string name="mark_all_read">Mark all as read and heard</string>
     <string name="mark_read">Mark as read and heard</string>
+    <string name="mark_unread">Mark as unread</string>
+    <string name="mark_unread_from_here">Mark as unread from here</string>
     <string name="mark_heard">Mark as heard</string>
     <string name="undo_mark">Undo marking</string>
     <string name="talk_choose">Choose a channel or contact</string>

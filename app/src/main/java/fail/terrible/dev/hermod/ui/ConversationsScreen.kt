@@ -430,10 +430,11 @@ private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
     }
 }
 
-/** Marking a conversation read and heard on every device of the account. */
+/** Marking a conversation read and heard, or unread, on every device of the account. */
 @Composable
 internal fun markActions(target: Target): List<Pair<String, () -> Unit>> = listOf(
     stringResource(R.string.mark_read) to { Connection.markRead(target) },
+    stringResource(R.string.mark_unread) to { Connection.markUnread(target) },
 )
 
 /** What can be done about a conversation's pin: on every device, and on this phone, leaving out what it already is. */

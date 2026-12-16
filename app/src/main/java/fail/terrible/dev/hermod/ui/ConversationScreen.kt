@@ -97,6 +97,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
             onDismiss = { actionsFor = null },
             onReport = if (it.own) null else ({ reportFor = it.id }),
             onMarkHeard = if (it.isMissed) ({ Connection.markHeard(target, it.id) }) else null,
+            onMarkUnread = if (it.own) null else ({ Connection.markUnread(target, it.id) }),
         )
     }
     item(reportFor)?.let { it ->

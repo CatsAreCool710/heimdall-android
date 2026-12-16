@@ -51,6 +51,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.MarkChatUnread
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
@@ -141,6 +142,8 @@ internal fun ItemActionsSheet(
     onReport: (() -> Unit)? = null,
     /** Marks a missed voice message heard on every device, without playing it; null when heard. */
     onMarkHeard: (() -> Unit)? = null,
+    /** Makes it, and what came after, wait again on every device; null for one's own. */
+    onMarkUnread: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     // Named as a pane, so the screen reader says which sheet opened.
@@ -241,6 +244,13 @@ internal fun ItemActionsSheet(
                     headlineContent = { Text(stringResource(R.string.mark_heard)) },
                     leadingContent = { Icon(Icons.Filled.DoneAll, contentDescription = null) },
                     modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onMarkHeard(); onDismiss() },
+                )
+            }
+            if (onMarkUnread != null) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.mark_unread_from_here)) },
+                    leadingContent = { Icon(Icons.Filled.MarkChatUnread, contentDescription = null) },
+                    modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onMarkUnread(); onDismiss() },
                 )
             }
             if (onReport != null) {

@@ -58,8 +58,8 @@ Each row has the conversation's name, then its details:
 - notifications muted, voice muted, or a volume other than 100%.
 
 Choose a row to open the conversation. Its actions, also on a long
-press, are **Mark as read and heard** (see [read and heard on all your
-devices](#read-and-heard-on-all-your-devices)),
+press, are **Mark as read and heard** and **Mark as unread** (see [read
+and heard on all your devices](#read-and-heard-on-all-your-devices)),
 **Pin on every device** or **Unpin on every device**, and **Pin on this
 phone**, **Unpin on this phone** or **Same pin as your account**. Pinned
 conversations come first.
@@ -225,6 +225,8 @@ opens a sheet with:
 - **Reply**, **Play**, **Copy**;
 - **See who reacted**;
 - **Mark as heard**, for a voice message you missed, without playing it;
+- **Mark as unread from here**, for someone else's message: it, and what
+  came after it, wait again on all your devices;
 - **Report**, for someone else's message: see
   [reporting](#reporting-someone).
 
@@ -240,8 +242,8 @@ arrive, such as "Kim in Lobby: on my way"; see
 - **Play** and the number missed, or **Stop playing**: plays the voice
   messages you missed, in order, at the speed set in **Settings** >
   **Output**.
-- **Mark as read and heard**: see [read and heard on all your
-  devices](#read-and-heard-on-all-your-devices).
+- **Mark as read and heard** and **Mark as unread**: see [read and heard
+  on all your devices](#read-and-heard-on-all-your-devices).
 - **Mute notifications** or **Unmute notifications**: no notifications or
   read-aloud messages from this conversation. Voice still plays.
 - **Volume**: this conversation's volume, on all your devices or on this
