@@ -25,6 +25,10 @@ What the build needs:
   is [MSYS2](https://www.msys2.org) with `pacman -S perl make`, found at
   `C:\msys64` or where `MSYS2_ROOT` says (Strawberry Perl and Git's Perl
   will not do: OpenSSL needs a Unix-style Perl with its full library).
+  A prebuilt OpenSSL for each Android target, set in Cargo's own config
+  (`AARCH64_LINUX_ANDROID_OPENSSL_DIR` and the like; see "Faster
+  rebuilds" in hermod-client's `docs/install.md`), skips this step, and
+  the build then keeps the compiler cache on.
 
 Gradle builds the engine (`hermod-client/crates/hermod-mobile`) for
 each ABI with cargo-ndk into `app/src/main/jniLibs`, and writes its Kotlin
