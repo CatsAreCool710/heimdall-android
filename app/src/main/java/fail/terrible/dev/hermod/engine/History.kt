@@ -35,6 +35,8 @@ data class HistoryItem(
     val excerpt: String = "",
     /** For a message, what is read out as it comes: "Kim in Lobby: on my way". */
     val announcement: String? = null,
+    /** The server's number for it; 0 for one the server never had, which only this device can delete. */
+    val seq: Long = 0,
     /** The engine's JSON for it, to word its line again as its time ages. */
     @kotlinx.serialization.Transient val json: String = "",
 ) {

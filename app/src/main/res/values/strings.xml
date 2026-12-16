@@ -247,4 +247,11 @@
     </plurals>
     <string name="filter_empty">Nobody online in %1$s.</string>
     <string name="filter_show_all">Show all</string>
+    <string name="item_mark_heard">Mark heard</string>
+    <string name="item_mark_unheard">Mark unheard</string>
+    <string name="item_delete_here">Delete from this phone</string>
+    <string name="item_delete_everyone">Delete for everyone…</string>
+    <string name="item_delete_everyone_title">Delete for everyone?</string>
+    <string name="item_delete_everyone_ask">The server deletes it, and others\' devices stop showing it.</string>
+    <string name="item_delete_everyone_confirm">Delete for everyone</string>
 </resources>

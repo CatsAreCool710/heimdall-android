@@ -191,4 +191,12 @@ class EngineEventTest {
         assertTrue((changed as EngineEvent.RetentionOf).changed)
     }
 
+    @Test
+    fun readsAnItemsServerNumber() {
+        val item = HistoryItem.parse(
+            kotlinx.serialization.json.Json.parseToJsonElement("""{"id":3,"room":"r","seq":42,"uid":"u","at":0,"from":"kim@example.org","name":"Kim","own":false,"kind":{"Voice":{"millis":900,"heard":true}}}"""),
+        )
+        assertEquals(42L, item.seq)
+        assertTrue(!item.isMissed)
+    }
 }

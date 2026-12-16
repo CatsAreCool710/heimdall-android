@@ -26,6 +26,10 @@
 package fail.terrible.dev.hermod.ui
 
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,6 +142,12 @@ internal fun ItemActionsSheet(
     onDismiss: () -> Unit,
     /** Reports who sent it to the server's moderators; null for one's own. */
     onReport: (() -> Unit)? = null,
+    /** Marks a voice message heard (true) or not; null for a message. */
+    onMarkHeard: ((Boolean) -> Unit)? = null,
+    /** Deletes it from this phone. */
+    onDeleteHere: (() -> Unit)? = null,
+    /** Asks, then deletes it for everyone; null where the engine would not (not one's own, not staff). */
+    onDeleteEverywhere: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     // Named as a pane, so the screen reader says which sheet opened.
@@ -233,11 +243,33 @@ internal fun ItemActionsSheet(
                     },
                 )
             }
+            val voice = item.kind as? HistoryItem.Kind.Voice
+            if (voice != null && onMarkHeard != null) {
+                ListItem(
+                    headlineContent = { Text(stringResource(if (voice.heard) R.string.item_mark_unheard else R.string.item_mark_heard)) },
+                    leadingContent = { Icon(if (voice.heard) Icons.Filled.MarkEmailUnread else Icons.Filled.DoneAll, contentDescription = null) },
+                    modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onMarkHeard(!voice.heard); onDismiss() },
+                )
+            }
             if (onReport != null) {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.report)) },
                     leadingContent = { Icon(Icons.Filled.Flag, contentDescription = null) },
                     modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onReport(); onDismiss() },
+                )
+            }
+            if (onDeleteHere != null) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.item_delete_here)) },
+                    leadingContent = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                    modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onDeleteHere(); onDismiss() },
+                )
+            }
+            if (onDeleteEverywhere != null) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.item_delete_everyone)) },
+                    leadingContent = { Icon(Icons.Filled.DeleteForever, contentDescription = null) },
+                    modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onDeleteEverywhere(); onDismiss() },
                 )
             }
         }

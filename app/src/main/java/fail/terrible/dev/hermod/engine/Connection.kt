@@ -476,6 +476,14 @@ object Connection {
         command("PlayMissed", target(conversation))
     }
 
+    /** Marks a voice message heard, or not heard. */
+    fun markHeard(conversation: Target, id: Long, heard: Boolean) =
+        command("MarkHeard", buildJsonObject { put("conversation", target(conversation)); put("id", id); put("heard", heard) })
+
+    /** Deletes an item from this phone; [everywhere], from the server and others' devices too. */
+    fun deleteItem(conversation: Target, id: Long, everywhere: Boolean) =
+        command("DeleteItem", buildJsonObject { put("conversation", target(conversation)); put("id", id); put("everywhere", everywhere) })
+
     fun stopPlaying() {
         unit("StopPlaying")
     }

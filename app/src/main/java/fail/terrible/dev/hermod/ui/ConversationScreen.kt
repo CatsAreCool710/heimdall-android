@@ -57,6 +57,7 @@ import fail.terrible.dev.hermod.engine.HistoryItem
 import fail.terrible.dev.hermod.engine.Target
 import fail.terrible.dev.hermod.ui.kit.ActionsMenuButton
 import fail.terrible.dev.hermod.ui.kit.ButtonStyle
+import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
 import fail.terrible.dev.hermod.ui.kit.KitButton
 
 /**
@@ -82,7 +83,10 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
     var whoFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     var whoShown by rememberSaveable(target) { mutableStateOf<String?>(null) }
     var reportFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
+    var deleteFor by rememberSaveable(target) { mutableStateOf<Long?>(null) }
     fun item(id: Long?) = id?.let { i -> state.history.firstOrNull { it.id == i } }
+    // Anyone's, for a channel's staff; one's own, for anyone. Only what the server has.
+    val staff = (state.find(target) as? fail.terrible.dev.hermod.engine.Channel)?.level != null
     item(actionsFor)?.let { it ->
         ItemActionsSheet(
             item = it,
@@ -94,6 +98,18 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
             onShowWho = { whoShown = null; whoFor = it.id },
             onDismiss = { actionsFor = null },
             onReport = if (it.own) null else ({ reportFor = it.id }),
+            onMarkHeard = if (it.kind is HistoryItem.Kind.Voice) ({ heard -> Connection.markHeard(target, it.id, heard) }) else null,
+            onDeleteHere = { Connection.deleteItem(target, it.id, false) },
+            onDeleteEverywhere = if (it.seq > 0 && (it.own || staff)) ({ deleteFor = it.id }) else null,
+        )
+    }
+    item(deleteFor)?.let { it ->
+        ConfirmDialog(
+            title = stringResource(R.string.item_delete_everyone_title),
+            body = stringResource(R.string.item_delete_everyone_ask),
+            confirmLabel = stringResource(R.string.item_delete_everyone_confirm),
+            onConfirm = { deleteFor = null; Connection.deleteItem(target, it.id, true) },
+            onDismiss = { deleteFor = null },
         )
     }
     item(reportFor)?.let { it ->
