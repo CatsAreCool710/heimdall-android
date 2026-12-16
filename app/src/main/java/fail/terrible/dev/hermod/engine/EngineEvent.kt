@@ -102,6 +102,8 @@ sealed interface EngineEvent {
     data object Reconnecting : EngineEvent
     data class Lists(val channels: List<Channel>, val contacts: List<Contact>) : EngineEvent
     data class Missed(val counts: Map<Target, Int>) : EngineEvent
+    /** Messages not yet read on any of the account's devices, per conversation. */
+    data class Unread(val counts: Map<Target, Int>) : EngineEvent
     data class LoginRefused(val refusal: String) : EngineEvent
     data class SecondFactorNeeded(val totp: Boolean, val problem: String?) : EngineEvent
     /** The code to link this device with. Never logged. */
@@ -211,12 +213,8 @@ sealed interface EngineEvent {
                 "Keep" -> json.decodeFromJsonElement<KeepBody>(body).let { Keep(it.keep, it.most, it.changed) }
                 "Retention" -> json.decodeFromJsonElement<RetentionBody>(body).let { RetentionOf(it.conversation, it.retention) }
                 "Lists" -> json.decodeFromJsonElement<ListsBody>(body).let { Lists(it.channels, it.contacts) }
-                "Missed" -> Missed(
-                    body.jsonArray.associate { pair ->
-                        val (target, count) = pair.jsonArray
-                        json.decodeFromJsonElement<Target>(target) to (count.jsonPrimitive.intOrNull ?: 0)
-                    },
-                )
+                "Missed" -> Missed(counts(body))
+                "Unread" -> Unread(counts(body))
                 "LoginRefused" -> LoginRefused(body.jsonPrimitive.content)
                 "SecondFactorNeeded" -> json.decodeFromJsonElement<SecondFactorBody>(body).let { SecondFactorNeeded(it.totp, it.problem) }
                 "NeedsLink" -> NeedsLink(json.decodeFromJsonElement<CodeBody>(body).code)
@@ -806,6 +804,12 @@ data class Device(
 @Serializable private class SecondFactorBody(val totp: Boolean = false, val problem: String? = null)
 @Serializable private class CodeBody(val code: String = "")
 @Serializable private class AddressBody(val address: String = "")
+/** A list of `[TARGET, count]`, as the engine counts per conversation. */
+private fun counts(body: JsonElement): Map<Target, Int> = body.jsonArray.associate { pair ->
+    val (target, count) = pair.jsonArray
+    EngineEvent.json.decodeFromJsonElement<Target>(target) to (count.jsonPrimitive.intOrNull ?: 0)
+}
+
 @Serializable private class NotifyBody(val title: String = "", val body: String = "")
 @Serializable private class ProfileBody(@SerialName("display_name") val displayName: String = "")
 @Serializable private class WordsBody(val words: String = "")

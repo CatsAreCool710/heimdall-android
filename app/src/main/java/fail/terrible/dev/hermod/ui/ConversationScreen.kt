@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +96,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
             onShowWho = { whoShown = null; whoFor = it.id },
             onDismiss = { actionsFor = null },
             onReport = if (it.own) null else ({ reportFor = it.id }),
+            onMarkHeard = if (it.isMissed) ({ Connection.markHeard(target, it.id) }) else null,
         )
     }
     item(reportFor)?.let { it ->
@@ -138,6 +140,9 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                             IconMenuItem(stringResource(R.string.play_missed, missed), Icons.Filled.PlayArrow) { close(); Connection.playMissed(target) }
                         }
                         IconMenuItem(stringResource(R.string.stop_playing), Icons.Filled.Stop) { close(); Connection.stopPlaying() }
+                        for ((label, act) in markActions(target)) {
+                            IconMenuItem(label, Icons.Filled.DoneAll) { close(); act() }
+                        }
                         val muted = isMuted(state, target)
                         IconMenuItem(
                             stringResource(if (muted) R.string.unmute else R.string.mute),

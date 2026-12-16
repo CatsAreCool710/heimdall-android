@@ -15,6 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.AdminPanelSettings
@@ -192,6 +194,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                             mayCreate = NewChannelKinds.offered(
                                 tab.kind, state.channelLimits?.public?.allowed == true, state.localAccount,
                             ).isNotEmpty(),
+                            mayUndo = System.currentTimeMillis() < state.undoUntil,
                         )) {
                             val (label, icon) = menuLabel(item, state)
                             IconMenuItem(label, icon) {
@@ -206,6 +209,8 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                                     MenuItem.SHARE_CONTACT_LINK -> action = ListAction.CONTACT_LINK
                                     MenuItem.CONTACT_LINKS -> action = ListAction.CONTACT_LINKS
                                     MenuItem.SORT -> sorting = true
+                                    MenuItem.MARK_ALL_READ -> Connection.markRead(null)
+                                    MenuItem.UNDO_MARK -> Connection.undoMark()
                                     MenuItem.STATUS -> action = ListAction.STATUS
                                     MenuItem.DEAFEN -> Connection.setDeafened(!state.deafened)
                                     MenuItem.VOICE_ACTIVITY -> Connection.setVox(!state.vox)
@@ -349,6 +354,8 @@ private fun menuLabel(item: MenuItem, state: ConnectionState): Pair<String, Imag
     MenuItem.VOICE_ACTIVITY -> if (state.vox) stringResource(R.string.menu_vox_off) to Icons.Filled.MicOff
         else stringResource(R.string.menu_vox_on) to Icons.Filled.Mic
     MenuItem.MESSAGE_OF_THE_DAY -> stringResource(R.string.motd_title) to Icons.Filled.Campaign
+    MenuItem.MARK_ALL_READ -> stringResource(R.string.mark_all_read) to Icons.Filled.DoneAll
+    MenuItem.UNDO_MARK -> stringResource(R.string.undo_mark) to Icons.AutoMirrored.Filled.Undo
     MenuItem.REPORTS -> stringResource(R.string.admin_reports) to Icons.Filled.Flag
     MenuItem.SERVER_SETTINGS -> stringResource(R.string.server_settings) to Icons.Filled.Tune
     MenuItem.SERVER_STAFF -> stringResource(R.string.admin_title) to Icons.Filled.AdminPanelSettings
@@ -379,7 +386,9 @@ private data class Row(
 @Composable
 private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    val actions = pinActions(row.target, row.pinned, row.localPinned)
+    val pins = pinActions(row.target, row.pinned, row.localPinned)
+    val marks = markActions(row.target)
+    val actions = marks + pins
     Box {
         Column(
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -411,12 +420,21 @@ private fun ConversationRow(row: Row, open: Boolean, onOpen: (Target) -> Unit) {
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            for ((label, act) in actions) {
+            for ((label, act) in marks) {
+                IconMenuItem(label, Icons.Filled.DoneAll) { menu = false; act() }
+            }
+            for ((label, act) in pins) {
                 IconMenuItem(label, Icons.Filled.PushPin) { menu = false; act() }
             }
         }
     }
 }
+
+/** Marking a conversation read and heard on every device of the account. */
+@Composable
+internal fun markActions(target: Target): List<Pair<String, () -> Unit>> = listOf(
+    stringResource(R.string.mark_read) to { Connection.markRead(target) },
+)
 
 /** What can be done about a conversation's pin: on every device, and on this phone, leaving out what it already is. */
 @Composable

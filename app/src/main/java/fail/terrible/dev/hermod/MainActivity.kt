@@ -78,6 +78,17 @@ class MainActivity : ComponentActivity() {
         Notifications.shown = false
     }
 
+    override fun onStart() {
+        super.onStart()
+        Connection.onScreen(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // What was read and heard goes to the other devices now, before Android may stop the app.
+        Connection.onScreen(false)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

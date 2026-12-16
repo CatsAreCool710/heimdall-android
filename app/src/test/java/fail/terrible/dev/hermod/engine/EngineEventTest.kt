@@ -45,6 +45,10 @@ class EngineEventTest {
     fun readsMissedTurnsAndTheEnd() {
         val missed = EngineEvent.parse("""{"Missed":[[{"kind":"channel","name":"Lobby"},2]]}""") as EngineEvent.Missed
         assertEquals(mapOf(Target(Target.Kind.CHANNEL, "Lobby") to 2), missed.counts)
+        // Unread is counted as missed is, by the engine, for every device of the account.
+        val unread = EngineEvent.parse("""{"Unread":[[{"kind":"contact","name":"Sam"},3]]}""") as EngineEvent.Unread
+        assertEquals(mapOf(Target(Target.Kind.CONTACT, "Sam") to 3), unread.counts)
+        assertEquals(EngineEvent.Unread(emptyMap()), EngineEvent.parse("""{"Unread":[]}"""))
         assertEquals(EngineEvent.LoginRefused("Invalid"), EngineEvent.parse("""{"LoginRefused":"Invalid"}"""))
         assertEquals(EngineEvent.Closed("Logged out."), EngineEvent.parse("""{"Closed":"Logged out."}"""))
         val link = EngineEvent.parse("""{"NeedsLink":{"code":"ABCD-1234"}}""") as EngineEvent.NeedsLink

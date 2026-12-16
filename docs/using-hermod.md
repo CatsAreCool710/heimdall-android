@@ -57,10 +57,12 @@ Each row has the conversation's name, then its details:
   contact request is still pending, and the same counts;
 - notifications muted, voice muted, or a volume other than 100%.
 
-Choose a row to open the conversation. Its actions are **Pin on every
-device** or **Unpin on every device**, and **Pin on this phone**, **Unpin
-on this phone** or **Same pin as your account**. Pinned conversations come
-first.
+Choose a row to open the conversation. Its actions, also on a long
+press, are **Mark as read and heard** (see [read and heard on all your
+devices](#read-and-heard-on-all-your-devices)),
+**Pin on every device** or **Unpin on every device**, and **Pin on this
+phone**, **Unpin on this phone** or **Same pin as your account**. Pinned
+conversations come first.
 
 ### Requests
 
@@ -122,6 +124,9 @@ every tab, in this order:
 - **Sort conversations…**, on **Contacts** and the channel tabs: in the
   order added, by name, online first, or most recent first, on this phone
   or on every device.
+- **Mark all as read and heard**: everything waiting, in every
+  conversation, muted or not, on all your devices. **Undo marking**
+  follows it for 10 seconds.
 - **Status…**: Available, Away, Busy (no notifications) or Invisible
   (shown as offline, but you still hear and can be heard), and a status
   message.
@@ -219,6 +224,7 @@ opens a sheet with:
 - a row of quick reactions, and **Custom reaction** for any emoji or word;
 - **Reply**, **Play**, **Copy**;
 - **See who reacted**;
+- **Mark as heard**, for a voice message you missed, without playing it;
 - **Report**, for someone else's message: see
   [reporting](#reporting-someone).
 
@@ -234,6 +240,8 @@ arrive, such as "Kim in Lobby: on my way"; see
 - **Play** and the number missed, or **Stop playing**: plays the voice
   messages you missed, in order, at the speed set in **Settings** >
   **Output**.
+- **Mark as read and heard**: see [read and heard on all your
+  devices](#read-and-heard-on-all-your-devices).
 - **Mute notifications** or **Unmute notifications**: no notifications or
   read-aloud messages from this conversation. Voice still plays.
 - **Volume**: this conversation's volume, on all your devices or on this
@@ -384,6 +392,26 @@ Bluetooth headsets, or **Hold to talk**, for headsets that send both press
 and release, as wired ones do. Which microphone and output Hermod uses is
 in **Settings** > **Input** and **Output**.
 
+### Read and heard on all your devices
+
+What you read or hear on one device is read or heard on all of them. A
+message read aloud, or shown in the conversation open on screen, is
+read. A voice message played to within its last second is heard. Your
+other devices stop counting it, and say nothing of it when they connect.
+
+When Hermod connects and something new waits that you did not read or
+hear elsewhere, it says it once, such as "Caught up: 3 missed voice
+messages in Kim, 2 in Lobby. 5 new messages in Testers." Conversations
+with notifications muted are counted, never said.
+
+Marking says what it did, such as "Marked as read and heard: 7 voice
+messages and 12 messages in 5 conversations. You can undo this for 10
+seconds." When you leave Hermod, what you read and heard goes to your
+other devices at once.
+
+The server keeps what you read and heard encrypted, so it cannot read
+it. It sees when your devices save it, and how large it is.
+
 ## Notifications
 
 Hermod has three kinds of notification, each of which you can change in
@@ -392,7 +420,9 @@ Android's settings for Hermod:
 - **Connection**: the ongoing one, while Hermod runs in the background.
 - **Messages and requests**: messages, reactions to yours, nudges, contact
   requests and invites, while Hermod isn't on screen. Never for
-  conversations with notifications muted, or while you're Busy.
+  conversations with notifications muted, or while you're Busy. They go
+  when nothing waits any more, read or heard on this phone or another of
+  your devices while Hermod is connected.
 - **Action needed**: things you need to do, such as opening Hermod once
   after the phone restarts.
 

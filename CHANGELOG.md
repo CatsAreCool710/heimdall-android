@@ -16,6 +16,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
+- Read and heard on all your devices: a message read aloud or shown in the open conversation is read, and a voice message played to within its last second is heard, on every device of yours, kept encrypted on the server. On connecting, one summary says what is new and was not read or heard elsewhere, such as "Caught up: 3 missed voice messages in Kim, 2 in Lobby."; muted conversations are counted, never said. The unread counts come from the engine, and message notifications go when nothing waits any more.
+- **Mark all as read and heard** in More options, with **Undo marking** for 10 seconds; **Mark as read and heard** in each conversation's actions, long press and options; **Mark as heard** in a voice message's actions.
 - Leaving a channel asks first, saying what leaving means. The last member of a private channel deletes it by leaving. An Owner who is the last in a public channel chooses **Leave it** or **Delete channel**. The only Owner of a channel others are in makes one of them its Owner and then leaves, or deletes it. An Owner whose device is not in the channel's encryption cannot see who is in it, so is told so and offered only **Delete channel**, never taken for its last member.
 - **Create channel…** on the Private, Public and Local tabs makes a channel of that tab's kind, with no choice of kind, and is on the Public and Local tabs only for those who may create such channels.
 - Sounds, with their own vibrations and switches, for someone joining or leaving a channel you are in, someone asking to join a channel you run, the connection coming back after it was lost, and logging out.
@@ -94,5 +96,6 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 ### Fixed
 
 - On connecting, the phone no longer counts your own messages, written on another of your devices, as new: it said "1 new message in Kim." for a message you wrote to Kim on the laptop.
+- On connecting, the phone no longer says a conversation has missed voice messages when they were heard on another of your devices, or new messages read there: it said "1 missed voice message in Kim." for a turn heard live on the laptop.
 - Hermod no longer loses its connection and reconnects each time the phone sleeps with the screen off. Over QUIC the engine asked for a 20-second idle timeout, shorter than the server's 25-second keep-alive, so a sleeping phone, which sends nothing, was dropped every time. It now asks for 60 seconds and answers the server's keep-alives, and sends its own every 10 seconds instead of 5 while awake. A server that goes silent is still noticed within 20 seconds of the phone being awake.
 - A connection lost with the screen off is tried again at once: Hermod keeps the phone awake for up to a minute while it reconnects, instead of waiting for something else to wake it.

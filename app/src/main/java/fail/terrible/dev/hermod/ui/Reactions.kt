@@ -50,6 +50,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
@@ -138,6 +139,8 @@ internal fun ItemActionsSheet(
     onDismiss: () -> Unit,
     /** Reports who sent it to the server's moderators; null for one's own. */
     onReport: (() -> Unit)? = null,
+    /** Marks a missed voice message heard on every device, without playing it; null when heard. */
+    onMarkHeard: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     // Named as a pane, so the screen reader says which sheet opened.
@@ -231,6 +234,13 @@ internal fun ItemActionsSheet(
                         copyText(ctx, text.text)
                         onDismiss()
                     },
+                )
+            }
+            if (onMarkHeard != null) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.mark_heard)) },
+                    leadingContent = { Icon(Icons.Filled.DoneAll, contentDescription = null) },
+                    modifier = Modifier.focusHighlight().clickable(role = Role.Button) { onMarkHeard(); onDismiss() },
                 )
             }
             if (onReport != null) {

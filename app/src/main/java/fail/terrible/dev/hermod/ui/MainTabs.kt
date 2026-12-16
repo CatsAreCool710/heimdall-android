@@ -98,9 +98,17 @@ object MainTabs {
 
     /**
      * More options on [tab], in order, for someone with server [role] (null for none). Create
-     * channel only where the account [mayCreate] a channel of the tab's kind.
+     * channel only where the account [mayCreate] a channel of the tab's kind; Undo marking only
+     * while the last mark as read [mayUndo] be undone.
      */
-    fun menu(tab: MainTab, role: Role?, mayReports: Boolean, maySettings: Boolean, mayCreate: Boolean = true): List<MenuItem> = buildList {
+    fun menu(
+        tab: MainTab,
+        role: Role?,
+        mayReports: Boolean,
+        maySettings: Boolean,
+        mayCreate: Boolean = true,
+        mayUndo: Boolean = false,
+    ): List<MenuItem> = buildList {
         if (mayCreate) add(MenuItem.CREATE_CHANNEL)
         add(MenuItem.FIND_CHANNEL)
         add(MenuItem.ADD_CONTACT)
@@ -113,6 +121,10 @@ object MainTabs {
             add(MenuItem.CONTACT_LINKS)
         }
         if (tab.showsChannels || tab == MainTab.CONTACTS) add(MenuItem.SORT)
+        // Every conversation, on every tab: what waits is read and heard on all the account's devices.
+        add(MenuItem.MARK_ALL_READ)
+        // For 10 seconds after a mark, where focus does not go by itself.
+        if (mayUndo) add(MenuItem.UNDO_MARK)
         add(MenuItem.STATUS)
         add(MenuItem.DEAFEN)
         add(MenuItem.VOICE_ACTIVITY)
@@ -131,6 +143,7 @@ object MainTabs {
 
 /** An item of More options. */
 enum class MenuItem {
-    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, LISTENING, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS, SORT, STATUS, DEAFEN, VOICE_ACTIVITY,
+    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, LISTENING, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS, SORT,
+    MARK_ALL_READ, UNDO_MARK, STATUS, DEAFEN, VOICE_ACTIVITY,
     MESSAGE_OF_THE_DAY, REPORTS, SERVER_SETTINGS, SERVER_STAFF, SETTINGS, HELP, ABOUT, EXIT,
 }

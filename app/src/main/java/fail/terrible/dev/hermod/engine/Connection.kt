@@ -87,8 +87,10 @@ data class ConnectionState(
     /** The conversation open on screen, and its history, oldest first. */
     val open: Target? = null,
     val history: List<HistoryItem> = emptyList(),
-    /** Messages come since each conversation was last open. */
+    /** Messages not yet read on any of the account's devices, as the engine counts them. */
     val unread: Map<Target, Int> = emptyMap(),
+    /** Until when, in milliseconds since the epoch, the last mark as read can be undone. */
+    val undoUntil: Long = 0,
     /** Your own status and display name. */
     val status: Status = Status(),
     val displayName: String = "",
@@ -447,14 +449,60 @@ object Connection {
 
     /** Opens a conversation: it becomes the one talked to, and its history comes. */
     fun open(target: Target) {
-        mutableState.update { it.copy(open = target, history = emptyList(), unread = it.unread - target, selected = target) }
+        mutableState.update { it.copy(open = target, history = emptyList(), selected = target) }
         command("Select", target(target))
         command("History", target(target))
+        viewing()
     }
 
     /** Back to the lists; the conversation stays the one talked to. */
     fun close() {
         mutableState.update { it.copy(open = null, history = emptyList()) }
+        viewing()
+    }
+
+    /** Whether Hermod is on screen: what is in the open conversation is read only while it is. */
+    @Volatile private var onScreen = false
+
+    /**
+     * Hermod came on screen, or left it. Leaving, what was read and heard is saved for the
+     * account's other devices at once, before Android may stop the app.
+     */
+    fun onScreen(on: Boolean) {
+        onScreen = on
+        command("Background", JsonPrimitive(!on))
+        viewing()
+    }
+
+    /** Tells the engine the conversation in front of the person, if any. */
+    private fun viewing() {
+        val open = state.value.open.takeIf { onScreen }
+        command("Viewing", open?.let { target(it) } ?: JsonNull)
+    }
+
+    /** Marks what waits in [conversation], or in every conversation when null, read and heard on every device. */
+    fun markRead(conversation: Target?) {
+        if (command("MarkRead", conversation?.let { target(it) } ?: JsonNull)) {
+            mutableState.update { it.copy(undoUntil = System.currentTimeMillis() + UNDO_FOR_MILLIS) }
+        }
+    }
+
+    /** How long after a mark as read the menu offers to undo it, as the engine allows. */
+    const val UNDO_FOR_MILLIS = 10_000L
+
+    /** Marks voice message [id] heard on every device, without playing it. */
+    fun markHeard(conversation: Target, id: Long) {
+        command("MarkHeard", buildJsonObject {
+            put("conversation", target(conversation))
+            put("id", id)
+            put("heard", true)
+        })
+    }
+
+    /** Takes back the last mark all, or mark as read, within 10 seconds of it. */
+    fun undoMark() {
+        unit("UndoMark")
+        mutableState.update { it.copy(undoUntil = 0) }
     }
 
     /** Sends a text message, answering history item [replyTo] when given. */
@@ -988,7 +1036,8 @@ object Connection {
                 EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
                 EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
-                is EngineEvent.Missed -> s.copy(missed = event.counts)
+                is EngineEvent.Missed -> s.copy(missed = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
+                is EngineEvent.Unread -> s.copy(unread = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
                 is EngineEvent.SecondFactorNeeded -> s.copy(
                     phase = ConnectionState.Phase.SECOND_FACTOR,
                     totp = event.totp,
@@ -1009,14 +1058,7 @@ object Connection {
                         }
                     }
                     val history = if (event.conversation == s.open) place(s.history, event.item) else s.history
-                    val unread = if (event.live && !event.item.own && event.conversation != s.open &&
-                        event.item.kind is HistoryItem.Kind.Text
-                    ) {
-                        s.unread + (event.conversation to ((s.unread[event.conversation] ?: 0) + 1))
-                    } else {
-                        s.unread
-                    }
-                    s.copy(history = history, unread = unread)
+                    s.copy(history = history)
                 }
                 is EngineEvent.ItemRemoved ->
                     if (event.conversation == s.open) s.copy(history = s.history.filterNot { it.id == event.id }) else s
@@ -1056,6 +1098,20 @@ object Connection {
         if (muted || !(readAloud ?: p.readMessages)) return
         if (p.readFrom == ReadFrom.OPEN && conversation != s.open) return
         say(said, conversation.toJson())
+        // Read aloud, it is read on every device.
+        command("ReadItem", buildJsonObject {
+            put("conversation", target(conversation))
+            put("id", item.id)
+        })
+    }
+
+    /** Whether nothing waits any more, read or heard here or on another device. */
+    private fun cleared(before: ConnectionState, after: ConnectionState): Boolean =
+        Waiting.cleared(Waiting.total(before.missed, before.unread), Waiting.total(after.missed, after.unread))
+
+    /** The message notifications go: what they were for was read or heard. */
+    private fun cancelMessages() {
+        appContext?.let { Notifications.cancelMessages(it) }
     }
 
     /**

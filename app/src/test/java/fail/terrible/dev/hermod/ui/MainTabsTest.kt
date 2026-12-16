@@ -139,6 +139,17 @@ class MainTabsTest {
     }
 
     @Test
+    fun markAllIsOnEveryTabAndUndoOnlyForAWhile() {
+        for (tab in MainTab.entries) {
+            val m = MainTabs.menu(tab, null, mayReports = false, maySettings = false)
+            assertTrue("$tab", MenuItem.MARK_ALL_READ in m)
+            assertFalse("$tab", MenuItem.UNDO_MARK in m)
+            val after = MainTabs.menu(tab, null, mayReports = false, maySettings = false, mayUndo = true)
+            assertEquals(after.indexOf(MenuItem.MARK_ALL_READ) + 1, after.indexOf(MenuItem.UNDO_MARK))
+        }
+    }
+
+    @Test
     fun staffItemsFollowTheRole() {
         val staff = listOf(MenuItem.REPORTS, MenuItem.SERVER_SETTINGS, MenuItem.SERVER_STAFF)
         // Not staff: none, whatever is passed.
