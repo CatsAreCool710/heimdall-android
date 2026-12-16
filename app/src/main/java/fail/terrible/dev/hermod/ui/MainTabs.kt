@@ -98,7 +98,8 @@ object MainTabs {
 
     /**
      * More options on [tab], in order, for someone with server [role] (null for none). Create
-     * channel only where the account [mayCreate] a channel of the tab's kind.
+     * channel only where the account [mayCreate] a channel of the tab's kind. The order of the
+     * lists is not here: Sort and show is a button of its own, before the list.
      */
     fun menu(tab: MainTab, role: Role?, mayReports: Boolean, maySettings: Boolean, mayCreate: Boolean = true): List<MenuItem> = buildList {
         if (mayCreate) add(MenuItem.CREATE_CHANNEL)
@@ -112,7 +113,6 @@ object MainTabs {
             add(MenuItem.SHARE_CONTACT_LINK)
             add(MenuItem.CONTACT_LINKS)
         }
-        if (tab.showsChannels || tab == MainTab.CONTACTS) add(MenuItem.SORT)
         add(MenuItem.STATUS)
         add(MenuItem.DEAFEN)
         add(MenuItem.VOICE_ACTIVITY)
@@ -131,6 +131,6 @@ object MainTabs {
 
 /** An item of More options. */
 enum class MenuItem {
-    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, LISTENING, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS, SORT, STATUS, DEAFEN, VOICE_ACTIVITY,
+    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, LISTENING, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS, STATUS, DEAFEN, VOICE_ACTIVITY,
     MESSAGE_OF_THE_DAY, REPORTS, SERVER_SETTINGS, SERVER_STAFF, SETTINGS, HELP, ABOUT, EXIT,
 }

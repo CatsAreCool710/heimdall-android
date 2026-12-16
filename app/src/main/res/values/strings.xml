@@ -100,11 +100,6 @@
     <string name="pin_here">Pin on this phone</string>
     <string name="unpin_here">Unpin on this phone</string>
     <string name="pin_as_account">Same pin as your account</string>
-    <string name="menu_sort">Sort conversations</string>
-    <string name="sort_title">Sort conversations</string>
-    <string name="sort_here">On this phone</string>
-    <string name="sort_everywhere">On every device</string>
-    <string name="sort_as_account">Same as your account</string>
     <string name="sort_added">In the order added</string>
     <string name="sort_name">By name</string>
     <string name="sort_online_first">Online first, then by name</string>
@@ -233,4 +228,23 @@
     <string name="cs_keep_by_admins">Keep on the server for: %1$s, set by the channel\'s Admins</string>
     <string name="cs_keep_about">How long the server keeps this conversation\'s messages and voice messages for members who are away. For a contact, the shorter of your two choices counts; your account\'s Keep on the server for still applies, and your devices keep their own history whatever this says.</string>
     <string name="cs_clear_here">Delete this conversation\'s history on this phone</string>
+    <string name="sort_show">Sort and show</string>
+    <string name="sort_show_state">Sort and show, %1$s</string>
+    <string name="sort_show_state_online">Sort and show, %1$s, online only</string>
+    <string name="sort_by">Sort by</string>
+    <string name="show_heading">Show</string>
+    <string name="show_all">All</string>
+    <string name="show_online">Online only</string>
+    <string name="chip_all">All</string>
+    <string name="chip_online">Online</string>
+    <string name="sort_here_only">Use this order on this phone only</string>
+    <string name="sort_here_only_about">Off: Sort by changes your account\'s order, on every device. On: this phone keeps an order of its own, starting from your account\'s, and Sort by changes only it.</string>
+    <string name="list_heading_online">%1$s, online only</string>
+    <string name="showing_all">Showing all conversations in %1$s.</string>
+    <plurals name="showing_online">
+        <item quantity="one">Showing online only in %1$s. %2$d conversation.</item>
+        <item quantity="other">Showing online only in %1$s. %2$d conversations.</item>
+    </plurals>
+    <string name="filter_empty">Nobody online in %1$s.</string>
+    <string name="filter_show_all">Show all</string>
 </resources>
