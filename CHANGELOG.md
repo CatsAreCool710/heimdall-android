@@ -87,3 +87,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; the channel tabs add Public channels and Listening; the channel tabs and Requests add Join with a link; Contacts adds Share a contact link and Contact links; Contacts and the channel tabs add Sort conversations. Server staff also get Reports and Server settings, opening straight to those pages.
 - Moved: channel invitations, contact requests and Auto-join channels from contacts, from the Invites and requests dialog to the Requests tab; how many are online, from under each tab's name to the first line of Contacts and Channels.
 - Renamed: New channel is now Create channel, and Join channel is now Find a channel.
+
+### Fixed
+
+- Hermod no longer loses its connection and reconnects each time the phone sleeps with the screen off. Over QUIC the engine asked for a 20-second idle timeout, shorter than the server's 25-second keep-alive, so a sleeping phone, which sends nothing, was dropped every time. It now asks for 60 seconds and answers the server's keep-alives, and sends its own every 10 seconds instead of 5 while awake. A server that goes silent is still noticed within 20 seconds of the phone being awake.

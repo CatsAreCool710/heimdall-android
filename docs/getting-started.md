@@ -189,8 +189,13 @@ allow it later: Settings, Connection, Setup checklist."
 connection anyway. It needs a push app installed: a UnifiedPush
 distributor, which keeps one connection for the apps that use it. The
 phone's built-in push service is never used. The push names no one, and
-the push service learns only that a push was sent. Turn it on in the
-setup or the setup checklist; **Settings** > **Connection** has **Wake
+the push service learns only that a push was sent. While Hermod is
+connected, push is not used: what comes reaches it on its own connection,
+which its notification keeps open. Push matters when that connection is
+gone: Android or the phone maker's battery settings stopped Hermod,
+or the phone restarted and Hermod has not connected yet. Hermod stays
+connected without it; it is a second way in. Turn it on in the setup or
+the setup checklist; **Settings** > **Connection** has **Wake
 with push**, to turn it off, and **Push app**, with more than one.
 
 **Exit**, in **More options** or the notification, disconnects and closes

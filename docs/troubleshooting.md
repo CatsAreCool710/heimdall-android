@@ -19,6 +19,21 @@
 - With Do Not Disturb on, see **Voice in Do Not Disturb** in **Settings** >
   **Notifications**.
 
+## Hermod keeps saying "Connection lost. Reconnecting."
+
+Once in a while is normal: a change of network, or the server
+restarting. If it happens every few minutes:
+
+- Update Hermod. Builds before this fix lost the connection over QUIC
+  each time the phone slept with the screen off.
+- Check the battery settings, as under the heading above. A connection
+  that Android stops is started again, so it sounds like this too.
+- If your server is behind nginx, its WebSocket location should have
+  `proxy_read_timeout` and `proxy_send_timeout` of at least 60 seconds;
+  the server's documentation uses 120. QUIC does not go through nginx: if
+  UDP port 7373 is closed, Hermod uses the WebSocket instead.
+- Report it with what the server's log says when the connection ends.
+
 ## Others cannot hear me
 
 - Hermod needs microphone access. If the talk button says so, allow it
