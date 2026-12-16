@@ -52,6 +52,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="hermod" android:host="login" />
             </intent-filter>
+            <!-- Invitations to sign up: hermod://invite?domain=...&code=... opens the sign-up with it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hermod" android:host="invite" />
+            </intent-filter>
             <!-- Channel and contact links: Hermod asks before it joins or sends a request. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

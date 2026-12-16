@@ -82,6 +82,9 @@ fun LoginScreen(state: ConnectionState, onAbout: () -> Unit) {
                     BrowserLoginPane(browserStep)
                 } else {
                     var signingUp by rememberSaveable { mutableStateOf(false) }
+                    // An invitation link opened from elsewhere goes to the sign-up.
+                    val openedInvite by Connection.openedInvite.collectAsState()
+                    LaunchedEffect(openedInvite) { if (openedInvite != null) signingUp = true }
                     if (signingUp) SignupForm(state) { signingUp = false } else LoginForm(state) { signingUp = true }
                     // That Hermod is very experimental, and its licenses, before logging in too.
                     KitButton(icon = Icons.Filled.Info, label = stringResource(R.string.menu_about), style = ButtonStyle.TEXT, onClick = onAbout)
@@ -253,6 +256,8 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     // Never saved across a restart of the screen.
     var password by remember { mutableStateOf("") }
     var invite by remember { mutableStateOf("") }
+    val openedInvite by Connection.openedInvite.collectAsState()
+    LaunchedEffect(openedInvite) { Connection.takeOpenedInvite()?.let { invite = it } }
     var note by rememberSaveable { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
     val needsAddress = stringResource(R.string.login_needs_address)
@@ -264,6 +269,8 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
         null -> null
     }
     val scan = rememberQrScanner { invite = it }
+    val notInvite = stringResource(R.string.signup_not_invite)
+    val parsedInvite = InviteLink.parse(invite)
     Heading(stringResource(R.string.signup_heading), style = MaterialTheme.typography.headlineSmall)
     val said = problem ?: state.ended
     if (said != null) Text(said, color = MaterialTheme.colorScheme.error, modifier = Modifier.announcedWhenSettled(said))
@@ -271,6 +278,7 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
     KitField(value = password, onValueChange = { password = it }, label = stringResource(R.string.login_password), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
     KitField(value = invite, onValueChange = { invite = it }, label = stringResource(R.string.signup_invite), hint = stringResource(R.string.signup_invite_about), kind = FieldKind.PASSWORD, modifier = Modifier.fillMaxWidth())
     KitButton(icon = Icons.Filled.QrCodeScanner, label = stringResource(R.string.qr_scan), onClick = scan)
+    parsedInvite?.domain?.let { Text(stringResource(R.string.signup_invite_for, it)) }
     KitField(value = note, onValueChange = { note = it }, label = stringResource(R.string.signup_note), hint = stringResource(R.string.signup_note_about), singleLine = false, modifier = Modifier.fillMaxWidth())
     KitField(value = server, onValueChange = { server = it }, label = stringResource(R.string.login_server), hint = stringResource(R.string.login_server_hint), kind = FieldKind.HOST, modifier = Modifier.fillMaxWidth())
     KitButton(icon = Icons.Filled.PersonAdd, label = stringResource(R.string.signup_button), style = ButtonStyle.FILLED, onClick = {
@@ -278,10 +286,13 @@ private fun SignupForm(state: ConnectionState, onBack: () -> Unit) {
             address.isBlank() -> needsAddress
             nameProblem != null -> nameProblem
             password.isEmpty() -> needsPassword
+            invite.isNotBlank() && parsedInvite == null -> notInvite
             else -> null
         }
         if (problem == null) {
-            Connection.signUp(context, address.trim(), server.trim(), password, invite, note)
+            // The server takes the code only; a link also says where to connect.
+            val connectTo = server.trim().ifEmpty { parsedInvite?.server.orEmpty() }
+            Connection.signUp(context, address.trim(), connectTo, password, parsedInvite?.code, note)
             password = ""
             invite = ""
         }
