@@ -213,8 +213,9 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
  * Leaving a channel: asks the engine what leaving means first, then puts that question. The
  * last member of an invite-only channel leaves and deletes it; an Owner who is the last in a
  * public channel leaves it or deletes it; the only Owner of a channel others are in makes one
- * of them its Owner, chosen from a list, and then leaves, or deletes it. Nothing shows until
- * the engine answers, which is at once.
+ * of them its Owner, chosen from a list, and then leaves, or deletes it. An Owner whose device
+ * is not in the channel's encryption cannot see who is in it, and is offered only to delete it.
+ * Nothing shows until the engine answers, which is at once.
  */
 @Composable
 private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Unit) {
@@ -246,7 +247,9 @@ private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Un
             "hand_over" -> ChoiceDialog(
                 title = stringResource(R.string.leave_title, name),
                 onDismiss = done,
-                choices = listOf(
+                // With nobody this device can see in it (it is not in the channel's encryption),
+                // there is nobody to hand it to: deleting it is all it offers.
+                choices = if (info.members.isEmpty()) listOf(delete) else listOf(
                     DialogAction(stringResource(R.string.leave_hand_over)) { step = LeaveStep.OWNER },
                     delete,
                 ),

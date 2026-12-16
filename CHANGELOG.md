@@ -16,7 +16,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
-- Leaving a channel asks first, saying what leaving means. The last member of a private channel deletes it by leaving. An Owner who is the last in a public channel chooses **Leave it** or **Delete channel**. The only Owner of a channel others are in makes one of them its Owner and then leaves, or deletes it.
+- Leaving a channel asks first, saying what leaving means. The last member of a private channel deletes it by leaving. An Owner who is the last in a public channel chooses **Leave it** or **Delete channel**. The only Owner of a channel others are in makes one of them its Owner and then leaves, or deletes it. An Owner whose device is not in the channel's encryption cannot see who is in it, so is told so and offered only **Delete channel**, never taken for its last member.
 - **Create channel…** on the Private, Public and Local tabs makes a channel of that tab's kind, with no choice of kind, and is on the Public and Local tabs only for those who may create such channels.
 - Sounds, with their own vibrations and switches, for someone joining or leaving a channel you are in, someone asking to join a channel you run, the connection coming back after it was lost, and logging out.
 - People who join a channel are handed the keys to its recent history by a member's device, and told what they can read and hear. A channel's Admins choose how far back, in channel settings, and whether guests get it too.
