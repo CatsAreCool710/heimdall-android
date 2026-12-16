@@ -89,6 +89,7 @@ import fail.terrible.dev.hermod.settings.EngineAudio
 import fail.terrible.dev.hermod.settings.EngineNoise
 import fail.terrible.dev.hermod.settings.NoiseChoice
 import fail.terrible.dev.hermod.settings.Phone
+import fail.terrible.dev.hermod.settings.VoiceAhead
 import fail.terrible.dev.hermod.settings.PhoneSettings
 import fail.terrible.dev.hermod.settings.ReadFrom
 import fail.terrible.dev.hermod.settings.SpeakWith
@@ -176,7 +177,7 @@ fun SettingsScreen(state: ConnectionState, onBack: () -> Unit) {
                 null -> SettingsPage.entries.filter { it.parent == null }.forEach { p -> PageRow(p, open) }
                 SettingsPage.ACCOUNT -> AccountPage(state, open)
                 SettingsPage.ACCOUNT_PROFILE -> ProfilePage(state)
-                SettingsPage.ACCOUNT_LISTENING -> ListeningPage(state)
+                SettingsPage.ACCOUNT_LISTENING -> ListeningPage(state, open)
                 SettingsPage.ACCOUNT_HISTORY -> ServerHistoryPage(state)
                 SettingsPage.ACCOUNT_SECURITY -> SecurityPage(state)
                 SettingsPage.ACCOUNT_DEVICES -> DevicesPage(state)
@@ -433,6 +434,17 @@ private fun OutputPage(open: (SettingsPage) -> Unit) {
         onClick = { open(SettingsPage.ACCOUNT_LISTENING) },
         summary = stringResource(R.string.settings_door_listening),
         takeFocus = LocalCameFrom.current == SettingsPage.ACCOUNT_LISTENING,
+    )
+    // This phone's own: the engine keeps no account value for it. Account > Listening has a door here.
+    ChoiceSetting(
+        stringResource(R.string.privacy_voice_ahead),
+        listOf(
+            Choice(VoiceAhead.ON_WIFI, stringResource(R.string.privacy_voice_ahead_wifi), stringResource(R.string.privacy_voice_ahead_wifi_about)),
+            Choice(VoiceAhead.ALWAYS, stringResource(R.string.privacy_voice_ahead_always), stringResource(R.string.privacy_voice_ahead_always_about, Phone.MOBILE_CAP_MB)),
+            Choice(VoiceAhead.OFF, stringResource(R.string.privacy_voice_ahead_off), stringResource(R.string.privacy_voice_ahead_off_about)),
+        ),
+        s.voiceAhead,
+        { v -> Phone.update(ctx) { it.copy(voiceAhead = v) }; Connection.setVoiceAhead(v) },
     )
 
     ChoiceSetting(
@@ -702,16 +714,28 @@ private fun keepNow(keep: EngineEvent.Keep?): String =
 
 /** Account > Listening: what the account does with what you missed, on every device. */
 @Composable
-private fun ListeningPage(state: ConnectionState) {
+private fun ListeningPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     SwitchRow(
         label = stringResource(R.string.settings_play_missed),
         checked = state.playMissed,
         onCheckedChange = { Connection.setPlayMissed(it) },
         description = stringResource(R.string.settings_play_missed_about),
     )
-    // Download voice messages (Off / Wi-Fi only / Always) goes here, as a pair: your account's,
-    // then "On this phone" with Same as your account first. Added with the work that downloads
-    // voice messages ahead of playing them.
+    // Downloading missed voice messages ahead is this phone's own, kept in Settings > Output: a
+    // door to it, saying what it is now.
+    val ahead = Phone.settings.collectAsState().value.voiceAhead
+    SectionRow(
+        label = stringResource(R.string.settings_voice_ahead_door, stringResource(
+            when (ahead) {
+                VoiceAhead.ON_WIFI -> R.string.privacy_voice_ahead_wifi
+                VoiceAhead.ALWAYS -> R.string.privacy_voice_ahead_always
+                VoiceAhead.OFF -> R.string.privacy_voice_ahead_off
+            },
+        )),
+        onClick = { open(SettingsPage.OUTPUT) },
+        summary = stringResource(R.string.settings_door_output),
+        takeFocus = LocalCameFrom.current == SettingsPage.OUTPUT,
+    )
     var listening by rememberSaveable { mutableStateOf(false) }
     KitButton(icon = Icons.Filled.Hearing, label = stringResource(R.string.menu_listening), onClick = { listening = true })
     if (listening) ListeningDialog(state) { listening = false }

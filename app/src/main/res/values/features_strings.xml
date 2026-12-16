@@ -109,6 +109,8 @@
     <string name="settings_play_missed_door_on">Play missed voice messages, for your account: on</string>
     <string name="settings_play_missed_door_off">Play missed voice messages, for your account: off</string>
     <string name="settings_door_listening">Change it in Account, Listening</string>
+    <string name="settings_voice_ahead_door">Download missed voice messages, on this phone: %1$s</string>
+    <string name="settings_door_output">Change it in Settings, Output</string>
     <string name="listener_only">You are a listener in %1$s: you hear and read, and cannot talk, write or react.</string>
     <string name="channel_admin_full_member">Make a full member</string>
     <string name="channel_admin_keep_guest">Keep as a member</string>

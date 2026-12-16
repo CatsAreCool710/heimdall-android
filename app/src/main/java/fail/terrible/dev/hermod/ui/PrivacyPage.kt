@@ -16,15 +16,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import fail.terrible.dev.hermod.R
 import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.engine.ConnectionState
-import fail.terrible.dev.hermod.settings.Phone
-import fail.terrible.dev.hermod.settings.VoiceAhead
 import fail.terrible.dev.hermod.ui.kit.AskFirstButton
 import fail.terrible.dev.hermod.ui.kit.Choice
 import fail.terrible.dev.hermod.ui.kit.ChoiceSetting
@@ -50,9 +46,8 @@ internal fun blockedOf(typed: String): Pair<String?, String?> {
  */
 @Composable
 internal fun PrivacyPage(state: ConnectionState) {
-    // Read receipts goes first here, for your account, on every device, added with the read marks
-    // work. The account's part of this page (it and what follows to Reports) is to move under
-    // Account > Privacy.
+    // The account's part of this page (it and what follows to Reports, Read receipts included) is
+    // to move under Account > Privacy.
     // Turning it on with channels other servers reach: the engine asks first, naming them.
     SwitchRow(
         label = stringResource(R.string.privacy_local),
@@ -78,19 +73,6 @@ internal fun PrivacyPage(state: ConnectionState) {
         checked = state.readReceipts,
         onCheckedChange = { Connection.setReceipts(it) },
         description = stringResource(R.string.privacy_receipts_about),
-    )
-    // This phone's, not the account's.
-    val ctx = LocalContext.current
-    val phone by Phone.settings.collectAsState()
-    ChoiceSetting(
-        stringResource(R.string.privacy_voice_ahead),
-        listOf(
-            Choice(VoiceAhead.ON_WIFI, stringResource(R.string.privacy_voice_ahead_wifi), stringResource(R.string.privacy_voice_ahead_wifi_about)),
-            Choice(VoiceAhead.ALWAYS, stringResource(R.string.privacy_voice_ahead_always), stringResource(R.string.privacy_voice_ahead_always_about, Phone.MOBILE_CAP_MB)),
-            Choice(VoiceAhead.OFF, stringResource(R.string.privacy_voice_ahead_off), stringResource(R.string.privacy_voice_ahead_off_about)),
-        ),
-        phone.voiceAhead,
-        { v -> Phone.update(ctx) { it.copy(voiceAhead = v) }; Connection.setVoiceAhead(v) },
     )
     var reports by rememberSaveable { mutableIntStateOf(0) }
     Heading(stringResource(R.string.privacy_reports))
