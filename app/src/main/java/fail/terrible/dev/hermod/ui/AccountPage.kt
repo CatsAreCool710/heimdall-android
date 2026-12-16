@@ -60,7 +60,10 @@ fun AccountPage(state: ConnectionState, open: (SettingsPage) -> Unit) {
     val uri = LocalUriHandler.current
     Text(state.address)
     state.serverName?.let { Text(stringResource(R.string.account_server_name, it)) }
-    for (p in listOf(SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES, SettingsPage.ACCOUNT_INVITES)) {
+    for (p in listOf(
+        SettingsPage.ACCOUNT_PROFILE, SettingsPage.ACCOUNT_LISTENING, SettingsPage.ACCOUNT_HISTORY,
+        SettingsPage.ACCOUNT_SECURITY, SettingsPage.ACCOUNT_DEVICES, SettingsPage.ACCOUNT_INVITES,
+    )) {
         PageRow(p, open)
     }
     state.webPage("/account")?.let { url ->

@@ -180,4 +180,27 @@ class EngineEventTest {
         assertEquals("""{"JoinLink":"hermod://channel/x"}""", confirm.command)
         assertEquals("Confirm", confirm.toString())
     }
+
+    @Test
+    fun readsKeepAsLongAsTheServerAllowsAndAConversationsChange() {
+        val any = """{"text_days":4294967295,"text_count":4294967295,"voice_hours":4294967295,"voice_count":4294967295}"""
+        val week = """{"text_days":7,"text_count":4294967295,"voice_hours":24,"voice_count":4294967295}"""
+        val keep = EngineEvent.parse("""{"Keep":{"keep":$any,"most":$week,"changed":false}}""") as EngineEvent.Keep
+        assertEquals(4294967295L, keep.keep.textDays)
+        assertEquals(7L, keep.most.textDays)
+        val kim = Target(Target.Kind.CONTACT, "kim")
+        val opened = EngineEvent.parse("""{"Retention":{"conversation":{"kind":"contact","name":"kim"},"retention":$week,"changed":false}}""")
+        assertEquals(EngineEvent.RetentionOf(kim, keep.most, changed = false), opened)
+        val changed = EngineEvent.parse("""{"Retention":{"conversation":{"kind":"contact","name":"kim"},"retention":$week,"changed":true}}""")
+        assertTrue((changed as EngineEvent.RetentionOf).changed)
+    }
+
+    @Test
+    fun readsAnItemsServerNumber() {
+        val item = HistoryItem.parse(
+            kotlinx.serialization.json.Json.parseToJsonElement("""{"id":3,"room":"r","seq":42,"uid":"u","at":0,"from":"kim@example.org","name":"Kim","own":false,"kind":{"Voice":{"millis":900,"heard":true}}}"""),
+        )
+        assertEquals(42L, item.seq)
+        assertTrue(!item.isMissed)
+    }
 }

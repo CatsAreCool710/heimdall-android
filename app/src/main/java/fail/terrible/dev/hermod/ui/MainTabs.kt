@@ -99,7 +99,8 @@ object MainTabs {
     /**
      * More options on [tab], in order, for someone with server [role] (null for none). Create
      * channel only where the account [mayCreate] a channel of the tab's kind; Undo marking only
-     * while the last mark as read [mayUndo] be undone.
+     * while the last mark as read [mayUndo] be undone. The order of the lists is not here: Sort
+     * and show is a button of its own, before the list.
      */
     fun menu(
         tab: MainTab,
@@ -120,7 +121,6 @@ object MainTabs {
             add(MenuItem.SHARE_CONTACT_LINK)
             add(MenuItem.CONTACT_LINKS)
         }
-        if (tab.showsChannels || tab == MainTab.CONTACTS) add(MenuItem.SORT)
         // Every conversation, on every tab: what waits is read and heard on all the account's devices.
         add(MenuItem.MARK_ALL_READ)
         // For 10 seconds after a mark, where focus does not go by itself.
@@ -143,7 +143,7 @@ object MainTabs {
 
 /** An item of More options. */
 enum class MenuItem {
-    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, LISTENING, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS, SORT,
+    CREATE_CHANNEL, FIND_CHANNEL, ADD_CONTACT, PUBLIC_LIST, LISTENING, JOIN_LINK, SHARE_CONTACT_LINK, CONTACT_LINKS,
     MARK_ALL_READ, UNDO_MARK, STATUS, DEAFEN, VOICE_ACTIVITY,
     MESSAGE_OF_THE_DAY, REPORTS, SERVER_SETTINGS, SERVER_STAFF, SETTINGS, HELP, ABOUT, EXIT,
 }

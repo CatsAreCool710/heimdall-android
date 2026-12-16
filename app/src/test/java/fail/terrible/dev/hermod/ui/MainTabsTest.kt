@@ -123,7 +123,6 @@ class MainTabsTest {
         fun menu(tab: MainTab) = MainTabs.menu(tab, null, mayReports = false, maySettings = false)
         for (tab in listOf(MainTab.PRIVATE, MainTab.PUBLIC, MainTab.LOCAL)) {
             assertTrue(MenuItem.JOIN_LINK in menu(tab))
-            assertTrue(MenuItem.SORT in menu(tab))
             assertTrue(MenuItem.PUBLIC_LIST in menu(tab))
             assertTrue(MenuItem.LISTENING in menu(tab))
             assertFalse(MenuItem.SHARE_CONTACT_LINK in menu(tab))
@@ -133,9 +132,6 @@ class MainTabsTest {
         assertTrue(MenuItem.CONTACT_LINKS in menu(MainTab.CONTACTS))
         assertTrue(MenuItem.JOIN_LINK in menu(MainTab.REQUESTS))
         assertFalse(MenuItem.JOIN_LINK in menu(MainTab.CONTACTS))
-        assertTrue(MenuItem.SORT in menu(MainTab.CONTACTS))
-        assertTrue(MenuItem.SORT in menu(MainTab.PUBLIC))
-        assertFalse(MenuItem.SORT in menu(MainTab.REQUESTS))
     }
 
     @Test

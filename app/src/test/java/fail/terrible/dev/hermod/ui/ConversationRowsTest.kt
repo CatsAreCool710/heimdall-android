@@ -31,6 +31,15 @@ class ConversationRowsTest {
             "channel, nobody else can hear, nobody online, notifications muted, volume 150%, 2 missed",
             ConversationRows.channel(res, Channel(name = "Team", private = true, muted = true, volume = 150), missed = 2),
         )
+        // This phone's own volume counts instead of the account's; with none, the account's does.
+        assertEquals(
+            "channel, 3 can hear, 1 online, volume 80%",
+            ConversationRows.channel(res, Channel(name = "Lobby", online = 1, canHear = 3, volume = 150, localVolume = 80), missed = 0),
+        )
+        assertEquals(
+            "channel, 3 can hear, 1 online",
+            ConversationRows.channel(res, Channel(name = "Lobby", online = 1, canHear = 3, volume = 150, localVolume = 100), missed = 0),
+        )
     }
 
     @Test

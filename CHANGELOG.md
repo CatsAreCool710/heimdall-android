@@ -28,7 +28,12 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - After the first login, a setup, as Heidrun's, asks for notifications, the microphone, Nearby devices (Bluetooth), running unrestricted in the background, and push wake-up, one step at a time, explaining each before Android asks. Each step has Not now, which says where to find it later; skipped steps are not asked again at launch. The battery step links to dontkillmyapp.com's page for the phone's maker. Settings > Connection > Setup checklist shows every step, allowed or missing.
 - Turning Start when the phone restarts on without Nearby devices asks for it, saying why first: Android 17 mutes voice from an app started after a restart without it.
 
-- Keep my history for, in Settings > History: how long the server keeps your history, in every conversation, within what it keeps at most. Every device of the account says when it changes.
+- Keep on the server for, in Settings > Account > History on the server: how long the server keeps your history, in every conversation, within what it keeps at most, with "The most your server keeps:" under it. Every device of the account says when it changes.
+- Settings > History on this device: Most messages per conversation, Most voice messages per conversation and Most space in all, in megabytes, and a button that opens Keep on the server for in Account.
+- Conversation settings, beside Conversation options and in it: one page of a conversation's own settings, under On the list (the pin, your account's and this phone's), Notifications (Mute notifications, Read messages aloud), Voice (Mute voice, the volume pair) and History (Keep on the server for, which a channel's Admins and Owners set and others see, and Delete this conversation's history on this phone).
+- Sort and show, a button in the lists' top bar before the list, whose name says the order: Sort by, Show (All or Online only), and Use this order on this phone only. Filter chips All and Online under the top bar do the same as Show; a filter is a view, per tab, until Hermod starts again, and never hides the open conversation. The list has a heading, which says the filter.
+- Message actions: Mark heard and Mark unheard for voice messages, Delete from this phone, and Delete for everyone, which asks first, for your own and, for a channel's staff, anyone's.
+- A conversation's Keep on the server for is said when it changes, such as "Kim: Keep on the server for is now a week of messages, a day of voice."
 - Create an account and Create channel refuse a reserved name, such as Admin, and a name starting with `-`, before sending.
 
 - Voice packets, in Settings > Input: Automatic, the default, or 10, 20 or 40 ms. Automatic sends 10 ms packets and longer ones while the connection does not keep up.
@@ -47,7 +52,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Creating an account, with an invite code or link, or its QR code.
 - The Channels and Contacts lists, with who's online, unread messages and missed voice, pins on every device or this phone only, and a choice of order.
 - Conversations with their history of text and voice messages, replies, reactions, Play missed voice messages, and a message field.
-- Each conversation's options: Nudge, Who can hear, Hear only this conversation, Mute voice, Mute notifications, its own volume, Read messages aloud, Verify, Share link, Invite someone, Report, Delete history, and leaving a channel or removing a contact.
+- Each conversation's options: Nudge, Who can hear, Hear only this conversation, Verify, Share link, Invite someone, Report, and leaving a channel or removing a contact; its settings are in Conversation settings.
 - Verify anyone you share a channel with, from the Verify button beside them in Who can hear. When a channel member's keys change, the app says so in the channel and warns before you next talk in an invite-only one; a verified member's audio is held until you accept their new keys.
 - After Change keys and unlink other devices, this device comes back into your invite-only channels under the new keys, with no new invite link.
 - New channels, joining channels by name or link, adding contacts, and Invites and requests, with Auto-join channels from contacts off by default.
@@ -72,7 +77,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Channel, local channel and contact links opened from other apps, pasted or scanned are asked about first, naming the channel's kind and maker.
 - Disconnect and Connect again for channels, staying a member; Solo for contacts only.
 - Listening: all channels, the default, one channel at a time, or scan with a scan list and a priority channel; Talk back to the last channel heard, off by default; a hold time of 4 seconds by default; Connect all and Disconnect all.
-- Play missed voice from contacts on coming back, in Settings > Output, off by default.
+- Play missed voice from contacts on coming back, in Settings > Account > Listening, off by default, with a button in Settings > Output that opens it there. Listening… is in Account > Listening too.
 - Settings > Privacy: Local to this server, off by default; whose contact requests and channel invites reach you, anyone by default; blocking people and servers; your sent reports and report drafts.
 - Block for contacts, the person or everyone on their server.
 - Listeners, who hear and read only, and guests, whose time ends.
@@ -92,12 +97,22 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's Admins and blocking, all off by default but recordings, and Review before Send.
 - Server settings: who may make channels can be the server's Admins and Owners; invite-only channels per account and members of invite-only and public channels replace the single member limit.
 - Share link is now Invite link, and Hear only this conversation is now Solo, for contacts.
-- More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; the channel tabs add Public channels and Listening; the channel tabs and Requests add Join with a link; Contacts adds Share a contact link and Contact links; Contacts and the channel tabs add Sort conversations. Server staff also get Reports and Server settings, opening straight to those pages.
+- More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; the channel tabs add Public channels and Listening; the channel tabs and Requests add Join with a link; Contacts adds Share a contact link and Contact links. Server staff also get Reports and Server settings, opening straight to those pages.
 - Moved: channel invitations, contact requests and Auto-join channels from contacts, from the Invites and requests dialog to the Requests tab; how many are online, from under each tab's name to the first line of Contacts and Channels.
 - Renamed: New channel is now Create channel, and Join channel is now Find a channel.
+- Renamed: Keep my history for is now Keep on the server for, with the engine's new help and choices (Nothing; A day of messages, an hour of voice; A week of messages, a day of voice; A month of messages, a day of voice; As long as the server allows), and Settings > History is now History on this device.
+- With a screen reader, the bottom tabs come right after the top bar, before the list, so they are reached without going through every row.
+- A conversation's volume is now a pair, Volume, your account, then Volume on this phone: Same as your account, or Its own volume on this phone, with its own slider. The rows say the volume that plays here.
+
+### Removed
+
+- Sync volumes across your devices, in Settings > Connection: a conversation's volume follows your account unless this phone has its own.
+- More options > Sort conversations…: Sort and show replaces it.
+- Mute notifications, Volume, the pins, Mute voice, Read messages aloud…, Nickname… and Delete history… in Conversation options: they are in Conversation settings.
 
 ### Fixed
 
+- Keep on the server for showed "Log in to choose" while logged in when it was set to As long as the server allows: that number did not fit the app.
 - On connecting, the phone no longer counts your own messages, written on another of your devices, as new: it said "1 new message in Kim." for a message you wrote to Kim on the laptop.
 - On connecting, the phone no longer says a conversation has missed voice messages when they were heard on another of your devices, or new messages read there: it said "1 missed voice message in Kim." for a turn heard live on the laptop.
 - Hermod no longer loses its connection and reconnects each time the phone sleeps with the screen off. Over QUIC the engine asked for a 20-second idle timeout, shorter than the server's 25-second keep-alive, so a sleeping phone, which sends nothing, was dropped every time. It now asks for 60 seconds and answers the server's keep-alives, and sends its own every 10 seconds instead of 5 while awake. A server that goes silent is still noticed within 20 seconds of the phone being awake.

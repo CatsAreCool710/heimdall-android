@@ -95,10 +95,10 @@ sealed interface EngineEvent {
         override fun toString() = "InviteCreated(${invite.id})"
     }
     data object PasswordChanged : EngineEvent
-    /** Keep my history for: [keep] as asked, within the server's [most]; [changed] when a device just changed it. */
+    /** Keep on the server for: [keep] as asked, within the server's [most]; [changed] when a device just changed it. */
     data class Keep(val keep: Retention, val most: Retention, val changed: Boolean) : EngineEvent
-    /** How long a conversation's history is kept. */
-    data class RetentionOf(val conversation: Target, val retention: Retention) : EngineEvent
+    /** How long the server keeps a conversation's history; [changed] when it just changed, to be said. */
+    data class RetentionOf(val conversation: Target, val retention: Retention, val changed: Boolean = false) : EngineEvent
     data object Reconnecting : EngineEvent
     data class Lists(val channels: List<Channel>, val contacts: List<Contact>) : EngineEvent
     data class Missed(val counts: Map<Target, Int>) : EngineEvent
@@ -213,7 +213,7 @@ sealed interface EngineEvent {
                 "Invites" -> Invites(json.decodeFromJsonElement<List<InviteInfo>>(body))
                 "InviteCreated" -> json.decodeFromJsonElement<InviteCreatedBody>(body).let { InviteCreated(it.invite, it.code, it.link) }
                 "Keep" -> json.decodeFromJsonElement<KeepBody>(body).let { Keep(it.keep, it.most, it.changed) }
-                "Retention" -> json.decodeFromJsonElement<RetentionBody>(body).let { RetentionOf(it.conversation, it.retention) }
+                "Retention" -> json.decodeFromJsonElement<RetentionBody>(body).let { RetentionOf(it.conversation, it.retention, it.changed) }
                 "Lists" -> json.decodeFromJsonElement<ListsBody>(body).let { Lists(it.channels, it.contacts) }
                 "Missed" -> Missed(counts(body))
                 "Unread" -> Unread(counts(body))
@@ -759,20 +759,23 @@ data class InviteInfo(
 private class InviteCreatedBody(val invite: InviteInfo, val code: String, val link: String)
 
 
-/** How long history is kept: days and count of text messages, hours and count of voice messages. */
+/**
+ * How long history is kept: days and count of text messages, hours and count of voice messages.
+ * Each is a u32 in the engine, whose most (4294967295, as long as the server allows) is past an Int.
+ */
 @Serializable
 data class Retention(
-    @SerialName("text_days") val textDays: Int,
-    @SerialName("text_count") val textCount: Int,
-    @SerialName("voice_hours") val voiceHours: Int,
-    @SerialName("voice_count") val voiceCount: Int,
+    @SerialName("text_days") val textDays: Long,
+    @SerialName("text_count") val textCount: Long,
+    @SerialName("voice_hours") val voiceHours: Long,
+    @SerialName("voice_count") val voiceCount: Long,
 )
 
 @Serializable
 private data class KeepBody(val keep: Retention, val most: Retention, val changed: Boolean = false)
 
 @Serializable
-private data class RetentionBody(val conversation: Target, val retention: Retention)
+private data class RetentionBody(val conversation: Target, val retention: Retention, val changed: Boolean = false)
 
 @Serializable
 private data class ListsBody(val channels: List<Channel> = emptyList(), val contacts: List<Contact> = emptyList())

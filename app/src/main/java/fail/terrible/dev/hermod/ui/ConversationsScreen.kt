@@ -88,7 +88,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import fail.terrible.dev.hermod.engine.SortOrder
 import fail.terrible.dev.hermod.engine.Target
-import fail.terrible.dev.hermod.ui.kit.ChoiceDialog
 import fail.terrible.dev.hermod.ui.kit.Choice
 import fail.terrible.dev.hermod.ui.kit.Heading
 import fail.terrible.dev.hermod.ui.kit.RadioGroup
@@ -100,6 +99,16 @@ import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.engine.ConnectionState
 import fail.terrible.dev.hermod.ui.kit.ActionsMenuButton
 import fail.terrible.dev.hermod.ui.kit.announcedWhenSettled
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import fail.terrible.dev.hermod.ui.kit.ChoiceChips
+import fail.terrible.dev.hermod.ui.kit.KitButton
+import fail.terrible.dev.hermod.ui.kit.KitSheet
+import fail.terrible.dev.hermod.ui.kit.SwitchRow
+import fail.terrible.dev.hermod.ui.kit.focusHighlight
+import fail.terrible.dev.hermod.ui.kit.rememberTellScreenReader
 
 /**
  * The lists, as bottom tabs (see [MainTab]), and the open conversation.
@@ -164,8 +173,22 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
     val shown = MainTabs.shown(input)
     var chosen by rememberSaveable { mutableStateOf(MainTab.CONTACTS) }
     val tab = chosen.takeIf { it in shown } ?: shown.first()
-    var sorting by rememberSaveable { mutableStateOf(false) }
-    if (sorting) SortDialog(state) { sorting = false }
+    // Sort and show: the order (the account's, or this phone's own) and the tab's filter.
+    var sortOpen by rememberSaveable { mutableStateOf(false) }
+    val sorts = tab != MainTab.REQUESTS
+    val show = ListFilter.of(tab)
+    val tell = rememberTellScreenReader()
+    val tabFull = stringResource(tabFullName(tab))
+    val showingAll = stringResource(R.string.showing_all, tabFull)
+    fun showOn(t: MainTab, s: ListShow) {
+        if (s == ListFilter.of(t)) return
+        ListFilter.set(t, s)
+        tell(
+            if (s == ListShow.ALL) showingAll
+            else res.getQuantityString(R.plurals.showing_online, onlineCount(state, t), tabFull, onlineCount(state, t)),
+        )
+    }
+    if (sortOpen && sorts) SortAndShowSheet(state, show, { showOn(tab, it) }) { sortOpen = false }
     var action by rememberSaveable { mutableStateOf<ListAction?>(null) }
     // Created channels start as the tab's kind; the tab is chosen further down.
     var dialogTab by remember { mutableStateOf<MainTab?>(null) }
@@ -183,11 +206,20 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
     }
     val mayReports = state.role != null && AdminPage.REPORTS.open(state.role)
     val maySettings = state.role != null && AdminPage.SETTINGS.open(state.role)
+    // The tabs come before the list for a screen reader, though they are at the bottom, so
+    // reaching them does not take a swipe for every row: the top bar, the tabs, then the list.
     Scaffold(
+        modifier = Modifier.semantics { isTraversalGroup = true },
         topBar = {
             TopAppBar(
+                modifier = Modifier.semantics { traversalIndex = -2f },
                 title = { Text(state.address) },
                 actions = {
+                    if (sorts) {
+                        IconButton(onClick = { sortOpen = true }, modifier = Modifier.focusHighlight()) {
+                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = sortAndShowName(state, show))
+                        }
+                    }
                     ActionsMenuButton(stringResource(R.string.more_options)) { close ->
                         for (item in MainTabs.menu(
                             tab, state.role, mayReports, maySettings,
@@ -208,7 +240,6 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                                     MenuItem.LISTENING -> action = ListAction.LISTENING
                                     MenuItem.SHARE_CONTACT_LINK -> action = ListAction.CONTACT_LINK
                                     MenuItem.CONTACT_LINKS -> action = ListAction.CONTACT_LINKS
-                                    MenuItem.SORT -> sorting = true
                                     MenuItem.MARK_ALL_READ -> Connection.markRead(null)
                                     MenuItem.UNDO_MARK -> Connection.undoMark()
                                     MenuItem.STATUS -> action = ListAction.STATUS
@@ -230,7 +261,7 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
             )
         },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(Modifier.semantics { traversalIndex = -1f }) {
                 for (t in shown) {
                     val name = stringResource(tabName(t))
                     val full = stringResource(tabFullName(t))
@@ -265,6 +296,18 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                 return@Column
             }
             val channels = MainTabs.channelsOn(tab, state.channels)
+            // The filter, as chips, for the one most used in a tap: the same as Show in Sort and show.
+            ChoiceChips(
+                listOf(Choice(ListShow.ALL, stringResource(R.string.chip_all)), Choice(ListShow.ONLINE, stringResource(R.string.chip_online))),
+                show,
+                { showOn(tab, it) },
+                Modifier.padding(horizontal = 16.dp),
+            )
+            // The list's heading says the filter when there is one: "Contacts, online only".
+            Heading(
+                if (show == ListShow.ONLINE) stringResource(R.string.list_heading_online, tabFull) else tabFull,
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             // How many are online, and turns missed, before the list.
             Text(
                 if (tab == MainTab.CONTACTS) ConversationRows.contactsTab(res, state.contacts, state.missed)
@@ -272,13 +315,14 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
             )
-            // In the order the engine sends: pinned first, then as the lists are sorted.
+            // In the order the engine sends: pinned first, then as the lists are sorted; filtered
+            // as Show says, keeping the conversation open.
             val rows: List<Row> = if (tab.showsChannels) {
-                channels.map {
+                ListFilter.filter(channels, show, { it.target }, ListFilter::online, state.open).map {
                     Row(it.target, ChannelWords.spoken(it), ConversationRows.channel(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0), it.pinned, it.localPinned)
                 }
             } else {
-                state.contacts.map {
+                ListFilter.filter(state.contacts, show, { it.target }, ListFilter::online, state.open).map {
                     Row(
                         it.target, ConversationRows.contactName(res, it, state.address.substringAfter('@', "").ifEmpty { null }),
                         ConversationRows.contact(res, it, state.missed[it.target] ?: 0, state.unread[it.target] ?: 0),
@@ -286,7 +330,10 @@ private fun ListsPane(state: ConnectionState, menu: MainMenu, onOpen: (Target) -
                     )
                 }
             }
-            if (rows.isEmpty()) {
+            if (rows.isEmpty() && show != ListShow.ALL && (channels.isNotEmpty() || (tab == MainTab.CONTACTS && state.contacts.isNotEmpty()))) {
+                Text(stringResource(R.string.filter_empty, tabFull), Modifier.padding(16.dp))
+                KitButton(label = stringResource(R.string.filter_show_all), onClick = { showOn(tab, ListShow.ALL) }, modifier = Modifier.padding(horizontal = 16.dp))
+            } else if (rows.isEmpty()) {
                 Text(
                     stringResource(tabEmpty(tab)),
                     Modifier.padding(16.dp),
@@ -347,7 +394,6 @@ private fun menuLabel(item: MenuItem, state: ConnectionState): Pair<String, Imag
     MenuItem.LISTENING -> stringResource(R.string.menu_listening) to Icons.Filled.Hearing
     MenuItem.SHARE_CONTACT_LINK -> stringResource(R.string.menu_contact_link) to Icons.Filled.Share
     MenuItem.CONTACT_LINKS -> stringResource(R.string.menu_contact_links) to Icons.Filled.Link
-    MenuItem.SORT -> stringResource(R.string.menu_sort) to Icons.AutoMirrored.Filled.Sort
     MenuItem.STATUS -> stringResource(R.string.menu_status) to Icons.Filled.Circle
     MenuItem.DEAFEN -> if (state.deafened) stringResource(R.string.menu_undeafen) to Icons.Filled.Hearing
         else stringResource(R.string.menu_deafen) to Icons.Filled.HearingDisabled
@@ -454,28 +500,56 @@ internal fun pinActions(target: Target, pinned: Boolean, localPinned: Boolean?):
     return listOf(everywhere) + here
 }
 
-/** How the lists are sorted, on this phone and on every device. The engine says what changed. */
+/** How many of [tab]'s conversations have someone online, as Show online only shows them. */
+private fun onlineCount(state: ConnectionState, tab: MainTab): Int =
+    if (tab == MainTab.CONTACTS) state.contacts.count(ListFilter::online)
+    else MainTabs.channelsOn(tab, state.channels).count(ListFilter::online)
+
+/** An order's name in Sort by. */
 @Composable
-private fun SortDialog(state: ConnectionState, onClose: () -> Unit) {
-    val orders = listOf(
-        SortOrder.ADDED to stringResource(R.string.sort_added),
-        SortOrder.NAME to stringResource(R.string.sort_name),
-        SortOrder.ONLINE_FIRST to stringResource(R.string.sort_online_first),
-        SortOrder.RECENT to stringResource(R.string.sort_recent),
-    )
-    ChoiceDialog(
-        title = stringResource(R.string.sort_title),
-        onDismiss = onClose,
-        choices = emptyList(),
-        dismissLabel = stringResource(R.string.close),
-    ) {
-        Heading(stringResource(R.string.sort_here))
+private fun orderName(order: SortOrder): String = stringResource(
+    when (order) {
+        SortOrder.RECENT -> R.string.sort_recent
+        SortOrder.NAME -> R.string.sort_name
+        SortOrder.ONLINE_FIRST -> R.string.sort_online_first
+        SortOrder.ADDED -> R.string.sort_added
+    },
+)
+
+/** The Sort and show button's name, saying how the list is now: "Sort and show, most recent first". */
+@Composable
+private fun sortAndShowName(state: ConnectionState, show: ListShow): String {
+    val order = orderName(state.sortHere ?: state.sortAccount).replaceFirstChar { it.lowercase() }
+    return if (show == ListShow.ONLINE) stringResource(R.string.sort_show_state_online, order) else stringResource(R.string.sort_show_state, order)
+}
+
+/**
+ * Sort and show, as a sheet: Sort by, which changes the account's order on every device, or this
+ * phone's own while it has one; Show, the tab's filter; and whether this phone keeps an order of
+ * its own, starting from the account's. The engine says each change of order and where it applies.
+ */
+@Composable
+private fun SortAndShowSheet(state: ConnectionState, show: ListShow, setShow: (ListShow) -> Unit, onClose: () -> Unit) {
+    val here = state.sortHere
+    val now = here ?: state.sortAccount
+    KitSheet(title = stringResource(R.string.sort_show), doneLabel = stringResource(R.string.setup_done), onDismiss = onClose) {
+        Heading(stringResource(R.string.sort_by))
         RadioGroup(
-            listOf(Choice<SortOrder?>(null, stringResource(R.string.sort_as_account))) + orders.map { Choice<SortOrder?>(it.first, it.second) },
-            state.sortHere,
-            { Connection.setLocalSort(it) },
+            ListFilter.orders.map { Choice(it, orderName(it)) },
+            now,
+            { order -> if (order != now) { if (here != null) Connection.setLocalSort(order) else Connection.setSort(order) } },
         )
-        Heading(stringResource(R.string.sort_everywhere))
-        RadioGroup(orders.map { Choice(it.first, it.second) }, state.sortAccount, { Connection.setSort(it) })
+        Heading(stringResource(R.string.show_heading))
+        RadioGroup(
+            listOf(Choice(ListShow.ALL, stringResource(R.string.show_all)), Choice(ListShow.ONLINE, stringResource(R.string.show_online))),
+            show,
+            setShow,
+        )
+        SwitchRow(
+            label = stringResource(R.string.sort_here_only),
+            checked = here != null,
+            onCheckedChange = { on -> Connection.setLocalSort(if (on) state.sortAccount else null) },
+            description = stringResource(R.string.sort_here_only_about),
+        )
     }
 }

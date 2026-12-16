@@ -31,10 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import fail.terrible.dev.hermod.ui.kit.IconMenuItem
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.RemoveCircle
@@ -46,7 +43,6 @@ import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Share
@@ -99,18 +95,22 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** The dialogs a conversation's menu opens, as the desktop's Conversations and Admin menus. */
-enum class ConversationAction { WHO, READ_ALOUD, VERIFY, LINK, LINKS, INVITE, BLOCK, STAFF_REPORTS, NICKNAME, CHANNEL_ADMIN, REPORT, CLEAR, REMOVE }
+/**
+ * The dialogs a conversation's menu opens, as the desktop's Conversations and Admin menus, and
+ * Nickname, which Conversation settings opens.
+ */
+enum class ConversationAction { WHO, VERIFY, LINK, LINKS, INVITE, BLOCK, STAFF_REPORTS, NICKNAME, CHANNEL_ADMIN, REPORT, REMOVE }
 
-/** A conversation's own: what is shown about it in the lists. */
-private class About(val admin: Boolean, val readAloud: Boolean?, val voiceMuted: Boolean)
+/** A conversation's own: whether this account is on a channel's staff. */
+private class About(val admin: Boolean)
 
 private fun about(state: ConnectionState, target: Target): About? =
-    state.find(target)?.let { About((it as? Channel)?.level != null, it.readAloud, it.voiceMuted) }
+    state.find(target)?.let { About((it as? Channel)?.level != null) }
 
 /**
- * The items of a conversation's menu beyond playing, muting, volume and pins: each acts at once,
- * or opens [open]'s dialog.
+ * The actions of a conversation's menu after playing: each acts at once, or opens [open]'s
+ * dialog. Its settings (pins, mute, read aloud, voice, volume, history) are in Conversation
+ * settings, not here.
  */
 @Composable
 fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> Unit, open: (ConversationAction) -> Unit) {
@@ -127,10 +127,6 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
             Connection.setConnected(target, off)
         }
     }
-    MenuItem(stringResource(if (a.voiceMuted) R.string.conversation_voice_on else R.string.conversation_voice_off), if (a.voiceMuted) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, close) {
-        Connection.setVoiceMuted(target, !a.voiceMuted)
-    }
-    MenuItem(stringResource(R.string.conversation_read_aloud), Icons.Filled.RecordVoiceOver, close) { open(ConversationAction.READ_ALOUD) }
     when (target.kind) {
         Target.Kind.CONTACT -> {
             MenuItem(stringResource(R.string.conversation_verify), Icons.Filled.VerifiedUser, close) { open(ConversationAction.VERIFY) }
@@ -145,11 +141,9 @@ fun ConversationMenuItems(state: ConnectionState, target: Target, close: () -> U
             MenuItem(stringResource(R.string.report_menu), Icons.Filled.Flag, close) { open(ConversationAction.REPORT) }
             if (a.admin) MenuItem(stringResource(R.string.staff_reports_menu), Icons.Filled.Flag, close) { open(ConversationAction.STAFF_REPORTS) }
             MenuItem(stringResource(R.string.conversation_invite), Icons.Filled.PersonAdd, close) { open(ConversationAction.INVITE) }
-            MenuItem(stringResource(R.string.conversation_nickname), Icons.Filled.Edit, close) { open(ConversationAction.NICKNAME) }
             if (a.admin) MenuItem(stringResource(R.string.conversation_channel_admin), Icons.Filled.AdminPanelSettings, close) { open(ConversationAction.CHANNEL_ADMIN) }
         }
     }
-    MenuItem(stringResource(R.string.conversation_clear), Icons.Filled.DeleteSweep, close) { open(ConversationAction.CLEAR) }
     MenuItem(stringResource(if (target.kind == Target.Kind.CHANNEL) R.string.conversation_leave else R.string.conversation_remove), Icons.Filled.Delete, close) { open(ConversationAction.REMOVE) }
 }
 
@@ -162,7 +156,6 @@ private fun MenuItem(label: String, icon: ImageVector, close: () -> Unit, act: (
 fun ConversationActionDialog(action: ConversationAction, state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
     when (action) {
         ConversationAction.WHO -> WhoDialog(state, target, name, onDismiss)
-        ConversationAction.READ_ALOUD -> ReadAloudDialog(state, target, name, onDismiss)
         ConversationAction.VERIFY -> VerifyDialog(state, target.name, name, state.contact(target)?.verified ?: false, onDismiss = onDismiss)
         ConversationAction.LINK -> InviteLinkDialog(state, target.name, name, (state.find(target) as? Channel)?.private ?: false, onDismiss)
         ConversationAction.LINKS -> ChannelLinksDialog(state, target.name, name, (state.find(target) as? Channel)?.level, onDismiss)
@@ -190,13 +183,6 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
         }
         ConversationAction.CHANNEL_ADMIN -> ChannelAdminDialog(state, target.name, onDismiss)
         ConversationAction.REPORT -> ReportDialog(state, person = target.kind == Target.Kind.CONTACT, who = target.name, name = name, conversation = target, item = null, onDismiss = onDismiss)
-        ConversationAction.CLEAR -> ConfirmDialog(
-            title = stringResource(R.string.clear_title, name),
-            body = stringResource(R.string.clear_body),
-            confirmLabel = stringResource(R.string.clear_button),
-            onConfirm = { Connection.clearHistory(target); onDismiss() },
-            onDismiss = onDismiss,
-        )
         ConversationAction.REMOVE -> if (target.kind == Target.Kind.CHANNEL) {
             LeaveChannelDialog(target, name, onDismiss)
         } else ConfirmDialog(
@@ -311,25 +297,6 @@ private fun WhoDialog(state: ConnectionState, target: Target, name: String, onDi
                 }
                 if (a.strangers.isNotEmpty()) Text(stringResource(R.string.who_strangers, a.strangers.joinToString(", ")))
             }
-        }
-    }
-}
-
-/** Whether its messages are read aloud: as the app's setting, always, or never. */
-@Composable
-private fun ReadAloudDialog(state: ConnectionState, target: Target, name: String, onDismiss: () -> Unit) {
-    val current = about(state, target)?.readAloud
-    InfoDialog(title = stringResource(R.string.read_aloud_title, name), onDismiss = onDismiss) {
-        Column {
-            RadioGroup(
-                listOf(
-                    Choice<Boolean?>(null, stringResource(R.string.read_aloud_default)),
-                    Choice<Boolean?>(true, stringResource(R.string.read_aloud_on)),
-                    Choice<Boolean?>(false, stringResource(R.string.read_aloud_off)),
-                ),
-                current,
-                { Connection.setReadAloud(target, it) },
-            )
         }
     }
 }

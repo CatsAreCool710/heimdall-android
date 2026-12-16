@@ -52,7 +52,6 @@ data class EngineAudioSettings(
     @SerialName("sounds_off") val soundsOff: Set<String> = emptySet(),
     @SerialName("sounds_volume") val soundsVolume: Int = 50,
     @SerialName("away_minutes") val awayMinutes: Int = 10,
-    @SerialName("sync_volumes") val syncVolumes: Boolean = true,
     @SerialName("quality") val quality: QualityChoice = QualityChoice.AUTO,
     /** How long each voice packet is, in ms: 0 for automatic, or 10, 20 or 40. */
     @SerialName("packet_ms") val packetMs: Int = 0,

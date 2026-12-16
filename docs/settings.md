@@ -1,7 +1,15 @@
 # Settings
 
 **Settings**, in **More options** on every tab, has a page for each
-subject. The search field at the top finds any setting by its words.
+subject.
+
+Each setting has one home, where it says whose it is. **Account** holds
+your account's settings, which every device of yours shares; the other
+pages hold this phone's own. A conversation's own settings are in its
+**Conversation settings**. Where this phone can have its own value in place
+of your account's, the two are shown together: **your account** first,
+then **on this phone**, which starts as **Same as your account**. A button
+for a setting kept elsewhere opens it in its home, and says what it is now.
 
 ## Account
 
@@ -10,6 +18,14 @@ subject. The search field at the top finds any setting by its words.
 - **Name and status**: your **Display name**, shown to contacts and channel
   members instead of your address; your **Status**; and a **Status
   message**.
+- **Listening**: for your account, on every device.
+  - **Play missed voice from contacts on coming back**: off by default.
+    When Hermod connects again, voice messages from contacts that you
+    missed play by themselves.
+  - **Listening…**: how you listen to your channels; see
+    [listening](using-hermod.md#listening).
+- **History on the server**: **Keep on the server for**; see
+  [history on the server](#history-on-the-server).
 - **Password and recovery key**: **Change password**, and **Create new
   recovery key**. The old key stops working, and the new one is shown only
   once, so write it down. It's never copied anywhere.
@@ -91,11 +107,10 @@ page, for things only it has, such as passkeys and two-step verification.
     a radio.
   - **Missed voice messages play at** normal speed or faster, at the same
     pitch.
+  - **Play missed voice messages, for your account**: says whether it is on,
+    and opens it in **Settings > Account > Listening**, where it lives.
   - **Hear yourself from other devices**: when off, the phone says that
     you're talking from another device instead.
-  - **Play missed voice from contacts on coming back**: off by default.
-    When Hermod connects again, voice messages from contacts that you
-    missed play by themselves.
 
 ## Sounds and vibration
 
@@ -188,31 +203,51 @@ everyone on their server.
   [the setup](getting-started.md#the-setup).
 - **Push wake-up**: see
   [keeping Hermod running](getting-started.md#keeping-hermod-running).
-- **Other devices**: **Sync volumes across your devices**.
 - **Away**: **Away when idle**, which shows you as Away to contacts when the
   screen is off and you haven't talked for a while, and **Minutes before
   away**. Off to start with. Busy and Invisible aren't changed.
 
-## History
+## History on this device
 
-Text and voice messages are stored encrypted on this phone, for as long as
-each conversation's settings say. **Delete all history on this phone**
-deletes every conversation's history here. Other people keep their copies.
+On this phone only: how much it keeps of your conversations, encrypted.
+Older items go first when a limit is reached. There is no time limit: what
+the server keeps does not change what this phone keeps.
 
-**Keep my history for** is how long your server keeps your text and voice
-messages, in every conversation, for your account on all its devices. The
-choices are Hermod's own, such as **Keep no history** or **As long as the
-server allows**, the default, and only those within what your server keeps
-at most are offered. A conversation's own setting may keep less. When you
-or another of your devices change it, each device says "Keep my history
-for is now:" and the new choice. Logged out, it says "Log in to choose how
-long the server keeps your history."
+- **Most messages per conversation**: 10,000 to start with.
+- **Most voice messages per conversation**: 1,000 to start with.
+- **Most space in all, in megabytes**: 200 to start with.
+- **Delete all history on this phone** deletes every conversation's
+  history here. Other people keep their copies.
+- **Keep on the server for, for your account**: says what it is set to,
+  and opens it in **Settings > Account > History on the server**.
+
+## History on the server
+
+**Settings > Account > History on the server** has **Keep on the server
+for**: for your account, on every device, how long your server keeps your
+messages and voice messages, so that your devices can catch up on what came
+while they were away, and a new device of yours can take on history. Your
+devices keep their own history up to their **History on this device**
+limits, whatever this is set to. A conversation's own setting may keep
+less.
+
+The choices are **Nothing**, **A day of messages, an hour of voice**, **A
+week of messages, a day of voice**, **A month of messages, a day of
+voice** and **As long as the server allows**, the default; only those
+within what your server keeps are offered. Under them, "The most your
+server keeps:" says how much that is. When you or another of your devices
+change it, each device says "Keep on the server for is now:" and the new
+choice. Logged out, it says "Log in to choose how long the server keeps
+your history."
+
+A conversation has its own **Keep on the server for**, in its
+[Conversation settings](using-hermod.md#conversation-settings).
 
 ## Accessibility
 
 - **Read aloud**:
   - **Read messages aloud** (on to start with) as they arrive, such as "Kim in Lobby: on my
-    way". Each conversation can override it in its menu, and conversations
+    way". Each conversation can override it in its Conversation settings, and conversations
     with notifications muted stay quiet.
   - **Read aloud from**: **All conversations, with names** (to start
     with), or **Only the open conversation**.

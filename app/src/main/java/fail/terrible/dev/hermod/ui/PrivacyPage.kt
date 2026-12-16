@@ -50,6 +50,9 @@ internal fun blockedOf(typed: String): Pair<String?, String?> {
  */
 @Composable
 internal fun PrivacyPage(state: ConnectionState) {
+    // Read receipts goes first here, for your account, on every device, added with the read marks
+    // work. The account's part of this page (it and what follows to Reports) is to move under
+    // Account > Privacy.
     // Turning it on with channels other servers reach: the engine asks first, naming them.
     SwitchRow(
         label = stringResource(R.string.privacy_local),
