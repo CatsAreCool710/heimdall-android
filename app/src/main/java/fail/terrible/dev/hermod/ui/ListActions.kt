@@ -118,14 +118,16 @@ internal fun OneFieldDialog(
     singleLine: Boolean = true,
     /** An empty field is an answer too, such as no nickname. */
     allowEmpty: Boolean = false,
+    validate: (String) -> String? = { null },
     onSend: (String) -> Unit,
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
     val needed = stringResource(R.string.field_needed)
+    val problem = needed.takeIf { text.isBlank() && !allowEmpty } ?: validate(text.trim())
     KitDialog(
         title = title,
         onDismiss = onDismiss,
-        confirm = DialogAction(confirm, blockedBy = needed.takeIf { text.isBlank() && !allowEmpty }) { onSend(text.trim()); onDismiss() },
+        confirm = DialogAction(confirm, blockedBy = problem) { onSend(text.trim()); onDismiss() },
         contentTakesFocus = true,
     ) {
         KitField(
