@@ -16,6 +16,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
+- The app now runs on phones with 32-bit ARM Android (armeabi-v7a) as well as 64-bit ARM and x86_64.
 - Read and heard on all your devices: a message read aloud or shown in the open conversation is read, and a voice message played to within its last second is heard, on every device of yours, kept encrypted on the server. On connecting, one summary says what is new and was not read or heard elsewhere, such as "Caught up: 3 missed voice messages in Kim, 2 in Lobby."; muted conversations are counted, never said. The unread counts come from the engine, and message notifications go when nothing waits any more.
 - What you read or hear on another of your devices shows on the phone within about 2 seconds while both are connected, in a small encrypted note the server passes on and does not keep.
 - Read receipts, off to start with and for contacts only: **Settings > Privacy > Read receipts**, kept with your account. When both of you have them on, your message ends with "read" once the contact read it, and a voice message with "heard"; nothing is announced.

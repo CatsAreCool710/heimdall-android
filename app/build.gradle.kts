@@ -66,7 +66,7 @@ android {
         buildConfigField("long", "GIT_COMMIT_TIME", "${gitCommitTime}L")
         buildConfigField("boolean", "GIT_DIRTY", "$gitDirty")
         buildConfigField("boolean", "DEV_BUILD", "$isDevBuild")
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
     signingConfigs {
         if (signingRequested) {
@@ -123,7 +123,12 @@ kotlin {
 val engineDir: File = providers.gradleProperty("hermodClient").map { file(it) }
     .getOrElse(rootProject.file("hermod-client"))
 val skipEngine: Boolean = providers.gradleProperty("skipEngine").map { it == "true" }.getOrElse(false)
-val engineAbis = mapOf("arm64-v8a" to "aarch64-linux-android", "x86_64" to "x86_64-linux-android")
+val engineAbis = mapOf(
+    "arm64-v8a" to "aarch64-linux-android",
+    // 32-bit ARM, for phones whose Android is 32-bit, some low-cost ones even on 64-bit chips.
+    "armeabi-v7a" to "armv7-linux-androideabi",
+    "x86_64" to "x86_64-linux-android",
+)
 val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 val bindingsDir = layout.buildDirectory.dir("generated/uniffi")
 

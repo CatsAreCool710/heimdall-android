@@ -16,7 +16,7 @@ git config push.recurseSubmodules check
 
 # The engine is built for Android phones and the emulator.
 if command -v rustup >/dev/null 2>&1; then
-    rustup target add aarch64-linux-android x86_64-linux-android
+    rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 fi
 command -v cargo-ndk >/dev/null 2>&1 || echo "Install cargo-ndk: cargo install --locked cargo-ndk"
 

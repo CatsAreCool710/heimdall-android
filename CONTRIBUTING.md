@@ -18,8 +18,8 @@ What the build needs:
 - The Android SDK with platform 37, and NDK 30.0.16248370 (the version in
   `app/build.gradle.kts`). A JDK 17 or later; Android Studio's own will do
   (set `JAVA_HOME` to its `jbr` folder).
-- Rust, as hermod-client asks, with the `aarch64-linux-android` and
-  `x86_64-linux-android` targets, and
+- Rust, as hermod-client asks, with the `aarch64-linux-android`,
+  `armv7-linux-androideabi` and `x86_64-linux-android` targets, and
   [cargo-ndk](https://github.com/bbqsrc/cargo-ndk).
 - Perl and make, to build SQLCipher's OpenSSL for Android. On Windows that
   is [MSYS2](https://www.msys2.org) with `pacman -S perl make`, found at
