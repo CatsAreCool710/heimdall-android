@@ -119,6 +119,8 @@ data class ConnectionState(
     val role: Role? = null,
     /** The server's channels, once asked for, for its staff. */
     val serverChannels: List<ServerChannel>? = null,
+    val requestedReport: Int? = null,
+    val openedReport: EngineEvent.CaseDetail? = null,
     /** Channels' staff and rules in words, by channel, once asked for. */
     val channelStaff: Map<String, EngineEvent.ChannelStaff> = emptyMap(),
     /** The server's administration, once asked for, for admins. */
@@ -914,11 +916,23 @@ object Connection {
     fun staffAccount(who: String, act: JsonElement) =
         command("StaffAccount", buildJsonObject { put("who", who.trim()); put("act", act) })
 
-    /** As server staff, suspends a channel (nobody opens it), or with null lifts it. */
-    fun suspendServerChannel(channel: String, reason: String?) = command(
-        "ServerChannel",
-        buildJsonArray { add(reason?.let { buildJsonObject { put("Suspend", it.trim()) } } ?: JsonPrimitive("Unsuspend")); add(channel) },
-    )
+    fun listedChannel(channel: ServerChannel, action: JsonElement) {
+        command("ListedChannel", buildJsonObject {
+            put("reference", channel.reference)
+            put("revision", channel.revision)
+            put("action", action)
+        })
+        serverChannels()
+    }
+
+    fun memberLimit(channel: ServerChannel, most: Int?) {
+        command("LimitChannel", buildJsonObject {
+            put("reference", channel.reference)
+            put("revision", channel.revision)
+            most?.let { put("most", it) }
+        })
+        serverChannels()
+    }
 
     /** As a channel's staff: the reports members sent it, kept here. `"list"`, `{"show":n}`, `{"delete":n}`. */
     fun channelReports(channel: String, act: JsonElement) =
@@ -930,17 +944,26 @@ object Connection {
         put("act", act)
     })
 
-    /** Asks for the server's channels, for its staff; they come as [ConnectionState.serverChannels]. */
-    fun serverChannels() = admin("channels")
+    fun serverChannels() {
+        mutableState.update { it.copy(serverChannels = null) }
+        admin("public_channels")
+    }
 
-    /** As server staff, deletes a channel, by its room or public name. */
-    fun closeServerChannel(channel: String) = command("ServerChannel", buildJsonArray { add("Close"); add(channel) })
+    fun readReport(number: Int) {
+        mutableState.update { it.copy(requestedReport = number, openedReport = null) }
+        staffReport(number, JsonPrimitive("show"))
+    }
 
-    /** As server staff, keeps [who] out of a channel, or with [allow] lets them back in. */
-    fun keepOut(channel: String, who: String, allow: Boolean = false) = command(
-        "ServerChannel",
-        buildJsonArray { add(buildJsonObject { put(if (allow) "Allow" else "Remove", who.trim()) }); add(channel) },
-    )
+    fun clearReport() {
+        mutableState.update { it.copy(requestedReport = null, openedReport = null) }
+    }
+
+    fun caseChannel(number: Int, action: JsonElement) {
+        val opened = mutableState.value.openedReport ?: return
+        if (opened.number != number || opened.detail.revision == null) return
+        clearReport()
+        staffReport(number, buildJsonObject { put("channel", action) })
+    }
 
     /** Gives [who] a place on the server's staff, or with null takes it away: owners only. */
     fun setServerRole(who: String, role: Role?) = admin("set_role") { put("name", who); role?.let { put("role", it.word) } }
@@ -1069,7 +1092,7 @@ object Connection {
         mutableState.update { s ->
             effects = mutableListOf()
             when (event) {
-                is EngineEvent.Connected -> s.also {
+                is EngineEvent.Connected -> s.clearStaff().also {
                     heldLink?.let { link -> heldLink = null; later { askJoinLink(link) } }
                     // Logged in, staying logged in: the saved login is made.
                     later { stayingFor?.let { a -> appContext?.let { c -> if (lastLogin(c).first == a) noteStays(c, true) } } }
@@ -1081,10 +1104,14 @@ object Connection {
                     web = event.web,
                     role = event.role,
                 )
-                is EngineEvent.AdminChanged -> s.copy(role = event.role)
-                is EngineEvent.ServerChannels -> s.copy(serverChannels = event.channels)
+                is EngineEvent.AdminChanged -> s.clearStaff().copy(role = event.role)
+                is EngineEvent.ServerChannels -> if (s.role == null) s else s.copy(serverChannels = event.channels)
+                is EngineEvent.CaseDetail -> s.openReport(event)
                 is EngineEvent.ChannelStaff -> s.copy(channelStaff = s.channelStaff + (event.channel to event))
-                is EngineEvent.Admin -> s.copy(adminState = event.state)
+                is EngineEvent.Admin -> if (s.role == null) s else s.copy(
+                    adminState = event.state,
+                    openedReport = s.openedReport?.takeIf { it.detail.summary in event.state.reports },
+                )
                 is EngineEvent.ServerLists -> s.copy(serverLocal = event.local)
                 is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
                 is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
@@ -1122,7 +1149,7 @@ object Connection {
                 }
                 // The engine says nothing of its own: every app says these words.
                 EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
-                EngineEvent.Reconnecting -> s.copy(phase = ConnectionState.Phase.RECONNECTING)
+                EngineEvent.Reconnecting -> s.clearStaff().copy(phase = ConnectionState.Phase.RECONNECTING)
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
                 is EngineEvent.Missed -> s.copy(missed = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
                 is EngineEvent.Unread -> s.copy(unread = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
@@ -1242,4 +1269,14 @@ object Connection {
             handle(generation, event)
         }
     }
+}
+
+/** No reviewed form or evidence crosses an account, role or connection change. */
+internal fun ConnectionState.clearStaff() = copy(
+    role = null, adminState = null, serverChannels = null, requestedReport = null, openedReport = null,
+)
+
+internal fun ConnectionState.openReport(event: EngineEvent.CaseDetail): ConnectionState {
+    if (role == null || requestedReport != event.number) return this
+    return copy(requestedReport = null, openedReport = event)
 }

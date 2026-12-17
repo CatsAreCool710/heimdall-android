@@ -4,8 +4,7 @@
 package fail.terrible.dev.hermod.ui
 
 import fail.terrible.dev.hermod.engine.reaches
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.PersonOff
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Flag
@@ -114,8 +113,8 @@ import kotlinx.serialization.json.put
  * and to the button it left from.
  */
 enum class AdminPage(val title: Int, val icon: ImageVector, val action: String, val fields: JsonObjectBuilder.() -> Unit = {}) {
-    REPORTS(R.string.admin_reports, Icons.Filled.Flag, "dismiss_report", { put("id", 0) }),
-    CHANNELS(R.string.admin_channels, Icons.Filled.Forum, "channels"),
+    REPORTS(R.string.admin_reports, Icons.Filled.Flag, "case_detail", { put("id", "") }),
+    CHANNELS(R.string.admin_channels, Icons.Filled.Forum, "public_channels"),
     SIGNUPS(R.string.admin_signups, Icons.Filled.HowToReg, "approve", { put("name", "") }),
     ACCOUNTS(R.string.admin_accounts, Icons.Filled.ManageAccounts, "disable", { put("name", "") }),
     BOTS(R.string.admin_bots, Icons.Filled.SmartToy, "approve_bot", { put("name", "") }),
@@ -134,16 +133,20 @@ fun AdminScreen(state: ConnectionState, start: AdminPage? = null, onBack: () -> 
     var cameFrom by remember { mutableStateOf<AdminPage?>(null) }
     // Back from the page More options opened returns there; from another, to the list of pages.
     val back = { val from = page; if (from != null && from != start) { cameFrom = from; page = null } else onBack() }
-    LaunchedEffect(Unit) { Connection.adminState() }
+    LaunchedEffect(state.role, state.address) {
+        if (page?.open(state.role) == false) page = null
+        if (state.role != null) Connection.adminState()
+    }
     PagedScreen(stringResource(page?.title ?: R.string.admin_title), page, back) {
                 val admin = state.adminState
                 when {
                     state.role == null -> Text(stringResource(R.string.admin_not))
                     page == null -> AdminPages(state, cameFrom) { cameFrom = null; page = it }
+                    page?.open(state.role) == false -> Text(stringResource(R.string.admin_not))
                     admin == null -> Text(stringResource(R.string.loading))
                     else -> when (page) {
-                        AdminPage.REPORTS -> ReportsPage(admin)
-                        AdminPage.CHANNELS -> ChannelsPage(state.serverChannels)
+                        AdminPage.REPORTS -> ReportsPage(admin, state.openedReport)
+                        AdminPage.CHANNELS -> ChannelsPage(state.serverChannels, state.role)
                         AdminPage.BLOCKED -> BlockedPage(admin)
                         AdminPage.SIGNUPS -> SignupsPage(admin)
                         AdminPage.ACCOUNTS -> AccountsPage(admin, state.role)
@@ -320,60 +323,102 @@ internal fun RolePicker(label: String, current: Role?, highest: Role = Role.OWNE
     ChoicePicker(label = label, choices = choices, current = current, onPick = { if (it != current) onPick(it) })
 }
 
-/** Reports about people, newest first, each to dismiss once handled. */
+/** A report must be opened separately. The queue never contains evidence. */
 @Composable
-private fun ReportsPage(admin: AdminState) {
+private fun ReportsPage(admin: AdminState, opened: EngineEvent.CaseDetail?) {
     var actingOn by remember { mutableStateOf<Pair<String, String>?>(null) }
-    // Each report with this device's number for it, which the staff's commands take.
+    var receipt by remember { mutableStateOf<Int?>(null) }
+    DisposableEffect(Unit) { onDispose { Connection.clearReport() } }
     val numbered = admin.reports.zip(admin.reportNumbers).sortedByDescending { it.first.at }
+    val privateLabel = stringResource(R.string.admin_channel_invite_only)
     ItemsWithButtons(numbered, stringResource(R.string.admin_no_reports), { (r, number) ->
-        buildString {
-            append(stringResource(R.string.admin_report_numbered, number, r.about.name, r.from))
-            r.channel?.let { append(", ").append(stringResource(R.string.admin_report_in, it)) }
-            append(": ").append(reportCategory(r.category))
-            if (r.note.isNotBlank()) append(". ").append(r.note)
-            if (r.items.isNotEmpty()) append(". ").append(pluralStringResource(R.plurals.admin_report_items, r.items.size, r.items.size))
-            r.forwardedBy?.let { append(". ").append(stringResource(R.string.admin_report_from_server, it)) }
-            r.passedTo?.let { append(". ").append(stringResource(R.string.admin_report_passed_to, it)) }
-        }
+        val date = ChannelWords.time(r.at, System.currentTimeMillis() / 1000)
+        val consent = stringResource(if (r.forward) R.string.case_can_forward else R.string.case_local)
+        stringResource(R.string.admin_report_numbered, number, r.about.name ?: privateLabel, date, reportCategory(r.category), consent)
     }) { (r, number) ->
-        KitButton(
-            icon = Icons.Filled.Check, label = stringResource(R.string.admin_report_dismiss),
-            description = stringResource(R.string.admin_report_dismiss_named, r.about.name),
-            onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "no_action") }) },
-        )
-        KitButton(
-            icon = Icons.Filled.Gavel, label = stringResource(R.string.admin_report_acted),
-            description = stringResource(R.string.admin_report_acted_named, r.about.name),
-            onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "acted") }) },
-        )
-        if (r.about.kind == "person") {
+        key(r.id) {
             KitButton(
-                icon = Icons.Filled.ManageAccounts, label = stringResource(R.string.staff_account_act),
-                description = stringResource(R.string.staff_account_act_named, r.about.name),
-                onClick = { actingOn = "#$number" to r.about.name },
-            )
-        }
-        // The reporter let this server pass it on to the server the person is on.
-        if (r.forward && r.forwardedBy == null && r.passedTo == null) {
-            AskFirstButton(
-                icon = Icons.Filled.Forward, label = stringResource(R.string.admin_report_pass_on),
-                description = stringResource(R.string.admin_report_pass_on_named, r.about.name),
-                question = stringResource(R.string.admin_report_pass_on_ask, r.about.name),
-                destructive = false,
-                onConfirm = { Connection.staffReport(number, JsonPrimitive("forward")) },
-            )
-        }
-        r.channel?.takeIf { r.about.kind == "person" }?.let { channel ->
-            AskFirstButton(
-                icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
-                description = stringResource(R.string.admin_keep_out_named, r.about.name, channel),
-                question = stringResource(R.string.ask_keep_out, r.about.name, channel),
-                onConfirm = { Connection.keepOut(r.room ?: channel, r.about.name) },
+                icon = Icons.Filled.Flag, label = stringResource(R.string.case_read, number),
+                onClick = { Connection.readReport(number) },
             )
         }
     }
     if (admin.moreReports > 0) Text(pluralStringResource(R.plurals.admin_more_reports, admin.moreReports, admin.moreReports))
+    receipt?.let { number ->
+        KitButton(icon = Icons.Filled.Flag, label = stringResource(R.string.case_reopen, number), onClick = { Connection.readReport(number) })
+    }
+    opened?.let { (number, detail) ->
+        val r = detail.summary
+        val name = r.about.name ?: privateLabel
+        val subject = stringResource(R.string.case_channel, number)
+        key(r.id, detail.revision) {
+            Text(stringResource(R.string.case_details, number, name))
+            if (detail.from.isNotBlank()) Text(stringResource(R.string.case_from, detail.from))
+            detail.forwardedBy?.let { Text(stringResource(R.string.admin_report_from_server, it)) }
+            detail.passedTo?.let { Text(stringResource(R.string.admin_report_passed_to, it)) }
+            if (detail.note.isNotBlank()) Text(detail.note)
+            if (detail.items.isNotEmpty()) Text(pluralStringResource(R.plurals.admin_report_items, detail.items.size, detail.items.size))
+            for (item in detail.items) {
+                val words = item.text ?: stringResource(R.string.case_voice, (item.millis + 999) / 1000)
+                Text(stringResource(R.string.case_item, item.from, words))
+            }
+            if (r.state == "open") {
+                KitButton(
+                    icon = Icons.Filled.Check, label = stringResource(R.string.admin_report_dismiss),
+                    description = stringResource(R.string.admin_report_dismiss_named, name),
+                    onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "no_action") }) },
+                )
+                KitButton(
+                    icon = Icons.Filled.Gavel, label = stringResource(R.string.admin_report_acted),
+                    description = stringResource(R.string.admin_report_acted_named, name),
+                    onClick = { Connection.staffReport(number, buildJsonObject { put("resolve", "acted") }) },
+                )
+                if (r.about.kind == "person" && r.about.name != null) {
+                    KitButton(
+                        icon = Icons.Filled.ManageAccounts, label = stringResource(R.string.staff_account_act),
+                        description = stringResource(R.string.staff_account_act_named, name),
+                        onClick = { actingOn = "#$number" to name },
+                    )
+                }
+                if (r.forward && detail.destination != null && detail.forwardedBy == null && detail.passedTo == null) {
+                    AskFirstButton(
+                        icon = Icons.Filled.Forward, label = stringResource(R.string.admin_report_pass_on),
+                        description = stringResource(R.string.admin_report_pass_on_named, name),
+                        question = stringResource(R.string.admin_report_pass_on_ask, name),
+                        destructive = false,
+                        onConfirm = { Connection.staffReport(number, JsonPrimitive("forward")) },
+                    )
+                }
+            }
+            if (detail.revision != null) {
+                if (r.state == "open") {
+                    var suspending by remember { mutableStateOf(false) }
+                    KitButton(icon = Icons.Filled.Pause, label = stringResource(R.string.admin_channel_suspend_named, subject),
+                        onClick = { suspending = true })
+                    if (suspending) OneFieldDialog(
+                        title = stringResource(R.string.admin_channel_suspend_named, subject),
+                        label = stringResource(R.string.admin_channel_suspend_reason),
+                        hint = stringResource(R.string.admin_channel_suspend_about),
+                        confirm = stringResource(R.string.admin_channel_suspend),
+                        allowEmpty = true, onDismiss = { suspending = false },
+                    ) { reason ->
+                        receipt = number
+                        Connection.caseChannel(number, buildJsonObject { put("Suspend", reason.trim()) })
+                    }
+                    AskFirstButton(
+                        icon = Icons.Filled.Delete, label = stringResource(R.string.channel_delete_named, subject),
+                        question = stringResource(R.string.ask_delete_channel, subject),
+                        onConfirm = { Connection.caseChannel(number, JsonPrimitive("Close")) },
+                    )
+                }
+                KitButton(
+                    icon = Icons.Filled.PlayArrow, label = stringResource(R.string.admin_channel_unsuspend_named, subject),
+                    onClick = { Connection.caseChannel(number, JsonPrimitive("Unsuspend")) },
+                )
+            }
+            KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.case_close), onClick = Connection::clearReport)
+        }
+    }
     actingOn?.let { (who, said) -> StaffAccountDialog(who, said) { actingOn = null } }
 }
 
@@ -391,32 +436,37 @@ private fun reportCategory(category: String): String = stringResource(
     },
 )
 
-/**
- * The server's channels: deleting one for everyone, keeping someone out of one, and letting them
- * back in.
- */
+/** Public channels only. Each form belongs to a specific revision. */
 @Composable
-private fun ChannelsPage(channels: List<ServerChannel>?) {
+private fun ChannelsPage(channels: List<ServerChannel>?, role: Role?) {
+    val first = channels?.firstOrNull()
+    val maySetLimit = remember(role, first) {
+        first != null && Staff.may(role, "set_channel_members") {
+            put("reference", first.reference)
+            put("revision", first.revision)
+            put("operation", "")
+        }
+    }
+    val invalidLimit = stringResource(R.string.admin_channel_members_most_invalid)
     LaunchedEffect(Unit) { Connection.serverChannels() }
-    var keepOutOf by remember { mutableStateOf<ServerChannel?>(null) }
     var suspending by remember { mutableStateOf<ServerChannel?>(null) }
     var capping by remember { mutableStateOf<ServerChannel?>(null) }
-    capping?.let { c ->
+    capping?.takeIf { maySetLimit && channels?.contains(it) == true }?.let { c ->
         OneFieldDialog(
-            title = stringResource(R.string.admin_channel_members_most_named, c.name ?: stringResource(R.string.admin_channel_invite_only)),
+            title = stringResource(R.string.admin_channel_members_most_named, c.name),
             label = stringResource(R.string.admin_channel_members_most_field),
             hint = stringResource(R.string.admin_channel_members_most_about),
             confirm = stringResource(R.string.save),
             kind = FieldKind.NUMBER,
             allowEmpty = true,
             onDismiss = { capping = null },
-        ) { typed ->
-            Connection.admin("set_channel_members") { put("room", c.room); typed.toIntOrNull()?.let { put("most", it) } }
-            Connection.serverChannels()
-        }
+            validate = { value ->
+                invalidLimit.takeIf { value.isNotEmpty() && (value.toIntOrNull() ?: -1) !in 0..100_000 }
+            },
+        ) { typed -> Connection.memberLimit(c, typed.toIntOrNull()) }
     }
-    suspending?.let { c ->
-        val name = c.name ?: stringResource(R.string.admin_channel_invite_only)
+    suspending?.takeIf { channels?.contains(it) == true }?.let { c ->
+        val name = c.name
         OneFieldDialog(
             title = stringResource(R.string.admin_channel_suspend_named, name),
             label = stringResource(R.string.admin_channel_suspend_reason),
@@ -424,69 +474,49 @@ private fun ChannelsPage(channels: List<ServerChannel>?) {
             confirm = stringResource(R.string.admin_channel_suspend),
             allowEmpty = true,
             onDismiss = { suspending = null },
-        ) { reason -> Connection.suspendServerChannel(c.room, reason); Connection.serverChannels() }
+        ) { reason -> Connection.listedChannel(c, buildJsonObject { put("Suspend", reason.trim()) }) }
     }
     if (channels == null) {
         Text(stringResource(R.string.loading))
         return
     }
-    val inviteOnly = stringResource(R.string.admin_channel_invite_only)
-    ItemsWithButtons(channels.sortedBy { it.name ?: "\uFFFF" }, stringResource(R.string.admin_no_channels), { c ->
+    ItemsWithButtons(channels.sortedBy { it.name }, stringResource(R.string.admin_no_channels), { c ->
         listOfNotNull(
-            c.name ?: inviteOnly,
+            c.name,
             pluralStringResource(R.plurals.admin_channel_members, c.members, c.members),
             stringResource(R.string.who_online, c.online),
             c.owners.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_owners, it.joinToString()) },
-            c.removed.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_kept_out, it.joinToString()) },
             stringResource(R.string.admin_channel_suspended).takeIf { c.suspended },
             c.membersMost?.let { if (it == 0) stringResource(R.string.admin_channel_no_limit) else stringResource(R.string.admin_channel_limit, it) },
         ).joinToString(", ")
     }) { c ->
-        val name = c.name ?: inviteOnly
-        AskFirstButton(
-            icon = Icons.Filled.Delete, label = stringResource(R.string.channel_delete),
-            description = stringResource(R.string.channel_delete_named, name),
-            question = stringResource(R.string.ask_delete_channel, name),
-            onConfirm = { Connection.closeServerChannel(c.room) },
-        )
-        KitButton(
-            icon = Icons.Filled.PersonOff, label = stringResource(R.string.admin_keep_out),
-            description = stringResource(R.string.admin_keep_out_of, name),
-            onClick = { keepOutOf = c },
-        )
-        KitButton(
-            icon = Icons.Filled.Groups, label = stringResource(R.string.admin_channel_members_most),
-            description = stringResource(R.string.admin_channel_members_most_named, name),
-            onClick = { capping = c },
-        )
-        if (c.suspended) {
-            KitButton(
-                icon = Icons.Filled.PlayArrow, label = stringResource(R.string.admin_channel_unsuspend),
-                description = stringResource(R.string.admin_channel_unsuspend_named, name),
-                onClick = { Connection.suspendServerChannel(c.room, null); Connection.serverChannels() },
+        val name = c.name
+        key(c.reference, c.revision) {
+            AskFirstButton(
+                icon = Icons.Filled.Delete, label = stringResource(R.string.channel_delete),
+                description = stringResource(R.string.channel_delete_named, name),
+                question = stringResource(R.string.ask_delete_channel, name),
+                onConfirm = { Connection.listedChannel(c, JsonPrimitive("Close")) },
             )
-        } else {
-            KitButton(
-                icon = Icons.Filled.Pause, label = stringResource(R.string.admin_channel_suspend),
-                description = stringResource(R.string.admin_channel_suspend_named, name),
-                onClick = { suspending = c },
+            if (maySetLimit) KitButton(
+                icon = Icons.Filled.Groups, label = stringResource(R.string.admin_channel_members_most),
+                description = stringResource(R.string.admin_channel_members_most_named, name),
+                onClick = { capping = c },
             )
+            if (c.suspended) {
+                KitButton(
+                    icon = Icons.Filled.PlayArrow, label = stringResource(R.string.admin_channel_unsuspend),
+                    description = stringResource(R.string.admin_channel_unsuspend_named, name),
+                    onClick = { Connection.listedChannel(c, JsonPrimitive("Unsuspend")) },
+                )
+            } else {
+                KitButton(
+                    icon = Icons.Filled.Pause, label = stringResource(R.string.admin_channel_suspend),
+                    description = stringResource(R.string.admin_channel_suspend_named, name),
+                    onClick = { suspending = c },
+                )
+            }
         }
-        for (who in c.removed) {
-            KitButton(
-                icon = Icons.Filled.PersonAdd, label = stringResource(R.string.admin_let_back),
-                description = stringResource(R.string.admin_let_back_named, who, name),
-                onClick = { Connection.keepOut(c.room, who, allow = true) },
-            )
-        }
-    }
-    keepOutOf?.let { c ->
-        OneFieldDialog(
-            title = stringResource(R.string.admin_keep_out_of, c.name ?: inviteOnly),
-            label = stringResource(R.string.channel_admin_who),
-            confirm = stringResource(R.string.admin_keep_out),
-            onDismiss = { keepOutOf = null },
-        ) { who -> Connection.keepOut(c.room, who); Connection.serverChannels() }
     }
 }
 

@@ -107,8 +107,8 @@ class EngineEventTest {
                 """"settings":{"signups":"closed","talk_seconds":60,"voice_quality":"high","voice_packet_ms":10,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
                 """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,"refresh_hours":12,"idle_days":60,""" +
                 """"channels":{"public":"admins","private":"nobody","per_account":3,"private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
-                """"reports":[{"id":"019b-4","from":"kim@example.org","about":{"kind":"person","address":"lee@example.org"},""" +
-                """"category":"spam","note":"Every day.","items":[{"item":12}],"channel":"Lobby","at":5,"forwarded_by":"example.net"}],""" +
+                """"reports":[{"id":"019b0f5e-7c3a-7abc-8def-0123456789ab","about":{"kind":"person","address":"lee@example.org"},""" +
+                """"category":"spam","state":"open","at":5,"forward":false}],""" +
                 """"report_numbers":[4],"more_reports":2,""" +
                 """"blocked_names":["admins"]}}""",
         ) as EngineEvent.Admin).state
@@ -125,19 +125,32 @@ class EngineEventTest {
         val report = admin.reports.single()
         assertEquals("lee@example.org", report.about.name)
         assertEquals("spam", report.category)
-        assertEquals("example.net", report.forwardedBy)
-        assertEquals(1, report.items.size)
         assertEquals(listOf(4), admin.reportNumbers)
         assertEquals(2, admin.moreReports)
-        // A report about an invite-only channel names its room.
-        assertEquals("r9", ReportAbout("private_channel", room = "r9").name)
         assertEquals(listOf("admins"), admin.blockedNames)
         val channels = EngineEvent.parse(
-            """{"ServerChannels":[{"room":"r1","name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1},""" +
-                """{"room":"r2","created_at":2,"members":2,"online":0,"removed":["lee@example.org"]}]}""",
+            """{"ServerChannels":[{"reference":"AAAAAAAAAAAAAAAAAAAAAA","revision":2,"name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1}]}""",
         ) as EngineEvent.ServerChannels
-        assertEquals(listOf("Lobby", null), channels.channels.map { it.name })
-        assertEquals(listOf("lee@example.org"), channels.channels[1].removed)
+        assertEquals("Lobby", channels.channels.single().name)
+        assertEquals(2L, channels.channels.single().revision)
+        assertTrue(runCatching { EngineEvent.parse("""{"ServerChannels":[{"room":"r2","members":2,"removed":["lee@example.org"]}]}""") }.isFailure)
+        val opened = EngineEvent.parse(
+            """{"CaseDetail":{"number":4,"detail":{"summary":{"id":"019b0f5e-7c3a-7abc-8def-0123456789ab","about":{"kind":"private_channel"},""" +
+                """"category":"spam","state":"open","at":5,"forward":false},"from":"","note":"Every day.","forwarded_by":"example.net",""" +
+                """"items":[{"from":"Sam","kind":"text","text":"buy now"}]}}}""",
+        ) as EngineEvent.CaseDetail
+        assertEquals(null, opened.detail.summary.about.name)
+        assertEquals(null, ReportAbout("private_channel", "untrusted").name)
+        assertEquals(null, opened.detail.revision)
+        assertEquals("example.net", opened.detail.forwardedBy)
+        assertEquals("buy now", opened.detail.items.single().text)
+        assertTrue("buy now" !in opened.toString() && "Every day." !in opened.toString())
+        val state = ConnectionState(role = Role.MODERATOR, adminState = admin, serverChannels = channels.channels)
+        assertEquals(state, state.openReport(opened))
+        val reviewed = state.copy(requestedReport = 4).openReport(opened)
+        assertEquals(opened, reviewed.openedReport)
+        assertEquals(ConnectionState(), reviewed.clearStaff())
+        assertEquals(ConnectionState(), reviewed.clearStaff().openReport(opened))
         val staff = EngineEvent.parse(
             """{"ChannelStaff":{"channel":"Lobby","staff":[{"address":"sam@example.org","name":"Sam","level":"owner"}],"summary":"Owners: Sam."}}""",
         ) as EngineEvent.ChannelStaff

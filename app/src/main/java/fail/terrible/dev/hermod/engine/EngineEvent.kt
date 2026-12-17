@@ -37,6 +37,9 @@ sealed interface EngineEvent {
     data class AdminChanged(val role: Role?) : EngineEvent
     /** The server's channels, for its staff. */
     data class ServerChannels(val channels: List<ServerChannel>) : EngineEvent
+    /** Evidence is a separate response, scoped to one read. */
+    @Serializable
+    data class CaseDetail(val number: Int, val detail: Evidence) : EngineEvent
     /** A channel's staff, owners first, and its rules in words. */
     data class ChannelStaff(val channel: String, val staff: List<StaffMember>, val summary: String) : EngineEvent
     /** The server's administration, for its admins. */
@@ -187,6 +190,7 @@ sealed interface EngineEvent {
                 "Connected" -> json.decodeFromJsonElement<ConnectedBody>(body)
                     .let { Connected(it.name, it.address, it.server, it.resumed, it.role, it.web) }
                 "AdminChanged" -> AdminChanged(json.decodeFromJsonElement<AdminChangedBody>(body).role)
+                "CaseDetail" -> json.decodeFromJsonElement<CaseDetail>(body)
                 "ServerChannels" -> ServerChannels(json.decodeFromJsonElement<List<ServerChannel>>(body))
                 "ChannelStaff" -> json.decodeFromJsonElement<ChannelStaffBody>(body).let { ChannelStaff(it.channel, it.staff, it.summary) }
                 "Admin" -> Admin(json.decodeFromJsonElement<AdminState>(body))
@@ -430,63 +434,54 @@ fun reaches(role: Role?, needed: Role) = role != null && role.reaches(needed)
 @Serializable
 data class StaffMember(val address: String, val name: String = address, val level: Role = Role.OWNER)
 
-/** A channel on the server, as its staff see it (hermod-proto's `ServerChannel`). */
+/** A public listing. A stale form cannot silently switch to a new channel. */
 @Serializable
 data class ServerChannel(
-    val room: String,
-    /** A public channel's name; invite-only ones have none the server knows. */
-    val name: String? = null,
+    val reference: String,
+    val revision: Long,
+    val name: String,
     @SerialName("created_at") val createdAt: Long = 0,
     val owners: List<String> = emptyList(),
     val members: Int = 0,
     val online: Int = 0,
-    /** Accounts the server keeps out of it. */
-    val removed: List<String> = emptyList(),
-    /** The server's staff suspended it: nobody opens it. */
     val suspended: Boolean = false,
-    /** Its own member limit, where the admins gave it one; 0 for none. */
     @SerialName("members_most") val membersMost: Int? = null,
 )
 
-/** What a report is about (hermod-proto's `ReportAbout`): a person, or a channel. */
+/** The queue never carries a private routing address. */
 @Serializable
-data class ReportAbout(
-    /** "person", "channel" or "private_channel". */
-    val kind: String = "person",
-    /** A person's address, or a public channel's `#Name@domain`. */
-    val address: String? = null,
-    /** An invite-only channel's room id, all a server knows of it. */
-    val room: String? = null,
-) {
-    /** What it names: an address, or a room id. */
-    val name get() = address ?: room ?: ""
+data class ReportAbout(val kind: String, val address: String? = null) {
+    val name get() = address?.takeIf { kind == "person" || kind == "channel" }
 }
 
-/** An open report, for the server's staff (hermod-proto's `Report`). */
 @Serializable
-data class Report(
+data class CaseSummary(
     val id: String,
-    val from: String,
-    val about: ReportAbout = ReportAbout(),
-    /** spam, harassment, hate, sexual, impersonation, illegal or other. */
-    val category: String = "harassment",
-    val note: String = "",
-    /** What was said, chosen by the reporter: not proof of anything. */
-    val items: List<kotlinx.serialization.json.JsonElement> = emptyList(),
-    val room: String? = null,
-    /** The channel's name, if it is a public one. */
-    val channel: String? = null,
-    val at: Long = 0,
-    /** The reporter lets this server pass it on to another, and with their name. */
-    val forward: Boolean = false,
-    @SerialName("forward_with_name") val forwardWithName: Boolean = false,
-    /** The server of the channel it's about, when another. */
-    val hub: String? = null,
-    /** The server that passed it on to this one. */
-    @SerialName("forwarded_by") val forwardedBy: String? = null,
-    /** The server this one passed it on to. */
-    @SerialName("passed_to") val passedTo: String? = null,
+    val about: ReportAbout,
+    val category: String,
+    val at: Long,
+    val state: String,
+    val forward: Boolean,
 )
+
+@Serializable
+data class SubmittedItem(val from: String, val kind: String, val text: String? = null, val millis: Long = 0) {
+    override fun toString() = "SubmittedItem"
+}
+
+@Serializable
+data class Evidence(
+    val summary: CaseSummary,
+    val from: String,
+    val note: String,
+    val items: List<SubmittedItem>,
+    val destination: String? = null,
+    @SerialName("forwarded_by") val forwardedBy: String? = null,
+    @SerialName("passed_to") val passedTo: String? = null,
+    val revision: Long? = null,
+) {
+    override fun toString() = "Evidence"
+}
 
 /** The server as its admins see it (the engine's `Event::Admin`). */
 @Serializable
@@ -495,7 +490,7 @@ data class AdminState(
     val accounts: List<AccountInfo> = emptyList(),
     val bots: List<PendingBot> = emptyList(),
     val settings: ServerSettings,
-    val reports: List<Report> = emptyList(),
+    val reports: List<CaseSummary> = emptyList(),
     /** This device's number for each report, which [Connection.staffReport] takes. */
     @SerialName("report_numbers") val reportNumbers: List<Int> = emptyList(),
     /** Open reports the server didn't send, as they didn't fit. */

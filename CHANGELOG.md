@@ -83,7 +83,8 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - Block for contacts, the person or everyone on their server.
 - Listeners, who hear and read only, and guests, whose time ends.
 - Channel staff: listeners, keeping guests, reports to the staff, who may invite, the public list and requests to join, the channel's list of servers, and opening a local channel to other servers.
-- Server staff: warning, suspending and keeping accounts out of public channels; making accounts local; each account's own number of invite-only channels; suspending channels and each channel's own member limit; marking reports acted on and passing them on; and pairing tickets for Owners.
+- Server staff can warn, suspend or restrict accounts and set channel limits. Public channels use the listing you reviewed. An invite-only channel requires a verified report. The app clears staff forms and case details on a role or connection change.
+- Removed the server staff controls for blocking and reinstating individual channel members. Channel staff still manage their own membership.
 - About Hermod, in More options and on the login screen: the version, what "very experimental" means, the copyright and license, the user guide, reporting a problem and the source; and Licenses, with the full text of each license the app includes.
 
 ### Changed

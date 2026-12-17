@@ -82,21 +82,22 @@ options** on their own, opening straight to that page; **Back** from them
 returns to the tabs. Each page is there only for the levels that can use
 it:
 
-- **Reports** (Moderators): reports people have sent, numbered, each with
-  who it's about, who sent it, the channel, what happened, the note, how
-  many items, and any server it came from or was passed on to.
-  **Dismiss** it, mark it **Acted on**, **Act on…** the person, **Pass
-  on** a report the sender let your server pass on to the person's own
-  server (asked first), or keep the person out of the channel it was
-  about.
-- **Channels** (Moderators): every channel on the server, with its Owners,
-  members, how many are online, whether it's suspended, and its own member
-  limit. **Delete channel**; keep someone out of a channel, or let them
-  back in; **Suspend**, with an optional reason for the server's record,
-  where nobody opens it, and **Lift the suspension**, which gives it back
-  to its own Owners as it was; and **Member
-  limit…**, the channel's own number, 0 for no limit, or empty for the
-  server's number for its kind.
+- **Reports** shows the number, subject, date, category and forwarding
+  consent. **Read report** asks the server for the evidence. It checks
+  your role and records the read. You can dismiss it, mark it acted on,
+  or pass it on with permission. A complaint about a person gives no
+  control over their channel.
+- For an invite-only channel, open a report. Only a case the server can
+  verify lets you suspend or permanently delete the reported channel.
+  Suspending resolves the report. Reopen the case on this page or in
+  the staff web pages to lift that suspension. Closing the details
+  clears them from the screen.
+- **Public channels** shows hosted public channels, their Owners, member
+  and online counts, limits and suspensions. An invite-only channel
+  stays off this list even if it appears in the public directory.
+  You can suspend the whole channel, lift the suspension or confirm
+  permanent deletion. Admins and Owners can set a **Member limit…**.
+  Leave the field empty for the default or enter 0 for no limit.
 
   Server staff never take over a channel or give it to another account:
   its Owners are on a staff list that only an Owner signs. Only an Owner
