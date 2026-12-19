@@ -25,6 +25,7 @@ import android.util.Log
 import androidx.core.app.RemoteInput
 import androidx.core.app.ServiceCompat
 import fail.terrible.dev.hermod.audio.HeadsetButton
+import fail.terrible.dev.hermod.audio.HeadsetHold
 import fail.terrible.dev.hermod.audio.HeadsetMode
 import fail.terrible.dev.hermod.engine.Connection
 import fail.terrible.dev.hermod.settings.Phone
@@ -107,7 +108,9 @@ class KeepAliveService : Service() {
         watchScreen()
         // The headset's button, while chosen in the settings.
         scope.launch {
-            Phone.settings.map { it.headset != HeadsetMode.OFF }.distinctUntilChanged().collect { on ->
+            Phone.settings.map { it.headset }.distinctUntilChanged().collect { mode ->
+                headsetHold.release()
+                val on = mode != HeadsetMode.OFF
                 headset?.release()
                 headset = if (on) HeadsetButton(this@KeepAliveService, { Phone.settings.value.headset }, ::headsetPress) else null
             }
@@ -118,7 +121,7 @@ class KeepAliveService : Service() {
         }
         scope.launch {
             Connection.state
-                .map { Shown(it.phase, it.address, it.held ?: it.selected, it.talking, it.talkingTo, it.vox) }
+                .map { Shown(it.phase, it.address, it.held ?: it.selected, it.talking, it.talkingTo, it.requestedTalk, it.vox) }
                 .distinctUntilChanged()
                 .collect { shown ->
                     val s = Connection.state.value
@@ -128,10 +131,11 @@ class KeepAliveService : Service() {
                     }
                     // The microphone type while a turn is on, and all the time voice activity is, so
                     // Android does not feed it silence in the background.
-                    val wanted = shown.talking || shown.vox
+                    if (!s.talking && s.requestedTalk == null) headsetHold.ended()
+                    val wanted = shown.talking || shown.requestedTalk != null || shown.vox
                     if (wanted != microphone && !setMicrophone(wanted) && wanted) {
                         // Refused: no silent turn that looks live, and no voice activity that cannot hear.
-                        if (shown.talking) Connection.talkStop()
+                        if (shown.talking || shown.requestedTalk != null) Connection.talkStop()
                         if (shown.vox) Connection.setVox(false)
                         Connection.warn(getString(R.string.microphone_refused))
                     }
@@ -150,13 +154,14 @@ class KeepAliveService : Service() {
         val selected: fail.terrible.dev.hermod.engine.Target?,
         val talking: Boolean,
         val talkingTo: fail.terrible.dev.hermod.engine.Target?,
+        val requestedTalk: fail.terrible.dev.hermod.engine.Target?,
         val vox: Boolean,
     )
 
     /** The notification's Talk: starts a turn to the conversation chosen, or ends the one on. */
     private fun talk() {
         val s = Connection.state.value
-        if (s.talking) {
+        if (s.talking || s.requestedTalk != null) {
             Connection.talkStop()
             return
         }
@@ -208,9 +213,15 @@ class KeepAliveService : Service() {
             if (down) talk()
             return
         }
-        val talking = Connection.state.value.talking
-        if (down && !talking) talk() else if (!down && talking) Connection.talkStop()
+        val state = Connection.state.value
+        if (down) {
+            headsetHold.press(state.talking || state.requestedTalk != null)
+        } else {
+            headsetHold.release()
+        }
     }
+
+    private val headsetHold = HeadsetHold(start = ::talk, stop = Connection::talkStop)
 
     /**
      * The notification's Reply: the text typed goes to the conversation the notification named.
@@ -279,6 +290,7 @@ class KeepAliveService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        headsetHold.release()
         headset?.release()
         headset = null
         screen?.let { runCatching { unregisterReceiver(it) } }

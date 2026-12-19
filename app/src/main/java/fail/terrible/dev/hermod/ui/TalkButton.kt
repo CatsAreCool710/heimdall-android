@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -63,13 +64,15 @@ import uniffi.hermod_mobile.TalkKey
  * [name] is how the chosen conversation is read, or null when none is chosen.
  */
 @Composable
-fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modifier = Modifier) {
+fun TalkButton(target: Target?, name: String?, talking: Boolean, pending: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val tell = LocalFeedback.current
     val key = remember { TalkKey() }
     val scope = rememberCoroutineScope()
     val waiting = remember { arrayOfNulls<Job>(1) }
-    val nowTalking by rememberUpdatedState(talking)
+    fun live() = Connection.state.value.let { it.talking && it.talkingTo == target }
+    fun requested() = target != null && Connection.state.value.requestedTalk == target
+    fun active() = live() || requested()
     val phone by Phone.settings.collectAsState()
     val pressToStart by rememberUpdatedState(phone.pressToStart)
     val to by rememberUpdatedState(target)
@@ -105,15 +108,26 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modif
     }
 
     // A turn ended some other way (refused, cut off): the next press starts afresh.
-    LaunchedEffect(talking) { if (!talking) key.reset() }
+    LaunchedEffect(talking, pending) {
+        if (!active()) {
+            waiting[0]?.cancel()
+            key.reset()
+        }
+    }
+    DisposableEffect(target) {
+        onDispose {
+            if (requested()) act(TalkAction.STOP)
+        }
+    }
 
     val label = when {
         target == null -> stringResource(R.string.talk_choose)
+        pending -> stringResource(R.string.talk_wait_for, name.orEmpty())
         talking -> stringResource(R.string.talk_talking_to, name.orEmpty())
         else -> stringResource(R.string.talk_to, name.orEmpty())
     }
     val startLabel = stringResource(R.string.talk_start)
-    val stopLabel = stringResource(R.string.talk_stop)
+    val stopLabel = stringResource(if (pending) R.string.cancel_turn else R.string.talk_stop)
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
@@ -122,19 +136,23 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modif
             .padding(16.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(if (talking) colors.error else if (target == null) colors.surfaceVariant else colors.primary)
-            .pointerInput(target != null) {
+            .pointerInput(target) {
                 if (target == null) return@pointerInput
                 awaitEachGesture {
                     awaitFirstDown()
                     if (pressToStart) {
                         // Press to start, press again to stop; letting go does nothing.
-                        act(if (nowTalking) TalkAction.STOP else TalkAction.START)
+                        act(if (active()) TalkAction.STOP else TalkAction.START)
                         waitForUpOrCancellation()
                         return@awaitEachGesture
                     }
-                    act(key.down(false, nowTalking))
-                    waitForUpOrCancellation()
-                    act(key.up(false))
+                    act(key.down(false, active()))
+                    var released = false
+                    try {
+                        released = waitForUpOrCancellation() != null
+                    } finally {
+                        if (released) act(key.up(false, live())) else act(TalkAction.STOP)
+                    }
                 }
             }
             .clearAndSetSemantics {
@@ -144,7 +162,7 @@ fun TalkButton(target: Target?, name: String?, talking: Boolean, modifier: Modif
                     disabled()
                 } else {
                     onClick {
-                        if (nowTalking) act(TalkAction.STOP) else act(TalkAction.START)
+                        if (active()) act(TalkAction.STOP) else act(TalkAction.START)
                         true
                     }
                     customActions = listOf(

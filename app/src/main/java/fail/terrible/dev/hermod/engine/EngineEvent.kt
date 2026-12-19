@@ -160,11 +160,15 @@ sealed interface EngineEvent {
     data class ServerLists(val local: Boolean) : EngineEvent
     /** Whether the account is local to its server, and whether the admins set it. */
     data class LocalAccount(val on: Boolean, val locked: Boolean, val domain: String) : EngineEvent
-    /** A question to answer before the engine goes on: on yes, [command] goes back unchanged. */
-    class Confirm(val question: String, val command: String) : EngineEvent {
-        // The command may hold a link: never logged.
-        override fun toString() = "Confirm"
+    /** Actions are local to this login. Never include their contents in a log. */
+    sealed class Question(val question: String) : EngineEvent {
+        final override fun toString() = if (this is Confirm) "Confirm" else "Question"
     }
+    class Confirm(question: String, val command: String) : Question(question)
+    class OwnershipOffered(val channel: String, val number: Long, text: String) : Question(text)
+    class StaffClosure(val number: Long, question: String) : Question(question)
+    class AccountReview(val number: Long, question: String) : Question(question)
+    class EraseCopy(val number: Long, question: String) : Question(question)
     /** How many channels of each kind the account may create, and the lines that say so. */
     data class ChannelLimits(val limits: ChannelLimitsInfo) : EngineEvent
     /** What leaving a channel means (hermod-core's `Event::Leaving`), to ask about first. */
@@ -244,6 +248,10 @@ sealed interface EngineEvent {
                 "LocalAccount" -> json.decodeFromJsonElement<LocalAccountBody>(body).let { LocalAccount(it.on, it.locked, it.domain) }
                 "Confirm" -> json.decodeFromJsonElement<ConfirmBody>(body).let { Confirm(it.question, it.command.toString()) }
                 "ChannelLimits" -> ChannelLimits(json.decodeFromJsonElement<ChannelLimitsInfo>(body))
+                "OwnershipOffered" -> json.decodeFromJsonElement<OfferBody>(body).let { OwnershipOffered(it.channel, it.number, it.text) }
+                "StaffClosure" -> json.decodeFromJsonElement<ReviewBody>(body).let { StaffClosure(it.number, it.question) }
+                "AccountReview" -> json.decodeFromJsonElement<ReviewBody>(body).let { AccountReview(it.number, it.question) }
+                "EraseCopy" -> json.decodeFromJsonElement<ReviewBody>(body).let { EraseCopy(it.number, it.question) }
                 "Leaving" -> Leaving(json.decodeFromJsonElement<LeaveInfo>(body))
                 "TalkTargets" -> json.decodeFromJsonElement<TalkTargetsBody>(body).let { TalkTargets(it.selected, it.lastHeard, it.held) }
                 "Listening" -> Listening(json.decodeFromJsonElement<ListeningInfo>(body))
@@ -434,6 +442,10 @@ fun reaches(role: Role?, needed: Role) = role != null && role.reaches(needed)
 @Serializable
 data class StaffMember(val address: String, val name: String = address, val level: Role = Role.OWNER)
 
+/** Display information only. Rust resolves the choice against the reviewed revision. */
+@Serializable
+data class Suspension(val inherited: Boolean, val until: Long? = null)
+
 /** A public listing. A stale form cannot silently switch to a new channel. */
 @Serializable
 data class ServerChannel(
@@ -444,7 +456,9 @@ data class ServerChannel(
     val owners: List<String> = emptyList(),
     val members: Int = 0,
     val online: Int = 0,
-    val suspended: Boolean = false,
+    val suspensions: List<Suspension>,
+    @SerialName("joins_locked") val joinsLocked: Boolean,
+    val delisted: Boolean,
     @SerialName("members_most") val membersMost: Int? = null,
 )
 
@@ -479,6 +493,7 @@ data class Evidence(
     @SerialName("forwarded_by") val forwardedBy: String? = null,
     @SerialName("passed_to") val passedTo: String? = null,
     val revision: Long? = null,
+    val suspensions: List<Suspension>,
 ) {
     override fun toString() = "Evidence"
 }
@@ -531,11 +546,9 @@ enum class VoiceQuality {
 /** Who may make channels, and how many (hermod-proto's `ChannelRules`). */
 @Serializable
 data class ChannelRules(
-    /** Who may make public channels: the server's staff to start. */
+    /** Who may list private channels in the public directory. */
     val public: ChannelMakers = ChannelMakers.STAFF,
     val private: ChannelMakers = ChannelMakers.EVERYONE,
-    /** Most public channels one account may have made and still have; 0 for no limit. */
-    @SerialName("per_account") val perAccount: Int = 0,
     /** Most invite-only channels one account may have made and still have; 0 for no limit. */
     @SerialName("private_per_account") val privatePerAccount: Int = 25,
     /** Most members of one invite-only channel, and of one public channel; 0 for no limit. */
@@ -847,6 +860,12 @@ private data class ServerListsBody(val local: Boolean = false)
 private data class LocalAccountBody(val on: Boolean = false, val locked: Boolean = false, val domain: String = "")
 
 @Serializable
+private data class OfferBody(val channel: String, val number: Long, val text: String)
+
+@Serializable
+private data class ReviewBody(val number: Long, val question: String)
+
+@Serializable
 private data class ConfirmBody(val question: String, val command: kotlinx.serialization.json.JsonElement)
 
 /** One pool of channels an account creates: whether it may, how many it has, and the most (0 for none). */
@@ -860,7 +879,7 @@ data class LeaveMember(val name: String, val address: String)
 /**
  * What leaving [channel] means, and [question], the words to ask with. [kind] is `leave`
  * (others stay), `last_private` (leaving deletes the invite-only channel), `last_owner` (nobody
- * else is in a public channel this account owns: leave or delete) or `hand_over` (the only
+ * else is in a public channel this account owns, disconnect or delete) or `hand_over` (the only
  * Owner, with [members] in it: make one of them Owner, or delete; leaving alone isn't offered).
  */
 @Serializable

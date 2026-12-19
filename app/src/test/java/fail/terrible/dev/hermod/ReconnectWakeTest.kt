@@ -3,9 +3,34 @@
 
 package fail.terrible.dev.hermod
 
+import fail.terrible.dev.hermod.audio.HeadsetHold
 import fail.terrible.dev.hermod.engine.ConnectionState.Phase
 import org.junit.Assert.assertEquals
 import org.junit.Test
+
+class HeadsetHoldTest {
+    @Test
+    fun releaseCancelsAWaitingPressExactlyOnce() {
+        val events = mutableListOf<String>()
+        val hold = HeadsetHold({ events += "ask" }, { events += "stop" })
+        hold.press(false)
+        hold.press(false)
+        hold.release()
+        hold.release()
+        assertEquals(listOf("ask", "stop"), events)
+    }
+
+    @Test
+    fun aRefusedOrUnrelatedPressCannotStopSomeoneElsesTurn() {
+        val events = mutableListOf<String>()
+        val hold = HeadsetHold({ events += "ask" }, { events += "stop" })
+        hold.press(false)
+        hold.ended()
+        hold.press(true)
+        hold.release()
+        assertEquals(listOf("ask"), events)
+    }
+}
 
 class ReconnectWakeTest {
     private val log = mutableListOf<String>()

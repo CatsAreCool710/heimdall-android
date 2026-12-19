@@ -221,7 +221,7 @@ fun ConversationScreen(state: ConnectionState, target: Target, onBack: (() -> Un
                     replyTo = null
                 },
             )
-            TalkButton(target, name, state.talking && state.talkingTo == target)
+            TalkButton(target, name, state.talking && state.talkingTo == target, target != null && state.requestedTalk == target)
         }
     }
 }

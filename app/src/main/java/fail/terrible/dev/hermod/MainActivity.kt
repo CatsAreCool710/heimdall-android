@@ -4,6 +4,11 @@
 package fail.terrible.dev.hermod
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Text
+import androidx.compose.runtime.key
+import fail.terrible.dev.hermod.engine.EngineEvent
+import fail.terrible.dev.hermod.ui.kit.ChoiceDialog
+import fail.terrible.dev.hermod.ui.kit.DialogAction
 import fail.terrible.dev.hermod.ui.kit.ConfirmDialog
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -136,16 +141,33 @@ class MainActivity : ComponentActivity() {
             exit = { Connection.exit(this); finishAndRemoveTask() },
         )
         // The engine asks before joining from a link, creating a channel of a name taken, and the like.
-        val question by Connection.question.collectAsStateWithLifecycle()
-        question?.let { q ->
-            ConfirmDialog(
-                title = stringResource(R.string.question_title),
-                body = q.text,
-                confirmLabel = stringResource(R.string.yes),
-                onConfirm = { Connection.answer(true) },
-                onDismiss = { Connection.answer(false) },
-                destructive = false,
-            )
+        val questions by Connection.questions.collectAsStateWithLifecycle()
+        questions.firstOrNull()?.let { q ->
+            key(q) {
+                if (q is EngineEvent.OwnershipOffered) {
+                    ChoiceDialog(
+                        title = stringResource(R.string.owner_offer_title, q.channel),
+                        onDismiss = { Connection.answer(q, null) },
+                        choices = listOf(
+                            DialogAction(stringResource(R.string.owner_offer_accept)) { Connection.answer(q, true) },
+                            DialogAction(stringResource(R.string.owner_offer_decline)) { Connection.answer(q, false) },
+                        ),
+                    ) { Text(q.question) }
+                } else {
+                    ConfirmDialog(
+                        title = stringResource(R.string.question_title),
+                        body = q.question,
+                        confirmLabel = stringResource(when (q) {
+                            is EngineEvent.EraseCopy -> R.string.erase_closed_copy
+                            is EngineEvent.StaffClosure -> R.string.staff_confirm_closure
+                            else -> R.string.yes
+                        }),
+                        onConfirm = { Connection.answer(q, true) },
+                        onDismiss = { Connection.answer(q, false) },
+                        destructive = q !is EngineEvent.Confirm,
+                    )
+                }
+            }
         }
         val offered by Connection.offeredLogin.collectAsStateWithLifecycle()
         offered?.let { o ->

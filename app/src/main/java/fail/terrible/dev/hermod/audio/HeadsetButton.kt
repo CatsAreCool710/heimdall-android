@@ -94,5 +94,24 @@ class HeadsetButton(
     }
 }
 
+/** Releasing our press cancels even before the engine says the microphone is live. */
+internal class HeadsetHold(private val start: () -> Unit, private val stop: () -> Unit) {
+    private var down = false
+
+    fun press(busy: Boolean) {
+        if (busy || down) return
+        down = true
+        start()
+    }
+
+    fun release() {
+        if (!down) return
+        down = false
+        stop()
+    }
+
+    fun ended() { down = false }
+}
+
 /** What the headset's button does: nothing, hold to talk, or press to start and stop. */
 enum class HeadsetMode { OFF, TOGGLE, HOLD }

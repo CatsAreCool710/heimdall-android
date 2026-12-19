@@ -22,6 +22,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.JsonObjectBuilder
 import fail.terrible.dev.hermod.engine.ChannelMakers
 import fail.terrible.dev.hermod.engine.ServerChannel
+import fail.terrible.dev.hermod.engine.Suspension
 import fail.terrible.dev.hermod.engine.Staff
 import fail.terrible.dev.hermod.engine.Role
 import androidx.compose.material.icons.filled.Tune
@@ -273,6 +274,13 @@ private fun AccountsPage(admin: AdminState, mine: Role?) {
                 onClick = { actingOn = a.name },
             )
         }
+        if (reaches(mine, Role.ADMIN) && notAbove) {
+            KitButton(
+                icon = Icons.Filled.Delete, label = stringResource(R.string.staff_review_closure),
+                description = stringResource(R.string.staff_review_closure_named, a.name),
+                onClick = { Connection.reviewClosure(a.name) },
+            )
+        }
         if (a.disabled) {
             KitButton(
                 icon = Icons.Filled.CheckCircle, label = stringResource(R.string.admin_enable),
@@ -411,10 +419,7 @@ private fun ReportsPage(admin: AdminState, opened: EngineEvent.CaseDetail?) {
                         onConfirm = { Connection.caseChannel(number, JsonPrimitive("Close")) },
                     )
                 }
-                KitButton(
-                    icon = Icons.Filled.PlayArrow, label = stringResource(R.string.admin_channel_unsuspend_named, subject),
-                    onClick = { Connection.caseChannel(number, JsonPrimitive("Unsuspend")) },
-                )
+                SuspensionButtons(subject, detail.suspensions) { Connection.caseChannel(number, it) }
             }
             KitButton(icon = Icons.Filled.Close, label = stringResource(R.string.case_close), onClick = Connection::clearReport)
         }
@@ -435,6 +440,23 @@ private fun reportCategory(category: String): String = stringResource(
         else -> R.string.report_category_harassment
     },
 )
+
+@Composable
+private fun SuspensionButtons(subject: String, holds: List<Suspension>, send: (JsonElement) -> Unit) {
+    holds.forEachIndexed { index, hold ->
+        val number = index + 1
+        val label = stringResource(
+            if (hold.inherited) R.string.admin_lift_inherited else R.string.admin_lift_channel,
+            number, subject,
+        )
+        val until = hold.until?.let { ChannelWords.time(it, System.currentTimeMillis() / 1000) }
+        KitButton(
+            icon = Icons.Filled.PlayArrow,
+            label = if (until == null) label else stringResource(R.string.admin_hold_time, label, until),
+            onClick = { send(buildJsonObject { put("Lift", number) }) },
+        )
+    }
+}
 
 /** Public channels only. Each form belongs to a specific revision. */
 @Composable
@@ -486,7 +508,9 @@ private fun ChannelsPage(channels: List<ServerChannel>?, role: Role?) {
             pluralStringResource(R.plurals.admin_channel_members, c.members, c.members),
             stringResource(R.string.who_online, c.online),
             c.owners.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.admin_channel_owners, it.joinToString()) },
-            stringResource(R.string.admin_channel_suspended).takeIf { c.suspended },
+            stringResource(R.string.admin_channel_suspended).takeIf { c.suspensions.isNotEmpty() },
+            stringResource(R.string.admin_delisted).takeIf { c.delisted },
+            stringResource(R.string.admin_joins_locked).takeIf { c.joinsLocked },
             c.membersMost?.let { if (it == 0) stringResource(R.string.admin_channel_no_limit) else stringResource(R.string.admin_channel_limit, it) },
         ).joinToString(", ")
     }) { c ->
@@ -503,19 +527,22 @@ private fun ChannelsPage(channels: List<ServerChannel>?, role: Role?) {
                 description = stringResource(R.string.admin_channel_members_most_named, name),
                 onClick = { capping = c },
             )
-            if (c.suspended) {
-                KitButton(
-                    icon = Icons.Filled.PlayArrow, label = stringResource(R.string.admin_channel_unsuspend),
-                    description = stringResource(R.string.admin_channel_unsuspend_named, name),
-                    onClick = { Connection.listedChannel(c, JsonPrimitive("Unsuspend")) },
-                )
-            } else {
-                KitButton(
-                    icon = Icons.Filled.Pause, label = stringResource(R.string.admin_channel_suspend),
-                    description = stringResource(R.string.admin_channel_suspend_named, name),
-                    onClick = { suspending = c },
-                )
-            }
+            KitButton(
+                icon = Icons.Filled.Public,
+                label = stringResource(if (c.delisted) R.string.admin_relist else R.string.admin_delist, name),
+                onClick = { Connection.listedChannel(c, buildJsonObject { put("Delist", !c.delisted) }) },
+            )
+            KitButton(
+                icon = Icons.Filled.Lock,
+                label = stringResource(if (c.joinsLocked) R.string.admin_unlock else R.string.admin_lock, name),
+                onClick = { Connection.listedChannel(c, buildJsonObject { put("LockJoins", !c.joinsLocked) }) },
+            )
+            SuspensionButtons(name, c.suspensions) { Connection.listedChannel(c, it) }
+            KitButton(
+                icon = Icons.Filled.Pause, label = stringResource(R.string.admin_channel_suspend),
+                description = stringResource(R.string.admin_channel_suspend_named, name),
+                onClick = { suspending = c },
+            )
         }
     }
 }
@@ -616,7 +643,6 @@ private fun ServerSettingsPage(now: ServerSettings) {
     var voicePacketMs by rememberSaveable(now) { mutableIntStateOf(now.voicePacketMs) }
     var publicMakers by rememberSaveable(now) { mutableStateOf(now.channels.public) }
     var privateMakers by rememberSaveable(now) { mutableStateOf(now.channels.private) }
-    var perAccount by rememberSaveable(now) { mutableIntStateOf(now.channels.perAccount) }
     var privatePerAccount by rememberSaveable(now) { mutableIntStateOf(now.channels.privatePerAccount) }
     var privateMembers by rememberSaveable(now) { mutableIntStateOf(now.channels.privateMembers) }
     var publicMembers by rememberSaveable(now) { mutableIntStateOf(now.channels.publicMembers) }
@@ -684,8 +710,6 @@ private fun ServerSettingsPage(now: ServerSettings) {
     )
     ChoiceSetting(stringResource(R.string.server_settings_public_makers), makers, publicMakers, { publicMakers = it })
     ChoiceSetting(stringResource(R.string.server_settings_private_makers), makers, privateMakers, { privateMakers = it })
-    KitNumberField(value = perAccount, range = 0..100_000, onCommit = { perAccount = it }, label = stringResource(R.string.server_settings_per_account),
-        hint = stringResource(R.string.server_settings_zero_no_limit))
     KitNumberField(value = privatePerAccount, range = 0..100_000, onCommit = { privatePerAccount = it }, label = stringResource(R.string.server_settings_private_per_account),
         hint = stringResource(R.string.server_settings_private_per_account_about))
     KitNumberField(value = privateMembers, range = 0..100_000, onCommit = { privateMembers = it }, label = stringResource(R.string.server_settings_private_members),
@@ -717,7 +741,6 @@ private fun ServerSettingsPage(now: ServerSettings) {
             val makersJson = { m: ChannelMakers -> EngineEvent.json.encodeToJsonElement(ChannelMakers.serializer(), m) }
             if (publicMakers != now.channels.public) put("public_channels", makersJson(publicMakers))
             if (privateMakers != now.channels.private) put("private_channels", makersJson(privateMakers))
-            if (perAccount != now.channels.perAccount) put("channels_per_account", perAccount)
             if (privatePerAccount != now.channels.privatePerAccount) put("private_channels_per_account", privatePerAccount)
             if (privateMembers != now.channels.privateMembers) put("private_members_per_channel", privateMembers)
             if (publicMembers != now.channels.publicMembers) put("public_members_per_channel", publicMembers)

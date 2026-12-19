@@ -77,21 +77,25 @@ object Notifications {
      */
     fun connection(context: Context, s: ConnectionState, name: (Target) -> String): Notification {
         val chosen = s.held ?: s.selected
-        val target = if (s.talking) s.talkingTo ?: chosen else chosen
+        val target = s.talkingTo ?: s.requestedTalk ?: chosen
         val text = when (s.phase) {
             ConnectionState.Phase.CONNECTING -> context.getString(R.string.notification_connecting)
             ConnectionState.Phase.RECONNECTING -> context.getString(R.string.notification_reconnecting)
             ConnectionState.Phase.SECOND_FACTOR -> context.getString(R.string.notification_second_factor)
             else -> when {
                 s.talking && target != null -> context.getString(R.string.notification_talking_to, name(target))
+                s.requestedTalk != null -> context.getString(R.string.talk_wait_for, name(s.requestedTalk))
                 target != null -> context.getString(R.string.notification_ready_for, name(target))
                 else -> context.getString(R.string.notification_connected)
             }
         }
         val b = base(context).setContentText(text).setSubText(s.address.takeIf { it.isNotEmpty() })
         if (s.phase == ConnectionState.Phase.CONNECTED && target != null) {
-            val talkLabel = if (s.talking) context.getString(R.string.notification_stop_talking)
-            else context.getString(R.string.notification_talk_to, name(target))
+            val talkLabel = when {
+                s.requestedTalk != null -> context.getString(R.string.cancel_turn)
+                s.talking -> context.getString(R.string.notification_stop_talking)
+                else -> context.getString(R.string.notification_talk_to, name(target))
+            }
             service(context, REQUEST_TALK, KeepAliveService.ACTION_TALK)?.let { b.addAction(0, talkLabel, it) }
             // Mutable: the text typed is added to it.
             safePi {

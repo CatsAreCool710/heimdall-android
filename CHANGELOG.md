@@ -16,6 +16,9 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Added
 
+- Review ownership offers, successors, account closure and unmatched old channel copies before deciding.
+- Staff can hide a public channel, lock new joins and lift a specific suspension from a listing or a reviewed case.
+
 - The app now runs on phones with 32-bit ARM Android (armeabi-v7a) as well as 64-bit ARM and x86_64.
 - Read and heard on all your devices: a message read aloud or shown in the open conversation is read, and a voice message played to within its last second is heard, on every device of yours, kept encrypted on the server. On connecting, one summary says what is new and was not read or heard elsewhere, such as "Caught up: 3 missed voice messages in Kim, 2 in Lobby."; muted conversations are counted, never said. The unread counts come from the engine, and message notifications go when nothing waits any more.
 - What you read or hear on another of your devices shows on the phone within about 2 seconds while both are connected, in a small encrypted note the server passes on and does not keep.
@@ -67,7 +70,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - A high contrast dark and light theme, an easier-to-read font, Do not dim text, a thicker focus outline, larger touch targets, keeping the screen on, and screen and camera flashes for messages, all off by default.
 - Staying connected in the background, starting when the phone restarts, on by default, and Push wake-up through a push app of your choice, off by default; the phone's built-in push service is never used.
 - Report someone, from a contact's options or their message, or a channel, to the server's Admins.
-- Managing a channel for its Moderators, Admins and Owners: kick, ban, its settings, its staff, invite-only or public, and Delete channel.
+- A channel keeps its kind when it changes key. Only server Admins and Owners create public channels.
 - Server staff screens for the server's Moderators, Admins and Owners: reports, channels, sign-ups, accounts and their roles, bot requests, announcements and the message of the day, blocked channel names, server settings and restarts.
 - A user guide, in docs/.
 - Channels of three kinds, Private, Public and Local, each on its own tab, with Local shown only when there is one; addresses as #Name@example.org and &Name; rows that say the kind, the server and who made a private channel; and people on other servers named with their server.
@@ -90,6 +93,10 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 
 ### Changed
 
+- The last Owner alone in a public channel can disconnect and keep their place. Making the account local keeps owned channels out of reach and asks before leaving the others.
+
+- The phone checks new arrivals and signed removals before sending. Release a waiting talk request on screen or on a headset to cancel it immediately.
+
 - Heimdall is now Hermod: the app's name, its links (`hermod://`) and the server it looks for (`/.well-known/hermod`). It has a new app ID, so it installs beside a Heimdall build instead of over it; uninstall that one.
 - After a password change, the app says "Password changed. Your other devices are logged out."
 - Names: no account or channel name starts with `-`, and some names are reserved, such as Admin, Staff or Root, in any spelling that looks like them. A new account's name may not look like an existing account's.
@@ -98,7 +105,7 @@ What changed in each release of Hermod for Android. Each version starts with Bre
 - New channels are private by default: Create channel starts on Private.
 - The main screen has bottom tabs: Contacts, Private, Public, Local and Requests, each with a count of what's new read with its name, and each keeping its place in its list.
 - Reporting is a fuller form: what happened, the messages to send with the one reported ticked, recordings, a note, passing it on to the person's server, the channel's Admins and blocking, all off by default but recordings, and Review before Send.
-- Server settings: who may make channels can be the server's Admins and Owners; invite-only channels per account and members of invite-only and public channels replace the single member limit.
+- Server settings now distinguish who may list private channels from who may create them. Only private creation has an account limit.
 - Share link is now Invite link, and Hear only this conversation is now Solo, for contacts.
 - More options changes with the tab. Every tab has Create channel, Find a channel, Add contact, Settings and Help; the channel tabs add Public channels and Listening; the channel tabs and Requests add Join with a link; Contacts adds Share a contact link and Contact links. Server staff also get Reports and Server settings, opening straight to those pages.
 - Moved: channel invitations, contact requests and Auto-join channels from contacts, from the Invites and requests dialog to the Requests tab; how many are online, from under each tab's name to the first line of Contacts and Channels.

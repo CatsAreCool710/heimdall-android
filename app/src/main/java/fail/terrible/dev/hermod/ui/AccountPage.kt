@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -114,6 +115,16 @@ fun SecurityPage(state: ConnectionState) {
         confirmLabel = stringResource(R.string.account_new_recovery_confirm),
         destructive = false,
         onConfirm = { Connection.setUpRecovery() },
+    )
+    Heading(stringResource(R.string.review_account_title))
+    Text(stringResource(R.string.review_account_about))
+    KitButton(
+        icon = Icons.Filled.Delete, label = stringResource(R.string.review_deletion),
+        onClick = { Connection.reviewDeletion() },
+    )
+    KitButton(
+        icon = Icons.Filled.Close, label = stringResource(R.string.cancel_deletion),
+        onClick = { Connection.cancelDeletion() },
     )
     state.recoveryWords?.let { words ->
         // Shown once, to write down: never copied, never logged, gone when closed.

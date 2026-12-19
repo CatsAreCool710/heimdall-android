@@ -20,8 +20,6 @@ import fail.terrible.dev.hermod.engine.find
 import fail.terrible.dev.hermod.ui.kit.AskFirstButton
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.GppBad
 import androidx.compose.material.icons.filled.Gavel
@@ -196,12 +194,9 @@ fun ConversationActionDialog(action: ConversationAction, state: ConnectionState,
 }
 
 /**
- * Leaving a channel: asks the engine what leaving means first, then puts that question. The
- * last member of an invite-only channel leaves and deletes it; an Owner who is the last in a
- * public channel leaves it or deletes it; the only Owner of a channel others are in makes one
- * of them its Owner, chosen from a list, and then leaves, or deletes it. An Owner whose device
- * is not in the channel's encryption cannot see who is in it, and is offered only to delete it.
- * Nothing shows until the engine answers, which is at once.
+ * Offer changes only to the candidates verified by the engine. Both an immediate
+ * handoff and a successor nomination need the recipient to accept. A list with
+ * no eligible candidates does not mean this is the last member.
  */
 @Composable
 private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Unit) {
@@ -214,6 +209,13 @@ private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Un
     val leave = { Connection.remove(target); done() }
     val delete = DialogAction(stringResource(R.string.channel_delete), destructive = true) { step = LeaveStep.DELETE }
     when (step) {
+        LeaveStep.CLEAR -> ConfirmDialog(
+            title = stringResource(R.string.clear_successor),
+            body = stringResource(R.string.clear_successor_question, name),
+            confirmLabel = stringResource(R.string.clear_successor),
+            onConfirm = { Connection.clearSuccessor(channel); done() },
+            onDismiss = done,
+        )
         LeaveStep.DELETE -> ConfirmDialog(
             title = stringResource(R.string.channel_delete_named, name),
             body = stringResource(R.string.ask_delete_channel, name),
@@ -221,14 +223,18 @@ private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Un
             onConfirm = { Connection.deleteChannel(channel); done() },
             onDismiss = done,
         )
-        LeaveStep.OWNER -> ChoiceDialog(
-            title = stringResource(R.string.leave_owner_title, name),
+        LeaveStep.OWNER, LeaveStep.SUCCESSOR -> ChoiceDialog(
+            title = stringResource(if (step == LeaveStep.OWNER) R.string.leave_owner_title else R.string.successor_title, name),
             onDismiss = done,
             choices = info.members.map { m ->
                 val said = if (m.name == m.address) m.name else stringResource(R.string.leave_owner_member, m.name, m.address)
-                DialogAction(said) { Connection.handOver(channel, m.address); done() }
+                DialogAction(said) {
+                    if (step == LeaveStep.OWNER) Connection.handOver(channel, m.address)
+                    else Connection.nameSuccessor(channel, m.address)
+                    done()
+                }
             },
-        ) { Text(stringResource(R.string.leave_owner_body, name)) }
+        ) { Text(stringResource(if (step == LeaveStep.OWNER) R.string.leave_owner_body else R.string.successor_body, name)) }
         LeaveStep.ASK -> when (info.kind) {
             "hand_over" -> ChoiceDialog(
                 title = stringResource(R.string.leave_title, name),
@@ -237,13 +243,21 @@ private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Un
                 // there is nobody to hand it to: deleting it is all it offers.
                 choices = if (info.members.isEmpty()) listOf(delete) else listOf(
                     DialogAction(stringResource(R.string.leave_hand_over)) { step = LeaveStep.OWNER },
+                    DialogAction(stringResource(R.string.name_successor)) { step = LeaveStep.SUCCESSOR },
+                    DialogAction(stringResource(R.string.clear_successor)) { step = LeaveStep.CLEAR },
                     delete,
                 ),
             ) { Text(info.question) }
             "last_owner" -> ChoiceDialog(
                 title = stringResource(R.string.leave_title, name),
                 onDismiss = done,
-                choices = listOf(DialogAction(stringResource(R.string.leave_keep)) { leave() }, delete),
+                choices = listOf(
+                    DialogAction(stringResource(R.string.leave_disconnect)) {
+                        Connection.setConnected(target, false)
+                        done()
+                    },
+                    delete,
+                ),
             ) { Text(info.question) }
             else -> ConfirmDialog(
                 title = stringResource(R.string.leave_title, name),
@@ -256,7 +270,7 @@ private fun LeaveChannelDialog(target: Target, name: String, onDismiss: () -> Un
     }
 }
 
-private enum class LeaveStep { ASK, OWNER, DELETE }
+private enum class LeaveStep { ASK, OWNER, SUCCESSOR, CLEAR, DELETE }
 
 /**
  * Who can hear the conversation, asked for as it opens. Each person has a Verify button, contact
@@ -331,8 +345,8 @@ private fun VerifyDialog(state: ConnectionState, who: String, name: String, veri
 /**
  * A channel's settings, as the desktop's Channel settings dialog: its staff and rules, then only
  * what this account's level reaches, as the engine says. Moderators kick; admins also ban and
- * unban, set the rules and choose moderators; owners also choose admins and owners, make it
- * invite-only or public, and delete it. Nobody acts on someone above their own level.
+ * unban, set the rules and choose moderators. Owners choose admins and can delete the
+ * channel. Nobody acts on someone above their own level.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -358,7 +372,8 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                 for (m in staff.staff) Text(stringResource(R.string.channel_staff_line, m.name, roleWord(m.level)))
             }
             val typed = who.trim()
-            val theirs = staff?.staff?.firstOrNull { it.name == typed || Names.sameAddress(it.address, typed) }?.level
+            val person = staff?.staff?.firstOrNull { it.name == typed || Names.sameAddress(it.address, typed) }
+            val theirs = person?.level
             // Nobody acts on someone above their own level; equals may.
             val notAbove = theirs == null || reaches(level, theirs)
             if (may(buildJsonObject { put("Kick", sample) })) {
@@ -391,9 +406,9 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     }
                 }
                 val choosesStaff = may(buildJsonObject { put("Staff", buildJsonArray { add("x"); add(JsonNull) }) })
-                if (choosesStaff && typed.isNotEmpty() && mayChangeLevel(level, theirs)) {
-                    // Admins add, change or remove moderators only; owners change anyone.
-                    RolePicker(stringResource(R.string.channel_role_of, typed), theirs, highest = if (level == Role.OWNER) Role.OWNER else Role.MODERATOR) {
+                val highest = staffCeiling(level, theirs, about?.private != false, about?.on, person?.address ?: typed)
+                if (choosesStaff && typed.isNotEmpty() && highest != null) {
+                    RolePicker(stringResource(R.string.channel_role_of, typed), theirs, highest = highest) {
                         changing = typed to it
                     }
                 }
@@ -493,10 +508,6 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
                     onConfirm = { Connection.moderate(channel, JsonPrimitive("OpenToServers")) })
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (may(JsonPrimitive("MakePrivate"))) {
-                    KitButton(icon = Icons.Filled.Lock, label = stringResource(R.string.channel_admin_private), onClick = { Connection.moderate(channel, JsonPrimitive("MakePrivate")) })
-                    KitButton(icon = Icons.Filled.LockOpen, label = stringResource(R.string.channel_admin_public), onClick = { Connection.moderate(channel, JsonPrimitive("MakePublic")) })
-                }
                 if (may(JsonPrimitive("Show"))) {
                     KitButton(icon = Icons.Filled.Gavel, label = stringResource(R.string.channel_admin_show), onClick = { Connection.moderate(channel, JsonPrimitive("Show")) })
                 }
@@ -536,6 +547,15 @@ private fun ChannelAdminDialog(state: ConnectionState, channel: String, onDismis
  * Whether someone at [mine] on a channel's staff may change the level of someone at [theirs]
  * (null for not on the staff), as the desktop's `may_change`: owners anyone, admins moderators.
  */
+internal fun staffCeiling(mine: Role?, theirs: Role?, privateChannel: Boolean, home: String?, who: String): Role? {
+    if (!mayChangeLevel(mine, theirs)) return null
+    if (mine != Role.OWNER) return Role.MODERATOR
+    // A private handover goes through the signed offer, never a staff edit.
+    if (privateChannel && theirs == Role.OWNER) return null
+    val host = who.substringAfterLast('@', home.orEmpty())
+    return if (!privateChannel && !home.isNullOrBlank() && home.equals(host, ignoreCase = true)) Role.OWNER else Role.ADMIN
+}
+
 internal fun mayChangeLevel(mine: Role?, theirs: Role?): Boolean = when (mine) {
     Role.OWNER -> true
     Role.ADMIN -> theirs == null || theirs == Role.MODERATOR

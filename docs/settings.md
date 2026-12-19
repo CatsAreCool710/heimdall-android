@@ -40,6 +40,11 @@ for a setting kept elsewhere opens it in its home, and says what it is now.
   uses and the days it lasts, and gives a link and QR code. **Your
   invites** lists them, with **Revoke**.
 
+**Review my channels before deleting my account** checks what will
+happen to each channel you own. Finish any required handovers or
+deletions, then review the result before confirming. **Cancel account
+deletion** stops the request. Changes already made to a channel stand.
+
 **Open account page in browser** opens your account on the server's web
 page, for things only it has, such as passkeys and two-step verification.
 
@@ -149,9 +154,9 @@ page, for things only it has, such as passkeys and two-step verification.
 
 - **Local to this server**: off by default, unless your server starts new
   accounts local. People on other servers cannot find you, add you, invite
-  you or reach you, and you cannot add contacts on other servers or be in
-  channels other servers reach. If you're in such channels, Hermod names
-  them and asks first, and **Yes** leaves them. When your server's staff
+  you or reach you. You cannot add remote contacts or use channels
+  other servers can reach. Review the list first. You keep channels you
+  own and leave the others in the review. When your server's staff
   set it, the switch cannot be changed, and says so.
 - **Contact requests and channel invites reach you from**: **Anyone**, the
   default; **People on my server**; or **My contacts**, where channel

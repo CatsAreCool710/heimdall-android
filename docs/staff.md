@@ -22,10 +22,10 @@ its staff. It shows the channel's staff and its settings, then:
   **Ban** and **Unban**; the channel's settings, such as
   its talk time limit and welcome message; and choosing Moderators. An
   Admin can only add, change or remove Moderators.
-- **Owners**: also choosing Admins and Owners, **Make invite-only** or
-  **Make public**, and **Delete channel**, which deletes it, its history and
-  its settings for everyone, and cannot be undone. A channel always keeps at
-  least one Owner.
+- **Owners** can also choose Admins and **Delete channel**, which
+  deletes it, its history and its settings for everyone. A private
+  channel has one Owner. A public channel can have several, all on its
+  home server.
 
 Type the person's **Address or name**, then choose what to do. Hermod
 asks before each one. For the same person, its Admins also have:
@@ -95,19 +95,24 @@ it:
 - **Public channels** shows hosted public channels, their Owners, member
   and online counts, limits and suspensions. An invite-only channel
   stays off this list even if it appears in the public directory.
-  You can suspend the whole channel, lift the suspension or confirm
-  permanent deletion. Admins and Owners can set a **Member limit…**.
+  You can hide it from the directory, stop new joins, suspend it or
+  confirm permanent deletion. Lift each suspension separately. Any
+  others stay in force. Admins and Owners can set a **Member limit…**.
   Leave the field empty for the default or enter 0 for no limit.
 
-  Server staff never take over a channel or give it to another account:
-  its Owners are on a staff list that only an Owner signs. Only an Owner
-  hands a channel on, by making a member an Owner.
+  Only a channel Owner can offer ownership to a member on its home
+  server. That member must have a device in the channel and accept.
+  Being on the server staff gives no right to read or hear a channel.
 - **Sign-ups** (Admins): the people waiting for approval, each with their
   note. **Approve** or **Reject**.
 - **Accounts** (Admins): every account, with whether it's suspended, kept
   out of public channels, or local to this server. **Disable** logs
-  someone out everywhere until an Admin enables the account again. **Act
-  on…** chooses:
+  someone out everywhere until an Admin enables the account again.
+  **Review permanent closure** shows the consequences before asking
+  for confirmation. Suspending an account also suspends its private
+  channels. Closing it while suspended deletes those channels even if
+  someone accepted succession. The successor keeps their own account
+  and channels. **Act on…** offers these choices.
   - **Warn**: their apps show it once, as from the server's Admins;
   - **Suspend**, for **1 hour**, **1 day**, the default, **3 days**, **7
     days** or **30 days**, with a reason they're told: they're logged out
@@ -139,11 +144,12 @@ it:
   **Hours between fresh keys in conversations where something was said**
   (4 to 168, 24 to start with), **Days before a device that stayed away
   is removed from conversations** (30 to 365, 90 to start with), and
-  channels: who can create public channels (**Server staff only**, the
+  channels, including **Who can list private channels in the public
+  directory** (**Server staff only**, the
   default, **Everyone**, **The server's Admins and Owners** or **Nobody**)
-  and invite-only channels (**Everyone**, the default, or the same
-  choices), the most public channels per account (0, no limit, by
-  default), **Invite-only channels per account** (25 by default), the
+  and **Who can create invite-only channels** (**Everyone**, the
+  default, or the same choices), **Invite-only channels per account**
+  (25 by default), the
   most **Members of an invite-only channel** (100) and **Members of a
   public channel** (1,000), 0 each for no limit, and channels everyone
   joins. The server's staff aren't limited. Keeping less history deletes what is older from the server, for

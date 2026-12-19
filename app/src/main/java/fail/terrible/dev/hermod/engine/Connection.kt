@@ -46,6 +46,27 @@ import uniffi.hermod_mobile.LoginInfo
 import uniffi.hermod_mobile.LoginSecret
 import uniffi.hermod_mobile.Session
 
+private fun ownershipCommand(channel: String, action: String, value: JsonPrimitive) = buildJsonObject {
+    put("Ownership", buildJsonObject {
+        put("channel", channel)
+        put("what", buildJsonObject { put(action, value) })
+    })
+}.toString()
+
+/** Only a deliberate choice answers an offer. Dismissing it leaves it unanswered. */
+internal fun EngineEvent.Question.reply(yes: Boolean?): String? {
+    fun numbered(action: String, n: Long) = buildJsonObject { put(action, n) }.toString()
+    return when (this) {
+        is EngineEvent.Confirm -> command.takeIf { yes == true }
+        is EngineEvent.OwnershipOffered -> yes?.let {
+            ownershipCommand(channel, if (it) "Accept" else "Decline", JsonPrimitive(number))
+        }
+        is EngineEvent.StaffClosure -> numbered(if (yes == true) "ConfirmClosure" else "CancelClosure", number)
+        is EngineEvent.AccountReview -> if (yes == true) numbered("ConfirmAccount", number) else JsonPrimitive("CancelAccount").toString()
+        is EngineEvent.EraseCopy -> if (yes == true) numbered("EraseCopy", number) else null
+    }
+}
+
 /** The channel or contact [target] names, or null when it is not in the lists. */
 fun ConnectionState.find(target: Target): Conversation? = when (target.kind) {
     Target.Kind.CHANNEL -> channels.firstOrNull { it.name == target.name }
@@ -86,6 +107,8 @@ data class ConnectionState(
     /** Whether a turn of ours is on, and where. */
     val talking: Boolean = false,
     val talkingTo: Target? = null,
+    /** A request can be cancelled before the microphone opens. */
+    val requestedTalk: Target? = null,
     /** The account's list order, and this phone's own, which counts when set. */
     val sortAccount: SortOrder = SortOrder.ADDED,
     val sortHere: SortOrder? = null,
@@ -325,20 +348,26 @@ object Connection {
         override fun toString() = "OfferedLogin"
     }
 
-    /** A question from the engine; on yes its command goes back unchanged. Never logged: it may hold a link. */
-    class Question(val text: String, val command: String) {
-        override fun toString() = "Question"
+    private val mutableQuestions = MutableStateFlow<List<EngineEvent.Question>>(emptyList())
+    val questions = mutableQuestions.asStateFlow()
+
+    /** Ignore a second tap or a prompt left over from another login. */
+    @Synchronized
+    fun answer(shown: EngineEvent.Question, yes: Boolean?) {
+        if (mutableQuestions.value.firstOrNull() !== shown) return
+        mutableQuestions.value = mutableQuestions.value.drop(1)
+        shown.reply(yes)?.let { send(it) }
     }
 
-    private val mutableQuestion = MutableStateFlow<Question?>(null)
-    val question: StateFlow<Question?> = mutableQuestion.asStateFlow()
+    fun reviewDeletion() = unit("ReviewDeletion")
+    fun cancelDeletion() = unit("CancelAccount")
+    fun reviewClosure(name: String) = command("ReviewClosure", JsonPrimitive(name))
 
-    /** Answers the engine's question: yes sends its command back. */
-    fun answer(yes: Boolean) {
-        val q = mutableQuestion.value ?: return
-        mutableQuestion.value = null
-        if (yes) send(q.command)
-    }
+    fun nameSuccessor(channel: String, member: String) =
+        send(ownershipCommand(channel, "Successor", JsonPrimitive(member)))
+
+    fun clearSuccessor(channel: String) =
+        command("Ownership", buildJsonObject { put("channel", channel); put("what", "Clear") })
 
     private val mutableLeaving = MutableStateFlow<LeaveInfo?>(null)
 
@@ -356,7 +385,7 @@ object Connection {
         mutableLeaving.value = null
     }
 
-    /** Makes the member [to] (an address) an Owner of [channel], then leaves it. */
+    /** Offers the handoff. The engine waits for the member to accept. */
     fun handOver(channel: String, to: String) =
         command("HandOver", buildJsonObject { put("channel", channel); put("to", to) })
 
@@ -453,11 +482,16 @@ object Connection {
     }
 
     /** Starts a turn to [target]: the floor is asked for, and a tone says when it is given. */
+    @Synchronized
     fun talkStart(target: Target) {
-        command("TalkStart", target(target))
+        if (state.value.talking || state.value.requestedTalk != null) return
+        mutableState.update { it.copy(requestedTalk = target) }
+        if (!command("TalkStart", target(target))) mutableState.update { it.copy(requestedTalk = null) }
     }
 
+    @Synchronized
     fun talkStop() {
+        mutableState.update { it.copy(requestedTalk = null) }
         unit("TalkStop")
     }
 
@@ -838,10 +872,11 @@ object Connection {
 
     /**
      * Makes this account local to its server, or lets it reach other servers again. If it's in
-     * channels other servers reach, the engine asks first, naming them; [leave] leaves them.
+     * channels other servers reach, the engine shows which to keep and which to leave.
+     * Confirmation returns the reviewed command unchanged.
      */
-    fun setLocalAccount(on: Boolean, leave: Boolean = false) =
-        command("SetLocalAccount", buildJsonObject { put("on", on); put("leave", leave) })
+    fun setLocalAccount(on: Boolean) =
+        command("SetLocalAccount", buildJsonObject { put("on", on) })
 
     /** Asks how many channels of each kind the account may create; the answer is [ConnectionState.channelLimits]. */
     fun channelLimits() = send("\"ChannelLimits\"")
@@ -1072,6 +1107,8 @@ object Connection {
     @Synchronized
     private fun stop() {
         generation++
+        mutableQuestions.value = emptyList()
+        mutableLeaving.value = null
         unwatchNetwork()
         session?.let { runCatching { it.stop() }; it.destroy() }
         session = null
@@ -1104,7 +1141,9 @@ object Connection {
                     web = event.web,
                     role = event.role,
                 )
-                is EngineEvent.AdminChanged -> s.clearStaff().copy(role = event.role)
+                is EngineEvent.AdminChanged -> s.clearStaff().copy(role = event.role).also {
+                    later { mutableQuestions.value = mutableQuestions.value.filterNot { it is EngineEvent.StaffClosure } }
+                }
                 is EngineEvent.ServerChannels -> if (s.role == null) s else s.copy(serverChannels = event.channels)
                 is EngineEvent.CaseDetail -> s.openReport(event)
                 is EngineEvent.ChannelStaff -> s.copy(channelStaff = s.channelStaff + (event.channel to event))
@@ -1115,7 +1154,7 @@ object Connection {
                 is EngineEvent.ServerLists -> s.copy(serverLocal = event.local)
                 is EngineEvent.ChannelLimits -> s.copy(channelLimits = event.limits)
                 is EngineEvent.LocalAccount -> s.copy(localAccount = event.on, localLocked = event.locked)
-                is EngineEvent.Confirm -> s.also { mutableQuestion.value = Question(event.question, event.command) }
+                is EngineEvent.Question -> s.also { later { mutableQuestions.value += event } }
                 is EngineEvent.Leaving -> s.also { mutableLeaving.value = event.info }
                 is EngineEvent.Invitations -> s.copy(invitations = event.waiting, autoJoin = event.autoJoin, invitesFrom = event.from)
                 is EngineEvent.Blocked -> s.copy(blockedPeople = event.people, blockedDomains = event.domains)
@@ -1149,7 +1188,11 @@ object Connection {
                 }
                 // The engine says nothing of its own: every app says these words.
                 EngineEvent.PasswordChanged -> s.also { later { say(uniffi.hermod_mobile.passwordChangedWords()) } }
-                EngineEvent.Reconnecting -> s.clearStaff().copy(phase = ConnectionState.Phase.RECONNECTING)
+                EngineEvent.Reconnecting -> s.clearStaff().copy(
+                    phase = ConnectionState.Phase.RECONNECTING, requestedTalk = null, talking = false, talkingTo = null,
+                ).also {
+                    later { mutableQuestions.value = mutableQuestions.value.filterNot { it is EngineEvent.StaffClosure } }
+                }
                 is EngineEvent.Lists -> s.copy(channels = event.channels, contacts = event.contacts)
                 is EngineEvent.Missed -> s.copy(missed = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
                 is EngineEvent.Unread -> s.copy(unread = event.counts).also { if (cleared(s, it)) later(::cancelMessages) }
@@ -1163,7 +1206,7 @@ object Connection {
                 is EngineEvent.Say -> s.also { later { say(event.text) } }
                 is EngineEvent.Warning -> s.copy(warning = event.text).also { later { say(event.text) } }
                 is EngineEvent.Notify -> s.also { later { appContext?.let { Notifications.notify(it, event.title, event.body) } } }
-                is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on })
+                is EngineEvent.Talking -> s.copy(talking = event.on, talkingTo = event.to.takeIf { event.on }, requestedTalk = null)
                 is EngineEvent.History -> if (event.conversation == s.open) s.copy(history = event.items) else s
                 is EngineEvent.Item -> {
                     if (event.live && !event.item.own) {

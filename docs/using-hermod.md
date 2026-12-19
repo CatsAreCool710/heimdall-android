@@ -128,7 +128,8 @@ every tab, in this order:
   channel**; on other tabs, **Kind of channel**: **Private**, and
   **Public** and **Local** where your server lets you create them. On the
   Public and Local tabs, **Create channel…** is there only if you may
-  create one: on most servers, only its staff can. For a private
+  create one. Only server Admins and Owners can. A channel always
+  keeps its kind, even after a key change. For a private
   channel, **A private channel takes people from**: **This server only**,
   the default, or **Other servers too**; a talk time limit; a welcome
   message; and people to invite. Under the kinds, how many of that kind
@@ -230,7 +231,19 @@ A conversation has, from top to bottom:
 
 The talk button is read as **Talk to** and the conversation's name, and
 as **Talking to** while you talk. By default you hold it to talk and
-release to stop; a double tap locks talking on until the next press. In
+release to stop. Once the microphone is live, a quick double tap keeps
+it on until your next press. If Hermod is checking who joined or a
+removal is waiting, the button says you are waiting. Release it to
+cancel immediately, even on a headset. With one-press talking, press
+again to cancel. The accessibility actions and the notification also
+let you cancel. A late answer cannot turn the microphone on.
+
+Your device can finish a pending removal before it talks. It holds
+messages, receipts and voice notes until it has checked the new group.
+If everyone in a private channel needs replacing, you may have to wait
+for its Owner to come back online and approve the restart.
+
+In
 **Settings** > **Push to talk** you can make one press start and the next
 stop instead. If the button has no conversation, it says **Choose a
 channel or contact**.
@@ -302,10 +315,19 @@ settings are in **Conversation settings**.
 - **Remove contact…** or **Leave channel…**. Leaving a channel asks
   first, saying what it means. The last member of a private channel
   deletes it by leaving. An Owner who is the last in a public channel
-  chooses **Leave it** or **Delete channel**. The only Owner of a channel
-  others are in chooses **Make someone else the Owner, then leave**, and
-  then who, or **Delete channel**: a channel never loses its last Owner.
-  You stay on its staff list until the new Owner takes you off.
+  can **Disconnect** and keep their place or **Delete channel** for
+  everyone. The only Owner of a channel
+  others are in can **Offer ownership** to a current member on the same
+  server with a device in the channel. They must accept before you can
+  leave. **Name a successor** makes the same arrangement in advance
+  for when your account closes in good standing. **Clear successor**
+  cancels it. If the member loses their last place in the channel you
+  will need to choose again.
+
+When a channel closes, Hermod removes the matching copy. If this phone
+was offline and cannot match an older copy exactly, it keeps that copy
+closed and asks once whether to erase it. A new channel with the same
+name is separate.
 
 ### Conversation settings
 

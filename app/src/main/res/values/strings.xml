@@ -146,6 +146,8 @@
     <string name="talk_choose">Choose a channel or contact</string>
     <string name="talk_to">Talk to %1$s</string>
     <string name="talk_talking_to">Talking to %1$s</string>
+    <string name="talk_wait_for">Waiting to talk to %1$s</string>
+    <string name="cancel_turn">Cancel talk request</string>
     <string name="talk_start">Start talking</string>
     <string name="talk_stop">Stop talking</string>
     <string name="talk_needs_microphone">Hermod needs the microphone to talk. To allow it: Settings, Connection, Setup checklist.</string>

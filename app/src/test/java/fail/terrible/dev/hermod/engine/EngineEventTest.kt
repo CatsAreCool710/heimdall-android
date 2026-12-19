@@ -10,6 +10,38 @@ import org.junit.Test
 /** The engine's events, as hermod-core writes them for the control socket. */
 class EngineEventTest {
     @Test
+    fun makingAnAccountLocalReturnsOnlyTheConfirmedReview() {
+        val command = """{"SetLocalAccount":{"on":true,"review":"AAECAwQFBgcICQoLDA0ODw"}}"""
+        val event = EngineEvent.parse(
+            """{"Confirm":{"question":"Keep Lobby and leave Workshop?","command":$command}}""",
+        ) as EngineEvent.Confirm
+        assertEquals(command, event.reply(true))
+        assertEquals(null, event.reply(false))
+        assertEquals(null, event.reply(null))
+        assertEquals("Confirm", event.toString())
+    }
+
+    @Test
+    fun aNumberedDecisionUsesOnlyTheDisplayedOfferOrReview() {
+        val offer = EngineEvent.parse("""{"OwnershipOffered":{"channel":"Den","number":4,"text":"Take over?"}}""") as EngineEvent.OwnershipOffered
+        assertEquals("Take over?", offer.question)
+        assertEquals("""{"Ownership":{"channel":"Den","what":{"Accept":4}}}""", offer.reply(true))
+        assertEquals("""{"Ownership":{"channel":"Den","what":{"Decline":4}}}""", offer.reply(false))
+        assertEquals(null, offer.reply(null))
+        assertEquals("Question", offer.toString())
+        val erase = EngineEvent.parse("""{"EraseCopy":{"number":9,"question":"Erase this old copy?"}}""") as EngineEvent.EraseCopy
+        assertEquals(null, erase.reply(false))
+        assertEquals("""{"EraseCopy":9}""", erase.reply(true))
+        val close = EngineEvent.parse("""{"StaffClosure":{"number":4294967295,"question":"Close?"}}""") as EngineEvent.StaffClosure
+        assertEquals("""{"ConfirmClosure":4294967295}""", close.reply(true))
+        assertEquals("""{"CancelClosure":4294967295}""", close.reply(false))
+        val review = EngineEvent.parse("""{"AccountReview":{"number":7,"question":"Delete?"}}""") as EngineEvent.AccountReview
+        assertEquals("""{"ConfirmAccount":7}""", review.reply(true))
+        assertEquals("\"CancelAccount\"", review.reply(false))
+        for (question in listOf(erase, close, review)) assertEquals("Question", question.toString())
+    }
+
+    @Test
     fun readsEventsWithoutFields() {
         assertEquals(EngineEvent.Reconnecting, EngineEvent.parse("\"Reconnecting\""))
         assertEquals(EngineEvent.Other("Linked2"), EngineEvent.parse("\"Linked2\""))
@@ -106,7 +138,7 @@ class EngineEventTest {
             """{"Admin":{"pending":[],"accounts":[{"name":"sam","role":"owner","disabled":false,"local":true,"local_locked":true,"suspended_until":9}],"bots":[],""" +
                 """"settings":{"signups":"closed","talk_seconds":60,"voice_quality":"high","voice_packet_ms":10,"history":{"text_days":0,"text_count":0,"voice_hours":0,"voice_count":0},""" +
                 """"invites":{"members":false,"days":7,"per_member":0},"announcement_days":7,"refresh_hours":12,"idle_days":60,""" +
-                """"channels":{"public":"admins","private":"nobody","per_account":3,"private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
+                """"channels":{"public":"admins","private":"nobody","private_per_account":5,"private_members":0,"auto_join":["Lobby"]}},""" +
                 """"reports":[{"id":"019b0f5e-7c3a-7abc-8def-0123456789ab","about":{"kind":"person","address":"lee@example.org"},""" +
                 """"category":"spam","state":"open","at":5,"forward":false}],""" +
                 """"report_numbers":[4],"more_reports":2,""" +
@@ -119,7 +151,7 @@ class EngineEventTest {
         assertEquals(9L, admin.accounts.single().suspendedUntil)
         // Public members not said: 1,000, as a server starts.
         assertEquals(
-            ChannelRules(ChannelMakers.ADMINS, ChannelMakers.NOBODY, 3, privatePerAccount = 5, privateMembers = 0, publicMembers = 1000, autoJoin = listOf("Lobby")),
+            ChannelRules(ChannelMakers.ADMINS, ChannelMakers.NOBODY, privatePerAccount = 5, privateMembers = 0, publicMembers = 1000, autoJoin = listOf("Lobby")),
             admin.settings.channels,
         )
         val report = admin.reports.single()
@@ -129,15 +161,19 @@ class EngineEventTest {
         assertEquals(2, admin.moreReports)
         assertEquals(listOf("admins"), admin.blockedNames)
         val channels = EngineEvent.parse(
-            """{"ServerChannels":[{"reference":"AAAAAAAAAAAAAAAAAAAAAA","revision":2,"name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1}]}""",
+            """{"ServerChannels":[{"reference":"AAAAAAAAAAAAAAAAAAAAAA","revision":2,"name":"Lobby","created_at":1,"owners":["sam@example.org"],"members":4,"online":1,""" +
+                """"suspensions":[{"hold":"AAAAAAAAAAAAAAAAAAAAAA","inherited":false},{"hold":"AQAAAAAAAAAAAAAAAAAAAA","inherited":true,"until":50}],"joins_locked":true,"delisted":false}]}""",
         ) as EngineEvent.ServerChannels
         assertEquals("Lobby", channels.channels.single().name)
-        assertEquals(2L, channels.channels.single().revision)
+        val channel = channels.channels.single()
+        assertEquals(2L, channel.revision)
+        assertTrue(channel.joinsLocked && !channel.delisted)
+        assertEquals(listOf(Suspension(false), Suspension(true, 50)), channel.suspensions)
         assertTrue(runCatching { EngineEvent.parse("""{"ServerChannels":[{"room":"r2","members":2,"removed":["lee@example.org"]}]}""") }.isFailure)
         val opened = EngineEvent.parse(
             """{"CaseDetail":{"number":4,"detail":{"summary":{"id":"019b0f5e-7c3a-7abc-8def-0123456789ab","about":{"kind":"private_channel"},""" +
                 """"category":"spam","state":"open","at":5,"forward":false},"from":"","note":"Every day.","forwarded_by":"example.net",""" +
-                """"items":[{"from":"Sam","kind":"text","text":"buy now"}]}}}""",
+                """"items":[{"from":"Sam","kind":"text","text":"buy now"}],"suspensions":[]}}}""",
         ) as EngineEvent.CaseDetail
         assertEquals(null, opened.detail.summary.about.name)
         assertEquals(null, ReportAbout("private_channel", "untrusted").name)
